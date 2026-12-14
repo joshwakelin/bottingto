@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>botting.to</title>
-<meta name="claude:search" content="The botting.to homepage: network infrastructure for bot accounts and captcha solving, with Discord, Roblox and Instagram shown as supported platforms and reCAPTCHA, hCaptcha, Turnstile, FunCaptcha and GeeTest listed as solvable captcha vendors in their own section below the platforms, led by a large "5+ vendors" figure. It opens on an animated, dithered pixel rendering of the northern lights, then moves through alternating platform rows with pixel art of each app, a data-centre scene, a geotargeting block with glossy circular country flags, feature sections for geotargeting, batch orders and customization, an API code sample and a sourcing policy, each illustrated in a different pixel-art scene. It resembles a modern network-infrastructure landing page.">
+<meta name="claude:search" content="The botting.to homepage: network infrastructure for bot accounts and captcha solving, with Discord, Roblox and Instagram shown as supported platforms and captcha solving in its own section below the platforms; the hero carries a "Captcha solving for 5+ vendors" line under the platform logos. It opens on an animated, dithered pixel rendering of the northern lights, then moves through alternating platform rows with pixel art of each app, a data-centre scene, a geotargeting block with glossy circular country flags, feature sections for geotargeting, batch orders and customization, an API code sample and a sourcing policy, each illustrated in a different pixel-art scene. It resembles a modern network-infrastructure landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -202,32 +202,25 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .logo.dsc{background:linear-gradient(180deg,#6d78f5,#5865f2)}
 .logo.rbx{background:linear-gradient(180deg,#3a3a3a,#111)}
 /* captcha section */
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.caphd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:end;margin-bottom:clamp(44px,6vw,76px)}
-.capn{--g1:light-dark(#2bd683,#9dffd0);--g2:light-dark(#0b7c46,#19b066);--gl:light-dark(rgba(2,3,10,.22),rgba(2,3,10,.42))}
-.capn b{display:inline-block;font:500 clamp(150px,21vw,290px)/.8 Inter,system-ui,sans-serif;letter-spacing:-.075em;padding:0 .05em .07em 0;white-space:nowrap;color:transparent;background:linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(var(--gl) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(180deg,var(--g1) 8%,var(--g2) 92%);-webkit-background-clip:text;background-clip:text}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .capn b{filter:drop-shadow(0 16px 40px rgba(60,230,140,.2))}}
-:root[data-theme=dark] .capn b{filter:drop-shadow(0 16px 40px rgba(60,230,140,.2))}
-.capn i{display:inline-block;font-style:normal;font-size:.56em;vertical-align:.58em;margin-left:.04em;transition:opacity .35s,transform .45s cubic-bezier(.3,1.7,.5,1)}
-.capn b.cnt i{opacity:0;transform:scale(.3)}
-.capn b.tk{animation:tk .18s ease-out}
-@keyframes tk{from{transform:translateY(.05em);opacity:.55}to{transform:none;opacity:1}}
-.capn span{display:block;margin-top:14px;color:var(--sub);font-size:17px}
-.capt .lede{margin-bottom:0}
-.capt .pb{padding:30px 0 0}
+.avail.cs{margin-top:14px;gap:10px 14px;align-items:baseline}
+.hn{display:inline-flex;align-items:baseline;gap:9px;color:#fff;text-decoration:none;text-shadow:none}
+.hn b{display:inline-block;font:600 48px/1 Inter,system-ui,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;padding-right:.04em;color:transparent;background:linear-gradient(90deg,rgba(2,3,10,.22) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(rgba(2,3,10,.22) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(180deg,#f2fff8 0%,#8af7c2 42%,#2fd486 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 18px rgba(90,245,165,.5)) drop-shadow(0 2px 8px rgba(0,0,0,.55))}
+.hn i{display:inline-block;font-style:normal;font-size:.62em;vertical-align:.5em;margin-left:.03em;transition:opacity .35s,transform .45s cubic-bezier(.3,1.7,.5,1)}
+.hn b.cnt i{opacity:0;transform:scale(.3)}
+.hn b.tk{animation:tk .18s ease-out}
+@keyframes tk{from{transform:translateY(.06em);opacity:.55}to{transform:none;opacity:1}}
+.hn span{font-size:18px;font-weight:500;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.hn:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.hn:focus-visible{outline:3px solid #9dffd0;outline-offset:4px;border-radius:6px}
 .capx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px);align-items:center}
-.vends{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.vends li{position:relative;padding:16px 18px 17px 52px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.vends em{position:absolute;left:18px;top:19px;font:500 13px/1 "Geist Mono",ui-monospace,monospace;font-style:normal;color:var(--mint)}
-.vends b{display:block;font-weight:600;font-size:16.5px;line-height:1.3}
-.vends span{display:block;margin-top:3px;color:var(--sub);font-size:14.5px;line-height:1.4}
-.vends li.vx{background:transparent;border-style:dashed;box-shadow:none}
-.js .capx .vends li{transition:opacity .6s ease calc(var(--i)*70ms),transform .6s cubic-bezier(.2,.7,.2,1) calc(var(--i)*70ms)}
-.js .capx:not(.on) .vends li{opacity:0;transform:translateY(14px)}
+.capl .lede{margin-bottom:30px}
+.capl .pb{padding:28px 0 0}
+.js .capx .capl{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .capx:not(.on) .capl{opacity:0;transform:translateY(18px)}
 .capx .art{aspect-ratio:5/4;border-radius:18px}
 .art.poster{background:#0d0f14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
-@media(max-width:760px){.caphd{grid-template-columns:minmax(0,1fr);align-items:start}.capx{grid-template-columns:minmax(0,1fr)}.capx .art{order:-1}}
-@media(max-width:420px){.vends{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.capx{grid-template-columns:minmax(0,1fr)}.capx .art{order:-1}}
+
 .pb{display:flex;flex-wrap:wrap;gap:10px;padding:18px 20px 20px;margin-top:auto}
 
 /* network */
@@ -302,7 +295,7 @@ pre .c{color:var(--sub);font-style:normal}
 @media(max-width:860px){.feat,.prow,.geo{grid-template-columns:minmax(0,1fr)}.feat:nth-child(even) .art,.prow:nth-child(even) .art{order:0}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.ctas{gap:10px;flex-wrap:nowrap}.signup{min-width:0;padding:0 20px}#menu{width:50px}.word{font-size:26px}.btn.sm{font-size:14.5px}.gnum strong{font-size:52px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}}
-@media(prefers-reduced-motion:reduce){.btn,#menu span,.js .prow .pt,.sw,.js .capx .vends li,.capn i{transition:none}.capn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn i{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -337,6 +330,7 @@ pre .c{color:var(--sub);font-style:normal}
    <div class="avail"><span>Bot accounts available for</span>
     <span class="lg"><svg role="img" aria-label="Discord"><use href="#i-discord"/></svg><svg role="img" aria-label="Roblox"><use href="#i-roblox"/></svg><svg role="img" aria-label="Instagram"><use href="#i-instagram"/></svg></span>
    </div>
+   <div class="avail cs"><span>Captcha solving for</span><a class="hn" href="#captcha"><b data-to="5">5<i>+</i></b><span>vendors</span></a></div>
   </div>
  </div>
 </section>
@@ -397,29 +391,17 @@ pre .c{color:var(--sub);font-style:normal}
 <!-- ============ CAPTCHA SOLVING ============ -->
 <section class="sec" id="captcha">
  <div class="in">
-  <div class="caphd">
-   <div class="capn" aria-hidden="true"><b data-to="5">5<i>+</i></b><span>Captcha vendors supported</span></div>
-   <div class="capt">
-    <h2>Captcha solving,<br>on the same network.</h2>
-    <p class="lede">Ethically sourced solutions for the challenges your flows run into. Send a challenge from any session and get a token back in seconds, solved in-house from the region you target. <span class="vh">Five or more captcha vendors are supported.</span></p>
-    <div class="pb"><a class="btn black sm" href="#api">Explore the docs</a><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-   </div>
-  </div>
   <div class="capx">
    <div class="capl">
-    <ol class="vends" aria-label="Supported captcha vendors">
-     <li style="--i:0"><em>01</em><b>reCAPTCHA</b><span>v2, v3 and Enterprise</span></li>
-     <li style="--i:1"><em>02</em><b>hCaptcha</b><span>Checkbox and image challenges</span></li>
-     <li style="--i:2"><em>03</em><b>Turnstile</b><span>Managed and invisible widgets</span></li>
-     <li style="--i:3"><em>04</em><b>FunCaptcha</b><span>Arkose Labs puzzles</span></li>
-     <li style="--i:4"><em>05</em><b>GeeTest</b><span>Slide and click challenges</span></li>
-     <li style="--i:5" class="vx"><em>+</em><b>More on request</b><span>Tell us what your flows hit</span></li>
-    </ol>
+    <h2>Captcha solving,<br>on the same network.</h2>
+    <p class="lede">Ethically sourced solutions for the challenges your flows run into. Send a challenge from any session and get a token back in seconds, solved in-house from the region you target.</p>
     <dl class="spec">
+     <div><dt>Vendors</dt><dd>5+ and growing</dd></div>
      <div><dt>Speed</dt><dd>Tokens back in seconds</dd></div>
      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
      <div><dt>Access</dt><dd>Same API key as your accounts</dd></div>
     </dl>
+    <div class="pb"><a class="btn black sm" href="#api">Explore the docs</a><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
    <div class="art poster" data-reveal aria-hidden="true"></div>
   </div>
@@ -670,7 +652,7 @@ curl https://api.botting.to/v1/captchas/solve \
   <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#cta">Pricing</a><a href="#cta">Contact</a></nav>
  </div>
  <div class="in fl"><span>© 2026 botting.to</span><span><a href="#cta">Privacy</a><a href="#cta">Terms</a></span></div>
- <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile, FunCaptcha and GeeTest are trademarks of their respective owners. botting.to is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc., Arkose Labs or GeeTest.</p></div>
+ <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. botting.to is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 
 <script>
@@ -1687,12 +1669,11 @@ copyBtn.addEventListener('click',()=>{const p=document.querySelector('pre:not([h
   setTimeout(()=>{const[c,n,r,y]=TG[i];fl.className='bub big sw out f-'+c;cn.textContent=n;rg.textContent=r;ct.textContent=y;requestAnimationFrame(()=>sw.forEach(e=>e.classList.remove('out')));runBar()},300);tm=setTimeout(step,D+300)};
  if(card&&!rm.matches){new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){seen=true;runBar();clearTimeout(tm);tm=setTimeout(step,D)}seen=v}).observe(card)}}
 
-// ---------- captcha vendor count ----------
-{const n=document.querySelector('.capn b[data-to]');if(n&&!rm.matches){const to=+n.dataset.to,tx=n.firstChild;let go=0;
- const pre=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||go)return;pre.disconnect();tx.nodeValue='1';n.classList.add('cnt')},{rootMargin:'0px 0px 240px 0px'});
- const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();pre.disconnect();go=1;n.classList.add('cnt');let i=1;tx.nodeValue='1';
-  const step=()=>{tx.nodeValue=String(++i);n.classList.remove('tk');void n.offsetWidth;n.classList.add('tk');if(i<to)setTimeout(step,90+i*i*18);else setTimeout(()=>n.classList.remove('cnt'),140)};setTimeout(step,200)},{threshold:.75});
- pre.observe(n);io.observe(n)}}
+// ---------- captcha vendor count (hero) ----------
+{const n=document.querySelector('.hn b[data-to]');if(n&&!rm.matches){const to=+n.dataset.to,tx=n.firstChild;tx.nodeValue='1';n.classList.add('cnt');
+ const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();let i=1;
+  const step=()=>{tx.nodeValue=String(++i);n.classList.remove('tk');void n.offsetWidth;n.classList.add('tk');if(i<to)setTimeout(step,90+i*i*18);else setTimeout(()=>n.classList.remove('cnt'),140)};setTimeout(step,700)},{threshold:.75});
+ io.observe(n)}}
 }
 </script>
 </body>
