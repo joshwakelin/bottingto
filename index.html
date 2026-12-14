@@ -417,7 +417,7 @@ pre .c{color:var(--sub);font-style:normal}
     </div>
    </article>
    <article class="prow">
-    <div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a monitor showing a chat app mid-conversation and an RGB keyboard lighting up as a message is typed"><canvas></canvas><div class="dots"></div></div>
+    <div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a coffee mug, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div>
     <div class="pt">
      <div class="ph"><span class="holder"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><h3>Discord</h3></div>
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches straight to your stack for bots, tooling and automations.</p>
@@ -957,164 +957,17 @@ const isoBox=(x,P,X,Y,Z,dx,dy,dz,c,shade=true)=>{
  x.fillStyle=rgb(c,1.1);poly(x,a,b,cc,d);
  x.strokeStyle=rgb(c,1.32);x.globalAlpha=.55;x.lineWidth=1;x.beginPath();x.moveTo(d[0],d[1]);x.lineTo(cc[0],cc[1]);x.lineTo(b[0],b[1]);x.stroke();x.globalAlpha=1};
 
-// ---------- chat app UI for the monitor: 2025 desktop layout, Ash theme, drawn sharp into a texture ----------
-const DK={rail:'#1e1f22',side:'#2b2d31',chat:'#313338',sel:'#404249',hov:'#2e3035',inp:'#383a40',pan:'#232428',ln:'#1f2023',hd:'#f2f3f5',tx:'#dbdee1',mu:'#949ba4',mu2:'#6d6f78',ic:'#b5bac1',bl:'#5865f2',gr:'#23a55a',red:'#f23f43',link:'#00a8fc',emb:'#2b2d31'};
-// cast: name colour, avatar gradient; 4 is the bot
-const DPPL=[{n:'#00a8fc',a:['#8fd0ff','#2b7de0']},{n:'#eb459e',a:['#ffa3d0','#c0307f']},{n:'#1abc9c',a:['#86ecd5','#13917a']},{n:'#f0b232',a:['#ffe08a','#d9831f']},{n:'#f2f3f5',a:['#aab1fa','#4752c4'],bot:1},{n:'#9b84ee',a:['#d3c6ff','#6b4fd8']}];
 // light colours: a rainbow for the keyboard, a pink-violet-blue loop for the light behind the monitor
 const RAIN=new Float32Array(768),BIAS=new Float32Array(768),RAIN64=[];
 {const BS=[[255,70,180],[170,80,255],[80,100,255],[20,190,255],[80,100,255],[170,80,255]];
  for(let i=0;i<256;i++){const hh=i/256,f=n=>{const k=(n+hh*6)%6;return 255*(1-Math.max(0,Math.min(k,4-k,1)))};RAIN[i*3]=f(5);RAIN[i*3+1]=f(3)*.86;RAIN[i*3+2]=f(1);
   const p=hh*6,a=Math.floor(p),fr=p-a,c0=BS[a%6],c1=BS[(a+1)%6];for(let ch=0;ch<3;ch++)BIAS[i*3+ch]=c0[ch]+(c1[ch]-c0[ch])*fr}
  for(let i=0;i<64;i++)RAIN64.push([RAIN[i*12]|0,RAIN[i*12+1]|0,RAIN[i*12+2]|0])}
-const bar=(x,X,Y,L,t,c)=>rrect(x,X,Y,Math.max(t,L),t,t/2,c);
-const dwl=(s,i)=>2+((hash(s,i)*7)|0);
-// words laid out in character cells: lines of [startCol,len]
-function lay(s,n,maxC){const L=[[]];let col=0,i=0,left=n;while(left>0){const take=Math.min(dwl(s,i),left);if(col>0&&col+take>maxC){L.push([]);col=0}L[L.length-1].push([col,take]);col+=take+1;left-=take+1;i++}return L}
-function dtext(x,X,Y,s,n,maxC,cw,lh,th,c){x.fillStyle=c;const L=lay(s,n,maxC);L.forEach((ln,j)=>ln.forEach(([a,b])=>{x.beginPath();if(x.roundRect)x.roundRect(X+a*cw,Y+j*lh,b*cw-cw*.15,th,th/2);else x.rect(X+a*cw,Y+j*lh,b*cw-cw*.15,th);x.fill()}));return L}
-// which typed characters are spaces
-function dspaces(s,n){const o=new Uint8Array(n);let p=0,i=0;while(p<n){p+=dwl(s,i++);if(p<n)o[p]=1;p++}return o}
-function dav(x,cx,cy,r,p){const P=DPPL[p];x.fillStyle=grad(x,0,cy-r,0,cy+r,[[0,P.a[0]],[1,P.a[1]]]);circ(x,cx,cy,r);x.save();x.beginPath();x.arc(cx,cy,r,0,TAU);x.clip();
- if(P.bot){x.fillStyle='#fff';rrect(x,cx-r*.52,cy-r*.32,r*1.04,r*.78,r*.22);x.fillRect(cx-r*.05,cy-r*.62,r*.1,r*.3);circ(x,cx,cy-r*.64,r*.11);x.fillStyle='#3b44b0';circ(x,cx-r*.22,cy+r*.06,r*.12);circ(x,cx+r*.22,cy+r*.06,r*.12)}
- else{x.fillStyle='rgba(255,255,255,.55)';circ(x,cx,cy-r*.16,r*.34);x.beginPath();x.arc(cx,cy+r*.98,r*.64,Math.PI,TAU);x.fill()}x.restore()}
-const dstat=(x,cx,cy,r,bg,c)=>{circ(x,cx,cy,r,bg);circ(x,cx,cy,r*.62,c)};
-// tiny glyphs
-const gHash=(x,X,Y,S,c)=>{x.fillStyle=c;const l=Math.max(.8,S*.15);x.fillRect(X+S*.3,Y,l,S);x.fillRect(X+S*.62,Y,l,S);x.fillRect(X,Y+S*.3,S,l);x.fillRect(X,Y+S*.64,S,l)};
-const gSpk=(x,X,Y,S,c)=>{x.fillStyle=c;x.fillRect(X,Y+S*.33,S*.3,S*.34);poly(x,[X+S*.26,Y+S*.33],[X+S*.68,Y],[X+S*.68,Y+S],[X+S*.26,Y+S*.67])};
-const gIco=(x,X,Y,S,c,k)=>{x.fillStyle=c;if(k===0){rrect(x,X,Y+S*.15,S,S*.8,S*.15);x.fillStyle=DK.rail;x.fillRect(X+S*.15,Y+S*.4,S*.7,S*.4)}else if(k===1){circ(x,X+S/2,Y+S/2,S/2);x.fillStyle=DK.inp;circ(x,X+S/2,Y+S/2,S*.28)}else if(k===2){poly(x,[X+S/2,Y],[X+S,Y+S*.85],[X,Y+S*.85]);x.fillRect(X+S*.4,Y+S*.8,S*.2,S*.2)}else if(k===3){for(let a=0;a<2;a++)for(let b=0;b<2;b++)rrect(x,X+a*S*.55,Y+b*S*.55,S*.45,S*.45,S*.1)}else{x.fillRect(X,Y+S*.1,S,S*.18);x.fillRect(X,Y+S*.45,S,S*.18);x.fillRect(X,Y+S*.8,S*.7,S*.18)}};
-
-function dUI(x,W,H){const U=H/64,rw=7.6*U,cw=24*U,mw=19*U,XC=rw+cw,XM=W-mw,tb=4*U,hh=tb+5*U,Yi=H-8.4*U,ih=4.8*U;
- x.fillStyle=DK.chat;x.fillRect(0,0,W,H);
- x.fillStyle=DK.rail;x.fillRect(0,0,W,tb);x.fillRect(0,0,rw,H);
- x.fillStyle=DK.side;x.fillRect(rw,tb,cw,H-tb);x.fillRect(XM,hh,mw,H-hh);
- // title bar: server name centred, window controls right
- rrect(x,W/2-8.4*U,tb/2-1.1*U,2.2*U,2.2*U,.7*U,'#e67e22');bar(x,W/2-5.4*U,tb/2-.7*U,11*U,1.4*U,DK.tx);
- gIco(x,W-23*U,tb/2-.9*U,1.8*U,DK.ic,0);circ(x,W-19.5*U,tb/2,.95*U,DK.ic);
- x.fillStyle=DK.ic;x.fillRect(W-14.6*U,tb/2,1.8*U,.32*U);x.strokeStyle=DK.ic;x.lineWidth=.32*U;x.strokeRect(W-10.2*U,tb/2-.9*U,1.8*U,1.8*U);
- x.beginPath();x.moveTo(W-5.6*U,tb/2-.9*U);x.lineTo(W-3.8*U,tb/2+.9*U);x.moveTo(W-3.8*U,tb/2-.9*U);x.lineTo(W-5.6*U,tb/2+.9*U);x.stroke();
- // server rail: squircles, pills, badges
- const d=5*U,rx=rw/2;let y=tb+1.2*U;
- rrect(x,rx-d/2,y,d,d,1.7*U,'#2b2c31');{const s=d*.6/24;x.save();x.translate(rx-12*s,y+d/2-11.6*s);x.scale(s,s);x.fillStyle='#dbdee1';x.fill(new Path2D(document.querySelector('#i-discord path')?.getAttribute('d')||''));x.restore()}
- y+=d+1.1*U;rrect(x,rx-1.6*U,y,3.2*U,.35*U,.2*U,'#35363c');y+=1.4*U;
- const SV=[['#ffb36b','#d9581f',0],['#7ce8cf','#13917a',1],['#c7b5ff','#7b52e0',2],['#2f3e7a','#26315f',3],['#ffa3d0','#c0307f',4],['#ffe08a','#e0961f',5]];
- SV.forEach(([a,b,i])=>{const cy=y+d/2;
-  if(i===3){rrect(x,rx-d/2,y,d,d,1.7*U,'#2a3256');[['#ff8fc6',0,0],['#62e2c6',1,0],['#ffd780',0,1],['#9aa2f8',1,1]].forEach(([c,p,q2])=>rrect(x,rx-d*.34+p*d*.38,y+d*.16+q2*d*.38,d*.3,d*.3,d*.09,c))}
-  else{x.fillStyle=grad(x,0,y,0,y+d,[[0,a],[1,b]]);rrect(x,rx-d/2,y,d,d,1.7*U);x.fillStyle='rgba(255,255,255,.85)';
-   if(i===0)poly(x,[rx-d*.26,cy+d*.18],[rx-d*.04,cy-d*.2],[rx+d*.1,cy+d*.02],[rx+d*.18,cy-d*.08],[rx+d*.3,cy+d*.18]);
-   else if(i===1){x.beginPath();x.arc(rx,cy,d*.22,0,TAU);x.arc(rx,cy,d*.11,0,TAU,true);x.fill()}
-   else if(i===2)poly(x,[rx,cy-d*.26],[rx+d*.07,cy-d*.07],[rx+d*.26,cy],[rx+d*.07,cy+d*.07],[rx,cy+d*.26],[rx-d*.07,cy+d*.07],[rx-d*.26,cy],[rx-d*.07,cy-d*.07]);
-   else if(i===4){x.beginPath();x.arc(rx,cy,d*.23,0,TAU);x.arc(rx+d*.11,cy-d*.08,d*.19,0,TAU,true);x.fill()}
-   else{rrect(x,rx-d*.2,cy-d*.16,d*.4,d*.32,d*.08);x.fillStyle=b;x.fillRect(rx-d*.11,cy-d*.05,d*.07,d*.07);x.fillRect(rx+d*.04,cy-d*.05,d*.07,d*.07)}}
-  if(i===2)rrect(x,0,cy-2.1*U,.6*U,4.2*U,.3*U,'#f2f3f5');else if(i<2||i===4)rrect(x,0,cy-.5*U,.6*U,1*U,.3*U,'#f2f3f5');
-  if(i===0||i===4){const bx=rx+d*.36,by=y+d*.86;circ(x,bx,by,1.25*U,DK.rail);circ(x,bx,by,.95*U,DK.red);x.fillStyle='#fff';x.fillRect(bx-.12*U,by-.5*U,.3*U,1*U)}
-  y+=d+1.1*U});
- [0,1].forEach(i=>{rrect(x,rx-d/2,y,d,d,1.7*U,'#2b2c31');if(i){x.strokeStyle='#dbdee1';x.lineWidth=.35*U;x.beginPath();x.arc(rx,y+d/2,d*.22,0,TAU);x.stroke();poly(x,[rx+d*.1,y+d*.4],[rx-d*.1,y+d*.6],[rx-d*.03,y+d*.43])}else{x.fillStyle='#dbdee1';x.fillRect(rx-d*.2,y+d/2-.18*U,d*.4,.36*U);x.fillRect(rx-.18*U,y+d*.3,.36*U,d*.4)}y+=d+1.1*U});
- // channel list
- const c0=rw+1*U,cww=cw-2*U;bar(x,rw+2.4*U,tb+2.5*U-.75*U,cw*.46,1.5*U,DK.hd);
- x.strokeStyle=DK.ic;x.lineWidth=.35*U;x.beginPath();x.moveTo(rw+cw-3.6*U,tb+2.2*U);x.lineTo(rw+cw-2.9*U,tb+2.9*U);x.lineTo(rw+cw-2.2*U,tb+2.2*U);x.stroke();
- x.fillStyle=DK.ln;x.fillRect(rw,hh-.25*U,cw,.25*U);
- const rh=3.4*U,ROWS=[['ev',.32],['br',.5],['sep'],['an',.52,1],['#',.56],['#',.42,2],['#',.34],['th',.62],['cat',.44],['vc',.4,3]];let ry=hh+1*U;const vu=[];
- ROWS.forEach(([ty,l,st])=>{if(ty==='sep'){x.fillStyle='#3a3c42';x.fillRect(c0+1*U,ry+.6*U,cww-2*U,.25*U);ry+=1.6*U;return}
-  const mid=ry+rh/2,tx2=c0+4.4*U,col=st===2?DK.hd:st===1?DK.tx:DK.mu;
-  if(st===2)rrect(x,c0,ry+.25*U,cww,rh-.5*U,.9*U,DK.sel);if(st===1)rrect(x,rw-.2*U,mid-.6*U,.6*U,1.2*U,.3*U,'#f2f3f5');
-  if(ty==='cat'){bar(x,c0+1.2*U,mid-.5*U,cww*l,1*U,DK.mu);ry+=rh;return}
-  if(ty==='th'){x.fillStyle='#4e5058';x.fillRect(c0+2.2*U,ry-.6*U,.25*U,rh*.6+.6*U);x.fillRect(c0+2.2*U,mid-.1*U,1.6*U,.25*U);bar(x,tx2+.4*U,mid-.62*U,cww*l,1.24*U,DK.mu);ry+=rh;return}
-  const ic=st===3?DK.gr:st===2?DK.ic:'#80848e';
-  if(ty==='#')gHash(x,c0+1.4*U,mid-.9*U,1.8*U,ic);else if(ty==='vc')gSpk(x,c0+1.4*U,mid-.9*U,1.8*U,ic);else if(ty==='an'){x.fillStyle=ic;poly(x,[c0+1.4*U,mid-.4*U],[c0+3.1*U,mid-1*U],[c0+3.1*U,mid+.9*U],[c0+1.4*U,mid+.4*U])}else gIco(x,c0+1.4*U,mid-.9*U,1.8*U,'#80848e',ty==='ev'?0:4);
-  bar(x,tx2,mid-.62*U,cww*l,1.24*U,st===3?DK.gr:col);ry+=rh;
-  if(st===3)for(let j=0;j<3;j++){const uy=ry+j*3*U+1.5*U,ax=c0+5.4*U;dav(x,ax,uy,1.1*U,[1,2,3,5][j]);vu.push([ax,uy,1.1*U]);bar(x,ax+2.2*U,uy-.55*U,cww*[.26,.3,.34,.24][j],1.1*U,DK.mu);
-   if(j===0){x.fillStyle=DK.ic;rrect(x,c0+cww-4.6*U,uy-.5*U,1.3*U,1*U,.2*U);x.fillStyle=DK.red;x.fillRect(c0+cww-2.4*U,uy-.6*U,.3*U,1.2*U)}}});
- // floating user panel across rail and channel list
- {const px=.8*U,ph=7.2*U,py=H-ph-.8*U,pw=rw+cw-1.6*U;rrect(x,px,py,pw,ph,1.5*U,DK.pan);x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=.25*U;x.beginPath();if(x.roundRect)x.roundRect(px,py,pw,ph,1.5*U);else x.rect(px,py,pw,ph);x.stroke();
-  const ax=px+3.4*U,ay=py+ph/2;dav(x,ax,ay,2.1*U,0);dstat(x,ax+1.5*U,ay+1.5*U,.95*U,DK.pan,DK.gr);
-  bar(x,ax+3.2*U,ay-1.6*U,10*U,1.35*U,DK.hd);bar(x,ax+3.2*U,ay+.5*U,6*U,1.05*U,DK.mu);
-  const ix=px+pw-3.4*U;x.fillStyle=DK.ic;
-  rrect(x,ix-9.2*U,ay-1.1*U,1.1*U,1.8*U,.55*U);x.strokeStyle=DK.ic;x.lineWidth=.3*U;x.beginPath();x.arc(ix-8.65*U,ay+.1*U,1*U,0,Math.PI);x.stroke();
-  x.beginPath();x.arc(ix-4.6*U,ay+.1*U,1.1*U,Math.PI,TAU);x.stroke();rrect(x,ix-5.8*U,ay,.6*U,1.2*U,.2*U);rrect(x,ix-4*U,ay,.6*U,1.2*U,.2*U);
-  circ(x,ix,ay,1.05*U);x.fillStyle=DK.pan;circ(x,ix,ay,.45*U);x.fillStyle=DK.ic;for(let a=0;a<6;a++){const an=a*TAU/6;circ(x,ix+Math.cos(an)*1.15*U,ay+Math.sin(an)*1.15*U,.32*U)}}
- // channel header across chat and member list
- gHash(x,XC+2*U,tb+2.5*U-.9*U,1.8*U,'#80848e');bar(x,XC+5*U,tb+2.5*U-.75*U,10*U,1.5*U,DK.hd);circ(x,XC+16.8*U,tb+2.5*U,.25*U,DK.mu2);bar(x,XC+18.4*U,tb+2.5*U-.6*U,15*U,1.2*U,DK.mu);
- for(let i=0;i<4;i++)gIco(x,W-32*U+i*3.4*U,tb+2.5*U-.9*U,1.8*U,DK.ic,[4,1,2,3][i]);
- rrect(x,W-17.6*U,tb+1*U,16.2*U,3*U,.7*U,DK.rail);bar(x,W-16.4*U,tb+2.5*U-.55*U,6*U,1.1*U,DK.mu2);x.strokeStyle=DK.ic;x.lineWidth=.3*U;x.beginPath();x.arc(W-3.3*U,tb+2.3*U,.7*U,0,TAU);x.stroke();
- x.fillStyle=DK.ln;x.fillRect(XC,hh-.25*U,W-XC,.25*U);x.fillStyle=grad(x,0,hh,0,hh+1.2*U,[[0,'rgba(0,0,0,.22)'],[1,'rgba(0,0,0,0)']]);x.fillRect(XC,hh,XM-XC,1.2*U);
- // member list
- const mem=[];let my=hh+2*U;const grp=(l,n)=>{bar(x,XM+2*U,my,l*U,1*U,DK.mu);my+=2.6*U};
- grp(9);[[1,8,1],[2,7.5,0],[4,6,0],[3,8.5,1],[5,6.5,0],[0,8,0]].forEach(([p,l,act],j)=>{const cy=my+2*U,ax=XM+3.6*U;dav(x,ax,cy,1.8*U,p);dstat(x,ax+1.3*U,cy+1.3*U,.85*U,DK.side,j===4?'#f0b232':DK.gr);
-  const ny=act?cy-1.5*U:cy-.65*U;bar(x,ax+3*U,ny,l*U,1.3*U,DPPL[p].n);if(DPPL[p].bot){rrect(x,ax+3.6*U+l*U,ny-.15*U,3.2*U,1.6*U,.4*U,DK.bl);bar(x,ax+4.2*U+l*U,ny+.35*U,2*U,.6*U,'#fff')}
-  if(act){rrect(x,ax+3*U,cy+.35*U,1.1*U,1.1*U,.25*U,'#3ba55c');bar(x,ax+4.5*U,cy+.4*U,(l-1)*U,1*U,DK.mu)}mem.push({p,cy,ax,j});my+=4.2*U});
- my+=1*U;grp(10);x.globalAlpha=.32;[[2,8],[3,6],[1,9]].forEach(([p,l])=>{const cy=my+2*U,ax=XM+3.6*U;dav(x,ax,cy,1.8*U,p);bar(x,ax+3*U,cy-.65*U,l*U,1.3*U,DK.mu);my+=4.2*U});x.globalAlpha=1;
- // message box frame (its contents move)
- rrect(x,XC+1.6*U,Yi,XM-XC-3.2*U,ih,1.2*U,DK.inp);circ(x,XC+3.9*U,Yi+ih/2,1.15*U,DK.ic);x.fillStyle=DK.inp;x.fillRect(XC+3.4*U,Yi+ih/2-.15*U,1*U,.3*U);x.fillRect(XC+3.75*U,Yi+ih/2-.5*U,.3*U,1*U);
- for(let i=0;i<5;i++)gIco(x,XM-15.6*U+i*2.8*U,Yi+ih/2-.9*U,1.8*U,DK.ic,[0,4,2,1,3][i]);
- return{U,W,H,rw,cw,mw,XC,XM,tb,hh,Yi,ih,mem,vu}}
-
-// timeline: one message lands every DP seconds; I type mine, others show "is typing" first
-const DP=3.4,DL=3.05,DPAT=['me','o','me','bot','o','o'],DCPS=13;
-function dmsg(i){const ty=DPAT[((i%6)+6)%6],who=ty==='me'?0:ty==='bot'?4:[1,2,3,5][(((i*7)%4)+4)%4];
- return{i,ty,who,n:ty==='me'?16+((hash(i,5)*16)|0):12+((hash(i,6)*58)|0),voice:ty==='o'&&hash(i,8)>.7,emb:ty==='bot',s:i*31+7,nl:6+((hash(i,3)*5)|0)}}
+// typing on the keyboard: a line every DP seconds most of the time, a space between words, enter at the end
+const DP=3.4,DCPS=13;
 // key presses in the last moment: [age, kind, seed] kind 0 letter 1 space 2 enter
-function dPress(t){const o=[],i0=Math.floor(t/DP);for(let i=i0-1;i<=i0;i++){const m=dmsg(i);if(m.ty!=='me')continue;const land=i*DP+DL,ts=land-.3-m.n/DCPS,sp=dspaces(m.s,m.n);
-  for(let j=0;j<m.n;j++){const tp=ts+(j+1)/DCPS+hash(i,j)*.03,a=t-tp;if(a>=0&&a<1.1)o.push([a,sp[j]?1:0,m.s*97+j])}const ae=t-(land-.06);if(ae>=0&&ae<1.1)o.push([ae,2,0])}return o}
-// cursor path: idle in the chat, then over to a member, click, card open, back
-const DPP=6*DP;
-function dCur(t,L){const{U,XC,XM,W,mem}=L,ph=((t%DPP)+DPP)%DPP,cyc=Math.floor(t/DPP),m=mem[[0,1,3,2][((cyc%4)+4)%4]],rest=[XC+(XM-XC)*.66+Math.sin(t*.7)*2*U,L.H*.5+Math.cos(t*.5)*2*U],tgt=[XM+9*U,m.cy];
- const e=s=>s<0?0:s>1?1:s*s*(3-2*s);let p,open=0;
- if(ph<.8)p=rest;else if(ph<1.7){const s=e((ph-.8)/.9);p=[mix(rest[0],tgt[0],s),mix(rest[1],tgt[1],s)-Math.sin(s*Math.PI)*6*U]}
- else if(ph<6.1){p=[tgt[0]+Math.sin((ph-1.7)*1.3)*.6*U,tgt[1]];open=ph<1.84?(ph-1.7)/.14:1}
- else if(ph<7){const s=e((ph-6.1)/.9);p=[mix(tgt[0],rest[0],s),mix(tgt[1],rest[1],s)]}else p=rest;
- return{x:p[0],y:p[1],open:ph>=1.7&&ph<6.1?Math.min(1,open):0,m,click:Math.max(ph>=1.7&&ph<2?1-(ph-1.7)/.3:0,0)}}
-
-function dDyn(x,L,t){const{U,XC,XM,W,H,hh,Yi,ih}=L,mx=XC+1.8*U,tx=XC+7.6*U,maxW=XM-tx-3*U,cw=.92*U,lh=2.5*U,th=1.22*U,maxC=Math.floor(maxW/cw),cur=dCur(t,L);
- const hgt=m=>{const nl=m.voice?0:lay(m.s,m.n,maxC).length;return 1.7*U+2.6*U+nl*lh+(m.voice?5.6*U:0)+(m.emb?14*U:0)+.6*U};
- const top=hh+.3*U,bot=Yi-1.2*U;x.save();x.beginPath();x.rect(XC,top,XM-XC,bot-top);x.clip();
- const mL=Math.floor((t-DL)/DP),tl=mL*DP+DL,e=Math.min(1,(t-tl)/.24);let y=bot+hgt(dmsg(mL))*(1-e)*(1-e);
- for(let i=mL;i>mL-16&&y>top;i--){const m=dmsg(i),hm=hgt(m);y-=hm;
-  if(cur.y>y&&cur.y<y+hm&&cur.x>XC&&cur.x<XM&&!cur.open)x.fillStyle=DK.hov,x.fillRect(XC,y,XM-XC,hm);
-  const ny=y+1.7*U,P=DPPL[m.who];dav(x,mx+2.1*U,ny+1.9*U,2.1*U,m.who);const nw=[0,7.4,6.2,8.6,6,7.8][m.who]*U;bar(x,tx,ny+.35*U,nw,1.36*U,P.n);let ax=tx+nw+1.2*U;
-  if(P.bot){rrect(x,ax,ny+.15*U,3.2*U,1.7*U,.4*U,DK.bl);bar(x,ax+.6*U,ny+.7*U,2*U,.6*U,'#fff');ax+=4.4*U}
-  bar(x,ax,ny+.55*U,(8+((i%3)+3)%3)*U,1*U,DK.mu2);let by=ny+2.6*U;
-  if(m.voice){const vw=27*U,vh=4.4*U,pl=cl((t-(i*DP+DL))/3.2);rrect(x,tx,by+.3*U,vw,vh,vh/2,'#4752c4');circ(x,tx+vh/2,by+.3*U+vh/2,1.5*U,'#fff');x.fillStyle='#4752c4';poly(x,[tx+vh/2-.5*U,by+.3*U+vh/2-.8*U],[tx+vh/2+.8*U,by+.3*U+vh/2],[tx+vh/2-.5*U,by+.3*U+vh/2+.8*U]);
-   for(let b=0;b<24;b++){const bx=tx+vh+.6*U+b*.72*U,bh=(.4+.6*Math.abs(Math.sin(b*1.7+i)*Math.cos(b*.6)))*2.6*U;rrect(x,bx,by+.3*U+vh/2-bh/2,.42*U,bh,.2*U,b/24<pl?'#ffffff':'rgba(255,255,255,.42)')}
-   bar(x,tx+vw-4.2*U,by+.3*U+vh/2-.5*U,2.8*U,1*U,'rgba(255,255,255,.75)');by+=5.6*U}
-  else{const Ls=dtext(x,tx,by+.25*U,m.s,m.n,maxC,cw,lh,th,DK.tx);by+=Ls.length*lh}
-  if(m.emb){const ew=Math.min(maxW,54*U),eh=13*U,ey=by+.6*U,q=1.6*U;rrect(x,tx,ey,ew,eh,.7*U,DK.emb);rrect(x,tx,ey,.55*U,eh,.3*U,DK.gr);
-   circ(x,tx+q+1*U,ey+q+.6*U,.75*U,'#9aa2f8');bar(x,tx+q+2.3*U,ey+q+.1*U,10*U,1*U,DK.tx);bar(x,tx+q,ey+q+2.3*U,22*U,1.36*U,DK.link);
-   [[0,'#dbdee1'],[1,'#57f287'],[2,'#dbdee1']].forEach(([f2,c])=>{const fx=tx+q+f2*13*U;bar(x,fx,ey+q+5.2*U,7*U,1*U,DK.mu);bar(x,fx,ey+q+7.1*U,(5+f2*2)*U,1.22*U,c)});
-   bar(x,tx+q,ey+eh-2.4*U,14*U,.9*U,DK.mu2);
-   const sz=7.4*U,sx=tx+ew-q-sz;x.fillStyle=grad(x,0,ey+q,0,ey+q+sz,[[0,'#7884f6'],[1,'#3b44b0']]);rrect(x,sx,ey+q,sz,sz,1*U);dav(x,sx+sz/2,ey+q+sz/2,sz*.34,4)}}
- x.restore();
- // message box: my typing, else placeholder
- const ic=Math.floor(t/DP),mc=dmsg(ic),land=ic*DP+DL,mid=Yi+ih/2;
- const ts=land-.3-mc.n/DCPS;let typed=0;if(mc.ty==='me'&&t>=ts&&t<land)typed=Math.min(mc.n,Math.floor((t-ts)*DCPS));
- if(typed>0){const Ls=dtext(x,XC+6.2*U,mid-th/2,mc.s,typed,400,cw,lh,th,DK.tx),ln=Ls[Ls.length-1],last=ln[ln.length-1],cx2=XC+6.2*U+(last[0]+last[1])*cw+.2*U;if((t*2.2)%1<.6)x.fillStyle=DK.hd,x.fillRect(cx2,mid-1*U,.3*U,2*U)}
- else bar(x,XC+6.2*U,mid-.55*U,17*U,1.1*U,DK.mu2);
- // "X is typing…" under the box
- if(mc.ty!=='me'&&t>ic*DP+.5&&t<land){const yy=Yi+ih+1.7*U;for(let j=0;j<3;j++){const a=.45+.55*Math.max(0,Math.sin(t*8-j*.9));x.fillStyle=`rgba(219,222,225,${a.toFixed(2)})`;circ(x,XC+2.6*U+j*1.3*U,yy,.48*U)}
-  bar(x,XC+7*U,yy-.55*U,[0,7.4,6.2,8.6,6,7.8][mc.who]*U,1.1*U,DK.tx);bar(x,XC+8*U+[0,7.4,6.2,8.6,6,7.8][mc.who]*U,yy-.55*U,8*U,1.1*U,DK.mu)}
- // someone talking in the voice channel
- {const v=L.vu[Math.floor(t*.9)%L.vu.length],a=.55+.45*Math.sin(t*14);x.strokeStyle=`rgba(35,165,90,${a.toFixed(2)})`;x.lineWidth=.4*U;x.beginPath();x.arc(v[0],v[1],v[2]+.45*U,0,TAU);x.stroke()}
- // profile card opened from the member list
- if(cur.open>0){const m=cur.m,P=DPPL[m.p],s=.94+.06*cur.open,pw=32*U,ph=46*U,ps=.78,px0=XM-pw*ps-1.2*U,py0=Math.max(L.hh+.8*U,Math.min(H-ph*ps-1.2*U,m.cy-5*U));
-  x.save();x.globalAlpha=cur.open;x.translate(px0+pw*ps,py0);x.scale(s*ps,s*ps);x.translate(-pw,0);
-  x.fillStyle='rgba(0,0,0,.35)';rrect(x,.6*U,1.2*U,pw,ph,1.8*U);
-  x.fillStyle=grad(x,0,0,0,ph,[[0,'#3d2c74'],[.55,'#25224f'],[1,'#1b1c3a']]);rrect(x,0,0,pw,ph,1.8*U);
-  x.save();x.beginPath();if(x.roundRect)x.roundRect(0,0,pw,11.5*U,[1.8*U,1.8*U,0,0]);else x.rect(0,0,pw,11.5*U);x.clip();
-  x.fillStyle=grad(x,0,0,pw,11.5*U,[[0,P.a[0]],[.55,P.a[1]],[1,'#2a1f5c']]);x.fillRect(0,0,pw,11.5*U);
-  x.fillStyle='rgba(255,255,255,.18)';circ(x,pw*.72,3*U,5*U);circ(x,pw*.88,9*U,4*U);x.fillStyle='rgba(20,10,50,.35)';poly(x,[0,11.5*U],[pw*.3,6*U],[pw*.55,11.5*U]);poly(x,[pw*.4,11.5*U],[pw*.75,5*U],[pw,11.5*U]);x.restore();
-  const ax=6.6*U,ay=11.5*U;circ(x,ax,ay,5.4*U,'#3a2b6e');dav(x,ax,ay,4.6*U,m.p);dstat(x,ax+3.4*U,ay+3.4*U,1.5*U,'#30265f',m.j===4?'#f0b232':DK.gr);
-  // custom status bubble
-  rrect(x,12.6*U,7.4*U,16.6*U,5.6*U,2.2*U,'rgba(242,243,245,.96)');circ(x,12.2*U,13.6*U,.9*U,'rgba(242,243,245,.96)');bar(x,14.4*U,8.9*U,11*U,1*U,'#4e5058');bar(x,14.4*U,10.7*U,7*U,1*U,'#4e5058');
-  bar(x,2.4*U,18.6*U,12*U,2*U,'#f2f3f5');bar(x,2.4*U,22*U,8*U,1.1*U,'#b5bac1');circ(x,11.4*U,22.55*U,.25*U,'#b5bac1');bar(x,12.4*U,22*U,5*U,1.1*U,'#b5bac1');
-  ['#e67e22','#5865f2','#eb459e'].forEach((c,i2)=>rrect(x,18.6*U+i2*2.2*U,21.6*U,1.8*U,1.8*U,.5*U,c));
-  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(2.4*U,25.4*U,pw-4.8*U,.2*U);
-  dtext(x,2.4*U,27*U,m.p*13+5,40,31,cw*.95,2.3*U,1.1*U,'#dbdee1');
-  [['#eb459e',9],['#57f287',7]].forEach(([c,l],i2)=>{const rx2=2.4*U+i2*12*U;rrect(x,rx2,33.6*U,l*U+3*U,2.4*U,.6*U,'rgba(255,255,255,.08)');circ(x,rx2+1.2*U,34.8*U,.6*U,c);bar(x,rx2+2.3*U,34.25*U,l*U,1*U,'#dbdee1')});
-  rrect(x,2.4*U,ph-8*U,pw-4.8*U,5.4*U,1.2*U,'rgba(0,0,0,.28)');bar(x,4*U,ph-5.85*U,13*U,1.1*U,'#949ba4');
-  x.restore()}
- // pointer
- {const s=U*1.25,cx2=cur.x,cy2=cur.y;if(cur.click>0){x.strokeStyle=`rgba(255,255,255,${(cur.click*.6).toFixed(2)})`;x.lineWidth=.35*U;x.beginPath();x.arc(cx2,cy2,(1-cur.click)*3*U+.6*U,0,TAU);x.stroke()}
-  x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=Math.max(.6,.3*U);x.beginPath();[[0,0],[0,3.5],[.85,2.7],[1.45,4],[2,3.75],[1.42,2.48],[2.5,2.48]].forEach(([a,b],i2)=>i2?x.lineTo(cx2+a*s,cy2+b*s):x.moveTo(cx2+a*s,cy2+b*s));x.closePath();x.fill();x.stroke()}
- return cur}
+function dPress(t){const o=[],i0=Math.floor(t/DP);for(let i=i0-1;i<=i0;i++){if(hash(i,3)<.3)continue;const n=16+((hash(i,5)*16)|0),ts=i*DP+.35;let sp=2+((hash(i,1)*6)|0);
+  for(let j=0;j<=n;j++){let kind=0;if(j===n)kind=2;else if(j===sp){kind=1;sp+=2+((hash(i,j+9)*6)|0)}const a=t-(ts+(j+1)/DCPS+hash(i,j)*.03);if(a>=0&&a<1.1)o.push([a,kind,i*97+j])}}return o}
 
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
@@ -1176,13 +1029,14 @@ const SC={
    x.globalAlpha=1;x.restore()}
  },
 
- // ===== Discord row: a desk at night, the app on the monitor, an RGB keyboard that lights up with the typing =====
+ // ===== Discord row: a desk at night, a glaring monitor, a boom mic and a headset on its stand, an RGB keyboard that lights up with the typing =====
  chat:{pal:(()=>{const P=[],add=c=>P.push(c.map(v=>Math.round(Math.min(255,v))));
    [[5,5,8],[9,9,13],[13,13,18],[18,18,24],[23,23,29],[30,31,36],[35,36,40],[43,45,49],[49,51,56],[56,58,64],[64,66,73],[78,80,88],[98,101,110],[128,132,142],[148,155,164],[181,186,193],[219,222,225],[242,243,245],[255,255,255]].forEach(add);
    [[12,10,26],[18,14,38],[26,19,54],[36,26,74],[50,36,98],[40,26,24],[58,38,32]].forEach(add);
    [[255,64,170],[185,72,255],[96,100,255],[24,160,255],[0,214,236],[40,232,150],[130,240,60],[255,222,60],[255,140,40],[255,58,80]].forEach(c=>{[.2,.42,.7,1].forEach(m=>add(c.map(v=>v*m)));add(c.map(v=>v*.45+140))});
-   [[88,101,242],[71,82,196],[35,165,90],[87,242,135],[242,63,67],[0,168,252],[235,69,158],[26,188,156],[240,178,50],[155,132,238],[230,126,34]].forEach(add);
-   [[16,36,26],[26,58,40],[42,90,60],[70,130,84]].forEach(add);return P})(),amp:8,dt:40,
+   // the glaring screen, from blown-out white to the cool violet at its edges, and the rim light it throws on whatever stands in front of it
+   [[246,248,255],[232,236,255],[216,222,255],[198,206,255],[178,186,250],[156,164,238],[132,138,222],[110,112,200],[200,204,232],[150,154,190],[104,106,140],[72,72,100]].forEach(add);
+   [[255,40,60],[120,20,30]].forEach(add);return P})(),amp:8,dt:40,
   geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // camera above and left of the chair, looking down at the desk (units: cm, desk top is y=0, +z away)
    const C=[-9,62,-8],LA=[1,16,70],f=w*1.0,cx=w/2,cy=h/2,fw=nrm(sub(LA,C)),rt=nrm([fw[2],0,-fw[0]]),up=crs(fw,rt);
@@ -1190,7 +1044,6 @@ const SC={
    const RY=(sx,sy)=>{const a=(sx-cx)/f,b=-(sy-cy)/f;return[fw[0]+rt[0]*a+up[0]*b,fw[1]+rt[1]*a+up[1]*b,fw[2]+rt[2]*a+up[2]*b]};
    const Zw=93,SW=53.1,SHt=29.9,th=.1,ey=[0,-Math.cos(th),-Math.sin(th)],mn=[0,Math.sin(th),-Math.cos(th)],M=[1,13.4+SHt/2*Math.cos(th),76];
    const MW=(u,v,d=0)=>[M[0]+u-mn[0]*d,M[1]+ey[1]*v-mn[1]*d,M[2]+ey[2]*v-mn[2]*d],MP=(u,v,d)=>P(MW(u,v,d));
-   const a0=MP(-SW/2,0),a1=MP(SW/2,0),TW=Math.ceil(Math.hypot(a1[0]-a0[0],a1[1]-a0[1])*1.75),TH=Math.ceil(TW*SHt/SW);
    // keyboard (tenkeyless, 1u = 1.905cm), mat, mug, plant
    const u=1.905,KB={x0:-19,z1:58},KR=[[0,[[0,1],[2,1],[3,1],[4,1],[5,1],[6.5,1],[7.5,1],[8.5,1],[9.5,1],[11,1],[12,1],[13,1],[14,1],[15.25,1],[16.25,1],[17.25,1]]]];
    {const r1=[];for(let i=0;i<13;i++)r1.push([i,1]);r1.push([13,2,'bk']);KR.push([1.5,r1.concat([[15.25,1],[16.25,1],[17.25,1]])]);
@@ -1206,26 +1059,31 @@ const SC={
     kk.n=mk(0);kk.d=mk(.45);const t0=kk.n.top;kk.sc=[(t0[0][0]+t0[2][0])/2,(t0[0][1]+t0[2][1])/2];kk.r=Math.hypot(t0[1][0]-t0[0][0],t0[1][1]-t0[0][1]);
     if(tag==='L')LET.push(keys.length);if(tag==='sp')SP=keys.length;if(tag==='en')EN=keys.length;keys.push(kk)}));
    const ord=keys.map((_,i)=>i).sort((a,b)=>(keys[b].Zf-keys[a].Zf)||(Math.abs(keys[b].xc-C[0])-Math.abs(keys[a].xc-C[0])));
-   const MAT={x0:-25,x1:43,z0:38.5,z1:64},MUG={x:-33.5,z:50,r:4,h:9.5},PL={x:41,z:85};
-   // per-pixel pass: wall and desk shading, glow weights, screen mapping
-   const N=w*h,BASE=new Float32Array(N*3),EI=[],EW=[],EA=[],ET=[],ids=[],TU=[],TV=[],CV=[],SH=[],AD=[];
+   const MAT={x0:-25,x1:43,z0:38.5,z1:64},MUG={x:-33.5,z:50,r:4,h:9.5},HS={x:39,z:83},CLP={x:-33,z:89.5};
+   // per-pixel pass: wall and desk shading, glow weights, where the screen lands
+   const N=w*h,BASE=new Float32Array(N*3),EI=[],EW=[],EA=[],ET=[],SI=[],SV=[],SCc=[];
+   // the screen just glares: blown out in the middle, cooling to violet at the edges, a soft sheen across it
+   const scol=(un,vn)=>{const e=Math.min(un,1-un,vn*1.6,(1-vn)*1.6),ed=sm(0,.24,e),hot=Math.exp(-(((un-.56)/.36)**2+((vn-.42)/.44)**2)),st=Math.exp(-(((un*.72+vn*.28-.3)/.05)**2))+.6*Math.exp(-(((un*.72+vn*.28-.41)/.018)**2)),m=cl(.18+.5*ed+.48*hot+.22*st*ed);
+    return[mix(112,252,m),mix(110,253,m),mix(204,255,Math.min(1,m*1.2))]};
    const ang=(X,Y)=>(Math.atan2((Y-M[1])*1.7,X-M[0])/TAU+1)%1,glw=(X,Y,b)=>{const dd=Math.hypot(Math.max(0,Math.abs(X-M[0])-24),Math.max(0,Math.abs(Y-M[1])-12));return .9*Math.exp(-dd/(8+b))+.42*Math.exp(-dd/(24+b))+.16*Math.exp(-dd/70)};
    const rdist=(X,Z,a,b,c2,d2)=>Math.hypot(Math.max(0,a-X,X-b),Math.max(0,c2-Z,Z-d2)),tS=dot(sub(M,C),mn);
    for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,dir=RY(c+.5,r+.5),vg=1-.55*sm(.42,1.05,Math.hypot((c/w-.5)*1.15,(r/h-.46)*1.05)*1.35);let R=0,Gc=0,B=0;
     const push=(wt,a,ty)=>{if(wt*vg>.004){EI.push(i);EW.push(wt*vg);EA.push(a);ET.push(ty)}};
     // screen
-    {const dn=dot(dir,mn),tt=tS/dn;if(tt>0){const hp=[C[0]+dir[0]*tt-M[0],C[1]+dir[1]*tt-M[1],C[2]+dir[2]*tt-M[2]],uu=hp[0],vv=dot(hp,ey),tu=(uu/SW+.5)*TW,tv=(vv/SHt+.5)*TH,ts=tt*Math.hypot(dir[0],dir[1],dir[2])/f*TW/SW/Math.max(.3,Math.abs(dn)/Math.hypot(dir[0],dir[1],dir[2]));
-      const sd=Math.max(Math.abs(tu-TW/2)-TW/2,Math.abs(tv-TH/2)-TH/2),cov=cl(.5-sd/ts);if(cov>0){const un=tu/TW,vn=tv/TH;ids.push(i);TU.push(tu);TV.push(tv);CV.push(cov);SH.push(1.22-.08*vn+.04*un);AD.push(7*Math.exp(-(((un*.72+vn*.28-.2)/.07)**2))+3*Math.exp(-(((un*.72+vn*.28-.33)/.025)**2))+2)}}}
+    {const dn=dot(dir,mn),tt=tS/dn;if(tt>0){const hp=[C[0]+dir[0]*tt-M[0],C[1]+dir[1]*tt-M[1],C[2]+dir[2]*tt-M[2]],uu=hp[0],vv=dot(hp,ey),dl=Math.hypot(dir[0],dir[1],dir[2]),ts=tt*dl/f/Math.max(.3,Math.abs(dn)/dl);
+      const sd=Math.max(Math.abs(uu)-SW/2,Math.abs(vv)-SHt/2),cov=cl(.5-sd/ts);if(cov>0){SI.push(i);SV.push(cov);SCc.push(...scol(uu/SW+.5,vv/SHt+.5))}}}
     if(dir[1]<0&&C[1]+dir[1]*((Zw-C[2])/dir[2])<0){// desk
      const td=-C[1]/dir[1],X=C[0]+dir[0]*td,Z=C[2]+dir[2]*td,inM=rdist(X,Z,MAT.x0,MAT.x1,MAT.z0,MAT.z1),mat=inM<=0&&Math.max(MAT.x0-X,X-MAT.x1,MAT.z0-Z,Z-MAT.z1)<-.0;
      const edge=mat&&Math.max(MAT.x0-X,X-MAT.x1,MAT.z0-Z,Z-MAT.z1)>-.45;let al=mat?(edge?[30,30,40]:[12,12,17]):[30,21,20];
      if(!mat){const gr=.95+.05*fbm(X*.04,Z*.6,2);al=[al[0]*gr,al[1]*gr,al[2]*gr]}
-     const Ls=1.35*Math.exp(-Math.hypot(X-1,(Z-74)*1.05)/23)*(Z<77?1:.4)+.12;R=al[0]*(.5+Ls*1.15);Gc=al[1]*(.5+Ls*1.25);B=al[2]*(.5+Ls*2.1);
-     let ao=1-.6*Math.exp(-rdist(X,Z,KB.x0,KB.x1,KB.z0,KB.z1)/1.1);ao*=1-.65*Math.exp(-Math.max(0,Math.hypot(X-MUG.x,Z-MUG.z)-MUG.r)/1.2);ao*=1-.55*Math.exp(-rdist(X,Z,-12,14,68,88)/1.4);ao*=1-.5*Math.exp(-Math.max(0,Math.hypot(X-PL.x,Z-PL.z)-5)/1.5);R*=ao;Gc*=ao;B*=ao;
+     // light off the glaring screen: a few patches of it, each by distance and angle
+     let Ls=.12;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const sp=MW(a*SW*.36,b*SHt*.36),v=[sp[0]-X,sp[1],sp[2]-Z],d2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],dd=Math.sqrt(d2),c2=-dot(v,mn)/dd;if(c2>0)Ls+=560*(v[1]/dd)*c2/d2}
+     R=al[0]*(.5+Ls*1.3);Gc=al[1]*(.5+Ls*1.4);B=al[2]*(.5+Ls*2.05);
+     let ao=1-.6*Math.exp(-rdist(X,Z,KB.x0,KB.x1,KB.z0,KB.z1)/1.1);ao*=1-.65*Math.exp(-Math.max(0,Math.hypot(X-MUG.x,Z-MUG.z)-MUG.r)/1.2);ao*=1-.55*Math.exp(-rdist(X,Z,-12,14,68,88)/1.4);ao*=1-.55*Math.exp(-Math.max(0,Math.hypot(X-HS.x,(Z-HS.z)*1.2)-5.6)/1.3);ao*=1-.5*Math.exp(-rdist(X,Z,CLP.x-2.6,CLP.x+2.6,CLP.z-2.8,Zw)/1.2);R*=ao;Gc*=ao;B*=ao;
      // glossy reflection of the screen and of the wall glow
      const L2=Math.hypot(dir[0],dir[1],dir[2]),rd=[dir[0]/L2,-dir[1]/L2,dir[2]/L2],fres=.05+.95*(1-rd[1])**5,gl=(mat?.04:.16)+fres*(mat?.3:1),p=[X,0,Z],dn=dot(rd,mn);let occ=0;
      if(dn<0){const tt=dot(sub(M,p),mn)/dn;if(tt>0){const q=[X+rd[0]*tt-M[0],rd[1]*tt-M[1],Z+rd[2]*tt-M[2]],uu=q[0],vv=dot(q,ey),bl=.5+tt*.07,sIn=sm(-bl,bl,SW/2-Math.abs(uu))*sm(-bl,bl,SHt/2-Math.abs(vv));
-      occ=sm(-bl,bl,SW/2+.7-Math.abs(uu))*sm(-bl,bl,vv<0?SHt/2+.7+vv:SHt/2+1.7-vv);R+=gl*sIn*62;Gc+=gl*sIn*64;B+=gl*sIn*78}}
+      occ=sm(-bl,bl,SW/2+.7-Math.abs(uu))*sm(-bl,bl,vv<0?SHt/2+.7+vv:SHt/2+1.7-vv);R+=gl*sIn*170;Gc+=gl*sIn*176;B+=gl*sIn*228}}
      if(occ<1&&rd[2]>0){const tw=(Zw-Z)/rd[2],WX=X+rd[0]*tw,WY=rd[1]*tw;push(.22*gl*(1-occ)*glw(WX,WY,8+tw*.4),ang(WX,WY),0)}
      push(.6*Math.exp(-Math.hypot(Math.max(0,Math.abs(X-1)-21),(Zw-Z)*1.15)/7),ang(X,1),0);
      const kd=rdist(X,Z,KB.x0,KB.x1,KB.z0,KB.z1);if(kd>0&&kd<9)push(.6*Math.exp(-kd/1.4)+.2*Math.exp(-kd/4),cl((X-KB.x0)/(KB.x1-KB.x0)),1)}
@@ -1233,40 +1091,86 @@ const SC={
      const tw=(Zw-C[2])/dir[2],X=C[0]+dir[0]*tw,Y=C[1]+dir[1]*tw,lo=Math.exp(-Math.max(0,Y)/26);R=(10+9*lo)*1.0;Gc=(9+7*lo);B=(22+16*lo);
      const pn=.92+.08*fbm(X*.03,Y*.03,3);R*=pn;Gc*=pn;B*=pn;push(glw(X,Y,0),ang(X,Y),0)}
     BASE[i*3]=R*vg;BASE[i*3+1]=Gc*vg;BASE[i*3+2]=B*vg}
-   const st0=document.createElement('canvas');st0.width=TW;st0.height=TH;const tex=document.createElement('canvas');tex.width=TW;tex.height=TH;const L=dUI(st0.getContext('2d'),TW,TH);
-   return{P,MW,MP,C,f,SW,SHt,KB,yc,keys,ord,LET,SP,EN,MAT,MUG,PL,BASE,EI:Int32Array.from(EI),EW:Float32Array.from(EW),EA:Float32Array.from(EA),ET:Uint8Array.from(ET),
-    ids:Int32Array.from(ids),TU:Float32Array.from(TU),TV:Float32Array.from(TV),CV:Float32Array.from(CV),SH:Float32Array.from(SH),AD:Float32Array.from(AD),TW,TH,st0,tx:tex.getContext('2d',{willReadFrequently:true}),L}},
-  bg(x,w,h,k,g){const{P,MP,SW,SHt,KB,yc,MUG,PL}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
+   return{P,MW,MP,C,f,SW,SHt,KB,yc,keys,ord,LET,SP,EN,MAT,MUG,HS,CLP,BASE,EI:Int32Array.from(EI),EW:Float32Array.from(EW),EA:Float32Array.from(EA),ET:Uint8Array.from(ET),SI:Int32Array.from(SI),SV:Float32Array.from(SV),SC:Float32Array.from(SCc)}},
+  bg(x,w,h,k,g){const{P,MP,MW,SW,SHt,KB,yc,MUG,HS,CLP}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
    const ob=document.createElement('canvas');ob.width=w;ob.height=h;const o=ob.getContext('2d',{willReadFrequently:true}),pl=(c,...p)=>{o.fillStyle=c;poly(o,...p)};
    const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(q,a,b)=>(a[0]-q[0])*(b[1]-q[1])-(a[1]-q[1])*(b[0]-q[0]),lo=[],hi=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}hi.pop();lo.pop();return lo.concat(hi)};
    const ring=(X,Y,Z,r,n=40)=>{const a=[];for(let i=0;i<n;i++){const t=i/n*TAU;a.push(P([X+Math.cos(t)*r,Y,Z+Math.sin(t)*r]))}return a},hx=a=>{let m0=1e9,m1=-1e9;a.forEach(p=>{m0=Math.min(m0,p[0]);m1=Math.max(m1,p[0])});return[m0,m1]};
-   // plant behind the monitor's right shoulder: snake plant blades against the glow
-   {const pt=ring(PL.x,11,PL.z,5.6),pb=ring(PL.x,0,PL.z,4.6),hb=hull(pt.concat(pb)),[m0,m1]=hx(hb);
-    const blades=[[-2.4,31,-.16,4.2],[1.8,36,.1,4.4],[3.6,26,.34,3.9],[-.4,38,-.04,4.6],[-3.8,23,-.42,3.8],[2.6,30,.22,4],[.6,27,-.24,3.9]];
-    blades.forEach(([bx,bh,lean,bw],j)=>{const L2=[],R2=[];for(let s=0;s<=8;s++){const q=s/8,X=PL.x+bx+Math.sin(lean)*bh*q+Math.sin(q*3+j)*.8*q,Y=10+bh*q,wd=bw*(1-q*.92)*(.7+.3*Math.sin(q*Math.PI));L2.push(P([X-wd/2,Y,PL.z+bx*.3]));R2.unshift(P([X+wd/2,Y,PL.z+bx*.3]))}
-     o.fillStyle=grad(o,0,P([PL.x,10,PL.z])[1],0,P([PL.x,10+bh,PL.z])[1],[[0,'#10261b'],[.45,'#1f5034'],[1,'#3a8a58']]);poly(o,...L2,...R2);
-     o.strokeStyle='rgba(225,120,255,.4)';o.lineWidth=.8;o.beginPath();L2.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.stroke()});
-    o.fillStyle=grad(o,m0,0,m1,0,[[0,'#6a3c78'],[.12,'#2c2434'],[.6,'#17151d'],[1,'#0b0a0f']]);poly(o,...hb);o.fillStyle='#3a3046';poly(o,...pt);o.fillStyle='#120e0c';poly(o,...ring(PL.x,11,PL.z,4.9))}
+   // 3D helpers: vectors, a circle around any axis, pixels per cm, splines, cables, rods lit from the screen behind them
+   const nv=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},ad=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],cx3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+   const pc=p=>{const a=P(p),b=P([p[0]+1,p[1],p[2]]);return Math.hypot(b[0]-a[0],b[1]-a[1])},dep=p=>Math.hypot(p[0]-g.C[0],p[1]-g.C[1],p[2]-g.C[2]);
+   const circ3=(c,ax,r,n=36)=>{const U=nv(Math.abs(ax[1])>.9?cx3(ax,[1,0,0]):cx3(ax,[0,1,0])),V=cx3(ax,U),a=[];for(let i=0;i<n;i++){const t=i/n*TAU;a.push(ad(ad(c,U,Math.cos(t)*r),V,Math.sin(t)*r))}return a};
+   const spl=(pts,n=8)=>{const q=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;q.push([0,1,2].map(m=>.5*(2*p1[m]+(p2[m]-p0[m])*t+(2*p0[m]-5*p1[m]+4*p2[m]-p3[m])*t2+(3*p1[m]-p0[m]-3*p2[m]+p3[m])*t3)))}}q.push(pts[pts.length-1]);return q};
+   const path=(pts,wd,c)=>{o.strokeStyle=c;o.lineWidth=wd;o.lineJoin=o.lineCap='round';o.beginPath();pts.map(P).forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.stroke();o.lineCap='butt'};
+   const S0=P(MW(0,0)),rod=(a,b,r,base,rim,lo2=.25)=>{const A=P(a),B=P(b),wd=Math.max(1,r*(pc(a)+pc(b))),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+    if(nx*(S0[0]-mx)+ny*(S0[1]-my)<0){nx=-nx;ny=-ny}
+    o.strokeStyle=grad(o,mx-nx*wd/2,my-ny*wd/2,mx+nx*wd/2,my+ny*wd/2,[[0,`rgba(${rim},${lo2})`],[.22,base],[.7,base],[1,`rgb(${rim})`]]);o.lineWidth=wd;o.lineCap='round';o.beginPath();o.moveTo(A[0],A[1]);o.lineTo(B[0],B[1]);o.stroke();o.lineCap='butt'};
+   // keyboard cable: out of the back of the board, round the right of the stand, and down behind the desk where it meets the wall
+   path(spl([[5,1.3,KB.z1-.3],[5.4,.35,60.6],[7.8,.35,63.6],[12.6,.35,66.8],[17,.35,71.5],[18.4,.35,77.5],[17.6,.35,84],[16.4,.35,89.6],[16,.3,92.95]]),Math.max(1,w/240),'#0c0c10');
    // stand: neck and foot plate
    {const ft=[];for(let i=0;i<32;i++){const a=i/32*TAU,X=1+Math.cos(a)*13,Z=78+Math.sin(a)*9.5;ft.push([X,Z])}
-    const top=ft.map(([X,Z])=>P([X,1,Z])),bot=ft.map(([X,Z])=>P([X,0,Z]));pl('#121218',...hull(top.concat(bot)));o.fillStyle=grad(o,0,P([0,1,87])[1],0,P([0,1,69])[1],[[0,'#1a1a22'],[1,'#33333f']]);poly(o,...top);
-    o.strokeStyle='rgba(150,150,190,.35)';o.lineWidth=.7;o.beginPath();top.forEach((p,i)=>{if(Math.sin(i/32*TAU)<-.2)return;o.lineTo(p[0],p[1])});o.stroke();
+    const top=ft.map(([X,Z])=>P([X,1,Z])),bot=ft.map(([X,Z])=>P([X,0,Z]));pl('#121218',...hull(top.concat(bot)));o.fillStyle=grad(o,0,P([0,1,87])[1],0,P([0,1,69])[1],[[0,'#1a1a22'],[1,'#3c3c4c']]);poly(o,...top);
+    o.strokeStyle='rgba(170,170,220,.45)';o.lineWidth=.7;o.beginPath();top.forEach((p,i)=>{if(Math.sin(i/32*TAU)<-.2)return;o.lineTo(p[0],p[1])});o.stroke();
     const nk=[P([-2.6,0.8,80]),P([4.6,.8,80]),P([4.6,26,80]),P([-2.6,26,80])];o.fillStyle=grad(o,nk[0][0],0,nk[1][0],0,[[0,'#3a3a48'],[.25,'#24242e'],[1,'#121218']]);poly(o,...nk)}
-   // cable from the keyboard round to the stand
-   {o.strokeStyle='#0c0c10';o.lineWidth=Math.max(1,w/260);o.beginPath();[[-7,1.6,KB.z1],[-8,.35,63],[-6,.35,70],[-3,.35,76],[-1,.5,81]].map(P).forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.stroke()}
-   // monitor: back, top edge catching the glow, bezel, screen
+   // monitor: back, top edge catching the glow, bezel, and the glaring panel
    {const uL=-SW/2-.7,uR=SW/2+.7,vT=-SHt/2-.7,vB=SHt/2+1.7,dp=2.4;
     pl('#0e0d15',MP(uL,vT,dp),MP(uR,vT,dp),MP(uR,vB,dp),MP(uL,vB,dp));
     const tq=[MP(uL,vT,0),MP(uR,vT,0),MP(uR,vT,dp),MP(uL,vT,dp)];o.fillStyle=grad(o,tq[0][0],0,tq[1][0],0,[[0,'#8a4fb0'],[.5,'#4b3d9a'],[1,'#2a6aa8']]);poly(o,...tq);
     pl('#09090c',MP(uL,vT),MP(uR,vT),MP(uR,vB),MP(uL,vB));
     o.strokeStyle='rgba(120,120,160,.5)';o.lineWidth=.6;o.beginPath();o.moveTo(...MP(uL,vT));o.lineTo(...MP(uR,vT));o.stroke();
-    pl('#030305',MP(-SW/2,-SHt/2),MP(SW/2,-SHt/2),MP(SW/2,SHt/2),MP(-SW/2,SHt/2));
-    const lp=MP(SW/2-2,SHt/2+1);o.fillStyle='#e8ecff';o.fillRect(Math.round(lp[0]),Math.round(lp[1]),1,1)}
-   // mug of coffee
+    pl('#5a5c80',MP(-SW/2,-SHt/2),MP(SW/2,-SHt/2),MP(SW/2,SHt/2),MP(-SW/2,SHt/2));
+    const lp=MP(SW/2-2,SHt/2+1);o.fillStyle='#e8ecff';o.fillRect(Math.round(lp[0]),Math.round(lp[1]),1,1);
+    const sd=o.getImageData(0,0,w,h),q=sd.data;for(let i=0;i<g.SI.length;i++){const p=g.SI[i]*4,cv=g.SV[i];for(let ch=0;ch<3;ch++)q[p+ch]=q[p+ch]*(1-cv)+g.SC[i*3+ch]*cv;q[p+3]=Math.max(q[p+3],cv*255)}o.putImageData(sd,0,0)}
+   // headset resting on its stand, front right, half in front of the screen
+   {const HC=[HS.x,17.6,HS.z],aH=nv([.94,0,.34]),up=[0,1,0],nb=nv(cx3(aH,up)),Rb=9.3,base=ring(HS.x,1,HS.z,5.6),bb=ring(HS.x,0,HS.z,5.6),[b0,b1]=hx(bb);
+    o.fillStyle=grad(o,b0,0,b1,0,[[0,'#5a5c86'],[.2,'#1c1b24'],[1,'#0b0b0f']]);poly(o,...hull(base.concat(bb)));o.fillStyle=grad(o,b0,0,b1,0,[[0,'#3c3e5a'],[.5,'#24232e'],[1,'#141319']]);poly(o,...base);
+    const cup=(s0,face)=>{const c=ad(ad(HC,aH,s0*9.3),up,-5),f0=ad(c,aH,-1.7),f1=ad(c,aH,1.7),sd=hull(circ3(f0,aH,4.5).concat(circ3(f1,aH,4.5)).map(P)),[m0,m1]=hx(sd);
+     o.fillStyle=grad(o,m0,0,m1,0,[[0,'#8a8ec8'],[.18,'#2a2a36'],[.75,'#15141b'],[1,'#3a2a4a']]);poly(o,...sd);return{c,f0,f1}};
+    // far cup first: we see its cushion; then the pole and hanger; then the band; then the near cup's outer shell with its light ring
+    const cR=cup(1);{const fc=circ3(cR.f0,aH,4.4).map(P),[m0,m1]=hx(fc);o.fillStyle=grad(o,m0,0,m1,0,[[0,'#7a7ca8'],[.3,'#3a3a4c'],[1,'#1c1b24']]);poly(o,...fc);o.fillStyle='#121117';poly(o,...circ3(ad(cR.f0,aH,-.2),aH,2.7).map(P));
+     o.fillStyle='rgba(120,124,170,.35)';poly(o,...circ3(ad(cR.f0,aH,-.25),aH,1.2,16).map(P))}
+    rod([HS.x,1,HS.z],[HS.x,26,HS.z],.8,'#16151c','150,154,214');
+    path(spl([ad(HC,aH,-3.4).map((v,i)=>i===1?25.2:v),[HS.x,26.6,HS.z],ad(HC,aH,3.4).map((v,i)=>i===1?25.2:v)]),Math.max(1.5,1.4*pc(HC)),'#1b1a22');
+    const arc=(r,sh,a0,a1,n=28)=>{const q=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;q.push(ad(ad(ad(HC,aH,Math.cos(t)*r),up,Math.sin(t)*r*1.04),nb,sh))}return q};
+    {const A1=arc(Rb,-1.8,-.06,Math.PI+.06),A2=arc(Rb,1.8,-.06,Math.PI+.06).reverse(),pts=A1.concat(A2).map(P),[m0,m1]=hx(pts);o.fillStyle=grad(o,m0,0,m1,0,[[0,'#6a6ca0'],[.12,'#26252f'],[.5,'#1d1c25'],[1,'#2c2238']]);poly(o,...pts);
+     path(arc(Rb+.5,0,.25,Math.PI-.25),1,'rgba(214,150,255,.55)');path(arc(Rb+.55,-1.4,Math.PI-.55,Math.PI+.06),1,'rgba(200,206,240,.8)');path(arc(Rb+.55,-1.4,-.06,.5),1,'rgba(150,150,190,.6)')}
+    const cL=cup(-1),fl=circ3(cL.f0,aH,4.4).map(P),[m0,m1]=hx(fl);o.fillStyle=grad(o,m0,0,m1,0,[[0,'#b4b8ee'],[.25,'#3c3d52'],[.7,'#1a1920'],[1,'#121117']]);poly(o,...fl);
+    o.fillStyle='#0d0c11';poly(o,...circ3(ad(cL.f0,aH,-.1),aH,2.4).map(P));o.fillStyle='#2a2a38';poly(o,...circ3(ad(cL.f0,aH,-.15),aH,1.1,16).map(P));
+    g.HR=circ3(ad(cL.f0,aH,-.12),aH,3.25,30).map(P);g.HRw=Math.max(1,pc(cL.f0)*.7)}
+   // boom arm clamped to the back of the desk, a mic in its shock mount hanging in front of the screen, its cable taped along the arm and dropped behind the desk
+   {const MC=[-16.5,24.5,57],A=nv([.12,1,-.3]),J0=[CLP.x,12,CLP.z],J1=[-34.5,41.5,80.5],RG=4.3,cR=circ3(MC,A,RG,40),U=nv(cx3(A,[0,0,1])),JR=ad(MC,U,-RG),J2=ad(JR,[0,1,0],4.6),dM=dep(MC);
+    // clamp and post
+    {const x0=CLP.x-2.4,x1=CLP.x+2.4,z0=CLP.z-2.6,z1=92.9,y1=3.4;pl('#0d0d12',P([x0,0,z0]),P([x1,0,z0]),P([x1,y1,z0]),P([x0,y1,z0]));pl('#24242e',P([x0,y1,z0]),P([x1,y1,z0]),P([x1,y1,z1]),P([x0,y1,z1]));
+     pl('#3a3c58',P([x1,0,z0]),P([x1,0,z1]),P([x1,y1,z1]),P([x1,y1,z0]));o.fillStyle='rgba(190,196,240,.55)';o.fillRect(Math.round(P([x1,y1,z0])[0])-1,Math.round(P([x1,y1,z0])[1]),1,Math.max(1,Math.round(P([x1,0,z0])[1]-P([x1,y1,z0])[1])))}
+    rod([CLP.x,3.4,CLP.z],J0,1.05,'#1a1a22','150,154,210');
+    // the mic cable: out of the bottom, a loose loop, then along the arm, down the post and off the back edge
+    const MB=ad(MC,A,-8.6),ux=(p,s)=>ad(p,[0,-1,0],s);
+    path(spl([MB,ad(MB,[-.6,-3.4,.8]),ad(J2,[1.4,-5.2,.6]),ux(J2,1.4),ux(ad(J2,J1,0).map((v,i)=>v*.6+J1[i]*.4),1.3),ux(J1,1.5),ux(J1.map((v,i)=>v*.5+J0[i]*.5),1.4),ux(J0,1.2),[CLP.x+1.4,4.2,CLP.z+1.5],[CLP.x+1.6,1.2,92.4],[CLP.x+1.6,.2,92.95]]),Math.max(1,w/250),'#09090d');
+    // lower and upper arm with their springs, joints with a glint
+    const spring=(a,b,lift)=>{const n=18,q=[];for(let i=0;i<=n;i++){const t=.12+.76*i/n,p=a.map((v,m)=>v+(b[m]-v)*t);q.push(ad(p,[0,1,0],lift+(i%2?.55:0)))}path(q,1,'rgba(150,152,190,.85)')};
+    rod(J0,J1,.85,'#191920','150,154,214');spring(J0,J1,1.4);rod(J1,J2,.8,'#191920','170,174,230');spring(J1,J2,1.3);
+    [J0,J1,J2].forEach(J=>{const p=P(J),s=pc(J);circ(o,p[0],p[1],Math.max(1.2,s*1.25),'#101016');o.fillStyle='rgba(200,204,240,.8)';o.fillRect(Math.round(p[0]-s*.4),Math.round(p[1]-s*.4),1,1)});
+    rod(J2,JR,.6,'#15151b','170,174,230');
+    // shock mount ring and its elastic cords: the half behind the mic first
+    const ringSeg=(front)=>{o.lineWidth=Math.max(1,.75*pc(MC));o.strokeStyle=front?'#1c1c26':'#121218';o.beginPath();let on=false;cR.concat([cR[0]]).forEach(p=>{const f=dep(p)<dM;if(f===front){const s=P(p);on?o.lineTo(s[0],s[1]):o.moveTo(s[0],s[1]);on=true}else on=false});o.stroke();
+     [0,10,20,30].forEach(i=>{const p=cR[i],f=dep(p)<dM;if(f!==front)return;[-3.2,3.2].forEach(s2=>{const b=ad(ad(MC,A,s2),nv(p.map((v,m)=>v-MC[m])),2.5);path([p,b],1,front?'rgba(60,60,78,.9)':'rgba(30,30,40,.9)')})})};
+    ringSeg(false);
+    // the mic: matte body, mesh head, a band between, the light behind it catching both edges
+    {const T=ad(MC,A,8.2),Bm=ad(MC,A,-8.2),r=2.7,pT=P(T),pB=P(Bm),s=pc(MC),wd=r*2*s,dx=pT[0]-pB[0],dy=pT[1]-pB[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,cxm=(pT[0]+pB[0])/2,cym=(pT[1]+pB[1])/2;
+     const gx=(a2,b2,c2)=>grad(o,cxm-nx*wd/2,cym-ny*wd/2,cxm+nx*wd/2,cym+ny*wd/2,[[0,a2],[.2,b2],[.75,b2],[1,c2]]);
+     o.lineCap='round';o.lineWidth=wd;o.strokeStyle=gx('#7e82b8','#16161d','#c8ccf4');o.beginPath();o.moveTo(pB[0],pB[1]);o.lineTo(cxm,cym);o.stroke();
+     o.strokeStyle=gx('#8c90c4','#24242e','#d8dcff');o.beginPath();o.moveTo(cxm+dx*.04,cym+dy*.04);o.lineTo(pT[0],pT[1]);o.stroke();o.lineCap='butt';
+     for(let i=0;i<10;i++){const t=.06+i*.047,px2=cxm+dx*t,py2=cym+dy*t,hw=wd*.5*(t<.44?1:Math.sqrt(Math.max(0,1-((t-.44)/.12)**2)));o.strokeStyle=i%2?'rgba(10,10,14,.55)':'rgba(120,124,170,.28)';o.lineWidth=1;o.beginPath();o.moveTo(px2-nx*hw*.82,py2-ny*hw*.82);o.lineTo(px2+nx*hw*.82,py2+ny*hw*.82);o.stroke()}
+     o.strokeStyle='#5c5e84';o.lineWidth=Math.max(1,s*.5);o.beginPath();o.moveTo(cxm-nx*wd*.5,cym-ny*wd*.5);o.lineTo(cxm+nx*wd*.5,cym+ny*wd*.5);o.stroke();
+     const lg=P(ad(MC,A,-3.6));o.fillStyle='#5a5e8a';o.fillRect(Math.round(lg[0]-nx*wd*.12),Math.round(lg[1]),1,1);
+     o.fillStyle='#2c2c38';circ(o,pB[0],pB[1],Math.max(1,wd*.32))}
+    ringSeg(true)}
+   // mug of coffee: handle to the right, a little crema round the edge
    {const{x:X,z:Z,r,h:Hm}=MUG,bt=ring(X,0,Z,r*.94),tp=ring(X,Hm,Z,r),hb=hull(bt.concat(tp)),[m0,m1]=hx(hb);
-    o.strokeStyle='#2a2838';o.lineWidth=Math.max(1.5,(P([X-r,5,Z])[0]-P([X-r-1.1,5,Z])[0])*1.1);o.beginPath();for(let s=0;s<=12;s++){const a=s/12*Math.PI,p=P([X-r+.3-2.5*Math.sin(a),5.2+2.6*Math.cos(a),Z]);s?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1])}o.stroke();
+    o.strokeStyle='#3e3e56';o.lineWidth=Math.max(1.5,pc([X+r,5,Z])*1.15);o.beginPath();for(let s=0;s<=12;s++){const a=s/12*Math.PI,p=P([X+r-.3+2.5*Math.sin(a),5.2+2.6*Math.cos(a),Z]);s?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1])}o.stroke();
+    o.strokeStyle='rgba(170,174,214,.6)';o.lineWidth=1;o.beginPath();for(let s=1;s<=11;s++){const a=s/12*Math.PI,p=P([X+r-.3+2.5*Math.sin(a)-.5,5.2+2.6*Math.cos(a)+.3,Z-.6]);s>1?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1])}o.stroke();
     o.fillStyle=grad(o,m0,0,m1,0,[[0,'#1d1b29'],[.45,'#5c5c78'],[.8,'#a3a7cc'],[.93,'#c9ccef'],[1,'#6e6f90']]);poly(o,...hb);
-    o.fillStyle='#b9bce0';poly(o,...tp);o.fillStyle='#2a1a14';poly(o,...ring(X,Hm-.6,Z,r*.84));o.fillStyle='rgba(210,170,140,.35)';poly(o,...ring(X+.8,Hm-.6,Z-.4,r*.3,16))}
+    o.fillStyle='#b9bce0';poly(o,...tp);o.fillStyle='#4a3022';poly(o,...ring(X,Hm-.6,Z,r*.86));o.fillStyle='#24150f';poly(o,...ring(X,Hm-.6,Z+.15,r*.72))}
    // keyboard case and plate
    {const{x0,x1,z0,z1}=KB,a=[x0,yc(z0),z0],b=[x1,yc(z0),z0],c2=[x1,yc(z1),z1],d2=[x0,yc(z1),z1];
     o.fillStyle='#131318';poly(o,P([x0,0,z0]),P([x1,0,z0]),P(b),P(a));
@@ -1275,14 +1179,17 @@ const SC={
     g.plate=[P([x0+.8,yc(z0+.8)-.1,z0+.8]),P([x1-.8,yc(z0+.8)-.1,z0+.8]),P([x1-.8,yc(z1-.8)-.1,z1-.8]),P([x0+.8,yc(z1-.8)-.1,z1-.8])];o.fillStyle='#07070a';poly(o,...g.plate)}
    // glow only lands where nothing stands in front of the wall and desk
    const od=o.getImageData(0,0,w,h).data;for(let i=0;i<g.EI.length;i++)g.EW[i]*=1-od[g.EI[i]*4+3]/255;
-   x.drawImage(ob,0,0)},
-  fr(x,w,h,t,k,g){const{TW,TH,tx,ids,TU,TV,CV,SH,AD,EI,EW,EA,ET,P,KB,keys}=g;
-   tx.drawImage(g.st0,0,0);const cur=dDyn(tx,g.L,t);
-   const T=tx.getImageData(0,0,TW,TH).data,im=x.getImageData(0,0,w,h),d=im.data,bo=t*.05,ro=t*.2,W4=TW*4,mu=TW-1.001,mv=TH-1.001;
+   x.drawImage(ob,0,0);
+   // glare: the panel blooms out over its bezel and whatever is in front of it
+   x.save();x.globalCompositeOperation='lighter';{const c0=MP(0,0),s=pc(MW(0,0));glowS(x,[150,160,255],c0[0],c0[1],s*SW*.62,.16,.62);glowS(x,[210,216,255],c0[0]+s*3,c0[1]-s*2,s*SW*.3,.12,.62);
+    for(let i=0;i<=8;i++){const u=-SW/2+SW*i/8;[-SHt/2,SHt/2].forEach(v=>{const p=MP(u,v);glowS(x,[170,178,255],p[0],p[1],s*4.5,.07)})}}x.restore()},
+  fr(x,w,h,t,k,g){const{EI,EW,EA,ET,P,KB,keys}=g;
+   const im=x.getImageData(0,0,w,h),d=im.data,bo=t*.05,ro=t*.2;
    for(let i=0,n=EI.length;i<n;i++){const L=ET[i]?RAIN:BIAS,v=ET[i]?EA[i]*.85-ro:EA[i]+bo,j=(((v%1)+1)%1*256|0)&255,s=EW[i]*(ET[i]?.7:.74),p=EI[i]*4;d[p]+=L[j*3]*s;d[p+1]+=L[j*3+1]*s;d[p+2]+=L[j*3+2]*s}
-   for(let i=0,n=ids.length;i<n;i++){let uu=TU[i]-.5,vv=TV[i]-.5;uu=uu<0?0:uu>mu?mu:uu;vv=vv<0?0:vv>mv?mv:vv;const x0=uu|0,y0=vv|0,fx=uu-x0,fy=vv-y0,a=(y0*TW+x0)*4,c2=a+W4,w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy,s=SH[i],ad=AD[i],cv=CV[i],p=ids[i]*4;
-    for(let ch=0;ch<3;ch++){const col=(T[a+ch]*w00+T[a+4+ch]*w10+T[c2+ch]*w01+T[c2+4+ch]*w11)*s+ad*(ch===2?1.15:ch===1?.95:.9);d[p+ch]=d[p+ch]*(1-cv)+col*cv}}
    x.putImageData(im,0,0);
+   // the light ring on the headset's ear cup runs the same rainbow as the keyboard
+   {const HR=g.HR,n=HR.length;x.lineWidth=g.HRw;for(let i=0;i<n;i++){const j=((((i/n-ro*1.4)%1)+1)%1*256|0)&255,a=HR[i],b=HR[(i+1)%n];x.strokeStyle=`rgb(${RAIN[j*3]|0},${RAIN[j*3+1]|0},${RAIN[j*3+2]|0})`;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+    x.save();x.globalCompositeOperation='lighter';for(let i=0;i<n;i+=3){const j=((((i/n-ro*1.4)%1)+1)%1*64|0)&63;glowS(x,RAIN64[j],HR[i][0],HR[i][1],g.HRw*3,.22)}x.restore()}
    // keys: rainbow wave, plus a flash and a ripple from every key typed on screen
    const pr=dPress(t),n=keys.length,KC=g.KC||(g.KC=new Float32Array(n*4)),pk=pr.map(([a,kind,s])=>[a,kind===1?g.SP:kind===2?g.EN:g.LET[(hash(s,77)*g.LET.length)|0]]);
    for(let i=0;i<n;i++){const kk=keys[i],j=((((kk.xp*.85-ro)%1)+1)%1*256|0)&255;let ring=0,fl=0;
@@ -1296,15 +1203,15 @@ const SC={
    // light strip along the front edge
    {x.save();x.globalCompositeOperation='lighter';x.lineWidth=1;const N2=36;for(let s=0;s<N2;s++){const X0=KB.x0+(KB.x1-KB.x0)*s/N2,X1=KB.x0+(KB.x1-KB.x0)*(s+1)/N2,j=(((((s+.5)/N2*.85-ro)%1)+1)%1*256|0)&255,p0=P([X0,.35,KB.z0-.05]),p1=P([X1,.35,KB.z0-.05]);
      x.strokeStyle=`rgb(${RAIN[j*3]|0},${RAIN[j*3+1]|0},${RAIN[j*3+2]|0})`;x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke()}x.restore()}
-   // mouse follows the pointer a little
-   {const L=g.L,mx=29+(cur.x/L.W-.62)*3.4,mz=51-(cur.y/L.H-.55)*2.8,c0=P([mx,0,mz]),j=((((.95-ro)%1)+1)%1*64|0)&63,s1=P([mx+3.2,0,mz])[0]-c0[0];
+   // mouse: buttons and wheel toward the monitor, palm end toward you, nudged about a little
+   {const mx=29+Math.sin(t*.29)*.9+Math.sin(t*.71+1)*.35,mz=51+Math.sin(t*.23+2)*.8,c0=P([mx,0,mz]),j=((((.95-ro)%1)+1)%1*64|0)&63,s1=P([mx+3.2,0,mz])[0]-c0[0];
     x.save();x.globalCompositeOperation='lighter';glowS(x,RAIN64[j],c0[0],c0[1],s1*2.6,.7,.5);x.restore();
     if(FB){x.save();x.filter=`blur(${Math.max(1,s1*.35)}px)`;x.fillStyle='rgba(0,0,0,.6)';x.beginPath();x.ellipse(c0[0]+s1*.25,c0[1]+s1*.15,s1*1.15,s1*.55,0,0,TAU);x.fill();x.restore()}
-    const pts=[];for(let a=0;a<16;a++)for(let b=0;b<=4;b++){const th2=a/16*TAU,ph=b/4*Math.PI/2,rr=Math.cos(ph);pts.push(P([mx+3.1*rr*Math.sin(th2),3.7*Math.sin(ph)+.2,mz+.8+6*rr*Math.cos(th2)-(Math.cos(th2)<0?.6:0)]))}
+    const pts=[];for(let a=0;a<20;a++)for(let b=0;b<=4;b++){const th2=a/20*TAU,ph=b/4*Math.PI/2,rr=Math.cos(ph),cz=Math.cos(th2);pts.push(P([mx+3.15*(1-.16*cz)*rr*Math.sin(th2),3.9*Math.sin(ph)*(1-.34*Math.max(0,cz))+.2,mz+6*rr*cz+(cz>0?.5:0)]))}
     const hb=((pts)=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(q,a,b)=>(a[0]-q[0])*(b[1]-q[1])-(a[1]-q[1])*(b[0]-q[0]),lo=[],hi=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}hi.pop();lo.pop();return lo.concat(hi)})(pts);
-    const tp=P([mx,3.9,mz+1.4]);const gg=x.createRadialGradient(tp[0]-s1*.3,tp[1]-s1*.2,0,tp[0],tp[1],s1*1.9);gg.addColorStop(0,'#4a4a5c');gg.addColorStop(.6,'#1c1c24');gg.addColorStop(1,'#0b0b0f');x.fillStyle=gg;poly(x,...hb);
-    x.strokeStyle='#08080b';x.lineWidth=.8;const b0=P([mx,2.6,mz-5.3]),b1=P([mx,3.8,mz-1]);x.beginPath();x.moveTo(b0[0],b0[1]);x.lineTo(b1[0],b1[1]);x.stroke();
-    const wl=P([mx,3.4,mz-3.4]);x.fillStyle=`rgb(${RAIN64[(j+20)&63].join()})`;x.fillRect(Math.round(wl[0]),Math.round(wl[1]),1,1);const lg=P([mx,3.6,mz+3]);x.fillStyle=`rgb(${RAIN64[j].join()})`;x.fillRect(Math.round(lg[0]),Math.round(lg[1]),1,1)}
+    const tp=P([mx,3.9,mz-1.6]);const gg=x.createRadialGradient(tp[0]-s1*.3,tp[1]-s1*.2,0,tp[0],tp[1],s1*1.9);gg.addColorStop(0,'#4a4a5c');gg.addColorStop(.6,'#1c1c24');gg.addColorStop(1,'#0b0b0f');x.fillStyle=gg;poly(x,...hb);
+    x.save();x.beginPath();hb.forEach((p,i2)=>i2?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();x.globalCompositeOperation='lighter';{const fp=P([mx,2.2,mz+6.8]);glowS(x,[150,156,220],fp[0],fp[1],s1*1.7,.55)}x.restore();const b0=P([mx,2.1,mz+6.2]),b1=P([mx,3.7,mz+.9]);x.lineWidth=1;x.strokeStyle='#050507';x.beginPath();x.moveTo(b0[0],b0[1]);x.lineTo(b1[0],b1[1]);x.stroke();x.strokeStyle='rgba(150,154,200,.45)';x.beginPath();x.moveTo(b0[0]+1,b0[1]);x.lineTo(b1[0]+1,b1[1]);x.stroke();
+    const wl=P([mx,3.1,mz+3.4]),wl2=P([mx,3.4,mz+2.2]);x.fillStyle=`rgb(${RAIN64[(j+20)&63].join()})`;x.fillRect(Math.round(wl[0]),Math.round(wl[1]),1,Math.max(1,Math.round(wl2[1]-wl[1])+1));const lg=P([mx,3.4,mz-3.4]);x.fillStyle=`rgb(${RAIN64[j].join()})`;x.fillRect(Math.round(lg[0]),Math.round(lg[1]),1,1)}
    // steam off the coffee: soft puffs drifting up
    {const{x:X,z:Z,h:Hm}=g.MUG,s0=P([X,Hm,Z]),s1=P([X+1,Hm,Z])[0]-s0[0];x.save();x.globalCompositeOperation='lighter';
     for(let s=0;s<2;s++)for(let q=0;q<20;q++){const z2=((q/20+t*.085+s*.5)%1),p=P([X+(s-.5)*1.4+Math.sin(z2*6+t*1.2+s*2.6)*2.2*z2+z2*z2*2,Hm+z2*14,Z+(s-.5)*.6]);glowS(x,[190,196,255],p[0],p[1],s1*(.45+.8*z2),.085*Math.sin(z2*Math.PI)**1.5)}x.restore()}
