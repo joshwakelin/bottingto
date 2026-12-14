@@ -204,35 +204,19 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 /* discord prices + customizations */
 .spec .fr{color:var(--sub)}
 .spec .per{color:var(--sub)}
-.cz{margin-top:24px}
-.czh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:15.5px;color:var(--sub)}
-.czr{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mint)}
-.czr svg{width:14px;height:14px}
-.czb{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px}
-.czc{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 16px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.czbn{display:block;align-self:stretch;height:46px;margin:0 -16px;background:linear-gradient(120deg,var(--b1,#5865f2),var(--b2,#eb459e))}
-.cza{position:relative;display:block;width:58px;height:58px;margin-top:-29px;border-radius:50%;border:4px solid var(--panel);background:var(--panel)}
-.czav{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff;font:600 21px/1 Inter,system-ui,sans-serif;background:linear-gradient(160deg,var(--a1,#8fd0ff),var(--a2,#2b7de0));text-shadow:0 1px 2px rgba(0,0,0,.25)}
-.czs{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;border:3.5px solid var(--panel);background:var(--st,#23a55a);transition:background .3s}
-.czn{margin-top:8px;font-weight:600;font-size:16px;line-height:1.25}
-.czh2{font-size:13px;color:var(--sub)}
-.czst{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px}
-.czst i{width:8px;height:8px;border-radius:50%;background:var(--st,#23a55a);flex:none;transition:background .3s}
-.czst em{font-style:normal}
-.czbio{align-self:stretch;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4;color:var(--sub)}
-.czl{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:center}
-.czl li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14.5px;color:var(--sub);transition:color .3s,background .3s,border-color .3s}
-.czl svg{width:16px;height:16px;flex:none}
+.spec .czr{align-items:center}
+.czl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.czl li{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 7px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--sub);white-space:nowrap;transition:color .3s,background .3s,border-color .3s}
+.czl svg{width:14px;height:14px;flex:none}
 .czl li.on{color:var(--ink);background:var(--mintbg);border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
-.czl li.on svg{color:var(--mint)}
-.czl li.rot svg{color:var(--mint)}
+.czl li.on svg,.czl li.rot svg{color:var(--mint)}
+.cav{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:700 9px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(160deg,var(--a1,#8fd0ff),var(--a2,#2b7de0))}
+.cst{width:9px;height:9px;margin:0 2px;border-radius:50%;background:var(--st,#23a55a);box-shadow:0 0 0 2px color-mix(in srgb,var(--st,#23a55a) 25%,transparent);transition:background .3s}
 .czl li.rot.spin svg{animation:czspin .7s cubic-bezier(.4,0,.2,1)}
 @keyframes czspin{to{transform:rotate(360deg)}}
-.czc .fx{animation:czin .45s cubic-bezier(.2,.7,.2,1)}
-@keyframes czin{from{opacity:0;transform:translateY(5px)}}
-.cza .fx{animation:czpop .45s cubic-bezier(.3,1.5,.5,1)}
-@keyframes czpop{from{opacity:0;transform:scale(.7)}}
-@media(max-width:520px){.czb{grid-template-columns:minmax(0,1fr)}.czl{grid-template-columns:repeat(2,minmax(0,1fr))}.czl li{font-size:13.5px;padding:0 11px;gap:8px}}
+.czl .fx{animation:czpop .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes czpop{from{opacity:0;transform:scale(.6)}}
+@media(max-width:520px){.spec .czr dd{margin:6px 0 0;flex-basis:100%}.czl{justify-content:flex-start;gap:5px}.czl li{height:27px;padding:0 8px 0 6px;gap:5px;font-size:12.5px}.czl svg{width:13px;height:13px}.cav{width:15px;height:15px}}
 /* captcha section */
 .avail.cs{margin-top:14px;gap:10px 14px;align-items:baseline}
 .hn{display:inline-flex;align-items:baseline;gap:9px;color:#fff;text-decoration:none;text-shadow:none}
@@ -327,7 +311,7 @@ pre .c{color:var(--sub);font-style:normal}
 @media(max-width:860px){.feat,.prow,.geo{grid-template-columns:minmax(0,1fr)}.feat:nth-child(even) .art,.prow:nth-child(even) .art{order:0}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.ctas{gap:10px;flex-wrap:nowrap}.signup{min-width:0;padding:0 20px}#menu{width:50px}.word{font-size:26px}.btn.sm{font-size:14.5px}.gnum strong{font-size:52px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}}
-@media(prefers-reduced-motion:reduce){.czl li,.czs,.czst i,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn i{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){.czl li,.cst,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn i{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -385,25 +369,13 @@ pre .c{color:var(--sub);font-style:normal}
       <div><dt>Account cookies</dt><dd><span class="fr">From</span> $0.35<span class="per">/100</span></dd></div>
       <div><dt>Online server members</dt><dd>$0.85<span class="per">/100</span></dd></div>
       <div><dt>Offline Discord bots</dt><dd><span class="fr">From</span> $0.45<span class="per">/100</span></dd></div>
+      <div class="czr"><dt>Customizations</dt><dd><ul class="czl" aria-label="Bio, profile picture, status and dynamic rotation">
+       <li class="on"><i class="cav" aria-hidden="true">N</i>Profile picture</li>
+       <li><i class="cst" aria-hidden="true"></i>Status</li>
+       <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Bio</li>
+       <li class="rot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Rotating</li>
+      </ul></dd></div>
      </dl>
-     <div class="cz" role="group" aria-label="Customizations: bio, profile picture, status and dynamic rotation">
-      <div class="czh"><span>Customizations</span><span class="czr"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Live preview</span></div>
-      <div class="czb">
-       <div class="czc" aria-hidden="true">
-        <i class="czbn"></i>
-        <span class="cza"><b class="czav">N</b><i class="czs"></i></span>
-        <b class="czn">nova</b><span class="czh2">nova.dev</span>
-        <span class="czst"><i></i><em>Listening to lo-fi</em></span>
-        <span class="czbio">Coffee, code, repeat.</span>
-       </div>
-       <ul class="czl">
-        <li data-f="pfp"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.6" r="2.1" fill="currentColor"/><path d="M4.4 12.3c.8-1.7 2.1-2.5 3.6-2.5s2.8.8 3.6 2.5" fill="currentColor"/></svg>Profile picture</li>
-        <li data-f="status"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>Status</li>
-        <li data-f="bio"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bio</li>
-        <li data-f="rot" class="rot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Dynamic rotation</li>
-       </ul>
-      </div>
-     </div>
      <div class="pb"><a class="btn black sm" href="#cta">Order Discord accounts</a><a class="btn white sm" href="#api">See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
    </article>
@@ -1799,22 +1771,14 @@ copyBtn.addEventListener('click',()=>{const p=document.querySelector('pre:not([h
   setTimeout(()=>{const[c,n,r,y]=TG[i];fl.className='bub big sw out f-'+c;cn.textContent=n;rg.textContent=r;ct.textContent=y;requestAnimationFrame(()=>sw.forEach(e=>e.classList.remove('out')));runBar()},300);tm=setTimeout(step,D+300)};
  if(card&&!rm.matches){new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){seen=true;runBar();clearTimeout(tm);tm=setTimeout(step,D)}seen=v}).observe(card)}}
 
-// ---------- discord customizations: a profile card that rotates its picture, status and bio ----------
-{const cz=document.querySelector('.cz');if(cz){
- const av=cz.querySelector('.czav'),ca=cz.querySelector('.cza'),bn=cz.querySelector('.czbn'),st=cz.querySelector('.czst em'),bio=cz.querySelector('.czbio'),nm=cz.querySelector('.czn'),hd=cz.querySelector('.czh2'),li=[...cz.querySelectorAll('.czl li')],rot=cz.querySelector('.czl .rot'),card=cz.querySelector('.czc');
- const PF=[['N','nova','nova.dev','#8fd0ff','#2b7de0','#5865f2','#00a8fc'],['K','kitsune','kit.sune','#ffa3d0','#c0307f','#eb459e','#9b84ee'],['A','atlas','atlas.ops','#86ecd5','#13917a','#1abc9c','#5865f2'],['P','pixel','pxl','#ffe08a','#d9831f','#f0b232','#eb459e']];
- const SS=[['#23a55a','Listening to lo-fi'],['#f0b232','brb, coffee'],['#f23f43','Ranked, do not disturb'],['#23a55a','Building something new']];
- const BI=['Coffee, code, repeat.','Night owl. Weekend raids.','Collects vinyl, ships bots.','Moderates three servers for fun.'];
- let i=0,pf=0,ss=0,bi=0,seen=false,tm=0;
- const fx=el=>{el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx')};
- const setPf=()=>{const p=PF[pf];av.textContent=p[0];card.style.setProperty('--a1',p[3]);card.style.setProperty('--a2',p[4]);card.style.setProperty('--b1',p[5]);card.style.setProperty('--b2',p[6]);nm.textContent=p[1];hd.textContent=p[2]};
- const setSs=()=>{card.style.setProperty('--st',SS[ss][0]);st.textContent=SS[ss][1]};
- setPf();setSs();bio.textContent=BI[0];li[0].classList.add('on');
- const step=()=>{if(document.hidden||!seen){tm=setTimeout(step,700);return}
-  i=(i+1)%3;li.forEach((l,j)=>l.classList.toggle('on',j===i));rot.classList.remove('spin');void rot.offsetWidth;rot.classList.add('spin');
-  if(i===0){pf=(pf+1)%PF.length;setPf();fx(av);fx(nm);fx(hd)}else if(i===1){ss=(ss+1)%SS.length;setSs();fx(st)}else{bi=(bi+1)%BI.length;bio.textContent=BI[bi];fx(bio)}
-  tm=setTimeout(step,2200)};
- if(!rm.matches)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){clearTimeout(tm);tm=setTimeout(step,1400)}seen=v}).observe(cz)}}
+// ---------- discord customizations: chips that take turns, with a live avatar and status dot ----------
+{const ul=document.querySelector('.czl');if(ul){const li=[...ul.children],av=ul.querySelector('.cav'),sd=ul.querySelector('.cst'),rot=ul.querySelector('.rot');
+ const PF=[['N','#8fd0ff','#2b7de0'],['K','#ffa3d0','#c0307f'],['A','#86ecd5','#13917a'],['P','#ffe08a','#d9831f']],SS=['#23a55a','#f0b232','#f23f43','#80848e'];
+ let i=0,pf=0,ss=0,seen=false,tm=0;const fx=el=>{el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx')};
+ const step=()=>{if(document.hidden||!seen){tm=setTimeout(step,700);return}i=(i+1)%3;li.forEach((l,j)=>l.classList.toggle('on',j===i));rot.classList.remove('spin');void rot.offsetWidth;rot.classList.add('spin');
+  if(i===0){pf=(pf+1)%PF.length;av.textContent=PF[pf][0];ul.style.setProperty('--a1',PF[pf][1]);ul.style.setProperty('--a2',PF[pf][2]);fx(av)}else if(i===1){ss=(ss+1)%SS.length;ul.style.setProperty('--st',SS[ss]);fx(sd)}
+  tm=setTimeout(step,2000)};
+ if(!rm.matches)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){clearTimeout(tm);tm=setTimeout(step,1200)}seen=v}).observe(ul)}}
 
 // ---------- captcha vendor count (hero) ----------
 {const n=document.querySelector('.hn b[data-to]');if(n&&!rm.matches){const to=+n.dataset.to,tx=n.firstChild;tx.nodeValue='1';n.classList.add('cnt');
