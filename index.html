@@ -201,6 +201,38 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .logo svg{width:32px;height:32px}
 .logo.dsc{background:linear-gradient(180deg,#6d78f5,#5865f2)}
 .logo.rbx{background:linear-gradient(180deg,#3a3a3a,#111)}
+/* discord prices + customizations */
+.spec .fr{color:var(--sub)}
+.spec .per{color:var(--sub)}
+.cz{margin-top:24px}
+.czh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:15.5px;color:var(--sub)}
+.czr{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mint)}
+.czr svg{width:14px;height:14px}
+.czb{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px}
+.czc{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 16px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.czbn{display:block;align-self:stretch;height:46px;margin:0 -16px;background:linear-gradient(120deg,var(--b1,#5865f2),var(--b2,#eb459e))}
+.cza{position:relative;display:block;width:58px;height:58px;margin-top:-29px;border-radius:50%;border:4px solid var(--panel);background:var(--panel)}
+.czav{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff;font:600 21px/1 Inter,system-ui,sans-serif;background:linear-gradient(160deg,var(--a1,#8fd0ff),var(--a2,#2b7de0));text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.czs{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;border:3.5px solid var(--panel);background:var(--st,#23a55a);transition:background .3s}
+.czn{margin-top:8px;font-weight:600;font-size:16px;line-height:1.25}
+.czh2{font-size:13px;color:var(--sub)}
+.czst{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px}
+.czst i{width:8px;height:8px;border-radius:50%;background:var(--st,#23a55a);flex:none;transition:background .3s}
+.czst em{font-style:normal}
+.czbio{align-self:stretch;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4;color:var(--sub)}
+.czl{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:center}
+.czl li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14.5px;color:var(--sub);transition:color .3s,background .3s,border-color .3s}
+.czl svg{width:16px;height:16px;flex:none}
+.czl li.on{color:var(--ink);background:var(--mintbg);border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
+.czl li.on svg{color:var(--mint)}
+.czl li.rot svg{color:var(--mint)}
+.czl li.rot.spin svg{animation:czspin .7s cubic-bezier(.4,0,.2,1)}
+@keyframes czspin{to{transform:rotate(360deg)}}
+.czc .fx{animation:czin .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes czin{from{opacity:0;transform:translateY(5px)}}
+.cza .fx{animation:czpop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes czpop{from{opacity:0;transform:scale(.7)}}
+@media(max-width:520px){.czb{grid-template-columns:minmax(0,1fr)}.czl{grid-template-columns:repeat(2,minmax(0,1fr))}.czl li{font-size:13.5px;padding:0 11px;gap:8px}}
 /* captcha section */
 .avail.cs{margin-top:14px;gap:10px 14px;align-items:baseline}
 .hn{display:inline-flex;align-items:baseline;gap:9px;color:#fff;text-decoration:none;text-shadow:none}
@@ -295,7 +327,7 @@ pre .c{color:var(--sub);font-style:normal}
 @media(max-width:860px){.feat,.prow,.geo{grid-template-columns:minmax(0,1fr)}.feat:nth-child(even) .art,.prow:nth-child(even) .art{order:0}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.ctas{gap:10px;flex-wrap:nowrap}.signup{min-width:0;padding:0 20px}#menu{width:50px}.word{font-size:26px}.btn.sm{font-size:14.5px}.gnum strong{font-size:52px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}}
-@media(prefers-reduced-motion:reduce){.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn i{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){.czl li,.czs,.czst i,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn i{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -350,10 +382,28 @@ pre .c{color:var(--sub);font-style:normal}
      <div class="ph"><span class="holder"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><h3>Discord</h3></div>
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches straight to your stack for bots, tooling and automations.</p>
      <dl class="spec">
-      <div><dt>Geotargeting</dt><dd>Country, region or city</dd></div>
-      <div><dt>Profiles</dt><dd>Username, display name, avatar, bio</dd></div>
-      <div><dt>Delivery</dt><dd>API, webhook or file</dd></div>
+      <div><dt>Account cookies</dt><dd><span class="fr">From</span> $0.35<span class="per">/100</span></dd></div>
+      <div><dt>Online server members</dt><dd>$0.85<span class="per">/100</span></dd></div>
+      <div><dt>Offline Discord bots</dt><dd><span class="fr">From</span> $0.45<span class="per">/100</span></dd></div>
      </dl>
+     <div class="cz" role="group" aria-label="Customizations: bio, profile picture, status and dynamic rotation">
+      <div class="czh"><span>Customizations</span><span class="czr"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Live preview</span></div>
+      <div class="czb">
+       <div class="czc" aria-hidden="true">
+        <i class="czbn"></i>
+        <span class="cza"><b class="czav">N</b><i class="czs"></i></span>
+        <b class="czn">nova</b><span class="czh2">nova.dev</span>
+        <span class="czst"><i></i><em>Listening to lo-fi</em></span>
+        <span class="czbio">Coffee, code, repeat.</span>
+       </div>
+       <ul class="czl">
+        <li data-f="pfp"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.6" r="2.1" fill="currentColor"/><path d="M4.4 12.3c.8-1.7 2.1-2.5 3.6-2.5s2.8.8 3.6 2.5" fill="currentColor"/></svg>Profile picture</li>
+        <li data-f="status"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>Status</li>
+        <li data-f="bio"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bio</li>
+        <li data-f="rot" class="rot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Dynamic rotation</li>
+       </ul>
+      </div>
+     </div>
      <div class="pb"><a class="btn black sm" href="#cta">Order Discord accounts</a><a class="btn white sm" href="#api">See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
    </article>
@@ -1366,32 +1416,111 @@ const SC={
  },
 
  // ===== orbit (geotargeting) =====
- orbit:{pal:[[2,3,8],[6,8,22],[12,16,40],[22,28,64],[36,44,92],[8,34,64],[14,58,100],[28,92,140],[60,140,190],[120,190,225],[190,225,245],[245,250,255],[40,34,30],[74,60,44],[96,110,64],[138,146,160],[200,206,216],[120,70,20],[200,120,40],[255,170,60],[255,214,130],[255,244,210],[200,30,60],[255,70,100],[255,150,170]],
-  geo(w,h){const R=h*1.3,cx=w*.6,cy=h*.42+R;return{R,cx,cy,tx:w*.4,ty:h*.66,t2x:w*.72,t2y:h*.56,sx:w*.17,sy:h*.2}},
+ orbit:{pal:(()=>{const P=[],add=c=>P.push(c);
+   // space and night
+   [[1,2,6],[3,5,12],[6,8,19],[9,12,27],[13,17,37],[18,23,50],[26,30,64],[36,40,82]].forEach(add);
+   // ocean deep to shallow, then sky blue to white
+   [[4,14,38],[6,22,56],[9,32,76],[12,44,98],[16,58,120],[22,74,140],[30,94,160],[44,118,178],[64,144,198],[92,170,226],[128,196,246],[172,220,252],[214,238,255],[246,251,255]].forEach(add);
+   // land: forest, grass, scrub, desert, highland, snow
+   [[16,34,22],[24,50,30],[34,68,38],[48,88,46],[66,106,54],[90,122,64],[116,132,76],[82,70,50],[116,98,72],[150,128,92],[186,160,112],[214,192,144],[236,240,246]].forEach(add);
+   // cloud greys
+   [[40,46,60],[62,70,86],[92,100,116],[126,134,150],[164,172,186],[200,206,218]].forEach(add);
+   // dusk and sodium light
+   [[70,30,22],[120,52,30],[176,82,40],[226,124,56],[66,40,14],[118,76,24],[180,124,40],[236,180,78],[255,222,140],[255,244,206]].forEach(add);
+   // satellite foil and frame
+   [[96,60,22],[150,98,36],[210,150,60],[255,206,110],[120,128,142],[176,184,198]].forEach(add);
+   // panel blues
+   [[10,22,48],[18,38,82],[30,62,124],[56,104,170]].forEach(add);
+   // targeting reds
+   [[90,14,32],[160,26,52],[224,48,80],[255,92,120],[255,160,180],[255,220,228],[125,255,192],[56,18,36],[104,36,64],[164,62,98],[214,96,134]].forEach(add);
+   return P})(),amp:18,
+  geo(w,h){const R=h*1.3,cx=w*.6,cy=h*.42+R;return{R,cx,cy,tx:w*.4,ty:h*.66,t2x:w*.725,t2y:h*.555,sx:w*.16,sy:h*.2,S:(()=>{const v=[.84,.16,.52],l=Math.hypot(...v);return v.map(a=>a/l)})()}},
   bg(x,w,h,k,g){
-   G.sky(x,w,h,[[0,'#020308'],[1,'#0c1028']]);G.stars(x,w,h,h,k,1.3);
-   const{R,cx,cy}=g,S=[.86,.2,.47];
-   G.px(x,w,h,cy-R*1.06,h,(c,r,o)=>{const dx=(c+.5-cx)/R,dy=(r+.5-cy)/R,d=Math.hypot(dx,dy);
-    if(d>1){const a=sm(1.05,1,d);if(a<=0)return false;const lit=cl(.35+dx*1.2);o[0]+=30*a*lit;o[1]+=110*a*lit+14*a;o[2]+=200*a*lit+40*a;return}
-    const nz=Math.sqrt(1-d*d),ny=-dy,L=dx*S[0]+ny*S[1]+nz*S[2],lat=Math.asin(ny),lon=Math.atan2(dx,nz)+k,day=sm(-.08,.3,L);
-    const land=fbm(lon*2.2+3,lat*3.4+1,5)>.53,cloud=sm(.56,.74,fbm(lon*4+11,lat*7+5,4));
-    let r0,g0,b0;if(land){r0=mix(12,96,day);g0=mix(12,110,day);b0=mix(20,62,day)}else{r0=mix(4,22,day);g0=mix(10,84,day);b0=mix(28,142,day)}
-    if(land&&day<.5){const ct=fbm(lon*24+k*7,lat*32,3);if(ct>.58){const m=(ct-.58)/.42*(1-day*2)*1.6;r0+=255*m;g0+=150*m;b0+=40*m}}
-    const cb=mix(26,232,day);r0=mix(r0,cb,cloud*.8);g0=mix(g0,cb*1.02,cloud*.8);b0=mix(b0,cb*1.1,cloud*.8);
-    const rim=sm(.84,1,d);r0+=26*rim*day+4*rim;g0+=80*rim*day+14*rim;b0+=150*rim*day+40*rim;
-    o[0]=r0;o[1]=g0;o[2]=b0});
-   [[g.tx,g.ty,1],[g.t2x,g.t2y,.65]].forEach(([a,b,s],j)=>{G.glow(x,a,b,h*.07*s,'rgba(255,190,90,.8)');for(let i=0;i<22*s;i++){x.fillStyle=i%3?'#ffd682':'#fff4d2';x.fillRect(R0(a+(hash(i,3+j)-.5)*h*.08*s),R0(b+(hash(i,5+j)-.5)*h*.035*s),1,1)}});
-   G.sat(x,g.sx,g.sy,h*.07);
-  },
-  fr(x,w,h,t,k,g){const p=(Math.sin(t*2.2)+1)/2,bw=h*.045;
-   x.save();x.globalCompositeOperation='lighter';x.fillStyle=grad(x,g.sx,g.sy,g.tx,g.ty,[[0,`rgba(255,110,140,${.4+.2*p})`],[1,'rgba(255,110,140,.06)']]);
-   x.beginPath();x.moveTo(g.sx+h*.01,g.sy+h*.05);x.lineTo(g.tx-bw,g.ty);x.lineTo(g.tx+bw,g.ty);x.closePath();x.fill();x.restore();
-   [[g.tx,g.ty,1,0],[g.t2x,g.t2y,.7,.5]].forEach(([a,b,s,ph])=>{const z=h*.075*s,u=(t*.7+ph)%1,L=z*.4;
-    x.strokeStyle=`rgba(255,150,170,${(1-u)*.9})`;x.lineWidth=1;x.beginPath();x.arc(a,b,z*.3+u*z*1.3,0,TAU);x.stroke();
-    x.strokeStyle='#ff4664';[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{G.line(x,[[a+sx*z,b+sy*(z-L)],[a+sx*z,b+sy*z],[a+sx*(z-L),b+sy*z]]);x.stroke()});
-    x.fillStyle='#ffd6dc';x.fillRect(R0(a)-1,R0(b),3,1);x.fillRect(R0(a),R0(b)-1,1,3)});
-   if((t*2|0)%2){x.fillStyle='#ff4664';x.fillRect(R0(g.sx),R0(g.sy-h*.05),1,1)}
-  }
+   const{R,cx,cy,S}=g,TH=.78,ct=Math.cos(TH),st=Math.sin(TH);
+   const Hv=(()=>{const v=[.3,.74,.6],l=Math.hypot(...v);return v.map(a=>a/l)})();
+   // height, cloud and moisture fields on a lon/lat chart tilted so the visible cap sits at mid latitudes
+   const hgt=(X,Y)=>{const wx=fbm(X*1.3+7.1,Y*1.3+2.3,4)-.5,wy=fbm(X*1.3+3.7,Y*1.3+9.2,4)-.5;return fbm(X+wx*1.2+k*2.3,Y+wy*1.2+1.1,6)};
+   const cld=(X,Y)=>{const a=fbm(X*1.9+31,Y*1.9+17,4)-.5,b=fbm(X*1.9+5,Y*1.9+44,4)-.5,X2=X*3.2+a*3,Y2=Y*4.4+b*3;
+    const cov=sm(.36,.56,fbm(X*.8+20,Y*.8+3,3)),f=fbm(X2,Y2,6);return[f+.12*(cov-.5),.28*sm(.68,.76,fbm(X*5+3,Y*13+b*3,4))*cov]};
+   // pick the coastline and cloud levels from what is actually in view: about a third land, a quarter cloud
+   const HS=[],CS=[];for(let r=0;r<h;r+=3)for(let c=0;c<w;c+=3){const dx=(c+.5-cx)/R,dy=(r+.5-cy)/R,d2=dx*dx+dy*dy;if(d2>=1)continue;const nz=Math.sqrt(1-d2),N1=-dy,ty=N1*ct-nz*st,tz=N1*st+nz*ct,X=Math.atan2(dx,tz)*1.7,Y=Math.asin(ty)*2;HS.push(hgt(X,Y));CS.push(cld(X,Y)[0])}
+   HS.sort((a,b)=>a-b);CS.sort((a,b)=>a-b);const LT=HS[Math.floor(HS.length*.64)]||.5,HT=Math.max(LT+.02,HS[Math.floor(HS.length*.995)]||.7),CT=CS[Math.floor(CS.length*.74)]||.6;
+   G.sky(x,w,h,[[0,'#020308'],[1,'#070a1a']]);
+   G.px(x,w,h,0,h,(c,r,o)=>{const dx=(c+.5-cx)/R,dy=(r+.5-cy)/R,d2=dx*dx+dy*dy;
+    if(d2>=1){
+     const d=Math.sqrt(d2),ex=(d-1)/.05,Nr=[dx/d,-dy/d,0],Lr=Nr[0]*S[0]+Nr[1]*S[1],lit=sm(-.32,.3,Lr),gw=Math.exp(-ex*2.1),core=Math.exp(-ex*6);
+     // nebula wash and stars, dimmed inside the glow
+     const nb=fbm(c*.035+k*3,r*.05+2,4),neb=sm(.5,.85,nb)*.9;let R1=2+10*neb,G1=3+6*neb,B1=8+22*neb;
+     const sh=hash(c*13+k*101,r*7+3),fd=1-cl(gw*3);if(sh>.9952){const m=(130+125*hash(c,r*5))*fd;R1+=m;G1+=m;B1+=m*1.06}else if(sh>.985){R1+=24*fd;G1+=26*fd;B1+=36*fd}
+     // atmosphere seen edge-on: white-blue at the limb, deep blue above, a warm band at the terminator
+     R1+=(30*gw+150*core)*lit;G1+=(96*gw+190*core)*lit;B1+=(240*gw+230*core)*lit;
+     const dusk=Math.exp(-(((Lr+.02)/.12)**2))*gw;R1+=200*dusk;G1+=80*dusk;B1+=40*dusk;
+     R1+=6*gw*(1-lit);G1+=10*gw*(1-lit);B1+=30*gw*(1-lit);
+     o[0]=R1;o[1]=G1;o[2]=B1;return}
+    const nz=Math.sqrt(1-d2),N=[dx,-dy,nz],ty=N[1]*ct-N[2]*st,tz=N[1]*st+N[2]*ct,lat=Math.asin(ty),lon=Math.atan2(N[0],tz);
+    const X=lon*1.7,Y=lat*2,ht=hgt(X,Y),land=sm(LT,LT+.007,ht),e=cl((ht-LT)/(HT-LT)),coast=Math.exp(-(((ht-LT)/.025)**2));
+    const L=N[0]*S[0]+N[1]*S[1]+N[2]*S[2],diff=Math.pow(cl(L),.8),day=sm(-.07,.14,L),tw=Math.exp(-(((L-.03)/.08)**2));
+    // ocean: deep to shallow over the shelf, a little current texture
+    const shelf=sm(LT-.08,LT,ht),cur=fbm(X*6+2,Y*6+9,3)-.5;let r0=mix(12,40,shelf)+8*cur,g0=mix(46,124,shelf)+14*cur,b0=mix(112,176,shelf)+16*cur;
+    // land: forest and grass by moisture, deserts in the dry belt, highlands, snow on peaks
+    if(land>0){const mo=fbm(X*2.4+13,Y*2.4+5,4),dry=sm(.5,.38,mo)*sm(.62,.18,Math.abs(lat));const gm=sm(.36,.66,1-mo);let lr=mix(28,104,gm),lg=mix(70,134,gm),lb=mix(34,58,gm);
+     lr=mix(lr,192,dry);lg=mix(lg,164,dry);lb=mix(lb,112,dry);const hi=sm(.55,.9,e);lr=mix(lr,118,hi*.7);lg=mix(lg,100,hi*.7);lb=mix(lb,76,hi*.7);
+     const sn=sm(.93,1,e)*.8+sm(1.02,1.12,lat);lr=mix(lr,236,cl(sn));lg=mix(lg,240,cl(sn));lb=mix(lb,246,cl(sn));
+     const hx=hgt(X+.012,Y)-ht,hy=hgt(X,Y+.012)-ht;
+     const bm=Math.max(.62,Math.min(1.38,1-hx*26+hy*18));lr*=bm;lg*=bm;lb*=bm;
+     r0=mix(r0,lr,land);g0=mix(g0,lg,land);b0=mix(b0,lb,land)}
+    const cf=cld(X,Y),cs2=cld(X-.05,Y+.035),cloud=cl(sm(CT-.012,CT+.03,cf[0])*(.8+.2*sm(CT,CT+.12,cf[0]))+cf[1]),shad=cl(sm(CT-.012,CT+.03,cs2[0]))*.45*(1-cloud);
+    // day side
+    const vl=diff*(1-land*.75);let R2=r0*(.24+.95*diff)*(1-shad)+12*vl,G2=g0*(.24+.95*diff)*(1-shad)+26*vl,B2=b0*(.24+.95*diff)*(1-shad)+56*vl;
+    const sp=Math.pow(cl(N[0]*Hv[0]+N[1]*Hv[1]+N[2]*Hv[2]),70)*1.4+Math.pow(cl(N[0]*Hv[0]+N[1]*Hv[1]+N[2]*Hv[2]),10)*.1,wet=(1-land)*(1-cloud);
+    R2+=255*sp*wet;G2+=232*sp*wet;B2+=196*sp*wet;
+    const ck=255*(.4+.75*diff)*(.88+.12*cf[0]/CT);R2=mix(R2,ck,cloud);G2=mix(G2,ck*1.01,cloud);B2=mix(B2,ck*1.04,cloud);
+    R2+=110*tw*(.3+cloud);G2+=40*tw*(.3+cloud);B2+=10*tw;
+    // night side: dark sea, city lights along coasts and in clusters, faint moonlit cloud
+    let R3=mix(4,8,land),G3=mix(10,12,land),B3=mix(26,16,land);
+    const urb=land*sm(.52,.76,fbm(X*9+4,Y*9+8,4))*(.45+.8*coast),pl=hash(Math.floor((X+9)*64),Math.floor((Y+9)*64))>1-urb*.42?1:0,cg=(urb*.5+pl*.9)*(1-cloud*.75);
+    R3+=255*cg;G3+=186*cg;B3+=84*cg;R3=mix(R3,28,cloud*.7);G3=mix(G3,34,cloud*.7);B3=mix(B3,50,cloud*.7);
+    let R4=mix(R3,R2,day),G4=mix(G3,G2,day),B4=mix(B3,B2,day);
+    // atmosphere over the disc, thickest towards the limb
+    const rim=Math.pow(1-nz,3.6),rl=sm(-.28,.3,L),edge=Math.pow(1-nz,9);
+    R4=mix(R4,60,rim*.7*rl)+170*edge*rl;G4=mix(G4,134,rim*.7*rl)+200*edge*rl;B4=mix(B4,246,rim*.7*rl)+230*edge*rl;
+    R4+=10*rim*(1-rl);G4+=16*rim*(1-rl);B4+=44*rim*(1-rl);
+    o[0]=R4;o[1]=G4;o[2]=B4});
+   // the targeted cities: a warm cluster of lights under each reticle
+   x.save();x.globalCompositeOperation='lighter';[[g.tx,g.ty,1],[g.t2x,g.t2y,.7]].forEach(([a,b,s],j)=>{glowS(x,[255,170,70],a,b,h*.05*s,.45);glowS(x,[255,220,150],a,b,h*.018*s,.8);
+    for(let i=0;i<26*s;i++){const an=hash(i,41+j)*TAU,rr=Math.pow(hash(i,53+j),1.5)*h*.045*s;x.fillStyle=hash(i,61+j)>.7?'#fff2d0':'#ffc870';x.globalAlpha=.5+.5*hash(i,71+j);x.fillRect(R0(a+Math.cos(an)*rr),R0(b+Math.sin(an)*rr*.6),1,1)}});x.restore();
+   // satellite, lit from the right
+   const{sx,sy}=g,s=h*.085;x.save();x.translate(sx,sy);x.rotate(.32);
+   x.fillStyle='#8a94a6';x.fillRect(-s*1.55,-.5,s*3.1,1);
+   for(const sg of[-1,1]){const X0=sg>0?s*.42:-s*1.72,W=s*1.3,H2=s*.66;
+    x.fillStyle=grad(x,X0,-H2/2,X0+W,H2/2,[[0,'#10265a'],[.45,sg>0?'#2e62b0':'#1c3e84'],[.6,sg>0?'#5a96d4':'#24508e'],[1,'#132c62']]);x.fillRect(X0,-H2/2,W,H2);
+    x.fillStyle='rgba(6,14,34,.9)';for(let i=1;i<5;i++)x.fillRect(X0+i*W/5,-H2/2,1,H2);x.fillRect(X0,-.5,W,1);
+    x.fillStyle='#b8c2d2';x.fillRect(X0,-H2/2-1,W,1);x.fillStyle='#6c7688';x.fillRect(X0,H2/2,W,1);x.fillRect(sg>0?X0+W:X0-1,-H2/2-1,1,H2+2)}
+   x.fillStyle=grad(x,-s*.24,0,s*.24,0,[[0,'#7a4a18'],[.55,'#d0923a'],[1,'#ffd88a']]);x.fillRect(-s*.24,-s*.36,s*.48,s*.72);
+   for(let i=0;i<14;i++){x.fillStyle=hash(i,71)>.5?'#fff0c4':'#8a5a20';x.fillRect(R0((hash(i,3)-.5)*s*.4),R0((hash(i,5)-.5)*s*.64),1,1)}
+   x.fillStyle='#5a3812';x.fillRect(-s*.24,s*.3,s*.48,1);
+   x.fillStyle='#9aa4b4';x.fillRect(-.5,-s*.56,1,s*.2);x.fillStyle=grad(x,-s*.26,0,s*.26,0,[[0,'#8e98aa'],[1,'#f2f6fc']]);x.beginPath();x.ellipse(0,-s*.6,s*.27,s*.1,0,0,TAU);x.fill();
+   x.fillStyle='#c8d0dc';x.fillRect(-.5,-s*.74,1,s*.14);
+   x.fillStyle='#3a2410';x.fillRect(-s*.1,s*.36,s*.2,s*.08);
+   x.restore()},
+  fr(x,w,h,t,k,g){const{tx,ty,t2x,t2y,sx,sy}=g,ang=.32,ex=sx-Math.sin(ang)*h*.085*.42,ey=sy+Math.cos(ang)*h*.085*.42;
+   x.save();x.globalCompositeOperation='lighter';
+   // beam: a soft cone with pulses running down it, and its footprint on the ground
+   const p=(Math.sin(t*2.2)+1)/2,bw=h*.05,ux=tx-ex,uy=ty-ey,ul=Math.hypot(ux,uy),nx=-uy/ul,ny=ux/ul;
+   x.fillStyle=grad(x,ex,ey,tx,ty,[[0,`rgba(255,120,150,${.5+.15*p})`],[.6,'rgba(255,90,120,.16)'],[1,'rgba(255,90,120,.06)']]);
+   x.beginPath();x.moveTo(ex+nx*.6,ey+ny*.6);x.lineTo(tx+nx*bw,ty+ny*bw*.55);x.lineTo(tx-nx*bw,ty-ny*bw*.55);x.lineTo(ex-nx*.6,ey-ny*.6);x.closePath();x.fill();
+   x.fillStyle=grad(x,ex,ey,tx,ty,[[0,'rgba(255,200,215,.7)'],[1,'rgba(255,120,150,.12)']]);x.beginPath();x.moveTo(ex,ey);x.lineTo(tx+nx*bw*.18,ty+ny*bw*.1);x.lineTo(tx-nx*bw*.18,ty-ny*bw*.1);x.closePath();x.fill();
+   for(let i=0;i<3;i++){const q=((t*.55+i/3)%1),px=ex+ux*q,py=ey+uy*q,wq=.6+bw*q;x.globalAlpha=.55*(1-q*.6);x.strokeStyle='#ffb4c4';x.lineWidth=1;x.beginPath();x.moveTo(px+nx*wq*.8,py+ny*wq*.45);x.lineTo(px-nx*wq*.8,py-ny*wq*.45);x.stroke()}
+   x.globalAlpha=1;glowS(x,[255,96,130],tx,ty,bw*1.5,.35+.15*p,.45);glowS(x,[255,200,214],ex,ey,2.4,.9);
+   // reticles: brackets that lock on, a ping ring, a crosshair
+   [[tx,ty,1,0],[t2x,t2y,.72,.5]].forEach(([a,b,s,ph])=>{const z0=h*.075*s,cyc=((t*.33+ph)%1),lock=sm(0,.22,cyc),z=z0*(1+.45*(1-lock)),L=z*.36,on=cyc<.92||((t*8)|0)%2;
+    const u=(t*.7+ph)%1;x.strokeStyle=`rgba(255,150,170,${(1-u)*.85})`;x.lineWidth=1;x.beginPath();x.ellipse(a,b,z*.3+u*z*1.4,(z*.3+u*z*1.4)*.62,0,0,TAU);x.stroke();
+    if(on){x.globalCompositeOperation='source-over';x.strokeStyle=lock>=1?'#ff3a62':'#e02a50';[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([qx,qy])=>{G.line(x,[[a+qx*z,b+qy*(z-L)],[a+qx*z,b+qy*z],[a+qx*(z-L),b+qy*z]]);x.stroke()})}
+    x.globalCompositeOperation='lighter';if(lock>=1){x.fillStyle='#ffd6dc';x.fillRect(R0(a)-2,R0(b),2,1);x.fillRect(R0(a)+1,R0(b),2,1);x.fillRect(R0(a),R0(b)-2,1,2);x.fillRect(R0(a),R0(b)+1,1,2)}});
+   // nav lights
+   if((t*1.6|0)%2){x.fillStyle='#ff4664';const lx=sx-Math.cos(ang)*h*.085*1.72,ly=sy-Math.sin(ang)*h*.085*1.72;x.fillRect(R0(lx),R0(ly),1,1);glowS(x,[255,70,100],lx,ly,2.5,.6)}
+   if(((t*1.6+.5)|0)%2){const lx=sx+Math.cos(ang)*h*.085*1.72,ly=sy+Math.sin(ang)*h*.085*1.72;x.fillStyle='#7dffc0';x.fillRect(R0(lx),R0(ly),1,1)}
+   x.restore()}
  },
 
  // ===== harbour at sunset (batch orders) =====
@@ -1647,6 +1776,7 @@ const artIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)vis
 const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,st=ST.get(el);el.closest('.prow,.capx')?.classList.add('on');el._rv=1;
  if(st&&st.rv<1&&st.rs==null){st.rs=performance.now();vis.add(el);kick()}revIO.unobserve(el)}),{threshold:.3});
 document.querySelectorAll('.art').forEach(el=>{artRO.observe(el);if(SC[el.dataset.scene]&&SC[el.dataset.scene].fr)artIO.observe(el);if(el.hasAttribute('data-reveal'))revIO.observe(el)});
+document.querySelectorAll('.prow .pt,.capx .capl').forEach(el=>revIO.observe(el));
 document.addEventListener('visibilitychange',kick);
 rm.addEventListener?.('change',()=>{ST.forEach(st=>render(st,tNow()));kick()});
 
@@ -1668,6 +1798,23 @@ copyBtn.addEventListener('click',()=>{const p=document.querySelector('pre:not([h
  const step=()=>{if(document.hidden||!seen){tm=setTimeout(step,600);return}i=(i+1)%TG.length;sw.forEach(e=>e.classList.add('out'));
   setTimeout(()=>{const[c,n,r,y]=TG[i];fl.className='bub big sw out f-'+c;cn.textContent=n;rg.textContent=r;ct.textContent=y;requestAnimationFrame(()=>sw.forEach(e=>e.classList.remove('out')));runBar()},300);tm=setTimeout(step,D+300)};
  if(card&&!rm.matches){new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){seen=true;runBar();clearTimeout(tm);tm=setTimeout(step,D)}seen=v}).observe(card)}}
+
+// ---------- discord customizations: a profile card that rotates its picture, status and bio ----------
+{const cz=document.querySelector('.cz');if(cz){
+ const av=cz.querySelector('.czav'),ca=cz.querySelector('.cza'),bn=cz.querySelector('.czbn'),st=cz.querySelector('.czst em'),bio=cz.querySelector('.czbio'),nm=cz.querySelector('.czn'),hd=cz.querySelector('.czh2'),li=[...cz.querySelectorAll('.czl li')],rot=cz.querySelector('.czl .rot'),card=cz.querySelector('.czc');
+ const PF=[['N','nova','nova.dev','#8fd0ff','#2b7de0','#5865f2','#00a8fc'],['K','kitsune','kit.sune','#ffa3d0','#c0307f','#eb459e','#9b84ee'],['A','atlas','atlas.ops','#86ecd5','#13917a','#1abc9c','#5865f2'],['P','pixel','pxl','#ffe08a','#d9831f','#f0b232','#eb459e']];
+ const SS=[['#23a55a','Listening to lo-fi'],['#f0b232','brb, coffee'],['#f23f43','Ranked, do not disturb'],['#23a55a','Building something new']];
+ const BI=['Coffee, code, repeat.','Night owl. Weekend raids.','Collects vinyl, ships bots.','Moderates three servers for fun.'];
+ let i=0,pf=0,ss=0,bi=0,seen=false,tm=0;
+ const fx=el=>{el.classList.remove('fx');void el.offsetWidth;el.classList.add('fx')};
+ const setPf=()=>{const p=PF[pf];av.textContent=p[0];card.style.setProperty('--a1',p[3]);card.style.setProperty('--a2',p[4]);card.style.setProperty('--b1',p[5]);card.style.setProperty('--b2',p[6]);nm.textContent=p[1];hd.textContent=p[2]};
+ const setSs=()=>{card.style.setProperty('--st',SS[ss][0]);st.textContent=SS[ss][1]};
+ setPf();setSs();bio.textContent=BI[0];li[0].classList.add('on');
+ const step=()=>{if(document.hidden||!seen){tm=setTimeout(step,700);return}
+  i=(i+1)%3;li.forEach((l,j)=>l.classList.toggle('on',j===i));rot.classList.remove('spin');void rot.offsetWidth;rot.classList.add('spin');
+  if(i===0){pf=(pf+1)%PF.length;setPf();fx(av);fx(nm);fx(hd)}else if(i===1){ss=(ss+1)%SS.length;setSs();fx(st)}else{bi=(bi+1)%BI.length;bio.textContent=BI[bi];fx(bio)}
+  tm=setTimeout(step,2200)};
+ if(!rm.matches)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){clearTimeout(tm);tm=setTimeout(step,1400)}seen=v}).observe(cz)}}
 
 // ---------- captcha vendor count (hero) ----------
 {const n=document.querySelector('.hn b[data-to]');if(n&&!rm.matches){const to=+n.dataset.to,tx=n.firstChild;tx.nodeValue='1';n.classList.add('cnt');
