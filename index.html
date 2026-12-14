@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>botting.to</title>
-<meta name="claude:search" content="The botting.to homepage: network infrastructure for bot accounts, with Discord, Roblox and Instagram shown as supported platforms. It opens on an animated, dithered pixel rendering of the northern lights, then moves through alternating platform rows with pixel art of each app, a data-centre scene, a geotargeting block with glossy circular country flags, feature sections for geotargeting, batch orders and customization, an API code sample and a sourcing policy, each illustrated in a different pixel-art scene. It resembles a modern network-infrastructure landing page.">
+<meta name="claude:search" content="The botting.to homepage: network infrastructure for bot accounts and captcha solving, with Discord, Roblox and Instagram shown as supported platforms and reCAPTCHA, hCaptcha, Turnstile and FunCaptcha listed as solvable captcha types. It opens on an animated, dithered pixel rendering of the northern lights, then moves through alternating platform rows with pixel art of each app, a data-centre scene, a geotargeting block with glossy circular country flags, feature sections for geotargeting, batch orders and customization, an API code sample and a sourcing policy, each illustrated in a different pixel-art scene. It resembles a modern network-infrastructure landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -54,8 +54,13 @@ h1,.big{margin:0;max-width:19ch;font:400 clamp(40px,6vw,68px)/1.08 Inter,system-
 .avail b{display:inline-flex;align-items:center;gap:9px;color:#fff;font-weight:500;font-size:18px}
 .avail svg{width:24px;height:24px;filter:drop-shadow(0 1px 6px rgba(0,0,0,.5))}
 
-/* hero logos */
+/* hero logos and captcha row */
 .avail{gap:12px 20px}
+.avail.cap{margin-top:18px;gap:12px 18px}
+.avail .cl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.avail .cl b{height:34px;padding:0 14px;border-radius:999px;font-size:15px;letter-spacing:-.005em;text-shadow:none;background:linear-gradient(180deg,rgba(40,44,70,.62),rgba(6,8,20,.62));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.avail .btn{text-shadow:none}
+.avail .btn svg{width:12px;height:12px;filter:none}
 .avail .lg{display:inline-flex;align-items:center;gap:18px}
 .avail .lg svg{width:26px;height:26px;color:#fff;filter:drop-shadow(0 1px 6px rgba(0,0,0,.5))}
 
@@ -302,13 +307,17 @@ pre .c{color:var(--sub);font-style:normal}
  <div class="in main">
   <div class="copy">
    <h1>The infrastructure for programmatic actions</h1>
-   <p class="sub">Legitimate, ethically sourced sessions with real, fully customizable footprints.</p>
+   <p class="sub">Legitimate, ethically sourced sessions and captcha solutions, with real, fully customizable footprints.</p>
    <div class="ctas">
     <a class="btn white" href="#platforms">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="btn black" href="#api"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>Install the SDK</a>
    </div>
    <div class="avail"><span>Bot accounts available for</span>
     <span class="lg"><svg role="img" aria-label="Discord"><use href="#i-discord"/></svg><svg role="img" aria-label="Roblox"><use href="#i-roblox"/></svg><svg role="img" aria-label="Instagram"><use href="#i-instagram"/></svg></span>
+   </div>
+   <div class="avail cap"><span>Captcha solving for</span>
+    <span class="cl"><b>reCAPTCHA</b><b>hCaptcha</b><b>Turnstile</b><b>FunCaptcha</b></span>
+    <a class="btn black sm" href="#api">Explore the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    </div>
   </div>
  </div>
@@ -320,7 +329,7 @@ pre .c{color:var(--sub);font-style:normal}
  <div class="in">
   <div class="sh">
    <h2>Bot accounts for the platforms<br>your automations run on.</h2>
-   <p class="lede">Three platforms at launch, all on the same network, the same API and the same ordering flow. Pick one, set your parameters and receive accounts in minutes.</p>
+   <p class="lede">Three platforms at launch, all on the same network, the same API and the same ordering flow. Pick one, set your parameters and receive accounts in minutes, with captcha solving on the same API for when a flow asks for one.</p>
   </div>
   <div class="prows">
    <article class="prow">
@@ -371,15 +380,15 @@ pre .c{color:var(--sub);font-style:normal}
 <section class="sec" id="network">
  <div class="in">
   <div class="sh">
-   <h2>Infrastructure first.<br>Accounts on top.</h2>
-   <p class="lede">botting.to is built like a network, not a storefront. Provisioning, routing and delivery run as one stack, so every account is created, homed and served in the region you ask for.</p>
+   <h2>Infrastructure first.<br>Accounts and solves on top.</h2>
+   <p class="lede">botting.to is built like a network, not a storefront. Provisioning, routing, solving and delivery run as one stack, so every account and every captcha solve is created, homed and served in the region you ask for.</p>
   </div>
   <div class="art wide" data-scene="dc" data-seed="2" role="img" aria-label="Pixel art of a data centre aisle with rows of server racks and blinking status lights"><canvas></canvas><div class="dots"></div></div>
   <div class="geo">
    <div class="gnum">
     <div><strong>40+</strong><span>Countries</span></div>
     <div><strong>500+</strong><span>Cities</span></div>
-    <p><b>Target as tightly as you need.</b> Pick a country, narrow it to a region or pin accounts to a single city. Each account keeps that home location for life, on a connection that matches it.</p>
+    <p><b>Target as tightly as you need.</b> Pick a country, narrow it to a region or pin accounts to a single city. Each account keeps that home location for life, on a connection that matches it, and captchas are solved from the same place.</p>
    </div>
    <div class="lc tgt">
     <div class="lh"><b>Targeting</b><span class="pill run"><i></i>Example</span></div>
@@ -398,9 +407,9 @@ pre .c{color:var(--sub);font-style:normal}
   </div>
   <p class="note">Figures are placeholders until launch.</p>
   <div class="blurbs">
-   <p><b>One stack.</b> Provisioning, routing and delivery run on the same infrastructure, so an order never waits on a third party.</p>
-   <p><b>Regional by default.</b> Accounts are created and served from the region you target, on connections that match it.</p>
-   <p><b>Isolated per customer.</b> Your accounts, templates and order history are never pooled, shared or resold.</p>
+   <p><b>One stack.</b> Provisioning, routing, solving and delivery run on the same infrastructure, so an order or a solve never waits on a third party.</p>
+   <p><b>Regional by default.</b> Accounts and solves are served from the region you target, on connections that match it.</p>
+   <p><b>Isolated per customer.</b> Your accounts, templates, solve history and orders are never pooled, shared or resold.</p>
   </div>
  </div>
 </section>
@@ -409,15 +418,15 @@ pre .c{color:var(--sub);font-style:normal}
 <section class="sec" id="features">
  <div class="in">
   <div class="sh">
-   <h2>Every account detail<br>is a parameter.</h2>
-   <p class="lede">Choose where accounts live, how many arrive at once and what each one looks like. Set it per order, or save it and reuse it.</p>
+   <h2>Every detail<br>is a parameter.</h2>
+   <p class="lede">Choose where accounts live and where captchas are solved from, how many arrive at once and what each account looks like. Set it per order, or save it and reuse it.</p>
   </div>
   <div class="feats">
    <div class="feat">
     <div class="art" data-scene="orbit" data-seed="1" role="img" aria-label="Pixel art of a satellite beaming a targeting reticle onto city lights on the night side of Earth"><canvas></canvas><div class="dots"></div></div>
     <div>
      <h3>Geotargeting</h3>
-     <p>Choose the country and region each account is registered from and served through. Every account keeps one home region, so its network location stays consistent from its first login onward.</p>
+     <p>Choose the country and region each account is registered from and served through. Every account keeps one home region, so its network location stays consistent from its first login onward, and captcha solves can be pinned to that same region.</p>
      <dl class="spec">
       <div><dt>Targeting</dt><dd>Country, region or city</dd></div>
       <div><dt>Connection</dt><dd>Residential or ISP</dd></div>
@@ -429,9 +438,10 @@ pre .c{color:var(--sub);font-style:normal}
     <div class="art" data-scene="port" data-seed="3" role="img" aria-label="Pixel art of a harbour crane loading shipping containers onto a cargo ship at sunset"><canvas></canvas><div class="dots"></div></div>
     <div>
      <h3>Batch orders</h3>
-     <p>Order one account or ten thousand in a single request. Batches are provisioned in parallel and delivered together, with a manifest you can reconcile line by line.</p>
+     <p>Order one account or ten thousand in a single request, or queue captcha solves in bulk. Batches are provisioned in parallel and delivered together, with a manifest you can reconcile line by line.</p>
      <dl class="spec">
       <div><dt>Batch size</dt><dd>1 to 10,000 accounts</dd></div>
+      <div><dt>Solves</dt><dd>One at a time or queued in bulk</dd></div>
       <div><dt>Delivery</dt><dd>API, webhook or file</dd></div>
       <div><dt>Tracking</dt><dd>Status for every account</dd></div>
      </dl>
@@ -454,15 +464,15 @@ pre .c{color:var(--sub);font-style:normal}
   <div class="more">
    <article class="lc card">
     <div class="art" data-scene="suburb" data-seed="4" role="img" aria-label="Pixel art of a suburban street at dawn with data pulses travelling along the utility wires between houses"><canvas></canvas><div class="dots"></div></div>
-    <div class="lb"><div class="lh col"><h3>Residential routing</h3><p>Accounts connect through residential and ISP lines in their home region, held sticky so the same account always comes from the same place.</p></div><div class="tags"><span class="tag">Sticky IPs</span><span class="tag">Region-matched</span><span class="tag">ISP and residential</span></div></div>
+    <div class="lb"><div class="lh col"><h3>Residential routing</h3><p>Accounts and solves connect through residential and ISP lines in their home region, held sticky so the same account always comes from the same place.</p></div><div class="tags"><span class="tag">Sticky IPs</span><span class="tag">Region-matched</span><span class="tag">ISP and residential</span></div></div>
    </article>
    <article class="lc card">
     <div class="art" data-scene="rail" data-seed="5" role="img" aria-label="Pixel art of a white high-speed train crossing a concrete viaduct under a bright sky"><canvas></canvas><div class="dots"></div></div>
-    <div class="lb"><div class="lh col"><h3>Fast delivery</h3><p>Batches are provisioned in parallel across the network and land in minutes, not days, with each account ready the moment it arrives.</p></div><div class="tags"><span class="tag">Parallel provisioning</span><span class="tag">Order manifests</span></div></div>
+    <div class="lb"><div class="lh col"><h3>Fast delivery</h3><p>Batches are provisioned in parallel across the network and land in minutes, not days, and captcha solves come back in seconds.</p></div><div class="tags"><span class="tag">Parallel provisioning</span><span class="tag">Order manifests</span><span class="tag">Solves in seconds</span></div></div>
    </article>
    <article class="lc card">
     <div class="art" data-scene="patch" data-seed="6" role="img" aria-label="Pixel art of a vintage switchboard with coloured patch cables and signal lamps"><canvas></canvas><div class="dots"></div></div>
-    <div class="lb"><div class="lh col"><h3>API and webhooks</h3><p>Order, track and receive accounts over a REST API, with signed webhooks for every status change and SDKs for Node and Python.</p></div><div class="tags"><span class="tag">REST</span><span class="tag">Signed webhooks</span><span class="tag">Node and Python SDKs</span></div></div>
+    <div class="lb"><div class="lh col"><h3>API and webhooks</h3><p>Order accounts and solve captchas over one REST API, with signed webhooks for every status change and SDKs for Node and Python.</p></div><div class="tags"><span class="tag">REST</span><span class="tag">Captcha endpoint</span><span class="tag">Signed webhooks</span><span class="tag">Node and Python SDKs</span></div></div>
    </article>
   </div>
  </div>
@@ -473,13 +483,14 @@ pre .c{color:var(--sub);font-style:normal}
  <div class="in dev">
   <div>
    <div class="sh">
-    <h2>Order a batch<br>in one request.</h2>
+    <h2>A batch or a solve.<br>One request.</h2>
     <p class="lede">Everything is an API call first. Script it into your deploys, trigger it from your own tools, or wire it to a queue.</p>
    </div>
    <ol class="flow">
     <li><b>Choose a platform and region</b><span>Discord, Roblox or Instagram, down to the city.</span></li>
     <li><b>Attach a profile template</b><span>Names, avatars and bios, saved once and reused.</span></li>
     <li><b>Receive the batch</b><span>By webhook, by polling or as a file, with a manifest.</span></li>
+    <li><b>Solve captchas inline</b><span>Send the challenge and get a token back in seconds, from the same region.</span></li>
    </ol>
    <div class="ctas">
     <a class="btn black sm" href="#cta">Get an API key</a>
@@ -505,11 +516,17 @@ const order = await bt.orders.create({
   quantity: 250,
   geo: { country: "US", region: "CA" },
   profile: "tpl_support_team",
-  connection: "residential",
   webhook: "https://api.example.com/hooks/botting",
 });
 
-console.log(order.id, order.status); // ord_7Kc2 provisioning</code></pre>
+const solve = await bt.captchas.solve({
+  type: "turnstile",
+  url: "https://app.example.com/login",
+  sitekey: "0x4AAAAAAA-example",
+  geo: { country: "US", region: "CA" },
+});
+
+console.log(order.id, solve.token); // ord_7Kc2 0.Zx9q…</code></pre>
 <pre id="p-py" role="tabpanel" aria-labelledby="t-py" hidden><code>from botting import Botting
 
 bt = Botting()  # reads BOTTING_API_KEY
@@ -519,11 +536,17 @@ order = bt.orders.create(
     quantity=100,
     geo={"country": "GB"},
     profile="tpl_qa_testers",
-    connection="residential",
+)
+
+solve = bt.captchas.solve(
+    type="recaptcha_v2",
+    url="https://app.example.com/signup",
+    sitekey="6Le-example",
 )
 
 for account in order.wait().accounts:
-    print(account.id, account.region)</code></pre>
+    print(account.id, account.region)
+print(solve.token)</code></pre>
 <pre id="p-sh" role="tabpanel" aria-labelledby="t-sh" hidden><code>curl https://api.botting.to/v1/orders \
   -H "Authorization: Bearer $BOTTING_API_KEY" \
   -H "Content-Type: application/json" \
@@ -532,7 +555,12 @@ for account in order.wait().accounts:
     "quantity": 500,
     "geo": { "country": "DE" },
     "profile": "tpl_support_team"
-  }'</code></pre>
+  }'
+
+curl https://api.botting.to/v1/captchas/solve \
+  -H "Authorization: Bearer $BOTTING_API_KEY" \
+  -d '{ "type": "hcaptcha", "url": "https://app.example.com",
+        "sitekey": "example-sitekey" }'</code></pre>
    </div>
   </div>
  </div>
@@ -543,22 +571,25 @@ for account in order.wait().accounts:
  <div class="in">
   <div class="sh">
    <h2>Ethically sourced.<br>Accountable by default.</h2>
-   <p class="lede">Every account is registered fresh for the order it ships in. Nothing on botting.to is stolen, phished, cracked or second-hand.</p>
+   <p class="lede">Every account is registered fresh for the order it ships in, and every captcha is solved on our own infrastructure. Nothing on botting.to is stolen, phished, cracked, second-hand or farmed out.</p>
   </div>
   <div class="trust">
    <div class="art" data-scene="seal" data-seed="2" role="img" aria-label="Pixel art of a signed certificate on a wooden desk, closed with a red wax seal and a fountain pen beside it"><canvas></canvas><div class="dots"></div></div>
    <div>
     <div class="pillars">
      <p><b>Registered fresh.</b> Accounts are created for your order on our own infrastructure, never pulled from leaks, resellers or old stock.</p>
-     <p><b>Traceable.</b> Each account links back to its order, its home region and the template it was built from.</p>
+     <p><b>Solved in-house.</b> Captchas are solved by our own systems on our own hardware, not passed to click farms or underpaid human solvers.</p>
+     <p><b>Traceable.</b> Each account and each solve links back to its order, its region and, for accounts, the template it was built from.</p>
      <p><b>Policed.</b> We review usage and refuse orders that break the rules below.</p>
     </div>
     <div class="rows">
-     <h3>What accounts can’t be used for</h3>
+     <h3>What accounts and solves can’t be used for</h3>
      <div><span>Spam or unsolicited messages</span><span>Not allowed</span></div>
      <div><span>Scams, phishing or harassment</span><span>Not allowed</span></div>
      <div><span>Fake engagement or inflated metrics</span><span>Not allowed</span></div>
      <div><span>Evading a platform ban</span><span>Not allowed</span></div>
+     <div><span>Credential stuffing or account takeover</span><span>Not allowed</span></div>
+     <div><span>Scalping tickets or limited stock</span><span>Not allowed</span></div>
     </div>
    </div>
   </div>
@@ -573,7 +604,7 @@ for account in order.wait().accounts:
  <div class="fade ink" id="f3"></div>
  <div class="in ctac">
   <h2 class="big">Put your bots<br>on real infrastructure.</h2>
-  <p class="sub">Pick a platform, choose a region and place your first batch in a few minutes.</p>
+  <p class="sub">Pick a platform, choose a region and place your first batch or send your first solve in a few minutes.</p>
   <div class="ctas">
    <a class="btn white" href="#platforms">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <a class="btn black" href="#cta">Talk to sales</a>
@@ -583,13 +614,13 @@ for account in order.wait().accounts:
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="#hero">botting<span>.to</span></a><p>The infrastructure for programmatic actions.</p><a class="stat" href="#network"><i></i>All systems normal</a></div>
-  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Discord accounts</a><a href="#platforms">Roblox accounts</a><a href="#platforms">Instagram accounts</a><a href="#features">Geotargeting</a><a href="#features">Batch orders</a><a href="#features">Customization</a></nav>
+  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Discord accounts</a><a href="#platforms">Roblox accounts</a><a href="#platforms">Instagram accounts</a><a href="#api">Captcha solving</a><a href="#features">Geotargeting</a><a href="#features">Batch orders</a><a href="#features">Customization</a></nav>
   <nav aria-label="Developers"><h4>Developers</h4><a href="#api">API reference</a><a href="#api">SDKs</a><a href="#api">Webhooks</a><a href="#network">Status</a></nav>
   <nav aria-label="Trust"><h4>Trust</h4><a href="#trust">Sourcing policy</a><a href="#trust">Acceptable use</a><a href="#trust">Security</a></nav>
   <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#cta">Pricing</a><a href="#cta">Contact</a></nav>
  </div>
  <div class="in fl"><span>© 2026 botting.to</span><span><a href="#cta">Privacy</a><a href="#cta">Terms</a></span></div>
- <div class="in"><p class="disc">Discord, Roblox and Instagram are trademarks of their respective owners. botting.to is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation or Meta Platforms, Inc.</p></div>
+ <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. botting.to is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 
 <script>
