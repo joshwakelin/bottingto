@@ -1299,6 +1299,8 @@ const SC={
    [[255,238,232],[255,218,214],[248,196,200],[226,166,186]].forEach(add);
    // the camera, its screen
    [[8,8,12],[18,17,24],[30,28,38],[46,42,56],[70,66,82],[104,100,118],[150,148,164],[210,210,222],[255,255,255],[255,64,72]].forEach(add);
+   // black metal and carbon catching a little of the sky
+   [[13,12,17],[24,21,28],[36,31,40],[50,43,54],[66,56,70],[88,72,90],[116,92,112],[60,44,50],[84,60,64]].forEach(add);
    return P})(),amp:8,dt:40,
   geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // eye 1.3m above the sand, looking out to sea (metres; sand and sea at y=0, +z out to sea)
@@ -1348,7 +1350,7 @@ const SC={
        const gf=glint(d,[0,1,0],.03),Ff=Math.min(1,F+.22);WI.push(i);WD.push(ds+.45*Math.sin(X*.6+1)+.25*Math.sin(X*1.7+k));WN.push(fbm(X*.9+5,Z*.9,3));WC.push((s[0]*Ff+44*(1-Ff)+gf*240)*vg,(s[1]*Ff+26*(1-Ff)+gf*200)*vg,(s[2]*Ff+60*(1-Ff)+gf*150)*vg)}}}
     BASE[i*3]=R*vg;BASE[i*3+1]=G*vg;BASE[i*3+2]=B*vg}
    const hsh=i=>[2+4*hash(i,11),hash(i,13)*TAU];const GR=new Float32Array(GI.length),GP=new Float32Array(GI.length);GI.forEach((_,j)=>{const[a,b]=hsh(j);GR[j]=a;GP[j]=b});
-   return{P,C,f,SD,SAZ,DG,shore,isl,BASE,SKM,GI:Int32Array.from(GI),GW:Float32Array.from(GW),GR,GP,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
+   return{P,RY,sky,C,f,SD,SAZ,DG,shore,isl,BASE,SKM,GI:Int32Array.from(GI),GW:Float32Array.from(GW),GR,GP,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
   bg(x,w,h,k,g){const{P,SD,DG}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
    const ob=document.createElement('canvas');ob.width=w;ob.height=h;const o=ob.getContext('2d',{willReadFrequently:true}),pl=(c,...p)=>{o.fillStyle=c;poly(o,...p)};
    const pc=p=>{const a=P(p),b=P([p[0]+.01,p[1],p[2]]);return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
@@ -1357,30 +1359,115 @@ const SC={
    const rod=(a,b,r,base,rim)=>{const A=P(a),B=P(b),wd=Math.max(1,r*(pc(a)+pc(b))),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
     o.strokeStyle=wd<2.2?base:grad(o,mx-nx*wd/2,my-ny*wd/2,mx+nx*wd/2,my+ny*wd/2,[[0,rim],[.24,base],[.76,base],[1,rim]]);o.lineWidth=wd;o.lineCap='round';o.beginPath();o.moveTo(A[0],A[1]);o.lineTo(B[0],B[1]);o.stroke();o.lineCap='butt'};
    // the camera: body seen from behind, a touch below, yawed toward the sun
-   const CB=[.27,1.36,1.0],yw=-12*DG,ux=[Math.cos(yw),0,-Math.sin(yw)],uz=[Math.sin(yw),0,Math.cos(yw)],Q=(a,b,c2)=>[CB[0]+ux[0]*a+uz[0]*c2,CB[1]+b,CB[2]+ux[2]*a+uz[2]*c2],QP=(a,b,c2)=>P(Q(a,b,c2));
+   const CB=[.2,1.335,.74],yw=-12*DG,ux=[Math.cos(yw),0,-Math.sin(yw)],uz=[Math.sin(yw),0,Math.cos(yw)],Q=(a,b,c2)=>[CB[0]+ux[0]*a+uz[0]*c2,CB[1]+b,CB[2]+ux[2]*a+uz[2]*c2],QP=(a,b,c2)=>P(Q(a,b,c2));
    const bw=.068,bh=.043,bd=.036,RIM='rgba(255,160,120,.6)',LEG='#28232f';
-   // tripod: three legs from the hub, out of the bottom of the picture; centre column, ball head, pan handle
-   {const hub=Q(0,-bh-.075,0),R2=.6;[90,212,328].forEach((a0,j)=>{const th=a0*DG,ft=[CB[0]+R2*(ux[0]*Math.cos(th)+uz[0]*Math.sin(th)),-.02,CB[2]+R2*(ux[2]*Math.cos(th)+uz[2]*Math.sin(th))],tp=[hub[0]+(ft[0]-hub[0])*.04,hub[1]+(ft[1]-hub[1])*.04,hub[2]+(ft[2]-hub[2])*.04],
-     at=s=>[hub[0]+(ft[0]-hub[0])*s,hub[1]+(ft[1]-hub[1])*s,hub[2]+(ft[2]-hub[2])*s];
-     rod(tp,at(.42),.0125,'#16141c',LEG);rod(at(.42),at(.74),.0105,'#18161e',LEG);rod(at(.74),ft,.0088,'#1a1820',LEG);
-     [.42,.74].forEach(s=>{const p=P(at(s)),q=pc(at(s));o.fillStyle='#24202c';o.fillRect(Math.round(p[0]-q*.016),Math.round(p[1]-q*.012),Math.max(2,Math.round(q*.032)),Math.max(1,Math.round(q*.024)))})});
-    rod(Q(0,-bh-.07,0),Q(0,-bh-.26,0),.009,'#121018',LEG);pl('#121018',...hull([Q(-.032,-bh-.062,-.032),Q(.032,-bh-.062,-.032),Q(.032,-bh-.062,.032),Q(-.032,-bh-.062,.032),Q(-.026,-bh-.09,-.026),Q(.026,-bh-.09,-.026),Q(.026,-bh-.09,.026),Q(-.026,-bh-.09,.026)].map(P)));
-    rod(Q(0,-bh-.062,0),Q(0,-bh-.04,0),.01,'#17151d',LEG);{const bp=P(Q(0,-bh-.03,0)),s=pc(Q(0,-bh-.03,0));circ(o,bp[0],bp[1],s*.022,'#1c1a22')}
-    pl('#141218',QP(-.028,-bh-.012,-.02),QP(.028,-bh-.012,-.02),QP(.028,-bh,-.02),QP(-.028,-bh,-.02))}
-   // strap hanging from both lugs
-   {const L0=Q(-bw-.004,bh-.012,0),L1=Q(bw+.004,bh-.012,0),pts=[];for(let i=0;i<=16;i++){const s=i/16,p=[L0[0]+(L1[0]-L0[0])*s,L0[1]+(L1[1]-L0[1])*s-.1*Math.sin(Math.PI*s)**.8,L0[2]+(L1[2]-L0[2])*s-.03*Math.sin(Math.PI*s)];pts.push(P(p))}
-    o.strokeStyle='#110f16';o.lineWidth=Math.max(1,pc(L0)*.016);o.lineJoin='round';o.beginPath();pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.stroke();
-    o.strokeStyle='rgba(255,150,120,.3)';o.lineWidth=1;o.beginPath();pts.slice(3,14).forEach((p,i)=>i?o.lineTo(p[0],p[1]-o.lineWidth):o.moveTo(p[0],p[1]-1));o.stroke()}
-   // lens barrel poking out past the body on the far side, then the body: side, underside, back
-   {const lc=[-.008,0],ls=[];for(let i=0;i<24;i++){const a=i/24*TAU;ls.push(QP(lc[0]+Math.cos(a)*.031,lc[1]+Math.sin(a)*.031,bd),QP(lc[0]+Math.cos(a)*.033,lc[1]+Math.sin(a)*.033,bd+.08))}pl('#0e0c12',...hull(ls))}
-   pl('#1d1a24',QP(-bw,-bh,-bd),QP(-bw,-bh,bd),QP(-bw,bh,bd),QP(-bw,bh,-bd));pl('#0f0d13',QP(-bw,-bh,-bd),QP(bw,-bh,-bd),QP(bw,-bh,bd),QP(-bw,-bh,bd));
-   // viewfinder hump, dial and shutter button on top
-   pl('#16131b',QP(-.034,bh,-bd+.004),QP(.01,bh,-bd+.004),QP(.002,bh+.026,-bd+.012),QP(-.026,bh+.026,-bd+.012));
-   {const dc=[];for(let i=0;i<20;i++){const a=i/20*TAU;dc.push(QP(-.048+Math.cos(a)*.012,bh,-.004+Math.sin(a)*.012),QP(-.048+Math.cos(a)*.012,bh+.009,-.004+Math.sin(a)*.012))}pl('#1a1720',...hull(dc))}
-   {const sb=[];for(let i=0;i<12;i++){const a=i/12*TAU;sb.push(QP(.048+Math.cos(a)*.007,bh,.01+Math.sin(a)*.007),QP(.048+Math.cos(a)*.007,bh+.006,.01+Math.sin(a)*.007))}pl('#1a1720',...hull(sb))}
-   const back=[QP(-bw,-bh,-bd),QP(bw,-bh,-bd),QP(bw,bh,-bd),QP(-bw,bh,-bd)];o.fillStyle=grad(o,back[3][0],back[3][1],back[1][0],back[1][1],[[0,'#2c2634'],[.5,'#1c1923'],[1,'#141218']]);poly(o,...back);
-   o.strokeStyle=RIM;o.lineWidth=1;o.beginPath();[QP(-bw,-bh,bd),QP(-bw,bh,bd),QP(-.034,bh,-bd+.004),QP(-.026,bh+.026,-bd+.012),QP(.002,bh+.026,-bd+.012),QP(.01,bh,-bd+.004),QP(bw,bh,-bd)].forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.stroke();
-   pl('#08070b',QP(-.026,bh+.004,-bd-.001),QP(-.004,bh+.004,-bd-.001),QP(-.004,bh+.02,-bd+.004),QP(-.026,bh+.02,-bd+.004));
+   // the camera and tripod are ray traced part by part and lit like the rest of the beach: the sunset sky above, the sand below, the sun low behind them
+   {const A3=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],S3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],D3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],N3=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},X3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    // the camera's own frame: x to its right, y up, z out through the lens
+    const toL=p=>{const q=S3(p,CB);return[D3(q,ux),q[1],D3(q,uz)]},dL=d=>[D3(d,ux),d[1],D3(d,uz)],dW=n=>[ux[0]*n[0]+uz[0]*n[2],n[1],ux[2]*n[0]+uz[2]*n[2]],toW=p=>A3(A3(CB,ux,p[0]),uz,p[2]).map((v,i)=>i===1?CB[1]+p[1]:v);
+    // parts: spheres, cylinders, boxes, rounded boxes; each group has a box around it so most rays skip it
+    const G=[];let grp=null,nid=0;const beg=()=>{grp={lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9],it:[]};G.push(grp)},ext=(p,r)=>{for(let i=0;i<3;i++){grp.lo[i]=Math.min(grp.lo[i],p[i]-r);grp.hi[i]=Math.max(grp.hi[i],p[i]+r)}},
+     Z3=[0,0,0],put=(q,f)=>{grp.it.push({k:q.k,a:q.a||Z3,b:q.b||Z3,c:q.c||Z3,r:q.r||0,h:q.h||Z3,e:q.e||null,s:q.s||Z3,ba:q.ba||Z3,ax:q.ax||Z3,bb:q.ba?D3(q.ba,q.ba):0,m:q.m,f:f||0,id:++nid})},// every part has the same fields, so the loop over them stays fast
+     sph=(c,r,m,f)=>{put({k:0,c,r,m},f);ext(c,r)},cyl=(a,b,r,m,f)=>{put({k:1,a,b,r,m,ba:S3(b,a),ax:N3(S3(b,a))},f);ext(a,r);ext(b,r)},
+     box=(c,h2,m,f)=>{put({k:2,c,h:h2,m},f);ext(c,Math.hypot(...h2))},obx=(c,e,h2,m,f)=>{put({k:3,c,e,h:h2,m},f);ext(c,Math.hypot(...h2))},
+     rbx=(c,h2,r,m,f)=>{put({k:4,c,s:h2.map(v=>v-r),r,m},f);ext(c,Math.hypot(...h2))};
+    // materials [albedo, reflectance, roughness]: 0 body, 1 top plate, 2 rubber, 3 anodised metal, 4 carbon tube, 5 foam, 6 ball, 7 knurled metal, 8 strap, 9 lens barrel, 10 bright metal
+    const M=[[.6,.05,1],[.72,.16,.45],[.48,.03,1],[.7,.28,.22],[.44,.17,.06],[.4,0,1],[.3,.5,.04],[.66,.26,.3],[.55,.01,1],[.6,.14,.4],[1.4,.45,.12]];
+    // the body, its grip and lugs
+    beg();rbx([0,0,0],[bw,bh,bd],.007,0);cyl([-bw-.0015,bh-.012,-.006],[-bw-.0015,bh-.012,.006],.003,10);cyl([bw+.0015,bh-.012,-.006],[bw+.0015,bh-.012,.006],.003,10);
+    beg();rbx([.05,-.003,bd+.013],[.021,bh-.004,.02],.01,2);
+    // viewfinder hump with its rubber eyecup and the hot shoe
+    beg();rbx([-.012,bh+.008,-.004],[.024,.016,.026],.006,1);rbx([-.012,bh+.008,-bd-.006],[.018,.013,.009],.005,2);box([-.012,bh+.026,-.002],[.011,.002,.01],3);
+    // mode dial, shutter button in its dial, the thumb wheel at the back
+    beg();cyl([-.048,bh-.002,.006],[-.048,bh+.0105,.006],.0115,7,28);cyl([.046,bh-.002,.014],[.046,bh+.0062,.014],.0105,7,28);cyl([.046,bh+.006,.014],[.046,bh+.0098,.014],.0056,10);cyl([.04,bh-.003,-bd+.006],[.054,bh-.003,-bd+.006],.0085,7,24);
+    // the lens, its ribbed focus ring and front lip
+    beg();cyl([-.006,-.002,bd-.003],[-.006,-.002,bd+.072],.0302,9);cyl([-.006,-.002,bd+.028],[-.006,-.002,bd+.062],.0318,2,40);cyl([-.006,-.002,bd+.072],[-.006,-.002,bd+.08],.0326,9);
+    // the strap, slung between the lugs
+    beg();{let pv=null;for(let i=0;i<=16;i++){const s=i/16,p=[(-bw-.004)+(2*bw+.008)*s,bh-.012-.1*Math.sin(Math.PI*s)**.8,-.03*Math.sin(Math.PI*s)];if(pv)cyl(pv,p,.0055,8);pv=p}}
+    // ball head: quick-release plate in its clamp, the ball in its socket, lock knobs, a panning base with its scale
+    const yB=-bh-.046,yC=yB-.037;beg();box([0,-bh-.004,0],[.027,.004,.031],3);box([0,-bh-.0145,0],[.031,.0065,.034],3);cyl([.031,-bh-.0145,.012],[.045,-bh-.0145,.012],.0078,7,18);
+    cyl([0,-bh-.021,0],[0,yB,0],.0065,3);sph([0,yB,0],.0165,6);cyl([0,yB+.003,0],[0,yB-.024,0],.0215,3);
+    {const kd=N3([.45,0,-.89]),pk=N3([-.5,0,-.86]);cyl(A3([0,yB-.012,0],kd,.019),A3([0,yB-.012,0],kd,.035),.0098,7,20);cyl([-.019,yB-.008,0],[-.029,yB-.008,0],.005,7,12);cyl(A3([0,yB-.03,0],pk,.025),A3([0,yB-.03,0],pk,.034),.0045,7,10)}
+    cyl([0,yB-.024,0],[0,yB-.035,0],.026,3,-1);cyl([0,yB-.035,0],[0,yC,0],.012,3);
+    // the crown with a hinge lug for each leg, the column's twist lock, the column and its hook
+    beg();cyl([0,yC-.022,0],[0,yC,0],.035,3);const LA3=[90,212,328];LA3.forEach(a0=>{const th=a0*DG,e1=[Math.cos(th),0,Math.sin(th)],e3=[-Math.sin(th),0,Math.cos(th)];obx(A3([0,yC-.012,0],e1,.042),[e1,[0,1,0],e3],[.012,.0105,.0105],3)});
+    cyl([0,yC-.022,0],[0,yC-.044,0],.0158,2,-3);cyl([0,yC-.044,0],[0,yC-.205,0],.0105,3);cyl([0,yC-.205,0],[0,yC-.218,0],.0128,2);cyl([0,yC-.218,0],[0,yC-.232,0],.0032,10);cyl([-.007,yC-.232,0],[.007,yC-.232,0],.0032,10);
+    // three carbon legs: a cast yoke on a hinge bolt, foam on two of them, twist locks between the sections
+    LA3.forEach((a0,j)=>{beg();const th=a0*DG,e1=[Math.cos(th),0,Math.sin(th)],tg=[-Math.sin(th),0,Math.cos(th)],hg=[.05*e1[0],yC-.012,.05*e1[2]],ft=[.6*e1[0],-.02-CB[1],.6*e1[2]],L=Math.hypot(...S3(ft,hg)),dr=N3(S3(ft,hg)),at=m=>A3(hg,dr,m);
+     cyl(at(-.006),at(.05),.0165,3);cyl(A3(hg,tg,-.0205),A3(hg,tg,.0205),.0062,10);beg();cyl(at(.05),at(.27),.0125,4);if(j!==2)cyl(at(.075),at(.215),.0158,5);
+     beg();cyl(at(.27),at(.276),.0168,3);cyl(at(.276),at(.31),.0172,2,-3);cyl(at(.31),at(.42),.0106,4)});// the rest of each leg is below the picture
+    // nearest part along a ray (plain numbers in the loop: it runs for every sample); any: stop at the first thing in the way
+    const hit=(ro,rd,tm,any)=>{const ox=ro[0],oy=ro[1],oz=ro[2],dx=rd[0],dy=rd[1],dz=rd[2],ix=1/dx,iy=1/dy,iz=1/dz;let bt=tm,bp=null,bk=0,bu=0;
+     for(const q of G){let a=(q.lo[0]-ox)*ix,b=(q.hi[0]-ox)*ix,t0=Math.min(a,b),t1=Math.max(a,b);a=(q.lo[1]-oy)*iy;b=(q.hi[1]-oy)*iy;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));a=(q.lo[2]-oz)*iz;b=(q.hi[2]-oz)*iz;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));
+      if(t1<Math.max(t0,0)||t0>bt)continue;
+      for(const p of q.it){
+       if(p.k===0){const cx=ox-p.c[0],cy=oy-p.c[1],cz=oz-p.c[2],b2=cx*dx+cy*dy+cz*dz,hh=b2*b2-(cx*cx+cy*cy+cz*cz-p.r*p.r);if(hh<0)continue;const t=-b2-Math.sqrt(hh);if(t>1e-5&&t<bt){bt=t;bp=p;bk=0}}
+       else if(p.k===1){const bx=p.ba[0],by=p.ba[1],bz=p.ba[2],cx=ox-p.a[0],cy=oy-p.a[1],cz=oz-p.a[2],bb=p.bb,bd2=bx*dx+by*dy+bz*dz,bo=bx*cx+by*cy+bz*cz,k2=bb-bd2*bd2,k1=bb*(cx*dx+cy*dy+cz*dz)-bo*bd2,k0=bb*(cx*cx+cy*cy+cz*cz)-bo*bo-p.r*p.r*bb;let hh=k1*k1-k2*k0;if(hh<0)continue;hh=Math.sqrt(hh);let t=(-k1-hh)/k2;const y=bo+t*bd2;
+        if(y>0&&y<bb){if(t>1e-5&&t<bt){bt=t;bp=p;bk=1;bu=y/bb}}else{t=((y<0?0:bb)-bo)/bd2;if(Math.abs(k1+k2*t)<hh&&t>1e-5&&t<bt){bt=t;bp=p;bk=y<0?2:3}}}
+       else if(p.k<4){const e=p.e,cx=ox-p.c[0],cy=oy-p.c[1],cz=oz-p.c[2];let tn=-1e9,tf=1e9,ax=0,sg=1;
+        for(let m=0;m<3;m++){const O=e?cx*e[m][0]+cy*e[m][1]+cz*e[m][2]:m===0?cx:m===1?cy:cz,R=e?dx*e[m][0]+dy*e[m][1]+dz*e[m][2]:m===0?dx:m===1?dy:dz,iv=1/R;let a2=(-p.h[m]-O)*iv,b2=(p.h[m]-O)*iv;if(a2>b2){const s2=a2;a2=b2;b2=s2}if(a2>tn){tn=a2;ax=m;sg=R>0?-1:1}if(b2<tf)tf=b2}
+        if(tn<=tf&&tn>1e-5&&tn<bt){bt=tn;bp=p;bk=10+ax*2+(sg>0?1:0)}}
+       else{// rounded box (after Inigo Quilez): the box first, then its corner, then its three edges
+        let rx=ox-p.c[0],ry=oy-p.c[1],rz=oz-p.c[2],ex=dx,ey=dy,ez=dz;const S=p.s,ra=p.r,mx=1/ex,my=1/ey,mz=1/ez,kx=Math.abs(mx)*(S[0]+ra),ky=Math.abs(my)*(S[1]+ra),kz=Math.abs(mz)*(S[2]+ra),
+         tN=Math.max(-mx*rx-kx,-my*ry-ky,-mz*rz-kz),tF=Math.min(-mx*rx+kx,-my*ry+ky,-mz*rz+kz);if(tN>tF||tF<0||tN>=bt)continue;let t=tN;
+        let px2=rx+t*ex,py2=ry+t*ey,pz2=rz+t*ez;const sx=px2<0?-1:1,sy=py2<0?-1:1,sz=pz2<0?-1:1;rx*=sx;ry*=sy;rz*=sz;ex*=sx;ey*=sy;ez*=sz;px2=px2*sx-S[0];py2=py2*sy-S[1];pz2=pz2*sz-S[2];
+        if(Math.min(Math.max(px2,py2),Math.max(py2,pz2),Math.max(pz2,px2))>=0){const cx=rx-S[0],cy=ry-S[1],cz=rz-S[2],dd=[ex*ex,ey*ey,ez*ez],oo=[cx*cx,cy*cy,cz*cz],od=[cx*ex,cy*ey,cz*ez],r2=ra*ra;t=1e20;
+         {const b2=od[0]+od[1]+od[2],hh=b2*b2-(oo[0]+oo[1]+oo[2]-r2);if(hh>0)t=-b2-Math.sqrt(hh)}
+         for(let m=0;m<3;m++){const u=(m+1)%3,v=(m+2)%3,a2=dd[u]+dd[v],b2=od[u]+od[v],hh=b2*b2-a2*(oo[u]+oo[v]-r2);if(hh>0){const q=(-b2-Math.sqrt(hh))/a2,o2=[rx,ry,rz][m]+[ex,ey,ez][m]*q;if(q>0&&q<t&&Math.abs(o2)<S[m])t=q}}
+         if(t>1e19)continue}
+        if(t>1e-5&&t<bt){bt=t;bp=p;bk=20}}}
+      if(any&&bp)return true}
+     if(!bp)return null;const p=bp;let n;
+     if(bk===0)n=[(ox+dx*bt-p.c[0])/p.r,(oy+dy*bt-p.c[1])/p.r,(oz+dz*bt-p.c[2])/p.r];
+     else if(bk===1){const q2=[ox+dx*bt-p.a[0]-p.ba[0]*bu,oy+dy*bt-p.a[1]-p.ba[1]*bu,oz+dz*bt-p.a[2]-p.ba[2]*bu];n=[q2[0]/p.r,q2[1]/p.r,q2[2]/p.r]}
+     else if(bk<10){const s2=(bk===2?-1:1)/Math.sqrt(p.bb);n=[p.ba[0]*s2,p.ba[1]*s2,p.ba[2]*s2]}
+     else if(bk===20){const q=[ox+dx*bt-p.c[0],oy+dy*bt-p.c[1],oz+dz*bt-p.c[2]],e2=q.map((v,m)=>Math.max(Math.abs(v)-p.s[m],0)),l=Math.hypot(...e2)||1;n=q.map((v,m)=>(v<0?-1:1)*e2[m]/l)}
+     else{const ax=(bk-10)>>1,sg=(bk-10)&1?1:-1;n=p.e?[p.e[ax][0]*sg,p.e[ax][1]*sg,p.e[ax][2]*sg]:[ax===0?sg:0,ax===1?sg:0,ax===2?sg:0]}
+     return{p,t:bt,n,cap:bk===2||bk===3?1:0,u:bu}};
+    // the light: the scene's own sky (sharp and blurred) and the ground below it, as seen from the camera
+    const EW=64,EH=32,EM=new Float32Array(EW*EH*3),grd=d=>{const t=CB[1]/Math.max(1e-3,-d[1]),X=CB[0]+d[0]*t,Z=CB[2]+d[2]*t;if(Z>g.shore(X)){const s=g.sky(N3([d[0],-d[1],d[2]]));return[s[0]*.5+20,s[1]*.5+11,s[2]*.5+28]}const q=Math.exp(-t*.12);return[128*q+120*(1-q),80*q+70*(1-q),82*q+96*(1-q)]};
+    const esk=d=>{const c=g.sky(d),az=Math.abs(((Math.atan2(d[0],d[2])/DG-g.SAZ)+540)%360-180),el=Math.asin(Math.min(1,d[1]))/DG,q=sm(55,140,az),e=el<7?[mix(176,104,el/7),mix(96,72,el/7),mix(128,132,el/7)]:[mix(104,34,cl((el-7)/34)),mix(72,30,cl((el-7)/34)),mix(132,92,cl((el-7)/34))];return[mix(c[0],e[0],q),mix(c[1],e[1],q),mix(c[2],e[2],q)]};
+    for(let j=0;j<EH;j++)for(let i=0;i<EW;i++){const az=(i+.5)/EW*TAU-Math.PI,el=Math.PI/2-(j+.5)/EH*Math.PI,d=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],c=d[1]>=0?esk(d):grd(d),o3=(j*EW+i)*3;EM[o3]=c[0];EM[o3+1]=c[1];EM[o3+2]=c[2]}
+    const EB=EM.slice();{const tmp=new Float32Array(EB.length);for(let pass=0;pass<2;pass++){for(let j=0;j<EH;j++)for(let i=0;i<EW;i++)for(let m=0;m<3;m++){let s=0;for(let q=-4;q<=4;q++)s+=EB[(j*EW+(i+q+EW)%EW)*3+m];tmp[(j*EW+i)*3+m]=s/9}
+     for(let j=0;j<EH;j++)for(let i=0;i<EW;i++)for(let m=0;m<3;m++){let s=0,c=0;for(let q=-2;q<=2;q++){const jj=j+q;if(jj<0||jj>=EH)continue;s+=tmp[(jj*EW+i)*3+m];c++}EB[(j*EW+i)*3+m]=s/c}}}
+    const bil=(E,W2,H2,d)=>{const az=Math.atan2(d[0],d[2]),el=Math.asin(Math.max(-1,Math.min(1,d[1]))),u=(az+Math.PI)/TAU*W2-.5,v=(Math.PI/2-el)/Math.PI*H2-.5,i0=Math.floor(u),j0=Math.max(0,Math.min(H2-2,Math.floor(v))),fu=u-i0,fv=Math.max(0,Math.min(1,v-j0)),
+      ia=((i0%W2)+W2)%W2,ib=(ia+1)%W2,a=(j0*W2+ia)*3,b=(j0*W2+ib)*3,c=((j0+1)*W2+ia)*3,e=((j0+1)*W2+ib)*3,w0=(1-fu)*(1-fv),w1=fu*(1-fv),w2=(1-fu)*fv,w3=fu*fv;
+     return[E[a]*w0+E[b]*w1+E[c]*w2+E[e]*w3,E[a+1]*w0+E[b+1]*w1+E[c+1]*w2+E[e+1]*w3,E[a+2]*w0+E[b+2]*w1+E[c+2]*w2+E[e+2]*w3]},env=(E,d)=>bil(E,EW,EH,d);
+    const IS=[];for(let i=0;i<96;i++){const y=1-(i+.5)/48,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996,d=[Math.cos(a)*r,y,Math.sin(a)*r];IS.push(d,env(EB,d))}
+    // light arriving at a surface facing each way, worked out once on a small map
+    const IM=new Float32Array(EW/2*EH/2*3);for(let j=0;j<EH/2;j++)for(let i=0;i<EW/2;i++){const az=(i+.5)/(EW/2)*TAU-Math.PI,el=Math.PI/2-(j+.5)/(EH/2)*Math.PI,n=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];let r=0,g2=0,b=0,ws=0;
+     for(let q=0;q<IS.length;q+=2){const d=IS[q],w2=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];if(w2>0){const c=IS[q+1];r+=c[0]*w2;g2+=c[1]*w2;b+=c[2]*w2;ws+=w2}}const o3=(j*EW/2+i)*3;IM[o3]=r/ws;IM[o3+1]=g2/ws;IM[o3+2]=b/ws}
+    const irr=n=>bil(IM,EW/2,EH/2,n);
+    const SL=dL(SD),KD=.28,SUN=[255,172,118],KS=.16;
+    const shade=(ro,rd,H)=>{const p=H.p,pL=A3(ro,rd,H.t);let n=H.n,m=p.m,al;if(m===0&&pL[1]>bh-.013)m=1;al=M[m][0];
+     // ribs on knobs and twist locks swing the normal round the axis; the panning base has its scale engraved
+     if(p.k===1&&!H.cap&&p.f){const ax=p.ax,U=N3(Math.abs(ax[1])>.9?X3(ax,[1,0,0]):X3(ax,[0,1,0])),V2=X3(ax,U),ph=Math.atan2(D3(n,V2),D3(n,U));
+      if(p.f>0)n=N3(A3(n,X3(ax,n),.5*Math.sin(ph*p.f)));else if(p.f<-1){const gq=(H.u*-p.f)%1;if(gq<.3)al*=.35;else if(gq<.45)n=N3(A3(n,ax,.6))}else if(H.u>.45&&((ph/TAU*48)%1+1)%1<.22)al=2.4}
+     if(m===0||m===5)al*=.86+.28*hash(Math.floor(pL[0]*900)+Math.floor(pL[2]*900)*7,Math.floor(pL[1]*900));
+     if(m===4)al*=.94+.12*hash(Math.floor((pL[0]+pL[2])*300),Math.floor(pL[1]*300));
+     const nw=N3(dW(n)),dw=N3(dW(rd)),NV=Math.max(0,-D3(nw,dw)),rw=A3(dw,nw,-2*D3(dw,nw)),mt=M[m],E=irr(nw),R1=env(EM,rw),R2=env(EB,rw),rr=mt[2],F=mt[1]*(1+1.2*(1-NV)**4);
+     let sn=D3(n,SL);if(sn>0&&hit(A3(pL,n,3e-4),SL,1e9,1))sn=0;sn=Math.max(0,sn);
+     return[0,1,2].map(i=>E[i]*al*KD+SUN[i]*al*KS*sn+(R1[i]*(1-rr)+R2[i]*rr)*F)};
+    // which pixels: everything inside the groups' boxes on screen
+    let x0=w,x1=0,y0=h,y1=0;const ex2=(p,r)=>{const s=P(toW(p)),m=r*w/Math.max(.2,p[2]+CB[2]-.02)+2;x0=Math.min(x0,s[0]-m);x1=Math.max(x1,s[0]+m);y0=Math.min(y0,s[1]-m);y1=Math.max(y1,s[1]+m)};
+    G.forEach(q=>q.it.forEach(p=>{if(p.k===1){ex2(p.a,p.r);ex2(p.b,p.r)}else ex2(p.c,p.k===0?p.r:p.k===4?p.r+Math.hypot(...p.s):Math.hypot(...p.h))}));
+    x0=Math.max(0,Math.floor(x0)-1);y0=Math.max(0,Math.floor(y0)-1);x1=Math.min(w-1,Math.ceil(x1)+1);y1=Math.min(h-1,Math.ceil(y1)+1);
+    const RW=x1-x0+1,RH=y1-y0+1,ro=toL(g.C),tr=(sx,sy)=>{const d=dL(g.RY(sx,sy)),H=hit(ro,d,1e9);return H?[H,shade(ro,d,H)]:null};
+    // only pixels near a part's outline on screen are traced: the parts are drawn roughly into a mask first
+    const mk=document.createElement('canvas');mk.width=RW;mk.height=RH;const mq2=mk.getContext('2d',{willReadFrequently:true});mq2.strokeStyle=mq2.fillStyle='#000';mq2.lineCap='round';
+    const sp=p=>{const q=P(toW(p));return[q[0]-x0,q[1]-y0]},pr=(p,r)=>r*w/Math.max(.2,Math.hypot(...S3(toW(p),g.C)));
+    G.forEach(q=>q.it.forEach(p=>{if(p.k===1){const A=sp(p.a),B=sp(p.b);mq2.lineWidth=2*Math.max(pr(p.a,p.r),pr(p.b,p.r))+3;mq2.beginPath();mq2.moveTo(A[0],A[1]);mq2.lineTo(B[0],B[1]);mq2.stroke()}else{const c=sp(p.c);mq2.beginPath();mq2.arc(c[0],c[1],pr(p.c,p.k===0?p.r:p.k===4?p.r+Math.hypot(...p.s):Math.hypot(...p.h))+1.5,0,TAU);mq2.fill()}}));
+    const MK=mq2.getImageData(0,0,RW,RH).data,ID=new Int32Array(RW*RH),FL=new Uint8Array(RW*RH),HT=new Array(RW*RH);
+    for(let r=0;r<RH;r++)for(let c=0;c<RW;c++){const i=r*RW+c;if(!MK[i*4+3])continue;const d=dL(g.RY(x0+c+.5,y0+r+.5)),H=hit(ro,d,1e9);if(H){ID[i]=H.p.id;FL[i]=H.p.f?1:0;HT[i]=[d,H]}}
+    const RG=[.375,.125,.875,.375,.125,.625,.625,.875],tim=new ImageData(RW,RH),td=tim.data;
+    for(let r=0;r<RH;r++)for(let c=0;c<RW;c++){const i=r*RW+c;if(!MK[i*4+3])continue;let ed=FL[i];for(let dy=-1;dy<=1&&!ed;dy++)for(let dx=-1;dx<=1;dx++){const rr=r+dy,cc=c+dx;if(rr<0||cc<0||rr>=RH||cc>=RW)continue;if(ID[rr*RW+cc]!==ID[i]){ed=1;break}}
+     let R=0,Gc=0,B=0,cv=0;
+     if(ed){let n=0;for(let a=0;a<4;a++){const q=tr(x0+c+RG[a*2],y0+r+RG[a*2+1]);if(q){R+=q[1][0];Gc+=q[1][1];B+=q[1][2];n++}}cv=n/4;if(n){R/=n;Gc/=n;B/=n}}
+     else if(HT[i]){const q=shade(ro,HT[i][0],HT[i][1]);R=q[0];Gc=q[1];B=q[2];cv=1}
+     if(!cv)continue;const v=1-.42*sm(.5,1.1,Math.hypot(((x0+c)/w-.5)*1.1,((y0+r)/h-.5)*1.15)*1.3);td[i*4]=R*v;td[i*4+1]=Gc*v;td[i*4+2]=B*v;td[i*4+3]=Math.round(sm(.12,.88,cv)*255)}
+    const tc=document.createElement('canvas');tc.width=w;tc.height=h;tc.getContext('2d').putImageData(tim,x0,y0);o.drawImage(tc,0,0)}
+   // the eyepiece's dark glass in the eyecup
+   pl('#07060a',QP(-.023,bh+.002,-bd-.0152),QP(-.001,bh+.002,-bd-.0152),QP(-.001,bh+.015,-bd-.0152),QP(-.023,bh+.015,-bd-.0152));
    // buttons and the four-way pad right of the screen
    {const pd=QP(.051,-.006,-bd-.001),s=pc(Q(.051,-.006,-bd));circ(o,pd[0],pd[1],Math.max(1,s*.0105),'#2e2a38');circ(o,pd[0],pd[1],Math.max(.6,s*.004),'#141218');[[.051,.024],[.051,-.031]].forEach(([a,b])=>{const p=QP(a,b,-bd-.001);o.fillStyle='#34303e';o.fillRect(Math.round(p[0]),Math.round(p[1]),1,1)})}
    // the screen shows the shot: this sunset, the palms, the island, a focus box and grid
