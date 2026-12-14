@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>botting.to</title>
-<meta name="claude:search" content="The botting.to homepage: network infrastructure for bot accounts and captcha solving, with Discord, Roblox and Instagram shown as supported platforms and reCAPTCHA, hCaptcha, Turnstile and FunCaptcha listed as solvable captcha types. It opens on an animated, dithered pixel rendering of the northern lights, then moves through alternating platform rows with pixel art of each app, a data-centre scene, a geotargeting block with glossy circular country flags, feature sections for geotargeting, batch orders and customization, an API code sample and a sourcing policy, each illustrated in a different pixel-art scene. It resembles a modern network-infrastructure landing page.">
+<meta name="claude:search" content="The botting.to homepage: network infrastructure for bot accounts and captcha solving, with Discord, Roblox and Instagram shown as supported platforms and reCAPTCHA, hCaptcha, Turnstile and FunCaptcha listed as solvable captcha types in a fourth row below the platforms. It opens on an animated, dithered pixel rendering of the northern lights, then moves through alternating platform rows with pixel art of each app, a data-centre scene, a geotargeting block with glossy circular country flags, feature sections for geotargeting, batch orders and customization, an API code sample and a sourcing policy, each illustrated in a different pixel-art scene. It resembles a modern network-infrastructure landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -54,13 +54,8 @@ h1,.big{margin:0;max-width:19ch;font:400 clamp(40px,6vw,68px)/1.08 Inter,system-
 .avail b{display:inline-flex;align-items:center;gap:9px;color:#fff;font-weight:500;font-size:18px}
 .avail svg{width:24px;height:24px;filter:drop-shadow(0 1px 6px rgba(0,0,0,.5))}
 
-/* hero logos and captcha row */
+/* hero logos */
 .avail{gap:12px 20px}
-.avail.cap{margin-top:18px;gap:12px 18px}
-.avail .cl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
-.avail .cl b{height:34px;padding:0 14px;border-radius:999px;font-size:15px;letter-spacing:-.005em;text-shadow:none;background:linear-gradient(180deg,rgba(40,44,70,.62),rgba(6,8,20,.62));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.avail .btn{text-shadow:none}
-.avail .btn svg{width:12px;height:12px;filter:none}
 .avail .lg{display:inline-flex;align-items:center;gap:18px}
 .avail .lg svg{width:26px;height:26px;color:#fff;filter:drop-shadow(0 1px 6px rgba(0,0,0,.5))}
 
@@ -206,6 +201,13 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .logo svg{width:32px;height:32px}
 .logo.dsc{background:linear-gradient(180deg,#6d78f5,#5865f2)}
 .logo.rbx{background:linear-gradient(180deg,#3a3a3a,#111)}
+.logo.cap{background:linear-gradient(180deg,#34d585,#119a55)}
+.art.poster{display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 42%,#1f3a34 0%,#0f1c1b 45%,#070b0d 100%)}
+.art.poster .pz{position:relative;z-index:1}
+.art.poster .holder{border-radius:32px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55),0 0 90px rgba(52,213,133,.22)}
+.art.poster .logo{width:clamp(96px,12vw,132px);height:clamp(96px,12vw,132px);border-radius:32px}
+.art.poster .logo::after{border-radius:28px 28px 50% 50%/28px 28px 34px 34px}
+.art.poster .logo svg{width:60%;height:60%}
 .pb{display:flex;flex-wrap:wrap;gap:10px;padding:18px 20px 20px;margin-top:auto}
 
 /* network */
@@ -289,6 +291,7 @@ pre .c{color:var(--sub);font-style:normal}
  <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
  <symbol id="i-roblox" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></symbol>
  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></symbol>
+ <symbol id="i-captcha" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7.6 12.3l3.1 3.1 5.8-6.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-arrow" viewBox="0 0 14 14"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
 </svg>
 
@@ -302,22 +305,18 @@ pre .c{color:var(--sub);font-style:normal}
   <a class="word" href="#hero">botting<span>.to</span></a>
   <a class="btn white signup" href="#cta">Sign up <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   <button class="btn black" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
-  <nav id="links"><a href="#platforms">Platforms</a><a href="#network">Network</a><a href="#features">Features</a><a href="#api">API</a><a href="#trust">Sourcing</a></nav>
+  <nav id="links"><a href="#platforms">Platforms</a><a href="#captcha">Captchas</a><a href="#network">Network</a><a href="#features">Features</a><a href="#api">API</a><a href="#trust">Sourcing</a></nav>
  </header>
  <div class="in main">
   <div class="copy">
    <h1>The infrastructure for programmatic actions</h1>
-   <p class="sub">Legitimate, ethically sourced sessions and captcha solutions, with real, fully customizable footprints.</p>
+   <p class="sub">Legitimate, ethically sourced sessions with real, fully customizable footprints.</p>
    <div class="ctas">
     <a class="btn white" href="#platforms">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="btn black" href="#api"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>Install the SDK</a>
    </div>
    <div class="avail"><span>Bot accounts available for</span>
     <span class="lg"><svg role="img" aria-label="Discord"><use href="#i-discord"/></svg><svg role="img" aria-label="Roblox"><use href="#i-roblox"/></svg><svg role="img" aria-label="Instagram"><use href="#i-instagram"/></svg></span>
-   </div>
-   <div class="avail cap"><span>Captcha solving for</span>
-    <span class="cl"><b>reCAPTCHA</b><b>hCaptcha</b><b>Turnstile</b><b>FunCaptcha</b></span>
-    <a class="btn black sm" href="#api">Explore the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    </div>
   </div>
  </div>
@@ -328,8 +327,8 @@ pre .c{color:var(--sub);font-style:normal}
 <section class="sec" id="platforms">
  <div class="in">
   <div class="sh">
-   <h2>Bot accounts for the platforms<br>your automations run on.</h2>
-   <p class="lede">Three platforms at launch, all on the same network, the same API and the same ordering flow. Pick one, set your parameters and receive accounts in minutes, with captcha solving on the same API for when a flow asks for one.</p>
+   <h2>Bot accounts and captcha solving<br>for your automations.</h2>
+   <p class="lede">Ethically sourced sessions and captcha solutions on one network, one API and one ordering flow. Three platforms at launch for accounts, and solving for the captchas your flows run into.</p>
   </div>
   <div class="prows">
    <article class="prow">
@@ -369,6 +368,19 @@ pre .c{color:var(--sub);font-style:normal}
       <div><dt>Delivery</dt><dd>API, webhook or file</dd></div>
      </dl>
      <div class="pb"><a class="btn black sm" href="#cta">Order Instagram accounts</a><a class="btn white sm" href="#api">See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+   </article>
+   <article class="prow" id="captcha">
+    <div class="art poster" data-reveal role="img" aria-label="Captcha solving: a glossy checkbox tile, standing in until this row gets its illustration"><div class="pz"><span class="holder"><span class="logo cap"><svg aria-hidden="true"><use href="#i-captcha"/></svg></span></span></div><div class="dots"></div></div>
+    <div class="pt">
+     <div class="ph"><span class="holder"><span class="logo cap"><svg aria-hidden="true"><use href="#i-captcha"/></svg></span></span><h3>Captcha solving</h3></div>
+     <p>Ethically sourced solutions for the challenges your flows run into. Send a challenge from any session and get a token back in seconds, solved in-house from the same region as the account.</p>
+     <dl class="spec">
+      <div><dt>Types</dt><dd>reCAPTCHA, hCaptcha, Turnstile, FunCaptcha</dd></div>
+      <div><dt>Speed</dt><dd>Tokens back in seconds</dd></div>
+      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
+     </dl>
+     <div class="pb"><a class="btn black sm" href="#api">Explore the docs</a><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
    </article>
   </div>
@@ -614,7 +626,7 @@ curl https://api.botting.to/v1/captchas/solve \
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="#hero">botting<span>.to</span></a><p>The infrastructure for programmatic actions.</p><a class="stat" href="#network"><i></i>All systems normal</a></div>
-  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Discord accounts</a><a href="#platforms">Roblox accounts</a><a href="#platforms">Instagram accounts</a><a href="#api">Captcha solving</a><a href="#features">Geotargeting</a><a href="#features">Batch orders</a><a href="#features">Customization</a></nav>
+  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Discord accounts</a><a href="#platforms">Roblox accounts</a><a href="#platforms">Instagram accounts</a><a href="#captcha">Captcha solving</a><a href="#features">Geotargeting</a><a href="#features">Batch orders</a><a href="#features">Customization</a></nav>
   <nav aria-label="Developers"><h4>Developers</h4><a href="#api">API reference</a><a href="#api">SDKs</a><a href="#api">Webhooks</a><a href="#network">Status</a></nav>
   <nav aria-label="Trust"><h4>Trust</h4><a href="#trust">Sourcing policy</a><a href="#trust">Acceptable use</a><a href="#trust">Security</a></nav>
   <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#cta">Pricing</a><a href="#cta">Contact</a></nav>
