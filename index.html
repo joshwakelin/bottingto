@@ -1358,19 +1358,19 @@ const SC={
     o.strokeStyle=wd<2.2?base:grad(o,mx-nx*wd/2,my-ny*wd/2,mx+nx*wd/2,my+ny*wd/2,[[0,rim],[.24,base],[.76,base],[1,rim]]);o.lineWidth=wd;o.lineCap='round';o.beginPath();o.moveTo(A[0],A[1]);o.lineTo(B[0],B[1]);o.stroke();o.lineCap='butt'};
    // the camera: body seen from behind, a touch below, yawed toward the sun
    const CB=[.27,1.36,1.0],yw=-12*DG,ux=[Math.cos(yw),0,-Math.sin(yw)],uz=[Math.sin(yw),0,Math.cos(yw)],Q=(a,b,c2)=>[CB[0]+ux[0]*a+uz[0]*c2,CB[1]+b,CB[2]+ux[2]*a+uz[2]*c2],QP=(a,b,c2)=>P(Q(a,b,c2));
-   const bw=.068,bh=.043,bd=.036,RIM='rgba(255,160,120,.95)';
+   const bw=.068,bh=.043,bd=.036,RIM='rgba(255,160,120,.6)',LEG='#28232f';
    // tripod: three legs from the hub, out of the bottom of the picture; centre column, ball head, pan handle
    {const hub=Q(0,-bh-.075,0),R2=.6;[90,212,328].forEach((a0,j)=>{const th=a0*DG,ft=[CB[0]+R2*(ux[0]*Math.cos(th)+uz[0]*Math.sin(th)),-.02,CB[2]+R2*(ux[2]*Math.cos(th)+uz[2]*Math.sin(th))],tp=[hub[0]+(ft[0]-hub[0])*.04,hub[1]+(ft[1]-hub[1])*.04,hub[2]+(ft[2]-hub[2])*.04],
      at=s=>[hub[0]+(ft[0]-hub[0])*s,hub[1]+(ft[1]-hub[1])*s,hub[2]+(ft[2]-hub[2])*s];
-     rod(tp,at(.42),.0125,'#16141c',RIM);rod(at(.42),at(.74),.0105,'#18161e',RIM);rod(at(.74),ft,.0088,'#1a1820',RIM);
-     [.42,.74].forEach(s=>{const p=P(at(s)),q=pc(at(s));o.fillStyle='#2e2a38';o.fillRect(Math.round(p[0]-q*.016),Math.round(p[1]-q*.012),Math.max(2,Math.round(q*.032)),Math.max(1,Math.round(q*.024)));o.fillStyle='rgba(255,170,130,.7)';o.fillRect(Math.round(p[0]-q*.016),Math.round(p[1]-q*.012),1,1)})});
-    rod(Q(0,-bh-.07,0),Q(0,-bh-.26,0),.009,'#121018',RIM);pl('#121018',...hull([Q(-.032,-bh-.062,-.032),Q(.032,-bh-.062,-.032),Q(.032,-bh-.062,.032),Q(-.032,-bh-.062,.032),Q(-.026,-bh-.09,-.026),Q(.026,-bh-.09,-.026),Q(.026,-bh-.09,.026),Q(-.026,-bh-.09,.026)].map(P)));
-    rod(Q(0,-bh-.062,0),Q(0,-bh-.04,0),.01,'#17151d',RIM);{const bp=P(Q(0,-bh-.03,0)),s=pc(Q(0,-bh-.03,0));circ(o,bp[0],bp[1],s*.022,'#1c1a22');o.fillStyle=RIM;o.fillRect(Math.round(bp[0]-s*.012),Math.round(bp[1]-s*.018),1,1)}
+     rod(tp,at(.42),.0125,'#16141c',LEG);rod(at(.42),at(.74),.0105,'#18161e',LEG);rod(at(.74),ft,.0088,'#1a1820',LEG);
+     [.42,.74].forEach(s=>{const p=P(at(s)),q=pc(at(s));o.fillStyle='#24202c';o.fillRect(Math.round(p[0]-q*.016),Math.round(p[1]-q*.012),Math.max(2,Math.round(q*.032)),Math.max(1,Math.round(q*.024)))})});
+    rod(Q(0,-bh-.07,0),Q(0,-bh-.26,0),.009,'#121018',LEG);pl('#121018',...hull([Q(-.032,-bh-.062,-.032),Q(.032,-bh-.062,-.032),Q(.032,-bh-.062,.032),Q(-.032,-bh-.062,.032),Q(-.026,-bh-.09,-.026),Q(.026,-bh-.09,-.026),Q(.026,-bh-.09,.026),Q(-.026,-bh-.09,.026)].map(P)));
+    rod(Q(0,-bh-.062,0),Q(0,-bh-.04,0),.01,'#17151d',LEG);{const bp=P(Q(0,-bh-.03,0)),s=pc(Q(0,-bh-.03,0));circ(o,bp[0],bp[1],s*.022,'#1c1a22')}
     pl('#141218',QP(-.028,-bh-.012,-.02),QP(.028,-bh-.012,-.02),QP(.028,-bh,-.02),QP(-.028,-bh,-.02))}
    // strap hanging from both lugs
    {const L0=Q(-bw-.004,bh-.012,0),L1=Q(bw+.004,bh-.012,0),pts=[];for(let i=0;i<=16;i++){const s=i/16,p=[L0[0]+(L1[0]-L0[0])*s,L0[1]+(L1[1]-L0[1])*s-.1*Math.sin(Math.PI*s)**.8,L0[2]+(L1[2]-L0[2])*s-.03*Math.sin(Math.PI*s)];pts.push(P(p))}
     o.strokeStyle='#110f16';o.lineWidth=Math.max(1,pc(L0)*.016);o.lineJoin='round';o.beginPath();pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.stroke();
-    o.strokeStyle='rgba(255,150,120,.55)';o.lineWidth=1;o.beginPath();pts.slice(3,14).forEach((p,i)=>i?o.lineTo(p[0],p[1]-o.lineWidth):o.moveTo(p[0],p[1]-1));o.stroke()}
+    o.strokeStyle='rgba(255,150,120,.3)';o.lineWidth=1;o.beginPath();pts.slice(3,14).forEach((p,i)=>i?o.lineTo(p[0],p[1]-o.lineWidth):o.moveTo(p[0],p[1]-1));o.stroke()}
    // lens barrel poking out past the body on the far side, then the body: side, underside, back
    {const lc=[-.008,0],ls=[];for(let i=0;i<24;i++){const a=i/24*TAU;ls.push(QP(lc[0]+Math.cos(a)*.031,lc[1]+Math.sin(a)*.031,bd),QP(lc[0]+Math.cos(a)*.033,lc[1]+Math.sin(a)*.033,bd+.08))}pl('#0e0c12',...hull(ls))}
    pl('#1d1a24',QP(-bw,-bh,-bd),QP(-bw,-bh,bd),QP(-bw,bh,bd),QP(-bw,bh,-bd));pl('#0f0d13',QP(-bw,-bh,-bd),QP(bw,-bh,-bd),QP(bw,-bh,bd),QP(-bw,-bh,bd));
@@ -1399,14 +1399,17 @@ const SC={
    o.fillStyle='#050407';poly(o,QP(-.057,.033,-bd-.001),QP(.034,.033,-bd-.001),QP(.034,-.035,-bd-.001),QP(-.057,-.035,-bd-.001));
    o.save();o.setTransform(...g.LT);o.imageSmoothingEnabled=true;o.drawImage(lc,0,0);o.restore();
    // nothing stands in front of the sky there: birds only cross the open sky
-   const od=o.getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++)if(od[i*4+3]>8)g.SKM[i]=0;
+   const od=o.getImageData(0,0,w,h).data,free=i=>od[i*4+3]<=8;for(let i=0;i<w*h;i++)if(!free(i))g.SKM[i]=0;
+   // the sea's foam, wash and glitter are painted every frame: keep them off the camera and tripod
+   {const keep=(I,...A)=>{const ix=[];I.forEach((v,j)=>{if(free(v))ix.push(j)});return[Int32Array.from(ix.map(j=>I[j])),...A.map(a=>{const n=a.length/I.length,b=new Float32Array(ix.length*n);ix.forEach((j,q)=>{for(let m=0;m<n;m++)b[q*n+m]=a[j*n+m]});return b})]};
+    [g.GI,g.GW,g.GR,g.GP]=keep(g.GI,g.GW,g.GR,g.GP);[g.FI,g.FD,g.FN,g.FX]=keep(g.FI,g.FD,g.FN,g.FX);[g.WI,g.WD,g.WN,g.WC]=keep(g.WI,g.WD,g.WN,g.WC)}
    const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mq=mc.getContext('2d'),md=mq.createImageData(w,h);for(let i=0;i<w*h;i++)if(g.SKM[i])md.data[i*4+3]=255;mq.putImageData(md,0,0);g.mask=mc;
-   x.drawImage(ob,0,0);
-   // the sun blooms, a soft streak through it, ghosts of the lens across the frame, the screen glows
+   // the sun blooms and a soft streak runs through it, in the sky behind the camera and tripod
    const SP=P([g.C[0]+SD[0]*1e4,g.C[1]+SD[1]*1e4,g.C[2]+SD[2]*1e4]);g.SP=SP;x.save();x.globalCompositeOperation='lighter';
-   glowS(x,[255,170,100],SP[0],SP[1],h*.5,.26);glowS(x,[255,226,170],SP[0],SP[1],h*.12,.5);glowS(x,[255,180,120],SP[0],SP[1],w*.42,.2,.05);
-   [[.45,.05,[180,120,255],.12],[.78,.025,[255,140,180],.16],[1.35,.08,[140,200,255],.07],[1.6,.03,[255,200,140],.14]].forEach(([s,r,c,a])=>{const px=SP[0]+(w/2-SP[0])*s*2,py=SP[1]+(h/2-SP[1])*s*2;glowS(x,c,px,py,h*r*2,a)});
-   {const lp=QP(-.012,0,-bd),s=pc(Q(0,0,-bd));glowS(x,[255,170,140],lp[0],lp[1],s*.09,.32)}x.restore()},
+   glowS(x,[255,170,100],SP[0],SP[1],h*.5,.26);glowS(x,[255,226,170],SP[0],SP[1],h*.12,.5);glowS(x,[255,180,120],SP[0],SP[1],w*.42,.2,.05);x.restore();
+   x.drawImage(ob,0,0);g.ob=ob;
+   // the camera's screen glows a little
+   x.save();x.globalCompositeOperation='lighter';{const lp=QP(-.012,0,-bd),s=pc(Q(0,0,-bd));glowS(x,[255,170,140],lp[0],lp[1],s*.07,.2)}x.restore()},
   fr(x,w,h,t,k,g){const{GI,GW,GR,GP,FI,FD,FN,FX,WI,WD,WN,WC,P}=g,im=x.getImageData(0,0,w,h),d=im.data;
    // sun glitter twinkling on the water
    for(let j=0,n=GI.length;j<n;j++){const v=Math.sin(t*GR[j]+GP[j]);if(v<.55)continue;const s=GW[j]*((v-.55)/.45)**3,p=GI[j]*4;d[p]+=255*s;d[p+1]+=230*s;d[p+2]+=190*s}
