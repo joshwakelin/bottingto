@@ -400,7 +400,8 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .garr:hover:not(:disabled){color:var(--ink);background:rgba(255,255,255,.07)}
 .garr:disabled{opacity:.28;cursor:default}
 .gco[aria-expanded=true]:not([aria-pressed=true]){color:var(--ink);border-color:#4a505d;background:#161922}
-.gtray{position:relative;margin-top:9px;padding:3px 0;border-radius:12px;background:#11131b;border:1px solid var(--line);--nx:60px}
+.gtray{position:relative;margin-top:9px;padding:3px 0;border-radius:12px;background:#11131b;border:1px solid var(--line);--nx:60px;max-height:64px;transition:max-height .3s var(--ease),opacity .22s,margin-top .3s var(--ease),padding .3s var(--ease),border-color .22s}
+.gtray.off{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-bottom:0;border-color:transparent;border-top-width:0;border-bottom-width:0;overflow:hidden;visibility:hidden;pointer-events:none;transition:max-height .3s var(--ease),opacity .18s,margin-top .3s var(--ease),padding .3s var(--ease),border-color .18s,visibility 0s .3s}
 .gtray::before{content:"";position:absolute;top:-6px;left:calc(var(--nx) - 5px);width:10px;height:10px;background:#11131b;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg);transition:opacity .2s}
 .gtray.nocaret::before{opacity:0}
 .gtray .grw{margin:0}
@@ -435,7 +436,7 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .gacc li.more{height:30px;padding:0 10px;font:500 14px Inter,system-ui,sans-serif;color:var(--sub);background:rgba(7,8,13,.8)}
 .gtag.acc .gacc li:nth-child(4){transition-delay:.52s}
 @media(max-width:600px){.gsrch input,.gstep input{font-size:16px}}
-@media(max-width:600px){.geox>.art{aspect-ratio:auto;height:clamp(220px,calc(100vh - 500px),300px);height:clamp(220px,calc(100svh - 500px),300px)}
+@media(max-width:600px){.geox>.art[data-scene]{aspect-ratio:auto;width:100%;height:clamp(220px,calc(100vh - 500px),300px);height:clamp(220px,calc(100svh - 500px),300px)}
  .gpanel{margin:0 8px 8px}.gp-h{padding:7px 7px 7px 14px}.gp-n{gap:12px;padding:10px 14px 8px}.gp-n b{font-size:20px}.gp-n span{margin-top:2px;font-size:14px}
  .gp-n .bub.big,.gp-n .gdot.big{width:36px;height:36px}.gkv{padding:0 14px}.gkv div{padding:7px 0;font-size:14px}.gkv div:nth-child(2),.gcode,.gp-c>.gp-l{display:none}
  .gp-c{padding:10px 14px 12px}.gsrch{height:36px;margin-bottom:8px}.gtray{margin-top:7px}.gamt{margin-top:10px;padding-top:10px}.gstep{height:36px}}
@@ -500,7 +501,7 @@ pre .c{color:var(--ter);font-style:normal}
 @media(max-width:860px){.prow{grid-template-columns:minmax(0,1fr)}.prow:nth-child(even) .art{order:0}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.btn.sm{font-size:14.5px}.ctas{gap:10px;flex-wrap:nowrap}.word{font-size:24px}.gnum strong{font-size:48px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}.pi b{font-size:28px}}
-@media(prefers-reduced-motion:reduce){.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
+@media(prefers-reduced-motion:reduce){.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtray,.gtray.off{transition:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
 
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -687,7 +688,7 @@ pre .c{color:var(--ter);font-style:normal}
     <div class="gp-c"><span class="gp-l" id="g-cl">Location</span>
      <label class="gsrch" id="g-sb"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input id="g-q" type="search" placeholder="Search countries and cities" autocomplete="off" spellcheck="false" aria-label="Search countries and cities" aria-controls="g-rail"></label>
      <div class="grw"><button class="garr" id="g-prev" type="button" aria-label="Scroll back" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><div class="grail" id="g-rail" role="group" aria-labelledby="g-cl"></div><button class="garr" id="g-next" type="button" aria-label="Scroll forward" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
-     <div class="gtray nocaret" id="g-tray"><div class="grw"><button class="garr" id="g-cprev" type="button" aria-label="Scroll cities back" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><div class="grail" id="g-crail" role="group" aria-label="Cities"></div><button class="garr" id="g-cnext" type="button" aria-label="Scroll cities forward" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><span class="gtph" id="g-tph">Pick a country to see its cities</span></div>
+     <div class="gtray nocaret off" id="g-tray"><div class="grw"><button class="garr" id="g-cprev" type="button" aria-label="Scroll cities back" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><div class="grail" id="g-crail" role="group" aria-label="Cities"></div><button class="garr" id="g-cnext" type="button" aria-label="Scroll cities forward" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><span class="gtph" id="g-tph">Pick a country to see its cities</span></div>
      <div class="gamt"><span class="gp-l" id="g-al">Amount<small>1 to 10,000 accounts</small></span><div class="gstep" role="group" aria-labelledby="g-al"><button class="gsb" id="g-dec" type="button" aria-label="Fewer accounts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8"/></svg></button><input id="g-amt" type="text" inputmode="numeric" value="100" autocomplete="off" spellcheck="false" aria-label="Number of accounts"><button class="gsb" id="g-inc" type="button" aria-label="More accounts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button></div></div></div>
    </div>
   </div>
@@ -2681,7 +2682,7 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    if(x<E.left+8||x>E.right-8){tray.classList.add('nocaret');return}tray.classList.remove('nocaret');tray.style.setProperty('--nx',Math.round(Math.max(16,Math.min(T.width-16,x-T.left)))+'px')};
   const listCities=()=>{const t=norm(qi.value);let n=0;
    G.forEach(g=>{const cm=!!t&&score(g.el)>0;g.cs.forEach(b=>{const ok=t?cm||score(b)>0:g.cc===openCC;if(ok)b.style.setProperty('--i',n);b.hidden=!ok;if(ok)n++})});
-   tray.classList.toggle('q',!!t);tph.hidden=n>0;set(tph,t?'No cities match':'Pick a country to see its cities');CR.reset();caret()};
+   tray.classList.toggle('q',!!t);tray.classList.toggle('off',!n);tph.hidden=n>0;set(tph,t?'No cities match':'Pick a country to see its cities');CR.reset();caret()};
   const setOpen=cc=>{rail.querySelectorAll('.gco[data-cc]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.cc===cc));if(cc===openCC){caret();return}openCC=cc;if(!qi.value)listCities();else caret()};
   const filter=v=>{const t=norm(v);anyB.hidden=!!t&&!score(anyB);let vis=!anyB.hidden,first=!vis;
    G.forEach(g=>{const sh=!t||score(g.el)>0||g.cs.some(b=>score(b)>0);g.el.hidden=!sh;g.sep.hidden=!sh||first;if(sh){first=0;vis=1}});
