@@ -571,7 +571,7 @@ pre .c{color:var(--ter);font-style:normal}
   </div>
   <div class="prows">
    <article class="prow">
-    <div class="art" data-scene="spawn" data-seed="2" data-reveal role="img" aria-label="Pixel art of a stone plaza on a floating island above a sea of clouds at sunset: new players beam in on three glowing spawn pads, wave under name tags with their region flags, then walk between lanterns and trees into a swirling portal"><canvas></canvas><div class="dots"></div></div>
+    <div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div>
     <div class="pt">
      <div class="ph"><span class="holder"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><h3>Roblox</h3></div>
      <p>Accounts with custom avatars and display names in the regions you choose, ready for QA, load tests and automated play across experiences.</p>
@@ -1258,39 +1258,8 @@ const GEO=(()=>{
   onPlace:null};
  return api})();
 
-// ---------- the spawn plaza's players, their name tags and region flags ----------
-const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-// a 3x5 pixel font for display names
-const FONT=(()=>{const F={},D={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'111101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101111011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
- 0:'111101101101111',1:'010110010010111',2:'110001010100111',3:'110001010001110',4:'101101111001001',5:'111100110001110',6:'011100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001110',_:'000000000000111'};for(const c in D)F[c]=parseInt(D[c],2);return F})();
-// six flags at 6x4: United States, Japan, Brazil, Germany, France, Canada
-const FLG=(()=>{const C={w:[248,248,250],r:[232,62,72],b:[54,112,232],y:[250,204,54],g:[72,192,104],k:[34,32,44]},m=s=>s.map(r=>[...r].map(ch=>C[ch]));
- return[m(['bbbrrr','bbbwww','rrrrrr','wwwwww']),m(['wwwwww','wwrrww','wwrrww','wwwwww']),m(['ggyygg','gybbyg','gybbyg','ggyygg']),m(['kkkkkk','rrrrrr','rrrrrr','yyyyyy']),m(['bbwwrr','bbwwrr','bbwwrr','bbwwrr']),m(['rwwwwr','rwrrwr','rwwwwr','rwwwwr'])]})();
-// one player at H pixels tall: a round-headed figure with its own skin, clothes, hair and one accessory, seen from the front or the back,
-// standing, mid-stride (frames 1 and 2) or waving; cached per size and pose
-function sprite(g,H,lk,i,back,frm,wave){const key=H+'|'+i+'|'+(back?1:0)+'|'+frm+'|'+wave;let S=g.spr.get(key);if(S)return S;
- const hh=Math.max(3,Math.round(H*.44)),hw=hh%2?hh+2:hh+1,bh=Math.max(2,Math.round(H*.3)),Hh=Math.max(H,hh+bh+2),bw=Math.max(3,hw-4),hx=(hw-1)/2,bx=(bw-1)/2;
- const M=new Map(),set=(x,y,c,e)=>M.set(x+','+y,[x,y,c,e?1:0]),has=(x,y)=>M.has(x+','+y),dk=(c,m)=>c.map(v=>Math.min(255,v*m)),EYE=[30,24,40],DARK=[40,42,62];
- for(let y=0;y<hh;y++)for(let x=-hx;x<=hx;x++){if(hw>=5&&(y===0||y===hh-1)&&Math.abs(x)===hx)continue;set(x,y,lk.sk)}
- if(back){for(let y=0;y<hh-1;y++)for(let x=-hx;x<=hx;x++)if(has(x,y))set(x,y,y===1&&x===1?dk(lk.ha,1.35):lk.ha)}
- else{for(let x=-hx;x<=hx;x++)if(has(x,0))set(x,0,lk.ha);if(hh>=4){set(-hx,1,lk.ha);set(hx,1,lk.ha)}const ey=Math.round(hh*.58),ex=Math.max(1,Math.round(hw*.2));set(-ex,ey,EYE,1);set(ex,ey,EYE,1)}
- const ac=lk.ac;
- if(ac===1){for(let x=-hx;x<=hx;x++){if(has(x,0))set(x,0,lk.acc);set(x,1,lk.acc)}if(!back)set(hx+1,1,dk(lk.acc,.7))}
- else if(ac===2){for(let x=-hx;x<=hx;x++){if(has(x,0))set(x,0,lk.acc);set(x,1,dk(lk.acc,.85))}set(0,-1,[248,248,250])}
- else if(ac===3){for(let x=-hx+1;x<=hx-1;x++)set(x,-1,DARK);const cy=Math.floor(hh/2);for(const s of[-1,1]){set(s*(hx+1),cy,lk.acc);set(s*(hx+1),cy-1,DARK)}}
- else if(ac===4){const ex=Math.max(1,hx-1);for(const s of[-1,1]){set(s*ex,-1,lk.ha);set(s*ex,-2,dk(lk.ha,1.25))}}
- else if(ac===5){for(let x=-hx+1;x<=hx-1;x++)set(x,-1,[250,204,54]);[-hx+1,0,hx-1].forEach(x=>set(x,-2,[255,226,120]))}
- else if(ac===6){for(let y=0;y<hh;y++)for(let x=-hx;x<=hx;x++)if(has(x,y)&&(back||y===0||Math.abs(x)===hx))set(x,y,back?dk(lk.tp,y===hh-1?.62:.84):lk.tp)}
- for(let y=hh;y<hh+bh;y++)for(let x=-bx;x<=bx;x++)set(x,y,y===hh?dk(lk.tp,.72):lk.tp);
- const ax=bx+1;for(const s of[-1,1]){if(wave&&s>0&&!back){for(let y=hh-2;y<=hh;y++)set(hx+1,y,lk.tp);set(hx+1,hh-3,lk.sk);continue}
-  let y1=hh+bh-1;if(frm&&((s<0)===(frm===1)))y1--;for(let y=hh;y<y1;y++)set(s*ax,y,lk.tp);set(s*ax,y1,lk.sk)}
- const lw=bw>=5?Math.floor((bw-1)/2):1;for(const s of[-1,1]){const lift=frm&&((s<0)===(frm===2))?1:0;for(let y=hh+bh;y<Hh-lift;y++)for(let q=0;q<lw;q++)set(s*(1+q),y,y===Hh-1-lift?[24,22,32]:lk.pa)}
- // the low sun is on the right: each row's right edge catches it, its left edge falls into shade
- const rows=new Map();M.forEach(([x,y])=>{const r=rows.get(y)||[1e9,-1e9];r[0]=Math.min(r[0],x);r[1]=Math.max(r[1],x);rows.set(y,r)});
- const px=[];let y0=1e9;M.forEach(([x,y,c,e])=>{y0=Math.min(y0,y);const r=rows.get(y);let col=c;if(!e){if(x===r[1]&&r[1]>r[0])col=[Math.min(255,c[0]*1.12+14),Math.min(255,c[1]*1.05+6),c[2]];else if(x===r[0])col=dk(c,.74)}px.push([x,y,col,0])});
- // a thin dark outline so players read against the stone
- const ol=[],seen=new Set();M.forEach(([x,y])=>{[[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>{const k2=(x+u)+','+(y+v);if(!M.has(k2)&&!seen.has(k2)&&y+v<Hh){seen.add(k2);ol.push([x+u,y+v,[12,10,24],1])}})});
- S={h:Hh-y0,fw:bx+1,px:[...ol,...px].map(([x,y,c,o])=>[x,y-y0,c,o])};g.spr.set(key,S);return S}
+// the bricks scene palette, fitted to its own render
+const BRPAL=[[14,32,12],[32,28,18],[18,48,17],[14,27,67],[76,28,7],[87,15,12],[42,66,35],[60,48,46],[112,25,20],[126,42,7],[35,48,95],[55,85,44],[97,61,34],[120,71,8],[55,109,43],[158,32,25],[89,72,58],[40,65,126],[61,132,48],[100,81,63],[104,83,79],[143,82,41],[111,91,66],[147,87,45],[151,105,29],[160,77,52],[45,87,164],[126,101,72],[78,165,57],[120,96,91],[253,36,24],[140,110,74],[177,104,58],[244,93,16],[215,123,19],[151,125,84],[171,115,79],[253,68,48],[79,115,187],[172,137,81],[164,141,103],[108,227,75],[200,129,82],[161,135,122],[188,148,88],[255,150,26],[255,166,16],[183,155,108],[212,148,96],[88,136,235],[206,162,92],[255,202,24],[194,169,123],[235,160,101],[223,181,115],[255,249,20],[254,176,106],[255,247,44],[225,197,142],[247,207,159],[247,221,162],[255,243,180],[255,253,189],[255,254,225]];
 
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
@@ -1551,209 +1520,151 @@ const SC={
   }
  },
 
- // ===== Roblox row: a spawn plaza on a floating island at sunset =====
- // new players beam in on three pads, wave under their name tag and region flag, then walk through the portal into a game
- spawn:{pal:(()=>{const P=[],add=c=>P.push(c.map(v=>Math.round(Math.max(0,Math.min(255,v))))),ramp=(a,b,n)=>{for(let i=0;i<n;i++){const t=i/(n-1);add(a.map((v,c)=>v+(b[c]-v)*t))}};
-   // the sea of clouds: violet shadow up to sunlit peach
-   ramp([14,12,34],[62,52,112],5);ramp([88,70,136],[168,118,164],4);[[204,140,156],[232,164,150],[248,192,160],[255,220,186],[255,242,222]].forEach(add);
-   // stone, from shadow to sunlit
-   ramp([20,20,34],[150,148,170],8);[[110,96,108],[170,140,130],[214,182,158],[240,214,186]].forEach(add);
-   // grass and leaves
-   ramp([10,28,30],[96,170,84],7);[[150,196,96],[200,214,120]].forEach(add);
-   // earth and rock under the island
-   [[26,18,30],[46,30,40],[72,46,50],[104,68,60],[140,94,74],[56,48,72],[84,72,100]].forEach(add);
-   // lantern light
-   [[110,46,22],[180,92,40],[236,146,62],[255,198,118],[255,236,190]].forEach(add);
-   // spawn light
-   [[18,70,80],[30,140,140],[70,214,190],[150,250,220],[224,255,246]].forEach(add);
-   // the portal
-   [[34,14,62],[70,26,120],[124,46,180],[186,90,230],[232,170,255]].forEach(add);
-   // avatars: skin, clothes, hair, the name tag
-   [[255,212,178],[222,164,120],[164,104,70],[98,60,42]].forEach(add);
-   [[232,62,72],[140,30,48],[54,112,232],[28,54,128],[250,204,54],[176,124,24],[72,192,104],[28,104,60],[164,84,224],[88,40,140],[248,248,250],[180,186,206],[255,132,56],[250,124,172],[34,32,44],[72,52,40],[150,100,60],[16,18,30],[40,42,62]].forEach(add);
-   return P})(),amp:9,dt:50,
+ // ===== Roblox row: a macro shot of plastic building bricks on an oak table, lit from behind by a sunny window =====
+ // a small tower going up on a green baseplate, loose bricks in front, the window soft behind; leaf shadows sway across everything and dust turns in the light
+ bricks:{pal:BRPAL,amp:12,dt:50,
   geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-   // camera up and in front of the island, looking down at the plaza (units: studs, plaza top is y=.3, +z toward the camera)
-   const el=.6,Dc=34,LA=[0,-.9,-.4],C=[0,LA[1]+Dc*Math.sin(el),LA[2]+Dc*Math.cos(el)],fw=nrm(sub(LA,C)),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw);
-   const f=h*1.68,cx=w/2,cy=h*.5,P=(X,Y,Z)=>{const d=[X-C[0],Y-C[1],Z-C[2]],z=dot(d,fw);return[cx+f*dot(d,rt)/z,cy-f*dot(d,up)/z,z]};
-   // the island: columns one stud across, stone in the middle, grass around it, a stepped rock cone underneath
-   const G=12,N=24,TOP=new Float32Array(N*N).fill(NaN),BOT=new Float32Array(N*N),KIND=new Uint8Array(N*N);
-   const cellAt=(x,z)=>{const i=Math.floor(x)+G,j=Math.floor(z)+G;return i<0||j<0||i>=N||j>=N?-1:j*N+i};
-   const Rr=a=>8.5+.8*Math.sin(3*a+.7)+.5*Math.sin(5*a-1.3)+.3*Math.sin(8*a+2.1);
-   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i-G+.5,z=j-G+.5,d=Math.hypot(x,z),R=Rr(Math.atan2(z,x));if(d>=R)continue;const c=j*N+i;
-    if(d<5.6){TOP[c]=.3;KIND[c]=2}else{let t=0;if(z<-2&&d>6.5){const v=vn(x*.42+k*3.1,z*.42+1.7);t=v>.64?1.2:v>.46?.6:0}TOP[c]=t;KIND[c]=1}
-    const e=1-d/R;BOT[c]=-Math.round(1.3+12*Math.pow(e,1.3)+1.8*hash(i*7+k,j*3+1))}
-   const SM=[[5.3,3.9],[5.9,5.0],[6.3,6.1],[6.9,7.4],[7.5,8.6]],dseg=(x,z)=>{let m=1e9;for(let q=0;q<SM.length-1;q++){const[a1,b1]=SM[q],[a2,b2]=SM[q+1],vx=a2-a1,vz=b2-b1,u=cl(((x-a1)*vx+(z-b1)*vz)/(vx*vx+vz*vz));m=Math.min(m,Math.hypot(x-a1-vx*u,z-b1-vz*u))}return m};
-   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=j*N+i;if(KIND[c]!==1)continue;const x=i-G+.5,z=j-G+.5;if(dseg(x,z)<.62||Math.hypot(x-SM[0][0],z-SM[0][1])<.8){TOP[c]=-.25;KIND[c]=3}}
-   // where the stream runs off the edge
-   let WF=null;for(let q=0;q<SM.length-1&&!WF;q++)for(let u=0;u<=1;u+=.02){const x=SM[q][0]+(SM[q+1][0]-SM[q][0])*u,z=SM[q][1]+(SM[q+1][1]-SM[q][1])*u,c=cellAt(x,z);if(c<0||KIND[c]!==3){if(q||u>.3){WF=[x,z,SM[q+1][0]-SM[q][0],SM[q+1][1]-SM[q][1]];break}}}
-   // props, as boxes [x0,x1,y0,y1,z0,z1,material,id]: 1 stone, 2 dark roof stone, 3 bark, 4 leaves, 5 lamp
-   const B=[],box=(x0,x1,y0,y1,z0,z1,m,id=0)=>B.push([x0,x1,y0,y1,z0,z1,m,id]),PZ=-3.9;
-   for(const s of[-1,1]){const a=s<0?-2.05:1.3,b=s<0?-1.3:2.05;box(a,b,.3,3.9,PZ-.38,PZ+.38,1);box(a-.2,b+.2,.3,.7,PZ-.52,PZ+.52,1);box(a-.12,b+.12,3.55,3.9,PZ-.46,PZ+.46,1)}
-   box(-2.4,2.4,3.9,4.6,PZ-.48,PZ+.48,1);box(-.5,.5,4.6,5.05,PZ-.34,PZ+.34,1);box(-2.55,-1.85,4.6,4.85,PZ-.4,PZ+.4,2);box(1.85,2.55,4.6,4.85,PZ-.4,PZ+.4,2);
-   const LT=[[-4.5,-2.6],[4.5,-2.6],[-4.8,2.3],[4.8,2.3]],LP=[];
-   LT.forEach(([x,z],li)=>{const y=.3;box(x-.3,x+.3,y,y+.25,z-.3,z+.3,1);box(x-.14,x+.14,y+.25,y+1.4,z-.14,z+.14,1);box(x-.3,x+.3,y+1.4,y+1.95,z-.3,z+.3,5,li);
-    box(x-.42,x+.42,y+1.95,y+2.15,z-.42,z+.42,2);box(x-.12,x+.12,y+2.15,y+2.35,z-.12,z+.12,2);LP.push([x,y+1.67,z])});
-   const TR=[[-6.9,-3.1],[6.7,-4.2],[-7.2,2.9]];
-   TR.forEach(([x,z],ti)=>{const y=TOP[cellAt(x,z)]||0;box(x-.28,x+.28,y,y+1.7,z-.28,z+.28,3);box(x-1.1,x+1.1,y+1.4,y+3,z-1.1,z+1.1,4,ti);box(x-.7,x+.85,y+2.9,y+3.9,z-.8,z+.6,4,ti);box(x+.5,x+1.55,y+1.15,y+2.2,z-.2,z+.95,4,ti)});
-   [[6.9,1.6,.8],[-6.1,4.9,.7],[3.4,-6.6,.75],[-3.6,-6.9,.6]].forEach(([x,z,s],bi)=>{const c=cellAt(x,z);if(c<0||TOP[c]!==TOP[c])return;const y=TOP[c];box(x-s/2,x+s/2,y,y+s*.85,z-s/2,z+s/2,4,3+bi)});
-   // the three spawn pads, the routes from each to the portal, and the light sources
-   const PD=[[-2.7,1.2],[0,2.5],[2.7,1.2]];
-   const RT=[[[-2.7,1.2],[-1.35,-1.4],[0,-3.1],[0,-3.95]],[[0,2.5],[0,-3.1],[0,-3.95]],[[2.7,1.2],[1.35,-1.4],[0,-3.1],[0,-3.95]]].map(p=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,L}});
-   // a name for every player: two syllables, sometimes a number
-   const SY=['NO','VA','KI','RO','MI','LU','ZEN','BO','TA','RI','JO','KO','SA','MO','PIP','DAX','FIN','RU','YU','LEO','IVY','BEE','MAX','SKY','REX','JAY'];
-   const nm=i=>{const a=SY[(hash(i,11)*SY.length)|0],b=SY[(hash(i,12)*SY.length)|0],r=hash(i,13),d=String(10+((hash(i,14)*89)|0));return(r<.4?a+b+'_'+d:r<.7?a+b+d:a+'_'+b).slice(0,8)};
-   return{C,fw,rt,up,f,cx,cy,P,G,N,TOP,BOT,KIND,B,PZ,LT,LP,TR,PD,RT,WF,nm,img:null,spr:new Map()}},
-  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,G,N,TOP,BOT,KIND,B,PZ,LP,PD}=g,n=w*h;
-   const Ls=(()=>{const v=[.74,.46,.4],l=Math.hypot(...v);return v.map(a=>a/l)})(),SUN=[255,182,128],SKY=[84,88,156],BNC=[170,108,128],MINT=[90,240,200];
-   // ray against the island's columns: a 2D walk over the grid, testing each column's top, sides and underside
-   const hf=(O,D,tM)=>{let tn=0,tf=tM,ax=-1;const lo=[-G,-14,-G],hi=[G,2.5,G];
-    for(let a=0;a<3;a++){if(Math.abs(D[a])<1e-9){if(O[a]<lo[a]||O[a]>hi[a])return null;continue}let ta=(lo[a]-O[a])/D[a],tb=(hi[a]-O[a])/D[a];if(ta>tb){const q=ta;ta=tb;tb=q}if(ta>tn){tn=ta;ax=a}if(tb<tf)tf=tb;if(tn>tf)return null}
-    const t0=tn+1e-6;let i=Math.floor(O[0]+D[0]*t0)+G,j=Math.floor(O[2]+D[2]*t0)+G;i=Math.max(0,Math.min(N-1,i));j=Math.max(0,Math.min(N-1,j));
-    const sx=D[0]>0?1:-1,sz=D[2]>0?1:-1,dx=Math.abs(1/(D[0]||1e-9)),dz=Math.abs(1/(D[2]||1e-9));
-    let tx=D[0]?((i-G+(sx>0?1:0))-O[0])/D[0]:1e9,tz=D[2]?((j-G+(sz>0?1:0))-O[2])/D[2]:1e9,last=ax===0?0:ax===2?2:-1,te=tn;
-    for(let s=0;s<80;s++){const tx2=Math.min(tx,tz,tf),c=j*N+i,T=TOP[c];
-     if(T===T){const yE=O[1]+D[1]*te;
-      if(last>=0&&yE<=T&&yE>=BOT[c])return{t:te,n:last===0?[-sx,0,0]:[0,0,-sz],c,s:1};
-      if(D[1]<0){const tt=(T-O[1])/D[1];if(tt>=te&&tt<=tx2)return{t:tt,n:[0,1,0],c,s:0}}else if(D[1]>0){const tb=(BOT[c]-O[1])/D[1];if(tb>=te&&tb<=tx2)return{t:tb,n:[0,-1,0],c,s:2}}}
-     if(tx2>=tf)return null;if(tx<tz){i+=sx;te=tx;tx+=dx;last=0}else{j+=sz;te=tz;tz+=dz;last=2}if(i<0||j<0||i>=N||j>=N)return null}
-    return null};
-   const bx=(b,O,D,tM)=>{let tn=1e-4,tf=tM,ax=-1,sg=0;for(let a=0;a<3;a++){const l=b[a*2],u=b[a*2+1];if(Math.abs(D[a])<1e-9){if(O[a]<l||O[a]>u)return null;continue}
-     let ta=(l-O[a])/D[a],tb=(u-O[a])/D[a],s=-1;if(ta>tb){const q=ta;ta=tb;tb=q;s=1}if(ta>tn){tn=ta;ax=a;sg=s}if(tb<tf)tf=tb;if(tn>tf)return null}
-    if(ax<0)return null;const nn=[0,0,0];nn[ax]=sg;return{t:tn,n:nn,b}};
-   const cast=(O,D,tM)=>{let r=hf(O,D,tM),tb=r?r.t:tM;for(const b of B){const q=bx(b,O,D,tb);if(q){r=q;tb=q.t}}return r};
-   const blocked=(O,D)=>{if(hf(O,D,60))return true;for(const b of B)if(bx(b,O,D,60))return true;return false};
-   const bR=new Float32Array(n),bG=new Float32Array(n),bB=new Float32Array(n),aR=new Float32Array(n),aG=new Float32Array(n),aB=new Float32Array(n);
-   const wP=[new Float32Array(n),new Float32Array(n),new Float32Array(n)],wL=new Float32Array(n),wO=new Float32Array(n),EM=new Uint8Array(n),DP=new Float32Array(n).fill(1e9),GX=new Float32Array(n).fill(NaN),GZ=new Float32Array(n),PU=new Float32Array(n).fill(-1),PV=new Float32Array(n),WT=new Uint8Array(n);
-   const PO=[0,2.1,PZ+.3];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,bb=-(r+.5-cy)/f;let D=[fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb];{const l=Math.hypot(...D);D=D.map(v=>v/l)}
-    const fz=dot3(D,fw),hit=cast(C,D,1e9),th=hit?hit.t:1e9;
-    // the portal's face: a flat plane inside the arch, painted every frame
-    const tp=(PZ-C[2])/D[2];if(tp>0&&tp<th){const X=C[0]+D[0]*tp,Y=C[1]+D[1]*tp;if(X>-1.3&&X<1.3&&Y>.3&&Y<3.9){PU[i]=(X+1.3)/2.6;PV[i]=(Y-.3)/3.6;DP[i]=tp*fz;bR[i]=40;bG[i]=16;bB[i]=70;continue}}
-    if(!hit){
-     // the sea of clouds far below, lit low from the right, hazier with distance, with the island's shadow thrown across it
-     let R=40,Gg=36,Bb=90;if(D[1]<0){const tc=(-27-C[1])/D[1],X=C[0]+D[0]*tc,Z=C[2]+D[2]*tc,oc=tc<70?5:tc<110?4:3,sc=.052,e=.9;
-      const H=(u,v)=>fbm(u*sc+k*7.3,v*sc*1.25,oc),h0=H(X,Z),hx=H(X+e,Z)-H(X-e,Z),hz=H(X,Z+e)-H(X,Z-e),nn=[-hx*14,1,-hz*14],nl=Math.hypot(...nn);
-      const lit=Math.max(0,(nn[0]*Ls[0]+nn[1]*Ls[1]+nn[2]*Ls[2])/nl),pf=sm(.36,.62,h0),sh=blocked([X,-27,Z],Ls)?.45:1;
-      const lt=lit*pf*sh,top=sm(.5,.78,h0);R=mix(26,118,pf)+150*lt+40*top*sh;Gg=mix(20,84,pf)+96*lt+30*top*sh;Bb=mix(62,150,pf)+44*lt+20*top*sh;
-      const fo=1-Math.exp(-tc/190),sw=Math.max(0,(D[0]*Ls[0]+D[2]*Ls[2])/Math.hypot(D[0],D[2])),HZ=[mix(150,250,sw),mix(118,184,sw),mix(170,168,sw)];
-      R=mix(R,HZ[0],fo);Gg=mix(Gg,HZ[1],fo);Bb=mix(Bb,HZ[2],fo)}
-     bR[i]=R;bG[i]=Gg;bB[i]=Bb;continue}
-    const t=hit.t,p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],nn=hit.n;DP[i]=t*fz;
-    let A=[.5,.5,.5],E=null,em=0,ao=1;const hs=(u,v)=>hash(Math.floor(u)+97,Math.floor(v)+13);
-    if(hit.b){const b=hit.b,m=b[6],ly=p[1]-b[2];
-     if(m===1){const u=nn[0]?p[2]:p[0],tn=.86+.14*hs(u*2.2,p[1]*2.2+b[0]*5);A=[.62*tn,.6*tn,.66*tn];if(nn[1]===0&&(((p[1]*2.4)%1+1)%1<.09))A=A.map(v=>v*.72)}
-     else if(m===2)A=[.24,.22,.28];
-     else if(m===3){A=[.36,.24,.18];A=A.map(v=>v*(.8+.3*hs(p[0]*9+p[2]*9,p[1]*3)))}
-     else if(m===4){const s=hash(c*3+b[7],r*5),tone=.84+.3*fbm(p[0]*2.3+p[1]*1.7,p[2]*2.3+b[7]*9,2);A=[.25*tone,.52*tone,.26*tone];if(s>.86)A=A.map(v=>v*1.25);else if(s<.14)A=A.map(v=>v*.7)}
-     else if(m===5){E=[255,206,128];em=4+b[7];A=[0,0,0];if(nn[1]!==0)E=[255,236,190]}
-     // contact shadow where a box meets the ground
-     if(b[2]<=.31||m===3)ao*=1-.4*Math.exp(-ly/.28)}
-    else{const cc=hit.c,kd=KIND[cc],T=TOP[cc];
-     if(hit.s===0){
-      if(kd===2){// plaza stone: running-bond tiles, a ring of pale stone in the middle, the pads set into it
-       const rr=Math.hypot(p[0],p[2]),row=Math.floor(p[2]+20),u=p[0]+(row%2?.5:0),tu=((u%1)+1)%1,tv=((p[2]%1)+1)%1,tn=.82+.2*hash(Math.floor(u)+40,row);
-       A=[.62*tn,.6*tn,.66*tn];if(tu<.07||tv<.07)A=[.3,.29,.35];
-       if(rr>1.25&&rr<1.62)A=[.78,.72,.7];else if(rr<1.25&&((Math.floor(Math.atan2(p[2],p[0])/TAU*12+20)+(rr<.6?1:0))%2))A=[.52,.5,.58];
-       PD.forEach(([px,pz],pi)=>{const d=Math.hypot(p[0]-px,p[2]-pz);if(d<.74){A=d>.68?[.3,.3,.36]:d<.2?[.42,.44,.5]:[.2,.22,.28];if(d>.52&&d<.66){E=MINT.map(v=>v*.32);em=1+pi}}});
-       GX[i]=p[0];GZ[i]=p[2]}
-      else if(kd===3){// the stream: dark water with the warm sky in it, rippled every frame
-       A=[.1,.26,.32];E=[96,92,150];WT[i]=1;GX[i]=p[0];GZ[i]=p[2]}
-      else{// grass, with flowers growing in patches
-       const v=fbm(p[0]*.8+k,p[2]*.8,3),s=hash(c*7+3,r*11+5),fp=fbm(p[0]*.55+9,p[2]*.55+k,2);let tn=.8+.45*v+(s-.5)*.22;A=[.27*tn,.54*tn,.25*tn];
-       if(fp>.6&&s>.86||s>.996){const fc=hash(c,r*3);A=fc<.4?[.95,.92,.86]:fc<.75?[.98,.66,.76]:[1,.86,.4]}GX[i]=p[0];GZ[i]=p[2]}
-      // corners next to higher ground fall into shadow
-      const ci=cc%N,cj=(cc/N)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=N||nj>=N)continue;const Tn=TOP[nj*N+ni];if(!(Tn>T+.05))continue;
-       const ex=di?(di>0?(ci-G+1)-p[0]:p[0]-(ci-G)):0,ez=dj?(dj>0?(cj-G+1)-p[2]:p[2]-(cj-G)):0,dd=Math.max(di?ex:0,dj?ez:0);ao*=1-.42*Math.max(0,1-dd/.55)*Math.min(1,(Tn-T)/.5)}}
-     else{// the island's sides: a lip of grass or cut stone, then earth, then rock, all in visible blocks
-      const dn=T-p[1],u=nn[0]?p[2]:p[0],fu=((u%1)+1)%1,fy=((p[1]%1)+1)%1,bk=hash(Math.floor(u)+50,Math.floor(p[1])+80);
-      if(kd===2&&dn<.32)A=[.58,.56,.62];else if(dn<.34)A=[.27,.52,.25];else if(dn<2.2){A=[.5,.32,.23];if(fbm(u*1.3,p[1]*3,2)>.6)A=[.6,.4,.28]}else A=[.38,.32,.42];
-      A=A.map(v=>v*(.86+.24*bk));if(dn>.34&&(fu<.06||fy<.06))A=A.map(v=>v*.7);
-      if(hit.s===2)A=[.24,.2,.26]}}
-    // light: low warm sun with real shadows, a cool sky from above, warm bounce from the clouds below
-    const o=[p[0]+nn[0]*.03,p[1]+nn[1]*.03,p[2]+nn[2]*.03],ndl=nn[0]*Ls[0]+nn[1]*Ls[1]+nn[2]*Ls[2],sd=ndl>0&&!blocked(o,Ls)?ndl:0,sk=(.5+.5*nn[1])*ao,bn=Math.max(0,-nn[1])*.8+(.15-.15*Math.abs(nn[1]));
-    let R=0,Gg=0,Bb=0;[0,1,2].forEach(ch=>{const v=A[ch]*(SKY[ch]*sk+SUN[ch]*sd*1.3+BNC[ch]*bn);if(ch===0)R=v;else if(ch===1)Gg=v;else Bb=v});
-    if(E){R+=E[0];Gg+=E[1];Bb+=E[2]}
-    bR[i]=R;bG[i]=Gg;bB[i]=Bb;aR[i]=A[0];aG[i]=A[1];aB[i]=A[2];EM[i]=em;
-    // how strongly each moving light reaches this point
-    const pl=(L,k2)=>{const v=[L[0]-p[0],L[1]-p[1],L[2]-p[2]],d2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],dl=Math.sqrt(d2);return Math.max(0,(v[0]*nn[0]+v[1]*nn[1]+v[2]*nn[2])/dl)/(1+d2*k2)};
-    PD.forEach(([px,pz],pi)=>{wP[pi][i]=pl([px,1,pz],.55)*ao});
-    let wl=0;LP.forEach(L=>{wl+=pl(L,.36)});wL[i]=wl*ao;
-    wO[i]=p[2]>PZ-.2?pl(PO,.2)*ao:0}
-   g.D={bR,bG,bB,aR,aG,aB,wP,wL,wO,EM,DP,GX,GZ,PU,PV,WT,MINT};g.img=x.createImageData(w,h);
-   // static frame for the engine's first paint
-   const d=g.img.data;for(let i=0;i<n;i++){d[i*4]=bR[i];d[i*4+1]=bG[i];d[i*4+2]=bB[i];d[i*4+3]=255}x.putImageData(g.img,0,0)},
-  fr(x,w,h,t,k,g){const{bR,bG,bB,aR,aG,aB,wP,wL,wO,EM,DP,GX,GZ,PU,PV,WT}=g.D,{P,RT,PD,LP,TR,nm,f,WF}=g,O=g.img.data,n=w*h;
-   const MINT=[90,240,200],WARM=[255,170,90],VIO=[190,90,255],PER=1.7,LIFE=8.8,TW=1.9,SPD=1.25;
-   // everyone on the island right now: one new player every PER seconds, the pads taking turns
-   const ch=[],padI=[.16,.16,.16];let pf=0;
-   for(let i=Math.floor((t-LIFE)/PER)+1;i<=Math.floor(t/PER);i++){const a=t-i*PER;if(a<0||a>=LIFE)continue;const pd=[1,0,2][((i%3)+3)%3],rt=RT[pd];
-    const E=sm(0,.18,a)*(1-sm(.95,1.55,a));padI[pd]=Math.max(padI[pd],.16+1.5*E);
-    let s=Math.max(0,(a-TW)*SPD),X,Z,seg=0;const L=rt.L,Ln=L[L.length-1];s=Math.min(s,Ln);while(seg<L.length-2&&s>L[seg+1])seg++;
-    const u=(s-L[seg])/((L[seg+1]-L[seg])||1),p0=rt.p[seg],p1=rt.p[seg+1];X=p0[0]+(p1[0]-p0[0])*u;Z=p0[1]+(p1[1]-p0[1])*u;
-    const dz=sm(Ln-.9,Ln,s);if(a>TW&&s>=Ln&&a>TW+Ln/SPD+.3)continue;pf=Math.max(pf,dz*(1-sm(Ln/SPD+TW+.05,Ln/SPD+TW+.35,a)));
-    ch.push({i,a,pd,X,Z,walk:a>TW,s,dz,E})}
-   const fl=LP.map((_,li)=>.9+.07*Math.sin(t*9.1+li*2.3)+.05*Math.sin(t*23.7+li*5.1));const flA=(fl[0]+fl[1]+fl[2]+fl[3])/4;
-   const pr=.85+.15*Math.sin(t*2.1)+.9*pf;
-   // shadows the players throw across the stone: long and thin, away from the low sun
-   const nS=ch.length*3,SH=new Float32Array(nS),sdx=-.88,sdz=-.48,W0=wP[0],W1=wP[1],W2=wP[2];ch.forEach((c,q)=>{SH[q*3]=c.X;SH[q*3+1]=c.Z;SH[q*3+2]=1-c.dz});
-   for(let i=0;i<n;i++){let r=bR[i],gg=bG[i],b=bB[i];const ar=aR[i],ag=aG[i],ab=aB[i];
-    if(ar||ag||ab){const wp=W0[i]*padI[0]+W1[i]*padI[1]+W2[i]*padI[2],wl=wL[i]*flA*1.9,wo=wO[i]*pr*1.1;
-     r+=ar*(MINT[0]*wp+WARM[0]*wl+VIO[0]*wo);gg+=ag*(MINT[1]*wp+WARM[1]*wl+VIO[1]*wo);b+=ab*(MINT[2]*wp+WARM[2]*wl+VIO[2]*wo);
-     const gx=GX[i];if(nS&&gx===gx){const gz=GZ[i];for(let q=0;q<nS;q+=3){const qx=gx-SH[q],qz=gz-SH[q+1],al2=qx*sdx+qz*sdz;if(al2<-.25||al2>2.6)continue;const pe=Math.abs(qx*sdz-qz*sdx),wd=.3-.06*al2;if(pe<wd){const m=1-.42*SH[q+2]*(al2<.15?1:1-al2/3.2);r*=m;gg*=m;b*=m*1.04}}}}
-    if(WT[i]){const gx2=GX[i],gz2=GZ[i],rp=.5+.5*Math.sin(gx2*2.6+gz2*1.3-t*3.4)*Math.sin(gx2*-1.1+gz2*3.1-t*2.1),gl=hash(i,Math.floor(t*5+gx2))>.965?1:0,m=.78+.5*rp;r=r*m+gl*120;gg=gg*m+gl*110;b=b*m+gl*110}
-    const em=EM[i];if(em){if(em<4){const v=padI[em-1]*1.6;r+=MINT[0]*v*.5;gg+=MINT[1]*v*.5;b+=MINT[2]*v*.5}else{const v=fl[em-4];r*=v;gg*=v;b*=v}}
-    const pu=PU[i];if(pu>=0){// the portal: a slow violet swirl, brighter at its edges, flaring as each player steps through
-     const X=(pu-.5)*2.6,Y=(PV[i]-.5)*3.6,rr=Math.hypot(X*1.05,Y*.78),an=Math.atan2(Y,X),arm=Math.sin(an*2+rr*4.6-t*2.2),sw=sm(-.1,.55,arm)*.75+.25*Math.sin(an*5-rr*7+t*3.4),ed=Math.min(pu,1-pu,PV[i]*1.6,1-PV[i]);
-     const v=cl(.14+.42*sw*(1-rr*.3)+.62*Math.exp(-ed*16)+.5*Math.exp(-rr*rr*2.2)+.55*pf*(1-rr*.4));r=mix(36,250,v)*(.8+.2*v);gg=mix(14,190,v*v);b=mix(70,255,Math.sqrt(v))}
-    O[i*4]=r;O[i*4+1]=gg;O[i*4+2]=b;O[i*4+3]=255}
-   const put=(c,r,col,al,dep)=>{if(c<0||r<0||c>=w||r>=h)return;const i=r*w+c;if(dep!==undefined&&dep>DP[i]-.2)return;const j=i*4;if(al>=1){O[j]=col[0];O[j+1]=col[1];O[j+2]=col[2]}else{O[j]+=(col[0]-O[j])*al;O[j+1]+=(col[1]-O[j+1])*al;O[j+2]+=(col[2]-O[j+2])*al}};
+   // a low, close camera like a macro lens (units: studs, 8mm; the table top is y=0, +z toward the camera)
+   const C=[-8.4,4.3,16.4],LA=[-1.4,1.95,0],fw=nrm(sub(LA,C)),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),f=h*2.15,cx=w*.5,cy=h*.54;
+   const P=(X,Y,Z)=>{const d=[X-C[0],Y-C[1],Z-C[2]],z=dot(d,fw);return[cx+f*dot(d,rt)/z,cy-f*dot(d,up)/z,z]};
+   // bricks: corner, turn about the vertical, studs across (W) and deep (D), height (1.2 a brick, .4 a plate, .32 the baseplate), colour
+   const RED=[.74,.05,.04],YEL=[.97,.68,.03],BLU=[.03,.2,.64],GRN=[.1,.46,.14],WHT=[.9,.89,.86],ORG=[.96,.36,.03];
+   const BR=[],add=(x,y,z,rot,W,D,H,col)=>{const c=Math.cos(rot),s=Math.sin(rot),xs=[],zs=[];for(const[a,b]of[[0,0],[W,0],[0,D],[W,D]]){xs.push(x+c*a+s*b);zs.push(z-s*a+c*b)}
+    BR.push({o:[x,y,z],c,s,W,D,H,col,bb:[Math.min(...xs)-.01,Math.max(...xs)+.01,y-.01,y+H+.2,Math.min(...zs)-.01,Math.max(...zs)+.01]})};
+   add(-6,0,-4,0,11,8,.32,GRN);
+   // the tower
+   add(-5,.32,-2,0,4,2,1.2,RED);add(-5,.32,0,0,4,2,1.2,WHT);add(-4,1.52,-2,0,2,4,1.2,YEL);add(-4,2.72,-1,0,2,2,1.2,BLU);add(-4,3.92,-1,0,2,2,.4,WHT);
+   // a short stack beside it, and a plate left lying on the baseplate
+   add(0,.32,-3,0,2,2,1.2,ORG);add(0,1.52,-3,0,1,2,1.2,BLU);add(.5,.32,1,0,4,1,.4,YEL);
+   // loose on the table in front, and a few far behind, out of focus
+   add(-.4,0,5.6,.38,4,2,1.2,YEL);add(-8.4,0,4.6,-.26,2,2,1.2,BLU);add(-3.6,0,9.6,.9,2,1,1.2,RED);add(3.2,0,8.4,.15,1,1,1.2,ORG);add(4.6,0,2,1.2,3,2,.4,WHT);
+   add(-11,0,-11,.6,4,2,1.2,BLU);add(5,0,-13,-.35,2,2,1.2,RED);
+   // the light: low sun from the left, behind, through a window full of leaves
+   const L=nrm([-.7,.38,-.6]),WZ=-26,WIN=[-90,1.4,34,46];
+   return{C,fw,rt,up,f,cx,cy,P,BR,L,WZ,WIN,img:null}},
+  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,BR,L,WZ,WIN}=g,n=w*h,SH=.18,RS=.3;
+   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
+   const SUN=[255,184,112].map(v=>v*2.3),sS=(WZ-C[2])/L[2],SX=C[0]+L[0]*sS,SY=C[1]+L[1]*sS,MX=-8,MY=24,SKYF=[100,120,178],ROOM=[156,116,100];
+   // ---- ray against one brick, in its own frame: the body, then the studs on top
+   const aabb=(b,O,D,tM)=>{let tn=0,tf=tM;for(let a=0;a<3;a++){const l=b[a*2],u=b[a*2+1];if(Math.abs(D[a])<1e-9){if(O[a]<l||O[a]>u)return false;continue}let ta=(l-O[a])/D[a],tb=(u-O[a])/D[a];if(ta>tb){const q=ta;ta=tb;tb=q}if(ta>tn)tn=ta;if(tb<tf)tf=tb;if(tn>tf)return false}return true};
+   const hitB=(b,O,D,tM)=>{if(!aabb(b.bb,O,D,tM))return null;const dx=O[0]-b.o[0],dy=O[1]-b.o[1],dz=O[2]-b.o[2],ox=b.c*dx-b.s*dz,oy=dy,oz=b.s*dx+b.c*dz,Dx=b.c*D[0]-b.s*D[2],Dy=D[1],Dz=b.s*D[0]+b.c*D[2];
+    let best=tM,res=null;
+    {let tn=1e-4,tf=best,ax=-1,sg=0;const lo=[0,0,0],hi=[b.W,b.H,b.D],Oo=[ox,oy,oz],Dd=[Dx,Dy,Dz];let ok=true;
+     for(let a=0;a<3;a++){if(Math.abs(Dd[a])<1e-9){if(Oo[a]<lo[a]||Oo[a]>hi[a]){ok=false;break}continue}let ta=(lo[a]-Oo[a])/Dd[a],tb=(hi[a]-Oo[a])/Dd[a],s=-1;if(ta>tb){const q=ta;ta=tb;tb=q;s=1}if(ta>tn){tn=ta;ax=a;sg=s}if(tb<tf)tf=tb;if(tn>tf){ok=false;break}}
+     if(ok&&ax>=0){best=tn;const nl=[0,0,0];nl[ax]=sg;res={t:tn,nl,part:0}}}
+    if(Dy!==0){let ta=(b.H-oy)/Dy,tb=(b.H+SH-oy)/Dy;if(ta>tb){const q=ta;ta=tb;tb=q}ta=Math.max(ta,1e-4);tb=Math.min(tb,best);
+     if(ta<tb){const x0=ox+Dx*ta,z0=oz+Dz*ta,x1=ox+Dx*tb,z1=oz+Dz*tb,i0=Math.max(0,Math.floor(Math.min(x0,x1))),i1=Math.min(b.W-1,Math.floor(Math.max(x0,x1))),j0=Math.max(0,Math.floor(Math.min(z0,z1))),j1=Math.min(b.D-1,Math.floor(Math.max(z0,z1)));
+      for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const px=ox-i-.5,pz=oz-j-.5,a=Dx*Dx+Dz*Dz,bq=px*Dx+pz*Dz,cq=px*px+pz*pz-RS*RS,disc=bq*bq-a*cq;
+       if(disc>0&&a>1e-12){const tt=(-bq-Math.sqrt(disc))/a;if(tt>1e-4&&tt<best){const yy=oy+Dy*tt;if(yy>=b.H&&yy<=b.H+SH){best=tt;res={t:tt,nl:[(px+Dx*tt)/RS,0,(pz+Dz*tt)/RS],part:1}}}}
+       if(Dy<0){const tt=(b.H+SH-oy)/Dy;if(tt>1e-4&&tt<best){const qx=px+Dx*tt,qz=pz+Dz*tt,r2=qx*qx+qz*qz;if(r2<RS*RS){best=tt;res={t:tt,nl:[0,1,0],part:2,rr:Math.sqrt(r2),qx,qz}}}}}}}
+    if(res){const nl=res.nl;res.n=[b.c*nl[0]+b.s*nl[2],nl[1],-b.s*nl[0]+b.c*nl[2]];res.b=b;res.lp=[ox+Dx*res.t,oy+Dy*res.t,oz+Dz*res.t]}return res};
+   const castB=(O,D,tM)=>{let r=null,t=tM;for(const b of BR){const q=hitB(b,O,D,t);if(q){r=q;t=q.t}}return r};
+   const occl=(O,D)=>{for(const b of BR)if(hitB(b,O,D,60))return true;return false};
+   // ---- the room: oak table, the back wall, the window and what's outside it
+   const wood=(X,Z)=>{// oak planks running away from the camera, the grain following them
+    const xx=X+60,pk=Math.floor(xx/5.5),px=xx/5.5-pk,tone=.86+.2*hash(pk,3+k),gr=fbm(Z*.05+pk*13.7,X*.9+pk*3,3),rg=.5+.5*Math.sin((X*2.2+gr*6+pk*5)*1.3),fine=fbm(Z*.35+pk*7,X*5,2);
+    let a=[.74*tone,.52*tone,.32*tone].map(v=>v*(.82+.15*rg)*(.9+.18*fine));if(px<.012||px>.988)a=a.map(v=>v*.5);return a};
+   const outside=(X,Y)=>{// late sun through the leaves beyond the glass: a warm sky, backlit foliage glowing at its thin edges
+    const sx=X-SX,sy=Y-SY,d2=sx*sx+sy*sy,sun=Math.exp(-d2/40)*1.4+.55*Math.exp(-d2/2600),lv=fbm(X*.07+k,Y*.08,4),lv2=fbm(X*.2+3,Y*.2,2),fol=sm(.5,.6,lv+cl((Y-4)/16)*.12),u=cl((Y-2)/22);
+    const sky=[mix(255,246,u),mix(232,166,u),mix(170,146,u)],g2=lv2*lv2,lf=[mix(30,226,g2),mix(34,164,g2),mix(30,70,g2)];
+    const c=sky.map((v,i)=>mix(v,lf[i],fol*.96));return c.map((v,i)=>Math.min(255,v+[255,222,160][i]*sun))};
+   const wallAt=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X>x0&&X<x1&&Y>y0&&Y<y1){if(Math.abs(X-MX)<.7||Math.abs(Y-MY)<.6)return[46,34,32];if(X-x0<1.2||x1-X<1.2||Y-y0<1.2||y1-Y<1.2)return[62,46,42];return outside(X,Y)}
+    const e=Math.max(0,1-Math.min(Math.abs(X-x0),Math.abs(X-x1),Math.abs(Y-y1))/30);return[84+60*e,64+40*e,58+24*e]};
+   // what the glossy surfaces see: the window as a soft glow, since neither the varnish nor the plastic is a perfect mirror
+   const softWin=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X>x0&&X<x1&&Y>y0&&Y<y1){const sx=X-SX,sy=Y-SY,d2=sx*sx+sy*sy,sun=Math.exp(-d2/40)*1.4+.55*Math.exp(-d2/2600),u=cl((Y-2)/22),f=.3+cl((Y-4)/16)*.25;
+     return[mix(255,246,u),mix(232,166,u),mix(170,146,u)].map((v,i)=>Math.min(255,mix(v,[70,56,40][i],f)+[255,222,160][i]*sun))}return wallAt(X,Y)};
+   const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t;if(Y<0)return[70,50,40];return softWin(X,Y)}const u=cl(D[1]*1.6+.1);return[mix(56,176,u),mix(44,140,u),mix(42,118,u)]};
+   // ---- the leaf pattern the sun throws through the window, as a texture so it can sway every frame
+   const LW=512,LH=256,TS=.3,UX=-110,UY=-4,LT=new Float32Array(LW*LH),LT2=new Float32Array(LW*LH),TM=new Float32Array(LW*LH);
+   for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const u=UX+i*TS,v=UY+j*TS,a=fbm(u*.36+k*3,v*.36,4),b2=fbm(u*.95+9,v*.95+4,2);LT[j*LW+i]=sm(.35,.49,a+(b2-.5)*.3)}
+   const box=(A,B,dx,dy,R)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){let s2=0;for(let q=-R;q<=R;q++)s2+=A[(((j+q*dy)&(LH-1))*LW)+((i+q*dx)&(LW-1))];B[j*LW+i]=s2/(2*R+1)}};
+   box(LT,TM,1,0,4);box(TM,LT2,0,1,4);
+   const leafUV=p=>{const s=(WZ-p[2])/L[2],xw=p[0]+L[0]*s,yw=p[1]+L[1]*s;return[(xw-UX)/TS,(yw-UY)/TS,yw,xw]};
+   const inWin=(X,Y)=>X>WIN[0]+1&&X<WIN[2]-1&&Y>WIN[1]+1&&Y<WIN[3]-1&&Math.abs(X-MX)>.7&&Math.abs(Y-MY)>.6;
+   // how much sun gets through at a point on the window: the frame and the glazing bars cast soft shadows
+   const wm=(X,Y)=>sm(WIN[0]+.6,WIN[0]+2.2,X)*sm(WIN[2]-.6,WIN[2]-2.2,X)*sm(WIN[1]+.6,WIN[1]+2.2,Y)*sm(WIN[3]-.6,WIN[3]-2.2,Y)*sm(.4,1.3,Math.abs(X-MX))*sm(.35,1.2,Math.abs(Y-MY));
+   // ---- trace every pixel
+   const TT=new Float32Array(n),Bv=new Float32Array(n*3),Sv=new Float32Array(n*3),DP=new Float32Array(n),LU=new Float32Array(n),LV=new Float32Array(n),WINpx=[];
+   const SS=[[0,0],[.7,.3],[-.4,.65],[-.5,-.55],[.35,-.7]].map(([a,b])=>{const t1=nrm([L[2],0,-L[0]]),t2=[L[1]*t1[2]-L[2]*t1[1],L[2]*t1[0]-L[0]*t1[2],L[0]*t1[1]-L[1]*t1[0]],sp=.05;return nrm([L[0]+(t1[0]*a+t2[0]*b)*sp,L[1]+(t1[1]*a+t2[1]*b)*sp,L[2]+(t1[2]*a+t2[2]*b)*sp])});
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,bb=-(r+.5-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]),fz=dot(D,fw);
+    const tT=D[1]<0?-C[1]/D[1]:1e9,tW=D[2]<0?(WZ-C[2])/D[2]:1e9,hb=castB(C,D,Math.min(tT,tW));
+    let base=[0,0,0],sun=[0,0,0],t;
+    if(hb){t=hb.t;const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],b=hb.b,lp=hb.lp;let nn=hb.n.slice(),A=b.col.slice(),ao=1;
+     // rounded edges catch the light: tilt the normal near the body's edges
+     if(hb.part===0){const nl=hb.nl,ax=nl[0]?0:nl[1]?1:2,tA=[0,1,2].filter(q=>q!==ax),ext=[b.W,b.H,b.D];let tilt=[0,0,0];
+      tA.forEach(q=>{const v=lp[q],e=ext[q],bv=.08;if(v<bv)tilt[q]-=(1-v/bv)*.9;else if(e-v<bv)tilt[q]+=(1-(e-v)/bv)*.9});
+      const tl=[nl[0]+tilt[0],nl[1]+tilt[1],nl[2]+tilt[2]],tn2=nrm(tl);nn=nrm([b.c*tn2[0]+b.s*tn2[2],tn2[1],-b.s*tn2[0]+b.c*tn2[2]]);
+      if(nl[1]===0){if(lp[1]<.035)ao*=.42;else ao*=1-.3*Math.exp(-lp[1]/.18)*(b.o[1]>0||b.H<.5?1:.8)}
+      if(nl[1]===1){const fx=lp[0]-Math.floor(lp[0])-.5,fz=lp[2]-Math.floor(lp[2])-.5,rr=Math.hypot(fx,fz);if(rr>RS)ao*=1-.42*Math.exp(-(rr-RS)/.07)}}
+     else if(hb.part===2){if(hb.rr>RS-.06){const o=nrm([hb.qx,0,hb.qz]),m=(hb.rr-(RS-.06))/.06;const tl=nrm([o[0]*m*1.4,1,o[2]*m*1.4]);nn=nrm([b.c*tl[0]+b.s*tl[2],tl[1],-b.s*tl[0]+b.c*tl[2]])}}
+     else{ao*=1-.45*Math.exp(-(lp[1]-b.H)/.05)}
+     // contact shadow from bricks standing on this one
+     if(nn[1]>.5)for(const o of BR){if(o===b||Math.abs(o.o[1]-(b.o[1]+b.H))>.02)continue;const qx=p[0]-o.o[0],qz=p[2]-o.o[2],lx=o.c*qx-o.s*qz,lz=o.s*qx+o.c*qz,ex=Math.max(0,-lx,lx-o.W),ez=Math.max(0,-lz,lz-o.D),d=Math.hypot(ex,ez);ao*=1-.5*Math.exp(-d/.16)-.12*Math.exp(-d/.9)}
+     const V=[-D[0],-D[1],-D[2]],ndl=dot(nn,L),o=[p[0]+nn[0]*.004,p[1]+nn[1]*.004,p[2]+nn[2]*.004];let vis=0;if(ndl>0)SS.forEach(s=>{if(!occl(o,s))vis+=.2});
+     const H=nrm([L[0]+V[0],L[1]+V[1],L[2]+V[2]]),nh=Math.max(0,dot(nn,H)),vh=Math.max(0,dot(V,H)),fr=.04+.96*Math.pow(1-vh,5),sp=Math.pow(nh,90)*fr*9*vis+Math.pow(nh,14)*.18*vis;
+     const fill=SKYF.map((v,q)=>v*(.18+.5*Math.max(0,nn[0]*-.3+nn[1]*.35+nn[2]*-.88)+.25*Math.max(0,nn[1])));
+     const room=ROOM.map((v,q)=>v*(.2+.5*Math.max(0,nn[2])+.15*Math.max(0,-nn[1])+.1*Math.max(0,nn[0])));
+     const nv=Math.max(0,dot(nn,V)),fe=.04+.96*Math.pow(1-nv,5),R=[D[0]-2*dot(D,nn)*nn[0],D[1]-2*dot(D,nn)*nn[1],D[2]-2*dot(D,nn)*nn[2]],ev=env(p,R);
+     base=A.map((v,q)=>v*(fill[q]+room[q])*ao+ev[q]*fe*.55);
+     sun=A.map((v,q)=>(v*SUN[q]*Math.max(0,ndl)*vis*1.15+SUN[q]*sp)*(.55+.45*ao));
+     const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);LU[i]=lu[0];LV[i]=lu[1]}
+    else if(tT<tW){// the oak table
+     t=tT;const p=[C[0]+D[0]*t,0,C[2]+D[2]*t],A=wood(p[0],p[2]),nn=[0,1,0];let ao=1;
+     for(const o of BR){if(o.o[1]>.01)continue;const qx=p[0]-o.o[0],qz=p[2]-o.o[2],lx=o.c*qx-o.s*qz,lz=o.s*qx+o.c*qz,ex=Math.max(0,-lx,lx-o.W),ez=Math.max(0,-lz,lz-o.D),d=Math.hypot(ex,ez);ao*=1-.6*Math.exp(-d/.22)-.2*Math.exp(-d/1.4)}
+     const V=[-D[0],-D[1],-D[2]],o=[p[0],.003,p[2]];let vis=0;const near=BR.some(b=>{const bx=b.bb;return p[0]>bx[0]-30&&p[0]<bx[1]+30&&p[2]>bx[4]-30&&p[2]<bx[5]+30});if(near)SS.forEach(s=>{if(!occl(o,s))vis+=.2});else vis=1;
+     const H=nrm([L[0]+V[0],L[1]+V[1],L[2]+V[2]]),nh=Math.max(0,H[1]),sp=Math.pow(nh,30)*.5*vis;
+     const nv=Math.max(0,V[1]),fe=.04+.96*Math.pow(1-nv,5),R=[D[0],-D[1],D[2]];let ev=env(p,R);
+     // the varnish reflects the bricks too
+     const rb=castB([p[0],.001,p[2]],R,40);if(rb){const c2=rb.b.col;ev=c2.map((v,q)=>v*(SKYF[q]*.55+ROOM[q]*.3+(rb.n[1]>.5?SUN[q]*.5:0)))}
+     base=A.map((v,q)=>v*(SKYF[q]*.36+ROOM[q]*.22)*ao+ev[q]*fe*.8);
+     sun=A.map((v,q)=>(v*SUN[q]*L[1]*vis*1.2+SUN[q]*sp)*(.6+.4*ao));
+     const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);LU[i]=lu[0];LV[i]=lu[1]}
+    else{t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t;base=wallAt(X,Y);LU[i]=-1;if(inWin(X,Y))WINpx.push(i)}
+    DP[i]=t*fz;Bv[i*3]=base[0];Bv[i*3+1]=base[1];Bv[i*3+2]=base[2];Sv[i*3]=sun[0];Sv[i*3+1]=sun[1];Sv[i*3+2]=sun[2];
+    TT[i]=t}
+   // ---- the light shafts in the air are smooth, so sample them at half resolution: four points along each view ray, projected back to the window
+   const w2=Math.ceil(w/2),h2=Math.ceil(h/2),n2=w2*h2,GU=new Float32Array(n2*4),GV=new Float32Array(n2*4),GM=new Float32Array(n2*4),GN=new Uint8Array(n2),GW=new Float32Array(n2);
+   for(let r=0;r<h2;r++)for(let c=0;c<w2;c++){const q2=r*w2+c,c0=Math.min(w-1,c*2),r0=Math.min(h-1,r*2),c1=Math.min(w-1,c0+1),r1=Math.min(h-1,r0+1),a=(c0+1-cx)/f,bb=-(r0+1-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]);
+    const t=(TT[r0*w+c0]+TT[r0*w+c1]+TT[r1*w+c0]+TT[r1*w+c1])/4,tEnd=Math.min(t,45);let gn=0;
+    for(let q=0;q<4;q++){const tq=4+(tEnd-4)*(q+.5)/4;if(tq>=tEnd)continue;const lu=leafUV([C[0]+D[0]*tq,C[1]+D[1]*tq,C[2]+D[2]*tq]),m=wm(lu[3],lu[2]);if(m<=0)continue;GU[q2*4+gn]=lu[0];GV[q2*4+gn]=lu[1];GM[q2*4+gn]=m;gn++}
+    GN[q2]=gn;GW[q2]=gn?(.14+.6*Math.pow(Math.max(0,dot(D,L)),5))*(tEnd-4)/40/4:0}
+   // ---- depth of field: the whole baseplate is sharp, the window and the far table melt away, the nearest bricks soften a little
+   const zf=Math.hypot(C[0]+2.5,C[1]-2,C[2]),sc=h/160,coc=new Float32Array(n);for(let i=0;i<n;i++){const z=DP[i];coc[i]=Math.min(5*sc,z>23?12*sc*(z-23)/z:z<11.5?4.5*sc*(11.5-z)/z:0)}
+   const B2=new Float32Array(n*3),S2=new Float32Array(n*3),RM=Math.ceil(5*sc);
+   // each pixel only looks as far as the widest blur near it: the largest circle of confusion per 8x8 tile, spread to the tiles around
+   const TZ=8,tw=Math.ceil(w/TZ),th=Math.ceil(h/TZ),tm=new Float32Array(tw*th),tm2=new Float32Array(tw*th),tr=Math.ceil(RM/TZ);
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ti=(r/TZ|0)*tw+(c/TZ|0),v=coc[r*w+c];if(v>tm[ti])tm[ti]=v}
+   for(let a=0;a<th;a++)for(let b=0;b<tw;b++){let m=0;for(let u=-tr;u<=tr;u++)for(let v=-tr;v<=tr;v++){const aa=a+u,bb=b+v;if(aa>=0&&bb>=0&&aa<th&&bb<tw&&tm[aa*tw+bb]>m)m=tm[aa*tw+bb]}tm2[a*tw+b]=m}
+   // every tap out to the widest radius, nearest first; and for wide blurs a spiral of taps across the disc instead
+   const OF=[];for(let dy=-RM;dy<=RM;dy++)for(let dx=-RM;dx<=RM;dx++){const d=Math.hypot(dx,dy);if(d<=RM+.5)OF.push([dx,dy,d])}OF.sort((a,b)=>a[2]-b[2]);
+   const SPd=new Map();SPd.set('0,0',[0,0,0]);for(let q=0;q<60;q++){const rr=(RM+.4)*Math.sqrt((q+.5)/60),a=q*2.39996,dx=Math.round(rr*Math.cos(a)),dy=Math.round(rr*Math.sin(a));SPd.set(dx+','+dy,[dx,dy,Math.hypot(dx,dy)])}const SP=[...SPd.values()];
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,ci=coc[i],zi=DP[i],R=tm2[(r/TZ|0)*tw+(c/TZ|0)]+.5,L2=R>3.5?SP:OF;let wt=0,a0=0,a1=0,a2=0,s0=0,s1=0,s2=0;
+    for(let q=0;q<L2.length;q++){const o=L2[q],d=o[2];if(d>R){if(L2===OF)break;continue}const rr=r+o[1],cc=c+o[0];if(rr<0||rr>=h||cc<0||cc>=w)continue;const j=rr*w+cc,cj=coc[j];
+     if(d>cj+.5&&j!==i)continue;if(j!==i&&DP[j]>zi+1.2&&d>ci+.5)continue;const ww=1/(cj*cj+1),j3=j*3;wt+=ww;a0+=Bv[j3]*ww;a1+=Bv[j3+1]*ww;a2+=Bv[j3+2]*ww;s0+=Sv[j3]*ww;s1+=Sv[j3+1]*ww;s2+=Sv[j3+2]*ww}
+    const i3=i*3;B2[i3]=a0/wt;B2[i3+1]=a1/wt;B2[i3+2]=a2/wt;S2[i3]=s0/wt;S2[i3+1]=s1/wt;S2[i3+2]=s2/wt}
+   // ---- out-of-focus highlights in the window, and dust in the beam
+   const BK=[];for(let q=0;q<18&&WINpx.length;q++){const i=WINpx[(hash(q,k+70)*WINpx.length)|0];BK.push([i%w,(i/w)|0,(2.2+hash(q,71)*3.4)*sc,hash(q,72),hash(q,73)])}
+   const MO=[];for(let q=0;q<46;q++)MO.push([-11+hash(q,80)*16,.4+hash(q,81)*9,-8+hash(q,82)*22,hash(q,83)*TAU,.6+hash(q,84)*.8]);
+   g.D={B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR:new Float32Array(n2),LT,LT2,coc,BK,MO,leafUV,wm};g.img=x.createImageData(w,h);
+   const d=g.img.data;for(let i=0;i<n;i++){d[i*4]=B2[i*3]+S2[i*3]*.7;d[i*4+1]=B2[i*3+1]+S2[i*3+1]*.7;d[i*4+2]=B2[i*3+2]+S2[i*3+2]*.7;d[i*4+3]=255}x.putImageData(g.img,0,0)},
+  fr(x,w,h,t,k,g){const{B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR,LT,LT2,coc,BK,MO,leafUV,wm}=g.D,O=g.img.data,n=w*h,P=g.P,sc=h/160;
+   // the leaves sway: a slow drift and a quicker flutter, with the shadows of bigger branches moving on their own behind
+   const o1x=5*Math.sin(t*.42)+2*Math.sin(t*1.13+1),o1y=2.5*Math.sin(t*.35+2)+.8*Math.sin(t*1.7),o2x=6*Math.sin(t*.21+3),o2y=3*Math.sin(t*.17),br=.95+.05*Math.sin(t*.23);
+   const bil=(T,u,v)=>{const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0,i0=x0&511,i1=(x0+1)&511,j0=(y0&255)<<9,j1=((y0+1)&255)<<9,a=T[j0+i0],b=T[j0+i1],c=T[j1+i0],d=T[j1+i1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
+   const leaf=(u,v,T)=>bil(T,u+o1x,v+o1y)*(.62+.38*bil(LT2,u*.6+60+o2x,v*.6+30+o2y));
+   for(let q2=0,n2=w2*h2;q2<n2;q2++){const gn=GN[q2];let a=0;if(gn){const i4=q2*4;for(let q=0;q<gn;q++)a+=GM[i4+q]*bil(LT2,GU[i4+q]+o1x,GV[i4+q]+o1y);a*=GW[q2]}GR[q2]=a}
+   for(let i=0,j=0;i<n;i++,j+=4){const i3=i*3;let r=B2[i3],gg=B2[i3+1],b=B2[i3+2];const s0=S2[i3],s1=S2[i3+1],s2=S2[i3+2];
+    if(s0+s1+s2>1){const u=LU[i],cc=coc[i];let m=1;if(u>=0){const v=LV[i],wb=cl((cc-.2)/1.2);let lv=wb<1?leaf(u,v,LT):0;if(wb>0)lv=mix(lv,leaf(u,v,LT2),wb);if(cc>1.5)lv=mix(lv,.6*(.62+.38*bil(LT2,u*.6+60+o2x,v*.6+30+o2y)),cl((cc-1.5)/2.5));m=(lv*.9+.1)*br}r+=s0*m;gg+=s1*m;b+=s2*m}
+    {const c=i%w,rw=(i-c)/w,fx=Math.max(0,(c-.5)/2),fy=Math.max(0,(rw-.5)/2),x0=fx|0,y0=fy|0,x1=Math.min(w2-1,x0+1),y1=Math.min(h2-1,y0+1),ax=fx-x0,ay=fy-y0,g00=GR[y0*w2+x0],g01=GR[y0*w2+x1],g10=GR[y1*w2+x0],g11=GR[y1*w2+x1],a=g00+(g01-g00)*ax+(g10-g00)*ay+(g00-g01-g10+g11)*ax*ay;r+=a*255;gg+=a*196;b+=a*130}
+    O[j]=r;O[j+1]=gg;O[j+2]=b}
    const addp=(c,r,col,v)=>{if(c<0||r<0||c>=w||r>=h||v<=0)return;const j=(r*w+c)*4;O[j]+=col[0]*v;O[j+1]+=col[1]*v;O[j+2]+=col[2]*v};
-   // lantern glow in the air
-   LP.forEach((L,li)=>{const[sx,sy,sz]=P(L[0],L[1],L[2]),R2=f*.9/sz;for(let r=Math.floor(sy-R2);r<=sy+R2;r++)for(let c=Math.floor(sx-R2);c<=sx+R2;c++){const d=Math.hypot(c+.5-sx,r+.5-sy)/R2;if(d<1)addp(c,r,WARM,(1-d)*(1-d)*.22*fl[li])}});
-   if(WF){const[ex,ez,dx0,dz0]=WF,dl=Math.hypot(dx0,dz0),ux=dx0/dl,uz=dz0/dl,[sx0,sy0,sz0]=P(ex,-.25,ez),[sx1,sy1]=P(ex+ux*.5,-6.2,ez+uz*.5),w0=f*.42/sz0;
-    for(let r=Math.floor(sy0);r<=Math.min(h-1,sy1);r++){const v=(r-sy0)/((sy1-sy0)||1),xc=sx0+(sx1-sx0)*v,hw2=w0*(1+.5*v);
-     for(let c=Math.floor(xc-hw2-1);c<=xc+hw2+1;c++){const e=Math.abs(c+.5-xc)/hw2;if(e>1||c<0||c>=w||r<0)continue;const st=hash(c*7,Math.floor((r-t*30)/2)),al=(.9-.55*e)*(1-sm(.45,1,v));
-      const col=st>.6?[236,246,255]:st>.25?[170,206,236]:[110,150,200];put(c,r,col,al)}}
-    for(let q=0;q<9;q++){const ph=hash(q,90),rr2=(t*.35+ph)%1,[mx,my]=P(ex+ux*.7+(hash(q,91)-.5)*2,-5.6+rr2*1.2,ez+uz*.7),R2=f*(.5+rr2)/sz0;
-     for(let r=Math.floor(my-R2);r<=my+R2;r++)for(let c=Math.floor(mx-R2);c<=mx+R2;c++){const d=Math.hypot(c+.5-mx,r+.5-my)/R2;if(d<1&&hash(c*13+q,r*7+Math.floor(t*3))<(1-d)*(1-d)*(1-rr2)*.7)put(c,r,[214,220,240],.42)}}}
-   // spawn beams
-   PD.forEach(([px,pz],pi)=>{const E=Math.max(0,padI[pi]-.16)/1.5;if(E<.01)return;const[bx,by,bz]=P(px,.3,pz),[tx,ty]=P(px,6,pz),rp=f*.62/bz;
-    for(let r=Math.max(0,Math.floor(ty));r<=Math.min(h-1,by+rp*.5);r++){const v=(by-r)/(by-ty);if(v>1)continue;const xc=bx+(tx-bx)*v;for(let c=Math.floor(xc-rp-1);c<=xc+rp+1;c++){const dx=(c+.5-xc)/rp;if(Math.abs(dx)>1)continue;
-     const core=1-dx*dx,st=.55+.45*hash(c+pi*31,Math.floor((r+t*34)/3)),fade=v<0?Math.max(0,1+v*3):Math.pow(1-v,1.3);addp(c,r,MINT,E*fade*(core*.55*st+Math.pow(core,6)*.5))}}});
-   // the players, far ones first
-   ch.sort((a,b)=>P(b.X,0,b.Z)[2]-P(a.X,0,a.Z)[2]);
-   const SK=[[255,212,178],[222,164,120],[164,104,70],[98,60,42]],TOPC=[[232,62,72],[54,112,232],[250,204,54],[72,192,104],[164,84,224],[248,248,250],[255,132,56],[250,124,172],[34,32,44]],PAN=[[28,54,128],[34,32,44],[72,52,40],[180,186,206],[88,40,140]],HAI=[[34,32,44],[72,52,40],[150,100,60],[250,204,54],[232,62,72]];
-   const tags=[];
-   ch.forEach(c=>{const{i,a,X,Z}=c,[sx,sy,sz]=P(X,.3,Z),H=Math.max(6,Math.min(18,Math.round(1.9*f/sz)));
-    const lk={sk:SK[(hash(i,21)*4)|0],tp:TOPC[(hash(i,22)*9)|0],pa:PAN[(hash(i,23)*5)|0],ha:HAI[(hash(i,24)*5)|0],ac:(hash(i,25)*7)|0,acc:TOPC[(hash(i,26)*9)|0]};
-    const back=c.walk&&c.s>.05,frm=c.walk?(Math.floor(c.s*3.3)%2)+1:0,wave=!c.walk&&a>1.15&&a<1.75?1:0;
-    const S=sprite(g,H,lk,i,back,frm,wave),m=sm(.22,.85,a),m2=sm(.55,1.25,a),dz=c.dz;
-    // the light the player stands in
-    const fi=Math.min(n-1,Math.max(0,Math.round(sy)*w+Math.round(sx))),wp=wP[c.pd][fi]*padI[c.pd]*.0+(c.walk?0:padI[c.pd]*.35),tR=MINT[0]*wp+WARM[0]*wL[fi]*flA*.3+VIO[0]*wO[fi]*pr*.4,tG=MINT[1]*wp+WARM[1]*wL[fi]*flA*.3+VIO[1]*wO[fi]*pr*.4,tB=MINT[2]*wp+WARM[2]*wL[fi]*flA*.3+VIO[2]*wO[fi]*pr*.4;
-    const ox=Math.round(sx),oy=Math.round(sy)-S.h+1,dep=sz;
-    // a soft dark spot under the feet
-    for(let dx=-S.fw;dx<=S.fw;dx++)put(ox+dx,Math.round(sy)+1,[14,12,26],.35*m*(1-dz)*(1-Math.abs(dx)/(S.fw+1)),dep+.5);
-    S.px.forEach(([px,py,col,ol])=>{const cc=ox+px,rr=oy+py,th=(BY[((rr&3)*4)+(cc&3)]+.5)/16;if(th>m||th<dz*1.05-.05)return;
-     let cl2=ol?col:[Math.min(255,col[0]+tR),Math.min(255,col[1]+tG),Math.min(255,col[2]+tB)];
-     if(m2<1&&!ol)cl2=cl2.map((v,ch2)=>mix(MINT[ch2]*.4+150,v,m2));if(dz>0&&!ol)cl2=cl2.map((v,ch2)=>mix(v,VIO[ch2],dz*.8));
-     put(cc,rr,cl2,ol?.6:1,dep)});
-    if(a>.7&&a<2.4)tags.push({i,a,sx:ox,sy:oy-2,pd:c.pd})});
-   // sparks rising off the pads, and off the portal as players go through
-   ch.forEach(c=>{if(c.E>.02){const[px,pz]=PD[c.pd];for(let q=0;q<7;q++){const an=hash(c.i,q+40)*TAU,yy=((c.a*1.6+hash(c.i,q+50)*2.4)%2.4)+.2,[sx,sy]=P(px+Math.cos(an)*.55,yy,pz+Math.sin(an)*.55);addp(Math.round(sx),Math.round(sy),[230,255,246],c.E*(1-yy/2.6)*1.1)}}});
-   if(pf>.02)for(let q=0;q<10;q++){const an=hash(q,77)*TAU,rr=.4+((t*1.3+hash(q,78))%1)*1.4,[sx,sy]=P(Math.cos(an)*rr*.8,1.8+Math.sin(an)*rr,g.PZ+.25);addp(Math.round(sx),Math.round(sy),[236,190,255],pf*.9)}
-   // fireflies by the trees
-   TR.forEach(([tx,tz],ti)=>{for(let q=0;q<3;q++){const ph=hash(ti,q+60)*TAU,bl=.5+.5*Math.sin(t*2.6+ph*3);if(bl<.35)continue;const[sx,sy,sz]=P(tx+Math.sin(t*.55+ph)*1.6,1.1+.5*Math.sin(t*.9+ph*2),tz+Math.cos(t*.47+ph)*1.4+.6),c=Math.round(sx),r=Math.round(sy);
-    const i=r*w+c;if(c<0||r<0||c>=w||r>=h||sz>DP[i]+.3)continue;addp(c,r,[200,255,150],bl*.9);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([u,v])=>addp(c+u,r+v,[150,230,110],bl*.25))}});
-   // name tags: a dark pill with the region's flag and the display name, unscrambling as it lands
-   tags.sort((a,b)=>a.i-b.i).forEach(tg=>{const name=nm(tg.i),fg=FLG[(hash(tg.i,31)*FLG.length)|0],a=tg.a,len=name.length,pd2=h<120?1:2,tw=pd2+6+2+len*4-1+pd2,th=9;
-    const op=1,grow=sm(.7,.84,a)*(1-sm(2.1,2.3,a)),x0=Math.round(tg.sx-tw/2),y0=Math.round(tg.sy-th-1);
-    const vis=(c,r)=>grow>.05&&Math.abs(c+.5-tg.sx)<=tw/2*grow+.5;
-    for(let r=0;r<th;r++)for(let c=0;c<tw;c++){if((r===0||r===th-1)&&(c===0||c===tw-1))continue;const X=x0+c,Y=y0+r;if(!vis(X,Y))continue;put(X,Y,r===0||r===th-1||c===0||c===tw-1?[40,42,62]:[16,18,30],.9)}
-    [[0,0],[-1,1],[0,1],[1,1]].forEach(([u,v])=>{const X=Math.round(tg.sx)+u,Y=y0+th+v-1;if(v&&vis(X,Y))put(X,Y,[40,42,62],.9)});
-    for(let r=0;r<4;r++)for(let c=0;c<6;c++){const X=x0+pd2+c,Y=y0+2+r;if(vis(X,Y))put(X,Y,fg[r][c],1)}
-    for(let q=0;q<len;q++){const settle=.92+q*.07;let chr=name[q];if(a<settle){const cs='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';chr=cs[(hash(tg.i*31+q,Math.floor(t*16))*cs.length)|0]}
-     const gl=FONT[chr]||0;for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(gl>>(14-(r*3+c))&1){const X=x0+pd2+8+q*4+c,Y=y0+2+r;if(vis(X,Y))put(X,Y,a<settle?[150,250,220]:[248,248,250],1)}}});
+   // bokeh: soft discs with a brighter rim, glinting as the leaves outside move
+   BK.forEach(([bx,by,R,h1,h2])=>{const tw=Math.max(0,Math.sin(t*(.5+h1)+h2*TAU)*.6+.4);if(tw<.05)return;const col=h1>.5?[255,236,190]:[255,206,150];
+    for(let r=Math.floor(by-R-1);r<=by+R+1;r++)for(let c=Math.floor(bx-R-1);c<=bx+R+1;c++){const d=Math.hypot(c+.5-bx,r+.5-by)/R;if(d>1)continue;if(c>=0&&r>=0&&c<w&&r<h)addp(c,r,col,tw*(.22+.3*sm(.6,1,d))*(1-sm(.92,1.02,d))*sm(28,40,DP[r*w+c]))}});
+   // dust: specks drifting through the sunbeam, bright only where the leaves let the light through
+   MO.forEach(([x0,y0,z0,ph,sz])=>{const X=x0+.9*Math.sin(t*.13*sz+ph)+t*.06,Y=y0+.6*Math.sin(t*.19+ph*2),Z=z0+.7*Math.cos(t*.11+ph);const xx=((X+11)%16+16)%16-11,p=[xx,Y,Z],lu=leafUV(p),wk=wm(lu[3],lu[2]);if(wk<.05)return;
+    const[sx,sy,sz2]=P(p[0],p[1],p[2]);if(sz2<2)return;const c=Math.round(sx),r=Math.round(sy);if(c<0||r<0||c>=w||r>=h||sz2>DP[r*w+c])return;const v=wk*leaf(lu[0],lu[1],LT)*(.6+.4*Math.sin(t*2+ph*5));if(v<.15)return;
+    const near=sz2<12;addp(c,r,[255,236,200],v*(near?.5:.8));if(near)[[1,0],[0,1],[1,1]].forEach(([u,q])=>addp(c+u,r+q,[255,236,200],v*.3))});
    x.putImageData(g.img,0,0)}
  },
 
