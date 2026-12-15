@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>botting.to</title>
 <meta name="description" content="Bot accounts for Roblox, Discord and Instagram and captcha solving for 5+ vendors, on one network and one API.">
-<meta name="claude:search" content="Redesign draft of the botting.to homepage: bot accounts for Roblox, Discord and Instagram plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art northern-lights hero with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, the three platform rows with prices, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a geotargeting section with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example account cards for Instagram, Roblox and Discord, and a target panel with nine example cities, a features grid led by batch orders, the API sample, a pricing table, a sourcing and acceptable-use policy laid out as a document, an FAQ and the closing highway band.">
+<meta name="claude:search" content="Redesign draft of the botting.to homepage: bot accounts for Roblox, Discord and Instagram plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art northern-lights hero with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, the three platform rows with prices, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Instagram, Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet and nine example cities, a features grid led by batch orders, the API sample and the closing highway band.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -163,23 +163,6 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .holder .logo svg{position:relative;z-index:1;width:46px;height:46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}}
 :root[data-theme=dark] .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}
-
-/* ---------- geotargeting (now inside the features bento) ---------- */
-.gnum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:28px}
-.gnum strong{display:block;font:400 clamp(44px,4.4vw,60px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.gnum span{display:block;margin-top:10px;color:var(--sub);font-size:15px}
-.tgt .lh{justify-content:space-between;padding:14px 18px}
-.tgt .lh b{font-weight:600;font-size:15px}
-.tg-c{display:flex;align-items:center;gap:16px;padding:16px 18px}
-.kv{padding:12px 18px;border-top:1px solid var(--line)}
-.kv span{display:block;font-size:14px;color:var(--ter)}
-.kv b{display:block;margin-top:3px;font-weight:500;font-size:16px;letter-spacing:-.01em}
-.tg-c .kl{display:block;font-size:14px;color:var(--ter)}
-.tg-c b{display:block;margin-top:2px;font-size:20px;font-weight:500;letter-spacing:-.015em}
-.sw{transition:opacity .28s,transform .28s}
-.sw.out{opacity:0;transform:translateY(5px)}
-.tgbar{height:2px;background:var(--line)}
-.tgbar i{display:block;height:100%;width:0;background:var(--mint)}
 
 /* glossy flag bubbles */
 .dup{display:contents}
@@ -397,7 +380,7 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .gchip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px 0 6px;border-radius:999px;border:1px solid var(--line2);background:#0f1117;color:var(--sub);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;transition:color var(--t1),border-color var(--t1),background-color var(--t1)}
 .gchip .bub{width:20px;height:20px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .gchip:hover{color:var(--ink);border-color:#3b404d}
-.gchip[aria-pressed=true]{color:var(--ink);background:var(--mintbg);border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
+.gchip[aria-pressed=true]{color:#111;border-color:#d9d9d9;background:linear-gradient(180deg,#fff 0%,#fafafa 48%,#e8e8e8 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.35)}
 .sw2{transition:opacity .2s}.sw2.out{opacity:0}
 #geo .flags{margin-top:clamp(28px,4vw,48px)}
 @media(max-width:860px){.geox{grid-template-columns:minmax(0,1fr);min-height:0}.geox>.art{position:relative;inset:auto;aspect-ratio:1/1}.gpanel{grid-column:1;margin:0 10px 10px;align-self:stretch}.gtag b{font-size:14px}}
@@ -423,75 +406,6 @@ pre code{font:inherit}
 pre .k{color:var(--pink);font-style:normal}
 pre .s{color:var(--mint);font-style:normal}
 pre .c{color:var(--ter);font-style:normal}
-
-/* ---------- pricing ---------- */
-.ptable{width:100%;border-collapse:collapse;font-size:16px}
-.ptable thead th{padding:0 16px 14px 0;border-bottom:1px solid var(--line2);font-size:14px;font-weight:500;color:var(--ter);text-align:left;white-space:nowrap}
-.ptable tbody :is(th,td){padding:18px 16px 18px 0;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;font-weight:400}
-.ptable td.inc{color:var(--sub)}
-.ptable :is(th,td):last-child{padding-right:0;text-align:right}
-.prod{display:flex;align-items:center;gap:14px;font-weight:500;white-space:nowrap}
-.logo.xs{width:34px;height:34px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.2)}
-.logo.xs svg{width:18px;height:18px}
-.logo.cap{background:linear-gradient(180deg,#2c3a33,#0f1714)}
-.logo.cap svg{color:#7dffc0}
-.pr{white-space:nowrap;font-variant-numeric:tabular-nums}
-.pr .fr{color:var(--ter);font-size:14px;margin-right:6px}
-.pr b{font:500 22px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
-.pr small{margin-left:2px;font-size:14px;color:var(--ter)}
-.pfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 40px;margin-top:32px}
-.incl{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none;font-size:16px}
-.incl li{display:inline-flex;align-items:center;gap:9px}
-.incl svg{width:16px;height:16px;color:var(--mint);flex:none}
-.pfoot .pb{padding:0}
-@media(max-width:760px){
- .ptable thead{display:none}
- .ptable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
- .ptable tbody tr:first-child{border-top:1px solid var(--line2)}
- .ptable tbody :is(th,td){padding:0;border:0}
- .ptable td.inc{grid-column:1/-1;grid-row:2;font-size:15px;padding-left:48px}
- .prod{white-space:normal}}
-
-/* ---------- trust: policy document ---------- */
-.doc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
-.doc-side{position:sticky;top:calc(var(--hh) + 32px)}
-.doc-side .art{aspect-ratio:4/5;margin-top:40px;max-width:460px}
-.paper{background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:clamp(28px,4.5vw,60px)}
-.paper-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding-bottom:22px;border-bottom:1px solid var(--line);font:500 14px/1.4 "Geist Mono",ui-monospace,monospace;color:var(--ter)}
-.paper-h b{color:var(--ink);font-weight:500}
-.doc-lede{margin:30px 0 10px;font-size:20px;line-height:1.55;letter-spacing:-.005em;max-width:54ch}
-.clauses{margin:0;padding:0;list-style:none;counter-reset:cl}
-.clauses li{display:grid;grid-template-columns:48px minmax(0,1fr);padding:24px 0;border-bottom:1px solid var(--line)}
-.clauses li::before{counter-increment:cl;content:counter(cl,decimal-leading-zero);grid-row:1/3;font:500 14px/1.75 "Geist Mono",ui-monospace,monospace;color:var(--ter)}
-.clauses h3{font:600 18px/1.4 Inter,system-ui,sans-serif}
-.clauses p{margin:6px 0 0;color:var(--sub);font-size:17px;line-height:1.6;max-width:56ch}
-.aup{margin-top:36px}
-.aup h3{font:600 18px/1.4 Inter,system-ui,sans-serif}
-.aup ul{margin:14px 0 0;padding:0;list-style:none}
-.aup li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);font-size:16px}
-.aup li:last-child{border-bottom:1px solid var(--line)}
-.aup li svg{width:16px;height:16px;flex:none;color:var(--pink)}
-.aup li span{margin-left:auto;padding-left:12px;color:var(--ter);font-size:14px;white-space:nowrap}
-.paper .more{display:inline-flex;align-items:center;gap:8px;margin-top:30px}
-.paper .more svg{width:12px;height:12px}
-@media(max-width:980px){.doc{grid-template-columns:minmax(0,1fr)}.doc-side{position:static}.doc-side .art{aspect-ratio:4/3;max-width:none}}
-
-/* ---------- faq ---------- */
-.qa{max-width:880px;border-top:1px solid var(--line2)}
-.qa details{border-bottom:1px solid var(--line)}
-.qa summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0;cursor:pointer;list-style:none;font:500 19px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.012em;transition:color var(--t1)}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary:hover{color:var(--sub)}
-.qa summary:focus-visible{outline-offset:4px;border-radius:6px}
-.pm{width:16px;height:16px;flex:none;color:var(--ter);transition:transform var(--t2) var(--ease)}
-.qa details[open] .pm{transform:rotate(45deg)}
-.ans{padding:0 56px 26px 0}
-.ans p{margin:0;color:var(--sub);font-size:17px;line-height:1.6;max-width:68ch}
-@supports (interpolate-size:allow-keywords){
- .qa{interpolate-size:allow-keywords}
- .qa details::details-content{block-size:0;overflow:clip;transition:block-size var(--t3) var(--ease),content-visibility var(--t3) allow-discrete}
- .qa details[open]::details-content{block-size:auto}}
-@media(max-width:600px){.ans{padding-right:0}.qa summary{font-size:18px}}
 
 /* ---------- closing band + footer ---------- */
 .night{color:#fff}
@@ -536,13 +450,13 @@ pre .c{color:var(--ter);font-style:normal}
 <header class="site" id="site">
  <div class="in bar">
   <a class="word" href="#hero" aria-label="botting.to home">botting<span>.to</span></a>
-  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#pricing">Pricing</a><a href="#api">Docs</a><a href="#status">Status</a></nav>
+  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#status">Status</a></nav>
   <div class="acts">
    <a class="signin" href="#cta">Sign in</a>
    <a class="btn white sm signup" href="#cta">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#pricing">Pricing</a><a href="#api">Docs</a><a href="#status">Status</a><a href="#faq">FAQ</a><hr><a href="#cta">Sign in</a></nav>
+  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#status">Status</a><hr><a href="#cta">Sign in</a></nav>
  </div>
 </header>
 
@@ -683,8 +597,8 @@ pre .c{color:var(--ter);font-style:normal}
 <section class="sec" id="geo">
  <div class="in">
   <div class="sh split">
-   <h2>Target as tightly<br>as you need.</h2>
-   <p class="lede">Pick a country, narrow it to a region or pin accounts to a single city, across 40+ countries and 500+ cities. Each account keeps that home for life, and its captchas are solved from the same place.</p>
+   <h2>Match your accounts<br>to your proxies.</h2>
+   <p class="lede">An account that signs in from the place it was made looks like an ordinary local user, so it is far less likely to be flagged. We create accounts in 40+ countries and 500+ cities, so every batch can match the country, region or city of the proxies it will run on. Each account keeps that home for life, and its captchas are solved from there too.</p>
   </div>
   <div class="geox">
    <div class="art" data-scene="globe" data-seed="1" role="img" aria-label="Pixel-art globe with real coastlines that spins to the targeted place and pins it"><canvas></canvas><div class="dots"></div>
@@ -696,7 +610,7 @@ pre .c{color:var(--ter);font-style:normal}
     <dl class="gkv">
      <div><dt id="g-k1">Coordinates</dt><dd id="g-v1">34.05° N, 118.24° W</dd></div>
      <div><dt>Local time</dt><dd id="g-v2">–</dd></div>
-     <div><dt>Connection</dt><dd id="g-v3">Residential, sticky to the city</dd></div>
+     <div><dt>Pair with</dt><dd id="g-v3">A proxy in Los Angeles</dd></div>
     </dl>
     <pre class="gcode"><code id="g-code"></code></pre>
     <div class="gp-c"><span class="gp-l" id="g-cl">Pin accounts to</span><div class="gchips" id="g-chips" role="group" aria-labelledby="g-cl"></div></div>
@@ -847,91 +761,6 @@ curl https://api.botting.to/v1/captchas/solve \
  </div>
 </section>
 
-<!-- ============ PRICING ============ -->
-<!-- DRAFT: Roblox, Instagram and captcha prices are placeholders to replace. Discord prices are the ones already on the page. -->
-<section class="sec" id="pricing">
- <div class="in">
-  <div class="sh split">
-   <div><h2>Priced per hundred.<br>Shown up front.</h2></div>
-   <p class="lede">Every platform and every solve on one table. Customization, geotargeting and delivery are included in every price.</p>
-  </div>
-  <table class="ptable">
-   <caption class="vh">Prices for accounts and captcha solves</caption>
-   <thead><tr><th scope="col">Product</th><th scope="col">Includes</th><th scope="col">Price</th></tr></thead>
-   <tbody>
-    <tr><th scope="row"><span class="prod"><span class="logo xs rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span>Roblox accounts</span></th><td class="inc">Avatar, display name and bio</td><td class="pr" data-draft><span class="fr">From</span><b>$0.40</b><small>/100</small></td></tr>
-    <tr><th scope="row"><span class="prod"><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span>Discord account cookies</span></th><td class="inc">Profile picture, status and bio</td><td class="pr"><span class="fr">From</span><b>$0.35</b><small>/100</small></td></tr>
-    <tr><th scope="row"><span class="prod"><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span>Discord online server members</span></th><td class="inc">Online, region-matched members</td><td class="pr"><b>$0.85</b><small>/100</small></td></tr>
-    <tr><th scope="row"><span class="prod"><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span>Discord offline bots</span></th><td class="inc">Bot accounts for your tooling</td><td class="pr"><span class="fr">From</span><b>$0.45</b><small>/100</small></td></tr>
-    <tr><th scope="row"><span class="prod"><span class="logo xs ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span>Instagram accounts</span></th><td class="inc">Handle, name, photo and bio</td><td class="pr" data-draft><span class="fr">From</span><b>$0.60</b><small>/100</small></td></tr>
-    <tr><th scope="row"><span class="prod"><span class="logo xs cap"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>Captcha solves</span></th><td class="inc">5+ vendors, solved from your region</td><td class="pr" data-draft><span class="fr">From</span><b>$0.80</b><small>/1,000</small></td></tr>
-   </tbody>
-  </table>
-  <div class="pfoot">
-   <ul class="incl" aria-label="Included in every order">
-    <li><svg aria-hidden="true"><use href="#i-check"/></svg>Geotargeting to the city</li>
-    <li><svg aria-hidden="true"><use href="#i-check"/></svg>Profile templates</li>
-    <li><svg aria-hidden="true"><use href="#i-check"/></svg>API, webhooks and SDKs</li>
-    <li><svg aria-hidden="true"><use href="#i-check"/></svg>Order manifests</li>
-   </ul>
-   <div class="pb"><a class="btn black sm" href="#cta">Start building</a><a class="btn white sm" href="#cta">Talk to sales <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-  </div>
- </div>
-</section>
-
-<!-- ============ TRUST: policy document ============ -->
-<section class="sec" id="trust">
- <div class="in doc">
-  <div class="doc-side">
-   <h2>Ethically sourced.<br>Accountable by default.</h2>
-   <div class="art" data-scene="seal" data-seed="2" role="img" aria-label="Pixel art of a signed certificate on a wooden desk, closed with a red wax seal and a fountain pen beside it"><canvas></canvas><div class="dots"></div></div>
-  </div>
-  <article class="paper" aria-labelledby="pol-t">
-   <div class="paper-h"><b id="pol-t">Sourcing and acceptable use</b><span>botting.to/policy</span></div>
-   <p class="doc-lede">Every account is registered fresh for the order it ships in, and every captcha is solved on our own infrastructure. Nothing on botting.to is stolen, phished, cracked, second-hand or farmed out.</p>
-   <ol class="clauses">
-    <li><h3>Registered fresh</h3><p>Accounts are created for your order on our own infrastructure, never pulled from leaks, resellers or old stock.</p></li>
-    <li><h3>Solved in-house</h3><p>Captchas are solved by our own systems on our own hardware, not passed to click farms or underpaid human solvers.</p></li>
-    <li><h3>Traceable</h3><p>Each account and each solve links back to its order, its region and, for accounts, the template it was built from.</p></li>
-    <li><h3>Policed</h3><p>We review usage and refuse orders that break the rules below.</p></li>
-   </ol>
-   <div class="aup">
-    <h3>What accounts and solves can’t be used for</h3>
-    <ul>
-     <li><svg aria-hidden="true"><use href="#i-x"/></svg>Spam or unsolicited messages<span>Not allowed</span></li>
-     <li><svg aria-hidden="true"><use href="#i-x"/></svg>Scams, phishing or harassment<span>Not allowed</span></li>
-     <li><svg aria-hidden="true"><use href="#i-x"/></svg>Fake engagement or inflated metrics<span>Not allowed</span></li>
-     <li><svg aria-hidden="true"><use href="#i-x"/></svg>Evading a platform ban<span>Not allowed</span></li>
-     <li><svg aria-hidden="true"><use href="#i-x"/></svg>Credential stuffing or account takeover<span>Not allowed</span></li>
-     <li><svg aria-hidden="true"><use href="#i-x"/></svg>Scalping tickets or limited stock<span>Not allowed</span></li>
-    </ul>
-   </div>
-   <a class="tl more" href="#trust">Read the full policy <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-  </article>
- </div>
-</section>
-
-<!-- ============ FAQ: answers use only what the page already states ============ -->
-<section class="sec" id="faq">
- <div class="in">
-  <div class="sh">
-   <h2>Questions, answered.</h2>
-   <p class="lede">Can’t find what you need? <a class="tl" href="#cta">Talk to us</a>.</p>
-  </div>
-  <div class="qa">
-   <details><summary>Where do the accounts come from?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Every account is registered fresh for the order it ships in, on our own infrastructure. Nothing is pulled from leaks, resellers or old stock, and nothing is stolen, phished, cracked or second-hand.</p></div></details>
-   <details><summary>How quickly are orders delivered?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Batches are provisioned in parallel and land in minutes, not days, and captcha solves come back in seconds. Each batch arrives by webhook, by polling or as a file, with a manifest you can reconcile line by line.</p></div></details>
-   <details><summary>Which captchas can you solve?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Five or more vendors, and growing, including reCAPTCHA, hCaptcha, Turnstile and FunCaptcha. Solves run on our own systems and hardware, from the region of the session that sent them.</p></div></details>
-   <details><summary>Can I choose where accounts are located?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Yes. Pick a country, narrow it to a region or pin accounts to a single city. Each account keeps that home location for life, on a residential or ISP connection that matches it.</p></div></details>
-   <details><summary>How large can an order be?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Anything from 1 to 10,000 accounts in a single request, and captcha solves one at a time or queued in bulk. For more than that, talk to sales.</p></div></details>
-   <details><summary>What can’t I use botting.to for?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Spam, scams, phishing, harassment, fake engagement or inflated metrics, evading a platform ban, credential stuffing or account takeover, and scalping tickets or limited stock. We review usage and refuse orders that break these rules.</p></div></details>
-   <details><summary>Is my data shared with other customers?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>No. Your accounts, templates, solve history and orders are isolated per customer and never pooled, shared or resold.</p></div></details>
-   <details><summary>How do I integrate?<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="ans"><p>Over one REST API, with signed webhooks for every status change and SDKs for Node and Python. The same API key works for accounts and captcha solves.</p></div></details>
-  </div>
- </div>
-</section>
-</main>
-
 <!-- ============ CLOSING ============ -->
 <section class="night" id="cta">
  <div class="art" id="band" data-scene="hw" data-seed="3" role="img" aria-label="Pixel art of a city highway interchange at dusk with streaks of car lights"><canvas></canvas><div class="dots"></div></div>
@@ -949,10 +778,9 @@ curl https://api.botting.to/v1/captchas/solve \
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="#hero">botting<span>.to</span></a><p>The infrastructure for programmatic actions.</p><a class="stat" id="status" href="#status"><i></i>All systems normal</a></div>
-  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram accounts</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#features">Geotargeting</a><a href="#features">Batch orders</a><a href="#pricing">Pricing</a></nav>
+  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram accounts</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#geo">Geotargeting</a><a href="#features">Batch orders</a></nav>
   <nav aria-label="Developers"><h4>Developers</h4><a href="#api">API reference</a><a href="#api">SDKs</a><a href="#api">Webhooks</a><a href="#status">Status</a></nav>
-  <nav aria-label="Trust"><h4>Trust</h4><a href="#trust">Sourcing policy</a><a href="#trust">Acceptable use</a><a href="#trust">Security</a></nav>
-  <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#faq">FAQ</a><a href="#cta">Contact</a></nav>
+  <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#cta">Contact</a></nav>
  </div>
  <div class="in fl"><span>© 2026 botting.to</span><span><a href="#cta">Privacy</a><a href="#cta">Terms</a></span></div>
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. botting.to is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
@@ -1322,7 +1150,7 @@ const GEO=(()=>{
   view(){const t=now();if(tr){const e=cl((t-tr.t0)/tr.d),q=ease(e);cam.lam=mix(tr.a.lam,tr.b.lam,q);cam.phi=mix(tr.a.phi,tr.b.phi,q);cam.z=mix(tr.a.z,tr.b.z,q)-tr.dip*Math.sin(Math.PI*q);if(e>=1){tr=null;arr=t}}
    const lk=arr==null?0:t-arr,po=prev?1-cl((t-prevT)/.3):0;if(po<=0)prev=null;
    return{cam,tgt,lk,moving:!!tr,prev:po>0?prev:null,po}},
-  settled:()=>arr!=null,
+  settled:()=>arr!=null,since:()=>arr==null?0:now()-arr,
   onPlace:null};
  return api})();
 
@@ -2073,11 +1901,14 @@ const SC={
    GEO.C.forEach((c,i)=>{if(V.tgt&&i===V.tgt.ci)return;const[p,q,zz]=pj(c.la,c.lo);if(zz<.12)return;const a=sm(.12,.4,zz);glowS(x,[90,240,170],p,q,2.6,.5*a);x.globalAlpha=a;x.fillStyle='#bfffe0';x.fillRect(Math.floor(p),Math.floor(q),1,1);x.globalAlpha=1});
    x.restore();
    // the satellite holds station above the globe and beams down to the target once it has landed
-   {const a0=-2.3+.05*Math.sin(t*.21),Rs=R*1.36,sx=cx+Math.cos(a0)*Rs,sy=cy+Math.sin(a0)*Rs+Math.sin(t*.9)*.6,s=Math.max(4.5,R*.085);
+   {const Rb=g.R0*1.16,a0=-2.3+.04*Math.sin(t*.13),Rs=Rb*1.36,sx=cx+Math.cos(a0)*Rs,sy=cy+Math.sin(a0)*Rs+Math.sin(t*.7)*.5,s=Math.max(4.5,Rb*.085);
     let bx=cx,by=cy,on=0,fp=2,pr=null;
     if(V.tgt){const fo=GEO.focus(V.tgt.ci,V.tgt.pr),q=pj(fo.la,fo.lo);if(q[2]>.2){bx=q[0];by=q[1];on=V.moving?0:sm(.05,.45,V.lk)*sm(.2,.4,q[2]);pr=V.tgt.pr;
      const c=GEO.C[V.tgt.ci];fp=pr==='city'?3.6:pr==='region'?Math.min(7,Math.max(4,c.rr*GEO.D*R*.7)):6}}
-    const ang=Math.atan2(-(bx-sx),by-sy),ex=sx-Math.sin(ang)*s*.46,ey=sy+Math.cos(ang)*s*.46;
+    if(on<=0){bx=cx;by=cy}
+    const want=Math.atan2(-(bx-sx),by-sy),dtS=g.sT==null?1:Math.min(.2,Math.max(0,t-g.sT));g.sT=t;
+    if(g.sA==null)g.sA=want;else{let dA=want-g.sA;dA=Math.atan2(Math.sin(dA),Math.cos(dA));g.sA+=dA*(1-Math.exp(-dtS*5))}
+    const ang=g.sA,ex=sx-Math.sin(ang)*s*.46,ey=sy+Math.cos(ang)*s*.46;
     // a faint track behind it
     x.save();x.globalCompositeOperation='lighter';for(let i=1;i<26;i++){const aa=a0-i*.03,f=1-i/26;x.globalAlpha=.28*f*f;x.fillStyle='#9fb6ff';x.fillRect(Math.floor(cx+Math.cos(aa)*Rs),Math.floor(cy+Math.sin(aa)*Rs),1,1)}
     if(on>0){const ux=bx-ex,uy=by-ey,ul=Math.hypot(ux,uy)||1,nx=-uy/ul,ny=ux/ul,bw=fp,p2=(Math.sin(t*2.4)+1)/2;
@@ -2431,63 +2262,63 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
 // ---------- geotargeting: the target panel drives the globe ----------
 {const sec=document.getElementById('geo'),art=sec&&sec.querySelector('[data-scene=globe]');
  if(sec&&art&&typeof GEO!=='undefined'){
-  const $=id=>document.getElementById(id),C=GEO.C;
+  const $=id=>document.getElementById(id),C=GEO.C,panel=sec.querySelector('.gpanel');
   const chips=$('g-chips'),seg=sec.querySelectorAll('.gseg button'),tag=$('g-tag'),live=$('g-live');
-  let ci=0,pr='city',seen=false,hover=false,hold=0,cyc=0,tagK='',step=0;
   // the tour: each stop sits west of the last, so the globe turns the way the Earth does
   const TOUR=[[0,'city'],[7,'city'],[3,'city'],[1,'region'],[8,'country'],[4,'city'],[2,'city'],[6,'region'],[5,'city']];
+  const DWELL={city:3.1,region:2.5,country:2.5};
+  let step=(Math.random()*TOUR.length)|0,ci=TOUR[step][0],pr=TOUR[step][1],seen=false,started=false,over=false,kb=false,hold=0,tagK='';
   const the=c=>/^(United|Netherlands|Philippines)/.test(c)?'the '+c:c;
+  const place=(c,p)=>p==='city'?c.n:p==='region'?c.r:the(c.c);
   const fmt=(la,lo)=>`${Math.abs(la).toFixed(2)}° ${la<0?'S':'N'}, ${Math.abs(lo).toFixed(2)}° ${lo<0?'W':'E'}`;
   const tf={};const clock=c=>{try{return(tf[c.tz]||(tf[c.tz]=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:c.tz}))).format(new Date())}catch(e){return'–'}};
   const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
   C.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='gchip';b.dataset.i=i;b.setAttribute('aria-pressed','false');
    b.innerHTML=`<i class="bub f-${c.cc.toLowerCase()}"></i>${esc(c.n)}`;chips.appendChild(b)});
-  const swap=(el,v,html)=>{if(html?el.innerHTML===v:el.textContent===v)return;html?el.innerHTML=v:el.textContent=v};
-  const time=()=>{const c=C[ci];$('g-v2').textContent=pr==='country'&&c.mz?'Several time zones':clock(c)};
+  const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+  const time=()=>{const c=C[ci];set($('g-v2'),pr==='country'&&c.mz?'Several time zones':clock(c))};
   const paint=()=>{const c=C[ci];
    $('g-f').className='bub big f-'+c.cc.toLowerCase();
-   swap($('g-n'),pr==='city'?c.n:pr==='region'?c.r:c.c);
-   swap($('g-s'),pr==='city'?`${c.r} · ${c.c}`:pr==='region'?`Region · ${c.c}`:'Country');
-   swap($('g-k1'),pr==='city'?'Coordinates':'Coverage');
-   swap($('g-v1'),pr==='city'?fmt(c.la,c.lo):'Anywhere in '+(pr==='region'?c.r:the(c.c)));
-   swap($('g-v3'),'Residential, sticky to the '+pr);
-   time();
+   set($('g-n'),pr==='city'?c.n:pr==='region'?c.r:c.c);
+   set($('g-s'),pr==='city'?`${c.r} · ${c.c}`:pr==='region'?`Region · ${c.c}`:'Country');
+   set($('g-k1'),pr==='city'?'Coordinates':'Coverage');
+   set($('g-v1'),pr==='city'?fmt(c.la,c.lo):'Anywhere in '+place(c,pr));
+   time();set($('g-v3'),'A proxy in '+place(c,pr));
    const q=s=>`<i class="s">"${esc(s)}"</i>`,cm=s=>`<i class="c">// ${s}</i>`;
-   swap($('g-code'),[`<i class="k">geo</i>: {`,
-    `  country: ${q(c.cc)},`,
+   const code=[`<i class="k">geo</i>: {`,`  country: ${q(c.cc)},`,
     pr==='country'?`  region:  ${cm('any region')}`:`  region:  ${q(c.rc)},`,
-    pr==='city'?`  city:    ${q(c.n)}`:`  city:    ${cm(pr==='region'?'any city in '+esc(c.r):'any city')}`,
-    `}`].join('\n'),1);
-   const code=pr==='city'?c.k:pr==='region'?c.rc.toLowerCase():c.cc.toLowerCase(),num=String(1000+((c.la*97+c.lo*31+(pr==='city'?0:pr==='region'?7:13))%9000+9000)%9000|0).padStart(4,'0');
-   $('g-a1').textContent=`@${code}.${num}`;$('g-a2').textContent=`${code.toUpperCase()}_${num}`;$('g-a3').textContent=`${code}.${num}`;
+    pr==='city'?`  city:    ${q(c.n)}`:`  city:    ${cm(pr==='region'?'any city in '+esc(c.r):'any city')}`,`}`].join('\n');
+   if($('g-code').innerHTML!==code)$('g-code').innerHTML=code;
+   // the account cards that appear where the beam lands
+   const lv=['country','region','city'].indexOf(pr),k=pr==='city'?c.k:pr==='region'?c.rc.toLowerCase():c.cc.toLowerCase(),num=String(1000+((c.la*97+c.lo*31+lv*7)%9000+9000)%9000|0).padStart(4,'0');
+   set($('g-a1'),`@${k}.${num}`);set($('g-a2'),`${k.toUpperCase()}_${num}`);set($('g-a3'),`${k}.${num}`);
    $('g-tf').className='bub f-'+c.cc.toLowerCase();
-   swap($('g-tn'),pr==='city'?c.n:pr==='region'?c.r:c.c);
-   swap($('g-tt'),pr==='city'?`${c.cc} · ${c.rc}`:pr==='region'?`${c.cc} · region`:'country');
+   set($('g-tn'),pr==='city'?c.n:pr==='region'?c.r:c.c);
+   set($('g-tt'),pr==='city'?`${c.cc} · ${c.rc}`:pr==='region'?`${c.cc} · region`:'country');
    chips.querySelectorAll('.gchip').forEach((b,i)=>b.setAttribute('aria-pressed',i===ci));
    seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr));
-   $('g-cl').textContent=pr==='city'?'Pin accounts to':pr==='region'?'Keep accounts in the region of':'Keep accounts in the country of'};
+   set($('g-cl'),pr==='city'?'Pin accounts to':pr==='region'?'Keep accounts in the region of':'Keep accounts in the country of')};
   const pick=(i,p,user,mode)=>{const moved=i!==ci;ci=i;pr=p;if(!rm.matches){tag.classList.remove('on','acc');tagK='x'}paint();
    GEO.go(ci,pr,mode!=null?mode:moved?1:0,rm.matches);
    if(rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
-   if(user){hold=Date.now()+15000;const c=C[ci];live.textContent=`Targeting ${pr==='city'?c.n+', '+c.c:pr==='region'?c.r+', '+c.c:c.c}`}};
+   if(user){hold=Date.now()+12000;live.textContent='Targeting '+place(C[ci],pr)}};
   chips.addEventListener('click',e=>{const b=e.target.closest('.gchip');if(b)pick(+b.dataset.i,pr,1)});
   seg.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p!==pr)pick(ci,b.dataset.p,1)}));
-  const box=sec.querySelector('.geox');
-  box.addEventListener('pointerenter',()=>hover=true);box.addEventListener('pointerleave',()=>hover=false);
-  box.addEventListener('focusin',()=>hover=true);box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))hover=false});
-  // the tag that rides on the globe next to the target
+  // the tour waits while the pointer or keyboard is in the panel, and for a while after a click
+  panel.addEventListener('pointerenter',()=>over=true);panel.addEventListener('pointerleave',()=>over=false);
+  panel.addEventListener('focusin',e=>{kb=e.target.matches(':focus-visible')});panel.addEventListener('focusout',e=>{if(!panel.contains(e.relatedTarget))kb=false});
+  const running=()=>seen&&started&&!over&&!kb&&!document.hidden&&!rm.matches&&Date.now()>=hold;
+  // the label and account cards that ride on the globe next to the target
   GEO.onPlace=p=>{const k=p?`${Math.round(p[0]*3)},${Math.round(p[1]*3)},${p[2]>.5},${p[3]>1}`:'';if(k===tagK)return;tagK=k;
    if(!p){tag.classList.remove('on','acc');return}
    tag.style.transform=`translate(${Math.round(p[0]*3)}px,${Math.round(p[1]*3)}px)`;tag.classList.toggle('on',p[2]>.5);tag.classList.toggle('acc',p[3]>1||rm.matches)};
-  paint();if(rm.matches)GEO.go(0,'city',0,true);
+  paint();if(rm.matches)GEO.go(ci,pr,0,true);
   // start building the globe's textures shortly before it scrolls into view
   GEO.onReady=()=>{const st=ST.get(art);if(st)render(st,tNow())};
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){GEO.want();o.disconnect()}},{rootMargin:'120% 0px'}).observe(art);
-  const loop=()=>{clearTimeout(cyc);cyc=setTimeout(loop,6400);
-   if(!seen||hover||document.hidden||rm.matches||Date.now()<hold||!GEO.settled())return;
-   step=(step+1)%TOUR.length;const[i,p]=TOUR[step];pick(i,p,0,2)};
+  setInterval(()=>{if(running()&&GEO.settled()&&GEO.since()>=DWELL[pr]){step=(step+1)%TOUR.length;const[i,p]=TOUR[step];pick(i,p,0,2)}},200);
   new IntersectionObserver(es=>{const v=es[0].isIntersecting;
-   if(v&&!seen&&!rm.matches){clearTimeout(cyc);cyc=setTimeout(()=>{pick(0,'city',0,2);loop()},450)}
+   if(v&&!started&&!rm.matches){started=true;setTimeout(()=>pick(ci,pr,0,2),350)}
    if(v&&rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
    seen=v},{threshold:.3}).observe(art);
   setInterval(()=>{if(seen)time()},30000)}}
