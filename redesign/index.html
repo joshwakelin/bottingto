@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>botting.to</title>
 <meta name="description" content="Bot accounts for Roblox, Discord and Instagram and captcha solving for 5+ vendors, on one network and one API.">
-<meta name="claude:search" content="Redesign draft of the botting.to homepage: bot accounts for Roblox, Discord and Instagram plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art northern-lights hero with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, the three platform rows with prices, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Instagram, Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet and nine example cities, a features grid led by batch orders, the API sample and the closing highway band.">
+<meta name="claude:search" content="Redesign draft of the botting.to homepage: bot accounts for Roblox, Discord and Instagram plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art northern-lights hero with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, the three platform rows with prices, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Instagram, Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet with the full country, region and city names, a search box above one scrolling row of countries and their cities with arrow buttons, and a demo cursor that searches or scrolls to each stop during the tour, a features grid led by batch orders with a close-up of steel gears in mesh for customizable accounts, the API sample and the closing highway band.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -376,14 +376,44 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .gcode i{font-style:normal}.gcode .s{color:var(--mint)}.gcode .c{color:var(--ter)}.gcode .k{color:var(--sub)}
 .gp-c{padding:16px 18px 18px}
 .gp-l{display:block;margin-bottom:10px;font-size:14px;color:var(--ter)}
-.gchips{display:flex;flex-wrap:wrap;gap:6px}
 .gchip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px 0 6px;border-radius:999px;border:1px solid var(--line2);background:#0f1117;color:var(--sub);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;transition:color var(--t1),border-color var(--t1),background-color var(--t1)}
 .gchip .bub{width:20px;height:20px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.gchip:focus-visible,.garr:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gsrch{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line2);background:#0b0d12;color:var(--ter);cursor:text;transition:border-color var(--t1),background-color var(--t1)}
+.gsrch:hover{border-color:#3b404d}
+.gsrch:focus-within,.gsrch.act{border-color:#5a606e;background:#0f1117}
+.gsrch:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.gsrch svg{flex:none}
+.gsrch input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--ink);font:400 14px Inter,system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+.gsrch input::placeholder{color:var(--ter);opacity:1}
+.gsrch input::-webkit-search-cancel-button{-webkit-appearance:none}
+.grw{display:flex;align-items:center;gap:2px;margin:0 -6px}
+.grail{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;scrollbar-width:none;padding:3px 10px;-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.grail::-webkit-scrollbar{display:none}
+.grail .gchip{flex:none;padding:0 12px;white-space:nowrap}
+.grail .gchip.gco{padding:0 12px 0 6px}
+.grail .gchip:focus-visible{outline-offset:-1px}
+.grail .gchip[hidden]{display:none}
+.gsep{flex:none;width:1px;height:18px;margin:0 3px;background:var(--line2)}
+.gnone{flex:none;padding:0 4px;font-size:14px;line-height:32px;color:var(--ter);white-space:nowrap}
+.garr{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--sub);cursor:pointer;transition:color var(--t1),background-color var(--t1),opacity var(--t1)}
+.garr:hover:not(:disabled){color:var(--ink);background:rgba(255,255,255,.07)}
+.garr:disabled{opacity:.28;cursor:default}
+@media(max-width:600px){.gsrch input{font-size:16px}}
+.gcur{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.45,0,.2,1),opacity .25s}
+.gcur.on{opacity:1}
+.gcur svg{display:block;transform-origin:3px 2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));transition:transform .12s}
+.gcur.down svg{transform:scale(.84)}
+.gcur i{position:absolute;left:-8px;top:-9px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.9);opacity:0}
+.gcur.tap i{animation:gtap .5s ease-out}
+@keyframes gtap{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.5)}}
+@media(hover:none){.gcur svg{display:none}.gcur::before{content:"";position:absolute;left:-8px;top:-9px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.4)}}
 .gchip:hover{color:var(--ink);border-color:#3b404d}
 .gchip[aria-pressed=true]{color:#111;border-color:#d9d9d9;background:linear-gradient(180deg,#fff 0%,#fafafa 48%,#e8e8e8 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.35)}
 .sw2{transition:opacity .2s}.sw2.out{opacity:0}
 #geo .flags{margin-top:clamp(28px,4vw,48px)}
 @media(max-width:860px){.geox{grid-template-columns:minmax(0,1fr);min-height:0}.geox>.art{position:relative;inset:auto;aspect-ratio:1/1}.gpanel{grid-column:1;margin:0 10px 10px;align-self:stretch}.gtag b{font-size:14px}}
+
 @media(max-width:600px){.gt-loc,.gtag::before,.gacc::before,.gacc li::before,.gacc code{display:none}.gacc{left:28px;top:-62px;gap:5px}.gacc li{padding-right:10px}.gacc em{padding-left:4px}}
 
 /* ---------- api ---------- */
@@ -430,7 +460,7 @@ pre .c{color:var(--ter);font-style:normal}
 @media(max-width:860px){.prow{grid-template-columns:minmax(0,1fr)}.prow:nth-child(even) .art{order:0}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.btn.sm{font-size:14.5px}.ctas{gap:10px;flex-wrap:nowrap}.word{font-size:24px}.gnum strong{font-size:48px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}.pi b{font-size:28px}}
-@media(prefers-reduced-motion:reduce){.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
+@media(prefers-reduced-motion:reduce){.gcur{display:none}.grail{scroll-behavior:auto}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
 
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -604,6 +634,7 @@ pre .c{color:var(--ter);font-style:normal}
    <div class="art" data-scene="globe" data-seed="1" role="img" aria-label="Pixel-art globe with real coastlines that spins to the targeted place and pins it"><canvas></canvas><div class="dots"></div>
     <div class="gtag" id="g-tag" aria-hidden="true"><div class="gt-loc"><i class="bub" id="g-tf"></i><span><b id="g-tn">Los Angeles</b><small id="g-tt">California</small></span></div><ul class="gacc"><li><span class="logo xs ig"><svg><use href="#i-instagram"/></svg></span><code id="g-a1">@la.0421</code><em>Ready</em></li><li><span class="logo xs rbx"><svg><use href="#i-roblox"/></svg></span><code id="g-a2">LA_0421</code><em>Ready</em></li><li><span class="logo xs dsc"><svg><use href="#i-discord"/></svg></span><code id="g-a3">la.0421</code><em>Ready</em></li></ul></div>
    </div>
+   <div class="gcur" id="g-cur" aria-hidden="true"><svg width="20" height="24" viewBox="0 0 20 24"><path d="M3 2v17.2l4.4-4.1 2.9 6.3 2.9-1.3-2.9-6.2h6.1z" fill="#fff" stroke="#0a0a0a" stroke-width="1.3" stroke-linejoin="round"/></svg><i></i></div>
    <div class="gpanel">
     <div class="gp-h"><b>Target</b><div class="gseg" role="group" aria-label="Precision"><button type="button" data-p="country" aria-pressed="false">Country</button><button type="button" data-p="region" aria-pressed="false">Region</button><button type="button" data-p="city" aria-pressed="true">City</button></div></div>
     <div class="gp-n"><i class="bub big f-us" id="g-f"></i><div><b id="g-n">Los Angeles</b><span id="g-s">California · United States</span></div></div>
@@ -613,7 +644,9 @@ pre .c{color:var(--ter);font-style:normal}
      <div><dt>Pair with</dt><dd id="g-v3">A proxy in Los Angeles</dd></div>
     </dl>
     <pre class="gcode"><code id="g-code"></code></pre>
-    <div class="gp-c"><span class="gp-l" id="g-cl">Pin accounts to</span><div class="gchips" id="g-chips" role="group" aria-labelledby="g-cl"></div></div>
+    <div class="gp-c"><span class="gp-l" id="g-cl">Pin accounts to</span>
+     <label class="gsrch" id="g-sb"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input id="g-q" type="search" placeholder="Search countries and cities" autocomplete="off" spellcheck="false" aria-label="Search countries and cities" aria-controls="g-rail"></label>
+     <div class="grw"><button class="garr" id="g-prev" type="button" aria-label="Scroll back" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><div class="grail" id="g-rail" role="group" aria-labelledby="g-cl"></div><button class="garr" id="g-next" type="button" aria-label="Scroll forward" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div></div>
    </div>
   </div>
   <p class="vh" aria-live="polite" id="g-live"></p>
@@ -646,7 +679,7 @@ pre .c{color:var(--ter);font-style:normal}
     </div>
    </article>
    <article class="tile">
-    <div class="art" data-scene="factory" data-seed="2" role="img" aria-label="Pixel art of a workshop with turning brass gears and a press stamping coloured labels onto boxes on a conveyor belt"><canvas></canvas><div class="dots"></div></div>
+    <div class="art" data-scene="gears" data-seed="2" role="img" aria-label="Pixel art close-up of steel gears in mesh: one large gear turning a train of smaller gears of different sizes"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>Customizable</h3>
      <p>Usernames, display names, avatars, bios and settings are all inputs. Build a template once and stamp it onto every account in a batch, with variation where you want it.</p>
@@ -1059,16 +1092,41 @@ const GEO=(()=>{
  const LT=[40.7,-74,20,34.05,-118.24,13,41.88,-87.63,9,29.76,-95.37,7,32.78,-96.8,7,33.45,-112.07,5,39.95,-75.17,6,33.75,-84.39,6,25.76,-80.19,6,38.9,-77.04,6,42.36,-71.06,5,37.77,-122.42,7,47.61,-122.33,4,42.33,-83.05,4,44.98,-93.27,3.5,39.74,-104.99,3,32.72,-117.16,3,27.95,-82.46,3,38.63,-90.2,2.8,36.17,-115.14,2.3,45.52,-122.68,2.5,35.23,-80.84,2.6,28.54,-81.38,2.6,39.1,-94.58,2.2,40.76,-111.89,1.3,35.15,-90.05,1.3,36.16,-86.78,2,39.77,-86.16,2,39.96,-83,2,41.5,-81.69,2,40.44,-80,2.3,30.27,-97.74,2.3,29.42,-98.49,2.5,35.47,-97.52,1.4,43.65,-79.38,6.5,45.5,-73.57,4.3,49.28,-123.12,2.6,51.05,-114.07,1.5,53.55,-113.49,1.4,45.42,-75.7,1.4,19.43,-99.13,21,20.67,-103.35,5,25.69,-100.32,5,19.04,-98.2,3,21.16,-86.85,1,32.51,-117.04,2,23.11,-82.37,2.1,18.47,-69.9,3.5,14.63,-90.51,3,9.93,-84.08,1.4,8.98,-79.52,1.8,4.71,-74.07,11,6.24,-75.58,4,3.45,-76.53,2.5,10.48,-66.9,3,-12.05,-77.04,11,-0.18,-78.47,2.8,-2.17,-79.92,3,-33.45,-70.67,7,-34.6,-58.38,15,-31.42,-64.18,1.5,-32.95,-60.65,1.3,-23.55,-46.63,22,-22.91,-43.17,13,-19.92,-43.94,6,-15.79,-47.88,4.7,-12.97,-38.5,4,-8.05,-34.88,4,-3.73,-38.52,4,-30.03,-51.23,4,-25.43,-49.27,3.5,-3.12,-60.02,2.2,-1.46,-48.5,2.2,-16.69,-49.25,2.5,-34.9,-56.16,1.8,-25.26,-57.58,2.3,-16.5,-68.15,2,51.51,-.13,14,48.86,2.35,12,40.42,-3.7,6.7,41.39,2.17,5.6,38.72,-9.14,2.9,41.15,-8.61,1.7,37.39,-5.98,1.5,39.47,-.38,1.6,41.9,12.5,4.3,45.46,9.19,5,40.85,14.27,3,45.07,7.69,1.7,52.52,13.4,6,53.55,9.99,3,48.14,11.58,3,51.45,7,8,50.11,8.68,2.7,48.78,9.18,2.7,50.94,6.96,2,51.34,12.37,1,52.37,4.9,2.5,51.92,4.48,1.8,50.85,4.35,2.5,48.21,16.37,2.9,47.37,8.54,1.5,46.2,6.14,1,50.08,14.44,2.7,52.23,21.01,3.1,50.06,19.94,1.5,47.5,19.04,3,44.43,26.1,2.3,42.7,23.32,1.6,44.79,20.45,1.7,37.98,23.73,3.6,40.64,22.94,1,41.01,28.98,15.5,39.93,32.86,5.6,38.42,27.14,3,59.33,18.07,2.4,55.68,12.57,2,59.91,10.75,1.5,60.17,24.94,1.5,53.35,-6.26,2,53.48,-2.24,3,52.49,-1.89,2.9,55.86,-4.25,1.8,53.8,-1.55,2,43.3,5.37,1.8,45.76,4.84,2.3,50.63,3.06,1.2,43.6,1.44,1.3,47.22,-1.55,1,50.45,30.52,3.5,49.99,36.23,1.4,46.48,30.73,1,53.9,27.57,2,55.76,37.62,17,59.93,30.36,5.5,55.79,49.12,1.3,56.33,44,1.3,55.03,82.92,1.6,56.84,60.6,1.5,55.16,61.4,1.2,54.99,73.37,1.1,53.2,50.15,1.2,47.24,39.71,1.2,48.71,44.51,1,30.04,31.24,21,31.2,29.92,5,6.52,3.38,15,9.06,7.5,3.5,12,8.52,4,7.38,3.95,3.5,-4.44,15.27,15,-8.84,13.23,8,-26.2,28.05,10,-25.75,28.19,2.5,-33.92,18.42,4.6,-29.86,31.02,3.5,-1.29,36.82,5,9.03,38.74,5,-6.79,39.21,7,15.5,32.56,6,33.57,-7.59,4,34.02,-6.84,1.9,36.75,3.06,3.5,36.8,10.18,2.4,5.36,-4,5.5,5.6,-.19,2.5,14.72,-17.47,3,12.64,-8,2.8,.35,32.58,3.5,-17.83,31.05,2,-15.42,28.28,2.5,-18.88,47.5,2.5,24.71,46.68,7.5,21.49,39.19,4.7,25.2,55.27,3.5,24.45,54.38,1.5,25.29,51.53,2.3,29.38,47.99,3,26.23,50.59,1.5,23.59,58.41,1.6,35.69,51.39,9,36.3,59.6,3.3,32.65,51.67,2.2,29.59,52.58,1.9,38.08,46.3,1.6,33.31,44.36,7.5,36.19,44.01,1.2,30.51,47.81,1.5,32.09,34.78,4,31.95,35.93,4,33.89,35.5,2.4,33.51,36.29,2.5,36.2,37.16,2,40.41,49.87,2.3,41.72,44.79,1.2,24.86,67,17,31.52,74.36,13,33.68,73.05,2.2,31.42,73.08,3.2,34.01,71.58,2.3,28.61,77.21,32,19.08,72.88,21,22.57,88.36,15,12.97,77.59,13,13.08,80.27,11,17.39,78.49,10,23.02,72.57,8,18.52,73.86,7,26.91,75.79,4,26.85,80.95,3.7,21.17,72.83,7,21.15,79.09,3,22.72,75.86,3,25.59,85.14,2.5,30.73,76.78,1.5,11.02,76.96,2.5,9.93,76.27,2.2,23.81,90.41,22,22.36,91.78,5,27.72,85.32,1.5,6.93,79.86,2.3,13.76,100.5,11,10.82,106.63,9,21.03,105.85,8,16.05,108.2,1.2,3.14,101.69,8,1.35,103.82,6,-6.2,106.85,34,-7.25,112.75,3,-6.91,107.61,2.6,3.6,98.67,2.3,-7,110.42,1.7,-8.65,115.22,1,14.6,120.98,14,10.32,123.89,1,7.07,125.61,1.8,16.87,96.2,5,21.98,96.08,1.5,11.56,104.92,2.2,39.9,116.4,21,31.23,121.47,27,23.13,113.26,14,22.54,114.06,13,29.56,106.55,16,30.57,104.07,16,39.34,117.36,13,30.59,114.31,11,34.34,108.94,9,30.27,120.16,8,32.06,118.8,8,41.8,123.43,7,45.8,126.53,6,34.75,113.63,7,36.07,120.38,6,36.65,117,5,28.23,112.94,5,26.07,119.3,4,25.04,102.71,4,26.65,106.63,3,38.04,114.5,4,37.87,112.55,3,43.82,125.32,4,38.91,121.6,4,22.82,108.32,3,24.48,118.09,3,31.82,117.23,4,28.68,115.86,3,36.06,103.83,3,43.83,87.62,3,40.84,111.75,2,22.32,114.17,7.5,25.03,121.57,7,22.63,120.3,2.7,24.15,120.67,2.8,37.57,126.98,25,35.18,129.08,3.4,35.87,128.6,2.4,35.16,126.85,1.5,39.04,125.76,3,35.68,139.69,37,34.69,135.5,19,35.18,136.91,9,33.59,130.4,5,43.06,141.35,2.6,34.39,132.46,1.4,38.27,140.87,1.5,41.3,69.24,2.5,43.24,76.89,2,51.17,71.43,1.2,42.87,74.59,1,47.92,106.92,1.5,-33.87,151.21,5.3,-37.81,144.96,5,-27.47,153.03,2.6,-31.95,115.86,2.1,-34.93,138.6,1.4,-36.85,174.76,1.7,-41.29,174.78,.5,-43.53,172.64,.5,-32.93,151.78,.6,21.31,-157.86,1,61.22,-149.9,.4,64.14,-21.94,.3];
  // example cities: name, region, region code, country, ISO code, map id, lat, lon, time zone, region centre and radius, several zones
  const C=[
-  ['Los Angeles','California','CA','United States','US',2,34.05,-118.24,'America/Los_Angeles',37.2,-119.5,4.6,1],
-  ['Toronto','Ontario','ON','Canada','CA',3,43.65,-79.38,'America/Toronto',49.5,-85.5,6.8,1],
-  ['São Paulo','São Paulo','SP','Brazil','BR',5,-23.55,-46.63,'America/Sao_Paulo',-22.3,-48.6,3.1,1],
-  ['London','England','ENG','United Kingdom','GB',6,51.51,-.13,'Europe/London',52.6,-1.6,2.5,0],
-  ['Munich','Bavaria','BY','Germany','DE',7,48.14,11.58,'Europe/Berlin',48.9,11.4,2.1,0],
-  ['Lagos','Lagos','LA','Nigeria','NG',8,6.52,3.38,'Africa/Lagos',6.55,3.6,1.3,0],
-  ['Bengaluru','Karnataka','KA','India','IN',10,12.97,77.59,'Asia/Kolkata',15,76.2,3.3,0],
-  ['Tokyo','Tokyo','13','Japan','JP',11,35.68,139.69,'Asia/Tokyo',35.69,139.4,1.3,0],
-  ['Sydney','New South Wales','NSW','Australia','AU',12,-33.87,151.21,'Australia/Sydney',-32.2,147,5.8,1]
- ].map((a,i)=>({n:a[0],r:a[1],rc:a[2],c:a[3],cc:a[4],id:a[5],la:a[6],lo:a[7],tz:a[8],rla:a[9],rlo:a[10],rr:a[11],mz:a[12],k:['la','to','sp','ldn','muc','lag','blr','tyo','syd'][i]}));
+  // name, region, region code, country, code, map id, lat, lon, time zone, region centre lat/lon and radius, several zones, handle
+  ['Los Angeles','California','CA','United States','US',2,34.05,-118.24,'America/Los_Angeles',37.2,-119.5,4.6,1,'la'],
+  ['New York','New York','NY','United States','US',2,40.71,-74.01,'America/New_York',42.9,-75.5,2.6,1,'nyc'],
+  ['Chicago','Illinois','IL','United States','US',2,41.88,-87.63,'America/Chicago',40,-89.2,2.6,1,'chi'],
+  ['Miami','Florida','FL','United States','US',2,25.76,-80.19,'America/New_York',28.2,-82,3.2,1,'mia'],
+  ['Seattle','Washington','WA','United States','US',2,47.61,-122.33,'America/Los_Angeles',47.4,-120.5,2.6,1,'sea'],
+  ['Toronto','Ontario','ON','Canada','CA',3,43.65,-79.38,'America/Toronto',49.5,-85.5,6.8,1,'to'],
+  ['Vancouver','British Columbia','BC','Canada','CA',3,49.28,-123.12,'America/Vancouver',54,-125,5.5,1,'van'],
+  ['Montreal','Quebec','QC','Canada','CA',3,45.5,-73.57,'America/Toronto',52,-71.5,6.5,1,'mtl'],
+  ['São Paulo','São Paulo','SP','Brazil','BR',5,-23.55,-46.63,'America/Sao_Paulo',-22.3,-48.6,3.1,1,'sp'],
+  ['Rio de Janeiro','Rio de Janeiro','RJ','Brazil','BR',5,-22.91,-43.17,'America/Sao_Paulo',-22.2,-42.6,1.4,1,'rio'],
+  ['Brasília','Federal District','DF','Brazil','BR',5,-15.79,-47.88,'America/Sao_Paulo',-15.8,-47.8,.6,1,'bsb'],
+  ['London','England','ENG','United Kingdom','GB',6,51.51,-.13,'Europe/London',52.6,-1.6,2.5,0,'ldn'],
+  ['Manchester','England','ENG','United Kingdom','GB',6,53.48,-2.24,'Europe/London',52.6,-1.6,2.5,0,'man'],
+  ['Edinburgh','Scotland','SCT','United Kingdom','GB',6,55.95,-3.19,'Europe/London',56.8,-4.2,2.2,0,'edi'],
+  ['Munich','Bavaria','BY','Germany','DE',7,48.14,11.58,'Europe/Berlin',48.9,11.4,2.1,0,'muc'],
+  ['Berlin','Berlin','BE','Germany','DE',7,52.52,13.4,'Europe/Berlin',52.5,13.4,.5,0,'ber'],
+  ['Hamburg','Hamburg','HH','Germany','DE',7,53.55,9.99,'Europe/Berlin',53.55,10,.4,0,'ham'],
+  ['Frankfurt','Hesse','HE','Germany','DE',7,50.11,8.68,'Europe/Berlin',50.6,9,1.3,0,'fra'],
+  ['Lagos','Lagos','LA','Nigeria','NG',8,6.52,3.38,'Africa/Lagos',6.55,3.6,1.3,0,'lag'],
+  ['Abuja','Federal Capital Territory','FC','Nigeria','NG',8,9.08,7.4,'Africa/Lagos',8.8,7.2,.8,0,'abj'],
+  ['Kano','Kano','KN','Nigeria','NG',8,12,8.52,'Africa/Lagos',11.7,8.6,1.2,0,'kan'],
+  ['Bengaluru','Karnataka','KA','India','IN',10,12.97,77.59,'Asia/Kolkata',15,76.2,3.3,0,'blr'],
+  ['Mumbai','Maharashtra','MH','India','IN',10,19.08,72.88,'Asia/Kolkata',19.4,76,4,0,'bom'],
+  ['Delhi','Delhi','DL','India','IN',10,28.61,77.21,'Asia/Kolkata',28.65,77.15,.45,0,'del'],
+  ['Chennai','Tamil Nadu','TN','India','IN',10,13.08,80.27,'Asia/Kolkata',11,78.5,2.8,0,'maa'],
+  ['Hyderabad','Telangana','TG','India','IN',10,17.39,78.49,'Asia/Kolkata',17.9,79,2.3,0,'hyd'],
+  ['Tokyo','Tokyo','13','Japan','JP',11,35.68,139.69,'Asia/Tokyo',35.69,139.4,1.3,0,'tyo'],
+  ['Osaka','Osaka','27','Japan','JP',11,34.69,135.5,'Asia/Tokyo',34.62,135.5,.6,0,'osa'],
+  ['Sapporo','Hokkaido','01','Japan','JP',11,43.06,141.35,'Asia/Tokyo',43.4,142.8,2.4,0,'spk'],
+  ['Sydney','New South Wales','NSW','Australia','AU',12,-33.87,151.21,'Australia/Sydney',-32.2,147,5.8,1,'syd'],
+  ['Melbourne','Victoria','VIC','Australia','AU',12,-37.81,144.96,'Australia/Melbourne',-36.9,144.3,3.4,1,'mel'],
+  ['Brisbane','Queensland','QLD','Australia','AU',12,-27.47,153.03,'Australia/Brisbane',-22.5,144.5,9,1,'bne'],
+  ['Perth','Western Australia','WA','Australia','AU',12,-31.95,115.86,'Australia/Perth',-25.5,122,11,1,'per']
+ ].map(a=>({n:a[0],r:a[1],rc:a[2],c:a[3],cc:a[4],id:a[5],la:a[6],lo:a[7],tz:a[8],rla:a[9],rlo:a[10],rr:a[11],mz:a[12],k:a[13]}));
  // country centres and how far to zoom when the whole country is targeted
  const CC={US:[39.5,-98.5,.96],CA:[57,-98,.9],BR:[-11,-53,.96],GB:[54.2,-2.6,1.2],DE:[51.1,10.4,1.22],NG:[9.1,8.4,1.12],IN:[22.5,79,1],JP:[36.5,138,1.14],AU:[-25.5,134.5,.96]};
  // ---------- textures, built once ----------
@@ -1957,6 +2015,93 @@ const SC={
       x.fillStyle='#d8fff0';x.fillRect(X-1,hy-1,2,1);x.fillStyle='#0b3a28';x.fillRect(X,hy,1,1);x.restore();tag=[X+.5,hy-3,sm(.55,.8,lk),lk]}}}
    if(GEO.onPlace)GEO.onPlace(tag)}
  },
+ // ===== gears (customizable): a close-up gear train, one big driver and smaller gears of many sizes, all in mesh =====
+ gears:{pal:(()=>{const P=[];
+   // steel, near black to near white, faintly cool
+   for(let i=0;i<22;i++){const t=i/21,v=4+246*Math.pow(t,1.15);P.push([Math.round(v*.96),Math.round(v*.985),Math.round(Math.min(255,v*1.03+3))])}
+   // warm key light on steel, and oil and old brass in the shadows
+   [[42,32,22],[66,50,34],[96,74,50],[132,104,72],[172,138,96],[212,176,126],[242,214,168],[255,236,204]].forEach(c=>P.push(c));
+   [[30,24,20],[52,40,32],[74,58,44]].forEach(c=>P.push(c));
+   // cool fill on the far edges
+   [[60,74,96],[92,112,140],[136,160,190]].forEach(c=>P.push(c));
+   return P})(),amp:6,dt:50,
+  geo(w,h,k){const m=h*.019,L=[];
+   // laid out from the driver: [teeth, parent, mesh angle in degrees (or 'co': same shaft as the parent), style, plane]
+   const T=[[64,-1,0,'spoke',0],[14,0,-60,'bolts',0],[24,1,-12,'holes',0],[12,2,-14,'nut',0],[20,0,-8,'holes',0],[16,4,-42,'spoke4',0],[13,4,38,'bolts',0],[10,0,-96,'nut',0],
+    [28,1,'co','web',1],[22,8,8,'holes',1],[30,9,60,'web',1]];
+   T.forEach(([N,pi,deg,st,z],i)=>{const R=N*m/2;let x,y,co=0;if(pi<0){x=.18*h;y=.78*h}else{const p=L[pi];if(deg==='co'){x=p.x;y=p.y;co=1}else{const a=deg*Math.PI/180;x=p.x+Math.cos(a)*(p.R+R);y=p.y+Math.sin(a)*(p.R+R)}}
+    L.push({N,R,m,x,y,z,pi,co,al:co?0:deg*Math.PI/180,st,seed:i*7+k,fin:.92+.16*hash(i,k+3)})});
+   L.forEach(g=>{g.Ra=g.R+g.m;g.Rf=g.R-1.25*g.m;g.Ra2=g.Ra*g.Ra;g.rim=g.Rf-Math.max(1.6,g.R*.16);g.hub=Math.max(2.2,g.R*(g.st==='spoke'?.2:.3));g.bore=Math.max(1,g.hub*.4)});
+   return{L,img:null}},
+  bg(x,w,h,k,g){
+   // the machine's back plate: dark cast iron, brushed, with a few bolt heads, darker to the corners
+   const img=x.createImageData(w,h),d=img.data;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const o=(r*w+c)*4,u=c/w-.5,v=r/h-.5,vg=1-Math.min(1,(u*u+v*v)*1.9);
+    const br=fbm(c*.09+k,r*.012,3),gr=hash(c,r*7+k)*.06;let s=(.05+.06*br+gr*.5)*(.45+.55*vg);
+    for(const[bx,by]of[[.93,.86],[.3,.07],[.62,.95]]){const dx=c-bx*w,dy=r-by*h,dd=Math.sqrt(dx*dx+dy*dy),rr=h*.035;if(dd<rr){const nx=dx/dd||0,ny=dy/dd||0;s=.16+.1*(-(nx*-.6+ny*-.8))*sm(rr*.5,rr,dd)+.05*(1-dd/rr)}}
+    const V=Math.round(255*s);d[o]=V*.96;d[o+1]=V*.98;d[o+2]=V*1.03+2;d[o+3]=255}
+   x.putImageData(img,0,0);g.bgd=new Uint8ClampedArray(d);g.img=x.createImageData(w,h)},
+  fr(x,w,h,t,k,g){const{L}=g,LX=-.45,LY=-.893,aL=Math.atan2(LY,LX),TAU2=Math.PI*2;
+   // angles: the driver turns slowly; every other gear follows its parent so the teeth stay in mesh
+   L.forEach(q=>{if(q.pi<0)q.th=.13*t;else{const p=L[q.pi];q.th=q.co?p.th+.4:q.al+Math.PI-Math.PI/q.N+(p.N/q.N)*(q.al-p.th)}});
+   const O=g.img.data,B=g.bgd;
+   // the gears never move off their shafts, so everything that depends only on where a pixel sits on a gear is worked out once:
+   // for each pixel, the gears it could fall on (front plane first), and the gears that could shade it
+   if(!g.C){const P=[],S1=[],S3=[],o1=[0],o2=[0],o3=[0],SP=new Float32Array(w*h);
+    const push=(A,q,i,px,py)=>{const dx=px-q.x,dy=py-q.y,d2=dx*dx+dy*dy;if(d2>q.Ra2)return;const d=Math.sqrt(d2)||1e-4,a=Math.atan2(dy,dx),ca=Math.abs(Math.cos(a-aL));A.push(i,dx,dy,d,a,Math.pow(ca,5),Math.pow(ca,40),vn(d*1.4,q.seed+.5)-.5)};
+    for(let r=0;r<h;r++)for(let c=0;c<w;c++){const px=c+.5,py=r+.5,ux=px-w*.4,uy=py-h*.42;SP[r*w+c]=.6+.52*Math.exp(-(ux*ux+uy*uy)/(h*h*.7));
+     for(const z of[0,1])L.forEach((q,i)=>{if(q.z===z)push(P,q,i,px,py)});o1.push(P.length);
+     L.forEach((q,i)=>{if(q.z===0)push(S1,q,i,px-1.8,py-3.6)});o2.push(S1.length);
+     L.forEach((q,i)=>{const dz=1.6-q.z*.9;push(S3,q,i,px-1.8*dz,py-3.6*dz)});o3.push(S3.length)}
+    g.C={P:new Float32Array(P),S1:new Float32Array(S1),S3:new Float32Array(S3),o1:Int32Array.from(o1),o2:Int32Array.from(o2),o3:Int32Array.from(o3),SP}}
+   const{P,S1,S3,o1,o2,o3,SP}=g.C,H={},OUT=[0,0,0];
+   for(const q of L){q.lx=Math.cos(q.th);q.ly=Math.sin(q.th)}
+   // where a point falls on one gear: null outside the profile or in a cut-out, else the shading inputs
+   const hit=(q,A,j)=>{const dx=A[j+1],dy=A[j+2],d=A[j+3],a=A[j+4],ph=(a-q.th)*q.N/TAU2,u=ph-Math.round(ph),v=Math.abs(u);
+    let edge=q.Ra,flank=0;if(d>q.Rf){const vf=.15+.11*(q.Ra-d)/(q.Ra-q.Rf);if(v>vf)return null;edge=Math.min(q.Ra-d,(vf-v)*TAU2/q.N*d);flank=(vf-v)*TAU2/q.N*d<q.Ra-d?(u<0?-1:1):0}
+    else edge=v>.26?q.Rf-d:9;
+    const nx=dx/d,ny=dy/d,qx=dx*q.lx+dy*q.ly,qy=-dx*q.ly+dy*q.lx;
+    let zone=0,wn=0,wx=0,wy=0,we=9;
+    // structure inside the rim: spokes, lightening holes, a recessed web, bolts or a nut on the hub
+    if(d<q.rim&&d>q.hub){
+     if(q.st==='spoke'||q.st==='spoke4'){const n=q.st==='spoke'?6:4,ps=(a-q.th)*n/TAU2,us=ps-Math.round(ps),f=(d-q.hub)/(q.rim-q.hub),hw=(q.R*.075)*(1.35-.55*f)+Math.max(0,1.8-(q.rim-d))*1.2+Math.max(0,1.6-(d-q.hub))*1.1,s=Math.abs(us)*TAU2/n*d;
+      if(s>hw)return null;we=hw-s;const sg=us<0?-1:1;wx=-ny*sg;wy=nx*sg;zone=2}
+     else if(q.st==='holes'||q.st==='web'){const rc=(q.hub+q.rim)/2,rh=(q.rim-q.hub)*.34;if(q.st==='holes'){for(let i=0;i<5;i++){const ha=q.th+i*TAU2/5+.3,ex=dx-Math.cos(ha)*rc,ey=dy-Math.sin(ha)*rc,ed=Math.sqrt(ex*ex+ey*ey);
+       if(ed<rh)return null;if(ed-rh<we){we=ed-rh;wx=-ex/ed;wy=-ey/ed;wn=1}}}
+      zone=1;const e1=q.rim-d,e2=d-q.hub;if(e1<we){we=e1;wx=-nx;wy=-ny;wn=1}if(e2<we){we=e2;wx=nx;wy=ny;wn=0}}
+     else zone=3}
+    H.d=d;H.a=a;H.nx=nx;H.ny=ny;H.edge=edge;H.flank=flank;H.zone=zone;H.we=we;H.wx=wx;H.wy=wy;H.wn=wn;H.qx=qx;H.qy=qy;H.an=A[j+5];H.an2=A[j+6];H.rg=A[j+7];return H};
+   for(let p=0,n=w*h;p<n;p++){const o=p*4;let R1=B[o],G1=B[o+1],B1=B[o+2],layer=3;H.sp=SP[p];
+    for(let j=o1[p];j<o1[p+1];j+=8){const q=L[P[j]];if(!hit(q,P,j))continue;shade(q,H);layer=q.z;R1=OUT[0];G1=OUT[1];B1=OUT[2];if(layer){R1*=.34;G1*=.37;B1*=.46}break}
+    // shadows from the layers above, cast down and to the right; light passes through the cut-outs
+    if(layer>0){const A=layer===3?S3:S1,oo=layer===3?o3:o2;let sh=0;for(let j=oo[p];j<oo[p+1];j+=8){const q=L[A[j]];if(q.z<layer&&hit(q,A,j)){sh=1;break}}
+     if(sh){const f=layer===3?.38:.55;R1*=f;G1*=f;B1*=f}}
+    O[o]=R1;O[o+1]=G1;O[o+2]=B1;O[o+3]=255}
+   x.putImageData(g.img,0,0);
+   function shade(q,H){const{d,a,nx,ny,edge,flank,zone,we,wx,wy,wn,qx,qy,an,an2}=H,f=q.fin;
+    // turned steel: a broad bow-tie sheen that stays put while the gear turns, faint machining rings, light wear
+    const rings=H.rg,wear=fbm(qx*.16+q.seed,qy*.16,2)-.5;
+    let s=(.25+.05*rings+.06*wear)*f+.3*an+.16*an2;
+    if(zone===1)s=s*.72-.03;// the web is recessed, so it sits in the gear's own shade
+    if(zone===3||d<q.hub){s+=.05+.06*an;if(d<q.hub&&d>q.hub-1.4){const dl=nx*LX+ny*LY;s+=.34*dl}}
+    // the shaft in the bore, with its keyway
+    if(d<q.bore){s=.18+.14*an+.1*(nx*LX+ny*LY);const kx=Math.cos(a-q.th);if(kx>.8&&d>q.bore*.45)s=.04}else if(d<q.bore+1.2){const dl=-(nx*LX+ny*LY);s=.07+.24*Math.max(0,dl)}
+    // chamfers: bright where they face the key light, dark where they turn away
+    const cw=1.35;if(edge<cw){const b=1-edge/cw;let ex=nx,ey=ny;if(flank){const tx=-ny*flank,ty=nx*flank;ex=nx*.35+tx;ey=ny*.35+ty;const l=Math.hypot(ex,ey);ex/=l;ey/=l}
+     const dl=ex*LX+ey*LY;s+=b*(dl>0?.62*dl:.3*dl)+b*.04}
+    if(we<cw){const b=1-we/cw,dl=wx*LX+wy*LY;s+=b*(dl>0?(wn?.5:.4)*dl:.22*dl)-b*.03}
+    // the bolt circle or the nut on the smallest gears
+    if(q.st==='bolts'&&zone===3){for(let j=0;j<3;j++){const ba=q.th+j*TAU2/3,bx=Math.cos(ba)*q.R*.48,by=Math.sin(ba)*q.R*.48,ex=d*Math.cos(a)-bx,ey=d*Math.sin(a)-by,ed=Math.hypot(ex,ey);if(ed<1.7){const dl=-(ex*LX+ey*LY)/(ed||1);s=ed>1.05?.12+.45*Math.max(0,dl):.36+.12*an}}}
+    if(q.st==='nut'&&d<q.hub*1.15){const hx=Math.cos(a-q.th),hy=Math.sin(a-q.th),hex=Math.max(Math.abs(hx),Math.abs(hx*.5+hy*.866),Math.abs(hx*.5-hy*.866))*d;if(hex<q.hub*.95){const fa=Math.round(((a-q.th)/TAU2)*6)*TAU2/6+q.th;s=.3+.3*Math.max(0,Math.cos(fa-aL))+.08*an;if(d<q.bore)s=.08}}
+    // the key light falls off across the frame, so the corners sink into shadow
+    s*=H.sp;
+    s=Math.max(0,s);
+    // warm on the lit side, cool on the far side
+    const lw=Math.max(0,s-.5)*1.5,cool=edge<cw&&(nx*.7+ny*.7)>.4?(1-edge/cw)*.4:0;
+    let R=255*Math.min(1.05,s)*.96,Gc=255*Math.min(1.05,s)*.985,Bc=255*Math.min(1.05,s)*1.03;
+    R+=lw*34;Gc+=lw*18;Bc-=lw*6;R-=cool*16;Gc+=cool*6;Bc+=cool*42;
+    OUT[0]=R;OUT[1]=Gc;OUT[2]=Bc}}
+ },
 
  // ===== harbour at sunset (batch orders) =====
  port:{pal:[[255,226,170],[255,196,130],[250,160,100],[236,118,84],[200,84,88],[150,60,90],[96,44,84],[52,28,62],[28,18,40],[12,8,20],[255,244,210],[204,58,48],[150,38,40],[232,176,48],[176,128,32],[44,136,132],[26,92,96],[70,100,170],[44,64,120],[236,232,220],[180,176,168],[240,120,40],[180,80,30]],
@@ -2262,20 +2407,43 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
 // ---------- geotargeting: the target panel drives the globe ----------
 {const sec=document.getElementById('geo'),art=sec&&sec.querySelector('[data-scene=globe]');
  if(sec&&art&&typeof GEO!=='undefined'){
-  const $=id=>document.getElementById(id),C=GEO.C,panel=sec.querySelector('.gpanel');
-  const chips=$('g-chips'),seg=sec.querySelectorAll('.gseg button'),tag=$('g-tag'),live=$('g-live');
+  const $=id=>document.getElementById(id),C=GEO.C,panel=sec.querySelector('.gpanel'),box=sec.querySelector('.geox');
+  const rail=$('g-rail'),qi=$('g-q'),sb=$('g-sb'),prev=$('g-prev'),next=$('g-next'),seg=sec.querySelectorAll('.gseg button'),tag=$('g-tag'),live=$('g-live'),cur=$('g-cur');
+  const at=n=>C.findIndex(c=>c.n===n),CN=[...new Set(C.map(c=>c.cc))];
   // the tour: each stop sits west of the last, so the globe turns the way the Earth does
-  const TOUR=[[0,'city'],[7,'city'],[3,'city'],[1,'region'],[8,'country'],[4,'city'],[2,'city'],[6,'region'],[5,'city']];
-  const DWELL={city:3.1,region:2.5,country:2.5};
-  let step=(Math.random()*TOUR.length)|0,ci=TOUR[step][0],pr=TOUR[step][1],seen=false,started=false,over=false,kb=false,hold=0,tagK='';
+  const TOUR=[['New York','city'],['Tokyo','city'],['Mumbai','city'],['Berlin','city'],['São Paulo','city'],['Sydney','country'],['Bengaluru','region'],['London','city'],['Los Angeles','city'],
+   ['Osaka','city'],['Lagos','city'],['Toronto','region'],['Melbourne','city'],['Munich','city'],['Rio de Janeiro','city'],['Vancouver','city'],['Delhi','city']].map(([n,p])=>[at(n),p]);
+  const DWELL={city:2.4,region:2,country:2};
+  let step=(Math.random()*TOUR.length)|0,ci=TOUR[step][0],pr=TOUR[step][1],seen=false,started=false,over=false,kb=false,hold=0,tagK='',busy=false,demo=0;
   const the=c=>/^(United|Netherlands|Philippines)/.test(c)?'the '+c:c;
   const place=(c,p)=>p==='city'?c.n:p==='region'?c.r:the(c.c);
   const fmt=(la,lo)=>`${Math.abs(la).toFixed(2)}° ${la<0?'S':'N'}, ${Math.abs(lo).toFixed(2)}° ${lo<0?'W':'E'}`;
   const tf={};const clock=c=>{try{return(tf[c.tz]||(tf[c.tz]=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:c.tz}))).format(new Date())}catch(e){return'–'}};
   const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
-  C.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='gchip';b.dataset.i=i;b.setAttribute('aria-pressed','false');
-   b.innerHTML=`<i class="bub f-${c.cc.toLowerCase()}"></i>${esc(c.n)}`;chips.appendChild(b)});
   const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+  // one rail: each country, then its cities, with arrows to move along it and a search box above
+  const mk=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e},G=[];
+  CN.forEach((cc,n)=>{const c=C.find(q=>q.cc===cc),g={cc,sep:null,el:mk('button','gchip gco'),cs:[]};
+   if(n){g.sep=mk('span','gsep');g.sep.setAttribute('aria-hidden','true');rail.appendChild(g.sep)}
+   g.el.type='button';g.el.dataset.cc=cc;g.el.setAttribute('aria-pressed','false');g.el.innerHTML=`<i class="bub f-${cc.toLowerCase()}"></i>${esc(c.c)}`;rail.appendChild(g.el);
+   C.forEach((q,i)=>{if(q.cc!==cc)return;const b=mk('button','gchip');b.type='button';b.dataset.i=i;b.setAttribute('aria-pressed','false');b.textContent=q.n;rail.appendChild(b);g.cs.push(b)});G.push(g)});
+  const none=mk('span','gnone');none.hidden=true;none.textContent='No match in these examples';rail.appendChild(none);
+  const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const AL={GB:'uk britain england',US:'usa america',AE:'uae'};
+  const arrows=()=>{prev.disabled=rail.scrollLeft<=1;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1};
+  // a place matches when its name, or any word of it, starts with what was typed; Enter takes the best: a city's name, then a country's, then a word inside a name, then a region
+  const sc=(s,t)=>{const n=norm(s);return n.startsWith(t)?2:n.split(/[\s-]+/).some(w=>w.startsWith(t))?1:0};
+  const score=b=>{const t=norm(qi.value);if(!t)return 0;if(b.dataset.cc){const c=C.find(q=>q.cc===b.dataset.cc),v=sc(c.c,t);return v===2?4:(AL[b.dataset.cc]||'').split(' ').some(a=>a.startsWith(t))||b.dataset.cc.toLowerCase()===t?3.5:v?2:0}
+   const q=C[+b.dataset.i],v=sc(q.n,t);return v===2?5:v?3:sc(q.r,t)?1:0};
+  const filter=v=>{const t=norm(v);let any=0,first=1;
+   G.forEach(g=>{const cm=!t||score(g.el)>0;let sh=cm;
+    g.cs.forEach(b=>{const ok=cm||score(b)>0;b.hidden=!ok;if(ok)sh=1});
+    g.el.hidden=!sh;if(g.sep)g.sep.hidden=!sh||first;if(sh){first=0;any=1}});
+   none.hidden=!!any;rail.style.scrollBehavior='auto';rail.scrollLeft=0;rail.style.scrollBehavior='';arrows()};
+  const inView=el=>{if(el.hidden)return false;const r=el.getBoundingClientRect(),R=rail.getBoundingClientRect();return r.left>=R.left+6&&r.right<=R.right-6};
+  const reveal=(el,smooth)=>{if(!el||el.hidden||inView(el))return;const r=el.getBoundingClientRect(),R=rail.getBoundingClientRect();
+   rail.scrollTo({left:rail.scrollLeft+r.left-R.left-(R.width-r.width)/2,behavior:smooth&&!rm.matches?'smooth':'instant'})};
+  const selEl=()=>pr==='country'?rail.querySelector(`.gco[data-cc="${C[ci].cc}"]`):rail.querySelector(`.gchip[data-i="${ci}"]`);
   const time=()=>{const c=C[ci];set($('g-v2'),pr==='country'&&c.mz?'Several time zones':clock(c))};
   const paint=()=>{const c=C[ci];
    $('g-f').className='bub big f-'+c.cc.toLowerCase();
@@ -2285,38 +2453,77 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    set($('g-v1'),pr==='city'?fmt(c.la,c.lo):'Anywhere in '+place(c,pr));
    time();set($('g-v3'),'A proxy in '+place(c,pr));
    const q=s=>`<i class="s">"${esc(s)}"</i>`,cm=s=>`<i class="c">// ${s}</i>`;
-   const code=[`<i class="k">geo</i>: {`,`  country: ${q(c.cc)},`,
-    pr==='country'?`  region:  ${cm('any region')}`:`  region:  ${q(c.rc)},`,
-    pr==='city'?`  city:    ${q(c.n)}`:`  city:    ${cm(pr==='region'?'any city in '+esc(c.r):'any city')}`,`}`].join('\n');
+   const code=[`<i class="k">geo</i>: {`,`  country: ${q(c.c)},`,
+    pr==='country'?`  region:  ${cm('any region')}`:`  region:  ${q(c.r)},`,
+    pr==='city'?`  city:    ${q(c.n)}`:`  city:    ${cm(pr==='region'?'any city in the region':'any city')}`,`}`].join('\n');
    if($('g-code').innerHTML!==code)$('g-code').innerHTML=code;
    // the account cards that appear where the beam lands
-   const lv=['country','region','city'].indexOf(pr),k=pr==='city'?c.k:pr==='region'?c.rc.toLowerCase():c.cc.toLowerCase(),num=String(1000+((c.la*97+c.lo*31+lv*7)%9000+9000)%9000|0).padStart(4,'0');
+   const lv=['country','region','city'].indexOf(pr),k=pr==='city'?c.k:pr==='region'?(/^\d+$/.test(c.rc)?norm(c.r):c.rc.toLowerCase()):c.cc.toLowerCase(),num=String(1000+((c.la*97+c.lo*31+lv*7)%9000+9000)%9000|0).padStart(4,'0');
    set($('g-a1'),`@${k}.${num}`);set($('g-a2'),`${k.toUpperCase()}_${num}`);set($('g-a3'),`${k}.${num}`);
    $('g-tf').className='bub f-'+c.cc.toLowerCase();
    set($('g-tn'),pr==='city'?c.n:pr==='region'?c.r:c.c);
-   set($('g-tt'),pr==='city'?`${c.cc} · ${c.rc}`:pr==='region'?`${c.cc} · region`:'country');
-   chips.querySelectorAll('.gchip').forEach((b,i)=>b.setAttribute('aria-pressed',i===ci));
+   set($('g-tt'),pr==='city'?(c.r===c.n?c.c:`${c.r} · ${c.c}`):pr==='region'?`Region · ${c.c}`:'Country');
+   rail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cc?pr==='country'&&b.dataset.cc===c.cc:pr!=='country'&&+b.dataset.i===ci));
    seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr));
    set($('g-cl'),pr==='city'?'Pin accounts to':pr==='region'?'Keep accounts in the region of':'Keep accounts in the country of')};
   const pick=(i,p,user,mode)=>{const moved=i!==ci;ci=i;pr=p;if(!rm.matches){tag.classList.remove('on','acc');tagK='x'}paint();
-   GEO.go(ci,pr,mode!=null?mode:moved?1:0,rm.matches);
+   GEO.go(ci,pr,mode!=null?mode:moved?1:0,rm.matches);if(!busy)reveal(selEl(),1);
    if(rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
-   if(user){hold=Date.now()+12000;live.textContent='Targeting '+place(C[ci],pr)}};
-  chips.addEventListener('click',e=>{const b=e.target.closest('.gchip');if(b)pick(+b.dataset.i,pr,1)});
+   if(user){hold=Date.now()+12000;demo++;busy=false;cur.classList.remove('on');live.textContent='Targeting '+place(C[ci],pr)}};
+  const choose=b=>{if(b.dataset.cc)pick(C.findIndex(c=>c.cc===b.dataset.cc),'country',1);else pick(+b.dataset.i,pr==='country'?'city':pr,1)};
+  rail.addEventListener('click',e=>{const b=e.target.closest('.gchip');if(b)choose(b)});
+  const halt=()=>{hold=Date.now()+12000;demo++;busy=false;sb.classList.remove('act');cur.classList.remove('on')};
+  prev.addEventListener('click',()=>{rail.scrollBy({left:-rail.clientWidth*.75})});next.addEventListener('click',()=>{rail.scrollBy({left:rail.clientWidth*.75})});
+  rail.addEventListener('scroll',arrows,{passive:true});addEventListener('resize',arrows);
+  qi.addEventListener('input',()=>{halt();filter(qi.value)});
+  qi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();let best=null,bs=0;rail.querySelectorAll('.gchip').forEach(b=>{if(b.hidden)return;const v=score(b);if(v>bs){bs=v;best=b}});
+   best=best||rail.querySelector('.gchip:not([hidden])');if(best)choose(best)}
+   else if(e.key==='Escape'&&qi.value){qi.value='';filter('');reveal(selEl(),0)}});
   seg.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p!==pr)pick(ci,b.dataset.p,1)}));
   // the tour waits while the pointer or keyboard is in the panel, and for a while after a click
-  panel.addEventListener('pointerenter',()=>over=true);panel.addEventListener('pointerleave',()=>over=false);
+  panel.addEventListener('pointerenter',()=>{over=true;cur.classList.remove('on')});panel.addEventListener('pointerleave',()=>over=false);
   panel.addEventListener('focusin',e=>{kb=e.target.matches(':focus-visible')});panel.addEventListener('focusout',e=>{if(!panel.contains(e.relatedTarget))kb=false});
   const running=()=>seen&&started&&!over&&!kb&&!document.hidden&&!rm.matches&&Date.now()>=hold;
+  // a demo pointer picks each stop: the precision if it changes, the country, then the city
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const aim=el=>{const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();cur.style.transform=`translate(${Math.round(r.left-b.left+r.width*.6-3)}px,${Math.round(r.top-b.top+r.height*.62-2)}px)`};
+  const tap=()=>{cur.classList.add('down','tap');setTimeout(()=>cur.classList.remove('down'),130);setTimeout(()=>cur.classList.remove('tap'),520)};
+  let nav=0;
+  const tour=async(i,p)=>{const tok=++demo,ok=()=>tok===demo&&running();let typed=false;busy=true;
+   const stop=()=>{if(tok!==demo)return;busy=false;sb.classList.remove('act');if(typed){qi.value='';filter('')}paint();reveal(selEl(),0)};
+   const tgt=p==='country'?rail.querySelector(`.gco[data-cc="${C[i].cc}"]`):rail.querySelector(`.gchip[data-i="${i}"]`);
+   if(!cur.classList.contains('on')){cur.style.transition='none';aim(panel.querySelector('.gp-n'));void cur.offsetWidth;cur.style.transition='';cur.classList.add('on');await wait(220)}
+   const go=async(el,ms)=>{aim(el);await wait(ms||560);if(!ok())return false;tap();return true};
+   // the precision first, if it changes
+   if(p!==pr){if(!await go([...seg].find(b=>b.dataset.p===p)))return stop();seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));await wait(300)}
+   if(!inView(tgt)){
+    const R=rail.getBoundingClientRect(),r=tgt.getBoundingClientRect(),pages=tgt.hidden?9:Math.abs(r.left+r.width/2-R.left-R.width/2)/(R.width*.75);
+    if(qi.value||pages>4.6||(pages>1.2&&nav++%2)){
+     // search for it: type until only a few places are left
+     if(!await go(qi))return stop();sb.classList.add('act');typed=true;qi.value='';filter('');await wait(160);
+     const name=p==='country'?C[i].c:C[i].n;
+     for(let n=1;n<=name.length;n++){qi.value=name.slice(0,n);filter(qi.value);await wait(90);if(!ok())return stop();
+      if(n>=3&&!tgt.hidden&&[...rail.querySelectorAll('.gchip:not(.gco)')].filter(b=>!b.hidden).length<=(p==='country'?9:2))break}
+     await wait(260)}
+    else{
+     // or step along the rail with the arrows
+     const dl=r.left+r.width/2-R.left-R.width/2,dir=dl<0?prev:next,stp=rail.clientWidth*.75,n=Math.min(6,Math.max(1,Math.round(Math.abs(dl)/stp)));
+     for(let k=0;k<n;k++){if(!await go(dir,k?260:560))return stop();rail.scrollBy({left:(dir===prev?-1:1)*stp});await wait(k<n-1?320:480)}
+     if(!inView(tgt)){reveal(tgt,1);await wait(380)}}}
+   if(!await go(tgt))return stop();
+   pick(i,p,0,2);sb.classList.remove('act');
+   if(typed){await wait(650);if(tok===demo){qi.value='';filter('');reveal(tgt,0);aim(tgt)}}
+   busy=false};
   // the label and account cards that ride on the globe next to the target
   GEO.onPlace=p=>{const k=p?`${Math.round(p[0]*3)},${Math.round(p[1]*3)},${p[2]>.5},${p[3]>1}`:'';if(k===tagK)return;tagK=k;
    if(!p){tag.classList.remove('on','acc');return}
    tag.style.transform=`translate(${Math.round(p[0]*3)}px,${Math.round(p[1]*3)}px)`;tag.classList.toggle('on',p[2]>.5);tag.classList.toggle('acc',p[3]>1||rm.matches)};
-  paint();if(rm.matches)GEO.go(ci,pr,0,true);
+  filter('');paint();reveal(selEl(),0);if(rm.matches)GEO.go(ci,pr,0,true);
   // start building the globe's textures shortly before it scrolls into view
   GEO.onReady=()=>{const st=ST.get(art);if(st)render(st,tNow())};
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){GEO.want();o.disconnect()}},{rootMargin:'120% 0px'}).observe(art);
-  setInterval(()=>{if(running()&&GEO.settled()&&GEO.since()>=DWELL[pr]){step=(step+1)%TOUR.length;const[i,p]=TOUR[step];pick(i,p,0,2)}},200);
+  setInterval(()=>{if(!running()){if(!busy)cur.classList.remove('on');return}
+   if(!busy&&GEO.settled()&&GEO.since()>=DWELL[pr]){step=(step+1)%TOUR.length;const[i,p]=TOUR[step];tour(i,p)}},200);
   new IntersectionObserver(es=>{const v=es[0].isIntersecting;
    if(v&&!started&&!rm.matches){started=true;setTimeout(()=>pick(ci,pr,0,2),350)}
    if(v&&rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
