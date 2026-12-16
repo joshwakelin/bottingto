@@ -421,7 +421,6 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .js .capx .capl{transition:opacity .5s ease,transform .6s var(--ease)}
 .js .capx:not(.on) .capl{opacity:0;transform:translateY(16px)}
 .capx .art{aspect-ratio:5/4;border-radius:var(--r3)}
-.art.poster{background:radial-gradient(110% 90% at 72% 18%,rgba(125,255,192,.06),transparent 62%),#13111c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 @media(max-width:760px){.capx{grid-template-columns:minmax(0,1fr)}.capx .art{order:-1}}
 
 /* ---------- network: numbered principles ---------- */
@@ -912,8 +911,8 @@ pre .c{color:var(--ter);font-style:normal}
     </dl>
     <div class="pb"><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn black sm" href="#api">Explore the docs</a><a class="btn black sm" href="#api"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M8.4 6.9v6.2l4.9-3.1z" fill="currentColor" stroke-width="1.2"/></svg>Watch a demo</a></div>
    </div>
-   <!-- art window held for the captcha pixel art (5:4) -->
-   <div class="art poster" data-reveal aria-hidden="true"></div>
+   <!-- the captcha art: a clear acrylic padlock that its brass key opens (5:4) -->
+   <div class="art" data-scene="lock" data-seed="5" data-reveal role="img" aria-label="Pixel art of a clear acrylic padlock on a dark cutting mat: a brass key slides into the keyway, the pins inside line up on the shear line with a mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint"><canvas></canvas><div class="dots"></div></div>
   </div>
  </div>
  <div class="fade bot"></div>
@@ -1558,6 +1557,8 @@ const PTPAL=[[42,43,47],[72,54,52],[50,76,59],[49,62,82],[103,52,49],[44,75,100]
 const RTPAL=[[10,10,12],[20,17,16],[16,18,27],[16,28,19],[29,28,27],[25,32,53],[47,36,28],[41,41,39],[38,73,28],[63,44,32],[59,55,46],[41,50,70],[79,53,35],[72,65,51],[93,62,40],[52,61,86],[138,42,25],[61,113,37],[83,74,57],[92,82,63],[49,73,121],[110,82,59],[101,90,66],[53,79,129],[112,98,71],[60,86,136],[81,88,114],[141,94,61],[123,108,77],[125,106,100],[102,174,56],[135,119,83],[165,110,69],[150,132,90],[189,124,76],[166,143,99],[209,137,84],[151,142,151],[181,157,107],[255,173,25],[224,146,87],[244,159,95],[224,170,123],[255,173,104],[255,189,115],[246,206,145],[244,249,187],[255,255,228],[125,255,192],[225,255,240],[84,190,146],[255,206,140],[255,176,96]];
 
 const DSPAL=[[8,11,25],[17,16,20],[14,19,33],[26,27,34],[22,28,43],[32,33,42],[27,36,51],[38,40,51],[31,41,60],[47,47,55],[40,46,65],[54,53,62],[48,54,74],[59,61,73],[71,67,75],[65,69,85],[60,69,101],[79,78,87],[71,81,114],[89,86,94],[95,93,101],[81,92,126],[103,99,105],[107,105,112],[89,101,138],[255,44,40],[120,116,119],[100,112,149],[133,129,128],[110,123,162],[84,190,146],[144,140,137],[120,133,176],[135,142,168],[202,153,97],[157,152,147],[130,144,189],[255,120,100],[230,160,90],[141,156,202],[174,168,161],[235,175,103],[152,167,216],[255,190,112],[160,176,226],[125,255,192],[171,188,240],[240,203,160],[255,214,150],[200,214,255],[255,236,200],[246,238,215],[229,235,247],[225,255,240],[235,240,255]];
+
+const LKPAL=[[4,4,5],[7,7,8],[10,11,13],[14,15,17],[19,20,23],[27,23,17],[21,22,26],[23,25,28],[26,28,32],[29,31,35],[31,34,38],[34,36,41],[37,39,44],[47,42,33],[39,40,48],[40,43,48],[43,47,53],[47,50,57],[58,59,54],[52,57,64],[45,64,64],[56,58,65],[88,66,35],[59,64,71],[47,63,86],[52,88,77],[58,81,81],[67,73,83],[40,110,86],[76,78,84],[97,88,66],[61,89,106],[127,91,42],[82,88,97],[87,100,109],[75,117,107],[97,99,105],[166,115,49],[145,118,73],[103,116,134],[93,141,131],[70,170,128],[124,121,125],[138,141,117],[116,134,152],[213,143,58],[199,152,83],[117,169,164],[166,152,144],[144,160,174],[127,201,181],[164,176,190],[135,230,195],[125,255,192],[178,194,201],[189,188,209],[252,224,120],[190,209,220],[164,252,237],[196,255,226],[218,237,243],[254,251,193],[202,254,255],[251,250,252]];
 
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
@@ -3122,6 +3123,274 @@ const SC={
    // now and then a satellite drifts across the top of the sky
    const SP=17,sq=(t%SP)/SP;if(sq<.55){const u=sq/.55,sx=mix(w*.12,w*.78,u),sy=mix(h*.06,h*.2,u)+Math.sin(u*3)*h*.01,bv=sm(0,.1,u)*(1-sm(.9,1,u));const i=Math.floor(sy)*w+Math.floor(sx);if(i>=0&&i<w*h&&DP[i]>1e8)add(i,[235,240,255],.75*bv)}
    x.putImageData(g.img,0,0)}
+ },
+
+ // ===== captcha solving and bot unblockers: a clear acrylic padlock opened by its brass key =====
+ // a studio shot on a dark cutting mat: the key slides into the keyway and, through the clear body, its cuts lift each pin stack;
+ // the stacks meet on the shear line with a thin mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint.
+ // The still parts are traced once; the moving ones are traced again each frame against rays stored for every sample, glass included
+ lock:{pal:LKPAL,amp:8,dt:80,
+  geo(w,h,k){const dg=Math.PI/180,abs=Math.abs,max=Math.max,min=Math.min,sqrt=Math.sqrt,sin=Math.sin,cos=Math.cos,exp=Math.exp,pow=Math.pow,sgn=Math.sign,fr=Math.fround;
+   const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+   // ---- camera. Units are millimetres: the mat is y=0, +z points at us, the lock stands on the origin.
+   // Level, up and to the left of the lock, its lens shifted so the verticals stay upright, like a product shot
+   const yaw=27*dg,el=19*dg,dist=440,TG=[-26,31,0];
+   const C=[TG[0]-dist*cos(el)*sin(yaw),TG[1]+dist*sin(el),TG[2]+dist*cos(el)*cos(yaw)],fw=[sin(yaw),0,-cos(yaw)],rt=[cos(yaw),0,sin(yaw)];
+   const f=w*dist*cos(el)/138,cx=w*.5,cy=h*.54-f*Math.tan(el);
+   const P=(X,Y,Z)=>{const a=X-C[0],b=Y-C[1],c=Z-C[2],z=a*fw[0]+c*fw[2];return[cx+f*(a*rt[0]+c*rt[2])/z,cy-f*b/z,z]};
+   const RD=new Float32Array(3),ray=(px,py)=>{const a=(px-cx)/f,b=(py-cy)/f,X=fw[0]+rt[0]*a,Z=fw[2]+rt[2]*a,l=Math.hypot(X,b,Z);RD[0]=X/l;RD[1]=-b/l;RD[2]=Z/l;return RD};
+   // ---- the studio: a big warm softbox up front-left, a tall cool strip behind on the right, a dim warm card low front-right
+   const SB=nrm([.28,.8,-.53]),SBu=nrm(crs([0,1,0],SB)),SBv=crs(SB,SBu);
+   const RM=nrm([.8,.32,-.5]),RMu=nrm(crs([0,1,0],RM)),RMv=crs(RM,RMu);
+   const FC=nrm([.42,-.28,.86]),FCu=nrm(crs([0,1,0],FC)),FCv=crs(FC,FCu);
+   const TP=nrm([.05,1,.12]),TPu=nrm(crs([0,0,1],TP)),TPv=crs(TP,TPu);
+   const FL=nrm([-.52,.74,.42]),FLu=nrm(crs([0,1,0],FL)),FLv=crs(FL,FLu),LC=nrm([-.75,-.28,.6]),LCu=nrm(crs([0,1,0],LC)),LCv=crs(LC,LCu);
+   const GW=nrm([.45,-.33,.83]),GWu=nrm(crs([0,1,0],GW)),GWv=crs(GW,GWu),GT=nrm([.45,.33,-.83]),GTu=nrm(crs([0,1,0],GT)),GTv=crs(GT,GTu);
+   const fa=Math.atan2(fw[0],-fw[2]),dirA=(az,e)=>[sin(fa+az*dg)*cos(e*dg),sin(e*dg),-cos(fa+az*dg)*cos(e*dg)];
+   const DL1=dirA(-21,9),DL1u=nrm(crs([0,1,0],DL1)),DL1v=crs(DL1,DL1u),DR1=dirA(19,11),DR1u=nrm(crs([0,1,0],DR1)),DR1v=crs(DR1,DR1u);
+   const lite=(dx,dy,dz,c,u,v,ha,hb,s)=>{const cc=dx*c[0]+dy*c[1]+dz*c[2];if(cc<.2)return 0;const a=abs(dx*u[0]+dy*u[1]+dz*u[2])/cc,b=abs(dx*v[0]+dy*v[1]+dz*v[2])/cc;return(1-sm(ha-s,ha+s,a))*(1-sm(hb-s,hb+s,b))};
+   const EV=new Float32Array(3);
+   const env=(dx,dy,dz,s)=>{const up=dy>0?pow(dy,.6):0;let r=14+44*up,gg=14+45*up,b=20+54*up;
+    if(dy<0){const m=min(1,-dy*1.3);r=44+(16-44)*m;gg=46+(16-46)*m;b=52+(20-52)*m}
+    const k1=lite(dx,dy,dz,SB,SBu,SBv,.56,.4,.05+s)*(1-.6*s);r+=k1*330;gg+=k1*300;b+=k1*262;
+    const k2=lite(dx,dy,dz,RM,RMu,RMv,.07,.8,.025+.5*s)*(1-.7*s);r+=k2*170;gg+=k2*210;b+=k2*275;
+    const c3=dx*FC[0]+dy*FC[1]+dz*FC[2],k3=c3>.3?exp(-(1-c3)*(9-6*s))*lite(dx,dy,dz,FC,FCu,FCv,.9,.6,.3+s):0;r+=k3*175;gg+=k3*150;b+=k3*122;
+    const k4=lite(dx,dy,dz,TP,TPu,TPv,1.1,.09,.04+.5*s)*(1-.6*s);r+=k4*150;gg+=k4*150;b+=k4*162;
+    const k6=lite(dx,dy,dz,FL,FLu,FLv,.5,.36,.06+s)*(1-.6*s);r+=k6*210;gg+=k6*196;b+=k6*178;
+    const k7=lite(dx,dy,dz,LC,LCu,LCv,.55,.3,.18+s);r+=k7*96;gg+=k7*92;b+=k7*88;
+    const top=dy>.5?sm(.5,.8,dy)*(1-.4*s):0;r+=top*70;gg+=top*72;b+=top*80;
+    const k5=(lite(dx,dy,dz,DL1,DL1u,DL1v,.05,.32,.03+.4*s)+lite(dx,dy,dz,DR1,DR1u,DR1v,.05,.32,.03+.4*s))*(1-.6*s);r+=k5*230;gg+=k5*236;b+=k5*250;
+    EV[0]=r;EV[1]=gg;EV[2]=b;return EV};
+   // eight directions across the softbox, two per sample, for soft shadows
+   const LD=[];for(let i=0;i<8;i++){const a=((i&3)+.5)/4-.5+(hash(i,5)-.5)*.2,b=((i>>2)+.5)/2-.5+(hash(i,9)-.5)*.3;LD.push(nrm([SB[0]+SBu[0]*a*.62+SBv[0]*b*.44,SB[1]+SBu[1]*a*.62+SBv[1]*b*.44,SB[2]+SBu[2]*a*.62+SBv[2]*b*.44]))}
+   // ---- ray tests
+   let T0=0,T1=0;
+   const box=(ox,oy,oz,dx,dy,dz,x0,y0,z0,x1,y1,z1)=>{let tn=-1e9,tf=1e9,a,b,c;
+    if(dx!==0){a=(x0-ox)/dx;b=(x1-ox)/dx;if(a>b){c=a;a=b;b=c}if(a>tn)tn=a;if(b<tf)tf=b}else if(ox<x0||ox>x1)return false;
+    if(dy!==0){a=(y0-oy)/dy;b=(y1-oy)/dy;if(a>b){c=a;a=b;b=c}if(a>tn)tn=a;if(b<tf)tf=b}else if(oy<y0||oy>y1)return false;
+    if(dz!==0){a=(z0-oz)/dz;b=(z1-oz)/dz;if(a>b){c=a;a=b;b=c}if(a>tn)tn=a;if(b<tf)tf=b}else if(oz<z0||oz>z1)return false;
+    if(tn>tf||tf<0)return false;T0=tn;T1=tf;return true};
+   const bxT=(ox,oy,oz,dx,dy,dz,B)=>box(ox,oy,oz,dx,dy,dz,B[0],B[1],B[2],B[3],B[4],B[5]);
+   const b2=(px,py,hx,hy)=>{const qx=abs(px)-hx,qy=abs(py)-hy,ox=qx>0?qx:0,oy=qy>0?qy:0;return sqrt(ox*ox+oy*oy)+min(max(qx,qy),0)};
+   // ---- the body: a rounded block of clear acrylic standing on the mat
+   const BX=30,BY=20,BZ=12,BR=4.2,HX=BX-BR,HY=BY-BR,HZ=BZ-BR;
+   const bSD=(x,y,z)=>{const qx=abs(x)-HX,qy=abs(y-BY)-HY,qz=abs(z)-HZ,ox=qx>0?qx:0,oy=qy>0?qy:0,oz=qz>0?qz:0;return sqrt(ox*ox+oy*oy+oz*oz)+min(max(qx,qy,qz),0)-BR};
+   const BN=new Float32Array(3),bN=(x,y,z)=>{const py=y-BY,qx=abs(x)-HX,qy=abs(py)-HY,qz=abs(z)-HZ;
+    if(qx>0||qy>0||qz>0){const ox=qx>0?qx*sgn(x):0,oy=qy>0?qy*sgn(py):0,oz=qz>0?qz*sgn(z):0,l=Math.hypot(ox,oy,oz)||1;BN[0]=ox/l;BN[1]=oy/l;BN[2]=oz/l}
+    else{BN[0]=BN[1]=BN[2]=0;if(qx>=qy&&qx>=qz)BN[0]=sgn(x);else if(qy>=qz)BN[1]=sgn(py);else BN[2]=sgn(z)}return BN};
+   const bodyHit=(ox,oy,oz,dx,dy,dz)=>{if(!box(ox,oy,oz,dx,dy,dz,-BX,0,-BZ,BX,2*BY,BZ))return -1;let t=max(T0,0);const te=T1+.01;for(let i=0;i<72;i++){const d=bSD(ox+dx*t,oy+dy*t,oz+dz*t);if(d<.003)return t;t+=d;if(t>te)return -1}return -1};
+   const march=(ox,oy,oz,dx,dy,dz)=>{let t=0;for(let i=0;i<96;i++){const d=-bSD(ox+dx*t,oy+dy*t,oz+dz*t);if(d<.002)return t;t+=d<.01?.01:d}return t};
+   // ---- the mechanism: a plug along x with its keyway, five pin stacks above it, two locking balls, a shackle with a short and a long leg
+   const YC=13,RP=6.5,PE=10,SY=YC+RP,PX=[-16.5,-11,-5.5,0,5.5],PR=1.45,BRD=1.75,BTOP=31,DL=5,PIN0=9.6;
+   const CY=[16.2,13.4,15.2,12.6,14.6],KLn=CY.map(c=>SY-c);
+   const BALL=[[-16.5,36,0],[16.5,36,0]],BLR=1.8;
+   // the key in its own frame: u along the blade from the shoulder, v up from the plug's axis, w through its thickness
+   const LB=39,KT=1.25,XI=-BX,XO=-71,UC=PX.map(p=>p-XI);
+   const vtop=u=>{let m=4.6;for(let i=0;i<5;i++){const v=CY[i]-YC+max(0,abs(u-UC[i])-.55)*1.05;if(v<m)m=v}if(u>LB-3.2){const r=4.6-(u-(LB-3.2))*2.4;if(r<m)m=r}return m};
+   const vbot=u=>-5.1+max(0,u-(LB-1.6))*1.6;
+   const kSD=(u,v)=>{if(v>9.5||v<-10)return abs(v)-8.6;
+    if(u>.6){if(u>LB+1)return u-LB;return max(-u,u-LB,vbot(u)-v,v-vtop(u))}
+    let d=b2(u+1.3,v+.1,1.3,6.9);if(u>-.01)d=min(d,max(-u,u-LB,vbot(u)-v,v-vtop(u)));if(u>-1.5)return d;
+    d=min(d,b2(u+5.2,v+.2,2.8,4.4));if(u>-5.5)return d;
+    const bw=Math.hypot(u+14.6,v+.2)-8.6,ho=2.4-Math.hypot(u+18.7,v+.2);return min(d,max(bw,ho))};
+   // ---- animation state
+   const SX=21.5,S={xs:XO,th:0,ct:1,st:0,sh:0,vb:new Float32Array(5),yd:new Float32Array(5),fl:0,eg:0};
+   const PBI=[0,1,2,3,4].map(()=>new Float32Array(6)),CP=new Float32Array(14*6),KB=new Float32Array(6),SHB=new Float32Array(6),LGB=new Float32Array(6),RGB=new Float32Array(6),ARB=new Float32Array(6),PB=new Float32Array([-18.6,3,-12,7.6,BTOP+.1,12]);
+   const TM=38*dg,PER=8.4,ease=u=>u<.5?4*u*u*u:1-pow(-2*u+2,3)/2;
+   const keyBox=()=>{let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(const v of[-8.9,8.5])for(const ww of[-KT,KT]){const y=YC+v*S.ct-ww*S.st,z=v*S.st+ww*S.ct;y0=min(y0,y);y1=max(y1,y);z0=min(z0,z);z1=max(z1,z)}
+    KB[0]=S.xs-23.4;KB[1]=y0;KB[2]=z0;KB[3]=S.xs+LB+.1;KB[4]=y1;KB[5]=z1};
+   const setS=t=>{const p=((t+1.4)%PER+PER)%PER;
+    const ins=p<.5?0:p<2.3?ease((p-.5)/1.8):p<6.75?1:p<8?1-ease((p-6.75)/1.25):0;
+    const tr=p<2.55?0:p<3?ease((p-2.55)/.45):p<6.3?1:p<6.7?1-ease((p-6.3)/.4):0;
+    let sh=0;if(p>=3&&p<5.9){const u=p-3,a=exp(-u*9);sh=a<.004?1:1-a*cos(u*16)}else if(p>=5.9&&p<6.25){const u=(p-5.9)/.35;sh=1-u*u}
+    S.xs=XO+(XI-XO)*ins;S.th=tr*TM;S.ct=cos(S.th);S.st=sin(S.th);S.sh=sh*8;
+    S.fl=p>2.25&&p<3.1?sm(2.25,2.36,p)*(1-sm(2.5,3.1,p)):0;
+    S.eg=p>3&&p<6.3?sm(3,3.12,p)*(.34+.66*exp(-(p-3.12)*1.7))*(1-sm(5.6,6.25,p)):0;
+    for(let i=0;i<5;i++){const u=PX[i]-S.xs;let y=PIN0;if(u>=0&&u<=LB){const tp=vtop(u)+YC,bt=vbot(u)+YC;if(tp>bt&&tp>y)y=tp}S.vb[i]=y;S.yd[i]=y+KLn[i]}
+    const ya=46+S.sh,lb0=33+S.sh,lb1=24+S.sh;let q=0;const seg=(a,b,c,d)=>{CP[q++]=a;CP[q++]=b;CP[q++]=0;CP[q++]=c;CP[q++]=d;CP[q++]=0};
+    seg(-SX,lb0,-SX,ya);seg(SX,lb1,SX,ya);for(let i=0;i<12;i++){const a0=Math.PI*(1-i/12),a1=Math.PI*(1-(i+1)/12);seg(SX*cos(a0),ya+SX*sin(a0),SX*cos(a1),ya+SX*sin(a1))}
+    PB[2]=-(1.9+11.6*abs(S.st));PB[5]=-PB[2];for(let i=0;i<5;i++){const b=PBI[i];b[0]=PX[i]-2.8;b[1]=S.th>0?YC-2.5:S.vb[i]-.5;b[2]=PB[2];b[3]=PX[i]+2.8;b[4]=2*BY+.5;b[5]=PB[5]}
+    SHB[0]=-SX-3.3;SHB[1]=lb1-3.3;SHB[2]=-3.3;SHB[3]=SX+3.3;SHB[4]=ya+SX+3.3;SHB[5]=3.3;LGB.set([-SX-3.3,lb0-3.3,-3.3,-SX+3.3,ya+.5,3.3]);RGB.set([SX-3.3,lb1-3.3,-3.3,SX+3.3,ya+.5,3.3]);ARB.set([-SX-3.3,ya-.5,-3.3,SX+3.3,ya+SX+3.3,3.3]);keyBox()};
+   // ---- moving parts
+   const HR={t:0,m:0,nx:0,ny:0,nz:0};
+   // the key: a slab of brass KT either side of its midplane, cut to the 2D outline kSD
+   const KH={t:0,m:0,nx:0,ny:0,nz:0};
+   const kGrad=(u,v)=>{const e=.04,gu=kSD(u+e,v)-kSD(u-e,v),gv=kSD(u,v+e)-kSD(u,v-e),l=Math.hypot(gu,gv)||1;return[gu/l,gv/l]};
+   const hitKey=(ox,oy,oz,dx,dy,dz,tmax)=>{const ct=S.ct,st=S.st,ry=oy-YC;
+    const lu=ox-S.xs,lv=ry*ct+oz*st,lw=-ry*st+oz*ct,du=dx,dv=dy*ct+dz*st,dw=-dy*st+dz*ct;
+    if(!box(lu,lv,lw,du,dv,dw,-23.4,-8.9,-KT,LB+.1,8.5,KT))return -1;
+    const ta=max(T0,1e-3),tb=min(T1,tmax);if(ta>=tb)return -1;
+    let th=-1,u=lu+du*ta,v=lv+dv*ta,nu=0,nv=0,nw=0,rim=0;const k0=kSD(u,v);
+    if(k0>2.7*(tb-ta)*Math.hypot(du,dv)+.05)return -1;
+    if(k0<0){th=ta;const ww=lw+dw*ta;if(abs(abs(ww)-KT)<2e-3)nw=sgn(ww);else rim=1}
+    else{let tp=ta;for(let i=1;i<=9;i++){const tt=ta+(tb-ta)*i/9;if(kSD(lu+du*tt,lv+dv*tt)<0){let lo=tp,hi=tt;for(let j=0;j<7;j++){const md=(lo+hi)/2;if(kSD(lu+du*md,lv+dv*md)<0)hi=md;else lo=md}th=hi;u=lu+du*hi;v=lv+dv*hi;rim=1;break}tp=tt}}
+    if(th<0)return -1;
+    let m=0;
+    if(rim){const g2=kGrad(u,v);nu=g2[0];nv=g2[1];nw=0;
+     // the faces round over into the edge a little, and the cuts are fresh, bright brass
+     const ww=lw+dw*th;nw=ww/KT*.45;const l=Math.hypot(nu,nv,nw);nu/=l;nv/=l;nw/=l;if(u>0&&nv>.25)m=1}
+    else{const sd=kSD(u,v);if(sd>-.8){const g2=kGrad(u,v),q=(1+sd/.8)*.75;nu=g2[0]*q;nv=g2[1]*q;const l=Math.hypot(nu,nv,nw);nu/=l;nv/=l;nw/=l}
+     // a groove runs along each face of the blade
+     if(u>.6&&u<LB-3.5&&v>-2.7&&v<-1.1){const q=(v+1.9)/.8;nv=-q*.7;nu=0;const l=Math.hypot(nv,nw);nv/=l;nw/=l}}
+    KH.t=th;KH.m=m;KH.nx=nu;KH.ny=nv*ct-nw*st;KH.nz=nv*st+nw*ct;return th};
+   const CN=new Float32Array(3);
+   const cylY=(ox,oy,oz,dx,dy,dz,r,y0,y1,tmax)=>{let bt=tmax,hit=0;const a=dx*dx+dz*dz;
+    if(a>1e-10){const b=ox*dx+oz*dz,c=ox*ox+oz*oz-r*r,hh=b*b-a*c;if(hh>=0){const t=(-b-sqrt(hh))/a;if(t>1e-3&&t<bt){const y=oy+dy*t;if(y>=y0&&y<=y1){bt=t;hit=1;CN[0]=(ox+dx*t)/r;CN[1]=0;CN[2]=(oz+dz*t)/r}}}}
+    if(abs(dy)>1e-10)for(let e=0;e<2;e++){const yy=e?y1:y0,t=(yy-oy)/dy;if(t>1e-3&&t<bt){const X=ox+dx*t,Z=oz+dz*t,q=X*X+Z*Z;if(q<=r*r){bt=t;hit=1;const rr=sqrt(q)/r,c2=rr>.72?(rr-.72)*2.2:0;CN[0]=X/r*c2;CN[1]=e?1:-1;CN[2]=Z/r*c2;const l=Math.hypot(CN[0],CN[1],CN[2]);CN[0]/=l;CN[1]/=l;CN[2]/=l}}}
+    return hit?bt:-1};
+   // a coil spring: a thin cylinder that is only there along the helix of its wire
+   const coil=(ox,oy,oz,dx,dy,dz,r,y0,y1,tmax)=>{const a=dx*dx+dz*dz;if(a<1e-10||y1-y0<.3)return -1;const b=ox*dx+oz*dz,c=ox*ox+oz*oz-r*r,hh=b*b-a*c;if(hh<0)return -1;const sq=sqrt(hh),pit=(y1-y0)/6;
+    for(let s=-1;s<=1;s+=2){const t=(-b+s*sq)/a;if(t<=1e-3||t>=tmax)continue;const y=oy+dy*t;if(y<y0||y>y1)continue;const X=ox+dx*t,Z=oz+dz*t,ph=(y-y0)/pit-Math.atan2(Z,X)/TAU,fq=ph-Math.floor(ph);
+     if(fq<.5){const q=fq/.5-.5,sg=s<0?1:-1;CN[0]=X/r*sg;CN[1]=q*1.6;CN[2]=Z/r*sg;const l=Math.hypot(CN[0],CN[1],CN[2]);CN[0]/=l;CN[1]/=l;CN[2]/=l;return t}}return -1};
+   const capT=(ox,oy,oz,dx,dy,dz,ax,ay,az,bx,by,bz,r)=>{const bax=bx-ax,bay=by-ay,baz=bz-az,oax=ox-ax,oay=oy-ay,oaz=oz-az,baba=bax*bax+bay*bay+baz*baz,bard=bax*dx+bay*dy+baz*dz,baoa=bax*oax+bay*oay+baz*oaz,rdoa=dx*oax+dy*oay+dz*oaz,oaoa=oax*oax+oay*oay+oaz*oaz;
+    const A=baba-bard*bard,B=baba*rdoa-baoa*bard,Cc=baba*oaoa-baoa*baoa-r*r*baba,hh=B*B-A*Cc;if(hh<0)return -1;const t=(-B-sqrt(hh))/A,y=baoa+t*bard;if(y>0&&y<baba)return t;
+    const qx=y<=0?oax:ox-bx,qy=y<=0?oay:oy-by,qz=y<=0?oaz:oz-bz,bb=dx*qx+dy*qy+dz*qz,cc=qx*qx+qy*qy+qz*qz-r*r,h2=bb*bb-cc;if(h2<=0)return -1;return -bb-sqrt(h2)};
+   const SHR=3.2;
+   // nearest moving hit along a ray, up to tmax; mask: 1 key, 2 pin stacks, 4 shackle; any: stop at the first hit (shadows)
+   const tmv=(ox,oy,oz,dx,dy,dz,tmax,mask,any)=>{let best=tmax,hit=false;
+    if(mask&1&&bxT(ox,oy,oz,dx,dy,dz,KB)&&T0<best){const t=hitKey(ox,oy,oz,dx,dy,dz,best);if(t>0&&t<best){best=t;hit=true;HR.m=KH.m;HR.nx=KH.nx;HR.ny=KH.ny;HR.nz=KH.nz;if(any)return t}}
+    if(mask&2&&bxT(ox,oy,oz,dx,dy,dz,PB)&&T0<best){const ct=S.ct,st=S.st,ry=oy-YC,lv=ry*ct+oz*st,lw=-ry*st+oz*ct,dv=dy*ct+dz*st,dw=-dy*st+dz*ct;
+     for(let i=0;i<5;i++){const qx=ox-PX[i];if(abs(dx)>1e-9){let a=(-1.9-qx)/dx,b=(1.9-qx)/dx;if(a>b){const z=a;a=b;b=z}if(b<0||a>best)continue}else if(abs(qx)>1.9)continue;
+      // the key pin turns with the plug
+      let t=cylY(qx,lv,lw,dx,dv,dw,PR,S.vb[i]-YC,S.vb[i]-YC+KLn[i],best);if(t>0){best=t;hit=true;HR.m=0;HR.nx=CN[0];HR.ny=CN[1]*ct-CN[2]*st;HR.nz=CN[1]*st+CN[2]*ct;if(any)return t}
+      t=cylY(qx,oy,oz,dx,dy,dz,PR,S.yd[i],S.yd[i]+DL,best);if(t>0){best=t;hit=true;HR.m=2;HR.nx=CN[0];HR.ny=CN[1];HR.nz=CN[2];if(any)return t}
+      t=coil(qx,oy,oz,dx,dy,dz,1.22,S.yd[i]+DL,BTOP,best);if(t>0){best=t;hit=true;HR.m=4;HR.nx=CN[0];HR.ny=CN[1];HR.nz=CN[2];if(any)return t}}}
+    if(mask&4&&bxT(ox,oy,oz,dx,dy,dz,SHB)&&T0<best){let bi=-1;const u0=bxT(ox,oy,oz,dx,dy,dz,LGB)&&T0<best,u1=bxT(ox,oy,oz,dx,dy,dz,RGB)&&T0<best,u2=bxT(ox,oy,oz,dx,dy,dz,ARB)&&T0<best;
+     for(let i=0;i<14;i++){if(i===0?!u0:i===1?!u1:!u2)continue;const j=i*6,t=capT(ox,oy,oz,dx,dy,dz,CP[j],CP[j+1],CP[j+2],CP[j+3],CP[j+4],CP[j+5],SHR);if(t>1e-3&&t<best){best=t;bi=i;if(any)return t}}
+     if(bi>=0){hit=true;const j=bi*6,px=ox+dx*best,py=oy+dy*best,pz=oz+dz*best,bax=CP[j+3]-CP[j],bay=CP[j+4]-CP[j+1],u=cl(((px-CP[j])*bax+(py-CP[j+1])*bay)/(bax*bax+bay*bay));
+      const nx=px-CP[j]-bax*u,ny=py-CP[j+1]-bay*u,nz=pz,l=Math.hypot(nx,ny,nz);HR.m=3;HR.nx=nx/l;HR.ny=ny/l;HR.nz=nz/l}}
+    if(!hit)return -1;HR.t=best;return best};
+   // ---- materials: metals reflect the studio, tinted; a little diffuse keeps them from going flat black
+   const MATS=[[[1,.76,.36],[22,14,4],.12],[[1,.9,.62],[30,22,10],.06],[[.7,.72,.76],[12,12,13],.18],[[.88,.89,.92],[8,8,9],.04],[[.62,.64,.68],[10,10,11],.28]];
+   const SHc=new Float32Array(3);
+   const shade=(m,nx,ny,nz,dx,dy,dz)=>{const M=MATS[m],dn=dx*nx+dy*ny+dz*nz,rx=dx-2*dn*nx,ry=dy-2*dn*ny,rz=dz-2*dn*nz,e=env(rx,ry,rz,M[2]),fq=pow(1-min(1,abs(dn)),5),ndl=max(0,nx*SB[0]+ny*SB[1]+nz*SB[2]),F=M[0],D=M[1];
+    const nf=max(0,nx*FL[0]+ny*FL[1]+nz*FL[2]);for(let c=0;c<3;c++)SHc[c]=e[c]*(F[c]+(1-F[c])*fq)+D[c]*(.3+1.1*ndl+1.3*nf);return SHc};
+   // ---- the mat: charcoal with a fine grid every 10mm and a stronger one every 50, in a pool of light that fades into the dark
+   const pool=(x,z)=>exp(-((x+2)*(x+2))/36000-((z+14)*(z+14))/20000);
+   const shG=(x,y,z,L)=>{if(!box(x,y,z,L[0],L[1],L[2],-BX+.6,0,-BZ+.6,BX-.6,2*BY-.6,BZ-.6))return 1;const ln=T1-max(T0,0);return .3+.5*exp(-ln/24)};
+   const MC=new Float32Array(6);
+   const matC=(x,z,t,dy,j,gq)=>{const pl=pool(x,z),vis=(shG(x,0,z,LD[2*j])+shG(x,0,z,LD[2*j+1]))*.5;
+    const fx=t/f*1.2,fz=t/f/max(.15,abs(dy))*.9;
+    const gx=abs(x/10-Math.round(x/10))*10,gz=abs(z/10-Math.round(z/10))*10,GX=abs(x/50-Math.round(x/50))*50,GZ=abs(z/50-Math.round(z/50))*50;
+    const ln=(d,wd,fp)=>(1-sm(wd*.5,wd+fp*.6,d))*cl(1.7-fp/(wd*8));
+    const gk=gq?.4:1,l1=max(ln(gx,.22,fx),ln(gz,.22,fz))*gk,l2=max(ln(GX,.38,fx),ln(GZ,.38,fz))*gk;
+    const nz=(hash(Math.floor(x*2)+999,Math.floor(z*2)+999)-.5)*1.4;
+    const lv=.25+.75*pl,ar=36+nz+(l1*8+l2*10)*lv,ag=38+nz+(l1*8.5+l2*10.5)*lv,ab=43+nz+(l1*9.5+l2*12)*lv;
+    const dir=1.45*SB[1]*vis*pl*pl,amb=.1+.22*pl;
+    MC[0]=ar*(amb+dir);MC[1]=ag*(amb+dir);MC[2]=ab*(amb+dir);MC[3]=ar*dir;MC[4]=ag*dir;MC[5]=ab*dir;return MC};
+   // ---- interfaces inside the acrylic: the plug's gap, the pin bores, the shackle holes and the keyway.
+   // Each is a sheet of air; past the critical angle the light reflects totally, so they read as dark bands with a faint cool rim
+   const XC=new Float32Array(96);let XN=0;
+   const xadd=(t,cs,tr)=>{const sI=sqrt(max(0,1-cs*cs));let m=.95,a=0;if(tr&&sI>.671){const q=(sI-.671)/.329;m=.34+.16*q;a=10+30*q*q}
+    let i=XN++;XC[i*3]=t;XC[i*3+1]=m;XC[i*3+2]=a;while(i>0&&XC[(i-1)*3]>t){for(let e=0;e<3;e++){const z=XC[i*3+e];XC[i*3+e]=XC[(i-1)*3+e];XC[(i-1)*3+e]=z}i--}};
+   const vcyl=(ox,oy,oz,dx,dy,dz,tm,px,r,y0,y1)=>{const qx=ox-px,a=dx*dx+dz*dz,b=qx*dx+oz*dz,c=qx*qx+oz*oz-r*r,hh=b*b-a*c;if(a<1e-9||hh<=0)return;const sq=sqrt(hh);
+    for(let s=-1;s<=1;s+=2){const t=(-b+s*sq)/a;if(t>0&&t<tm){const Y=oy+dy*t;if(Y>y0&&Y<y1){const nx=(qx+dx*t)/r,nz=(oz+dz*t)/r;xadd(t,abs(dx*nx+dz*nz),s<0)}}}};
+   const cross=(ox,oy,oz,dx,dy,dz,tm)=>{XN=0;
+    {const qy=oy-YC,a=dy*dy+dz*dz,b=qy*dy+oz*dz,c=qy*qy+oz*oz-RP*RP,hh=b*b-a*c;if(a>1e-9&&hh>0){const sq=sqrt(hh);for(let s=-1;s<=1;s+=2){const t=(-b+s*sq)/a;if(t>0&&t<tm){const X=ox+dx*t;if(X>-BX&&X<PE){const ny=(qy+dy*t)/RP,nz=(oz+dz*t)/RP;xadd(t,abs(dy*ny+dz*nz),1)}}}}}
+    for(let i=0;i<5;i++)vcyl(ox,oy,oz,dx,dy,dz,tm,PX[i],BRD,18.6,BTOP);vcyl(ox,oy,oz,dx,dy,dz,tm,-SX,3.45,32.6,40);vcyl(ox,oy,oz,dx,dy,dz,tm,SX,3.45,23.6,40);
+    // the keyway, a slot through the plug
+    {const lo=[-BX,7.6,-1.4],hi=[PE,18.8,1.4],o=[ox,oy,oz],d=[dx,dy,dz];let tn=-1e9,tf=1e9,an=0,af=0;for(let a=0;a<3;a++){if(abs(d[a])<1e-9){if(o[a]<lo[a]||o[a]>hi[a]){tn=1;tf=0;break}continue}let t0=(lo[a]-o[a])/d[a],t1=(hi[a]-o[a])/d[a];if(t0>t1){const z=t0;t0=t1;t1=z}if(t0>tn){tn=t0;an=a}if(t1<tf){tf=t1;af=a}}
+     if(tn<tf){if(tn>0&&tn<tm)xadd(tn,abs(d[an]),1);if(tf>0&&tf<tm)xadd(tf,abs(d[af]),0)}}};
+   const AX=new Float32Array(3);
+   const applyX=(r,gg,b,tm)=>{for(let i=XN-1;i>=0;i--){if(XC[i*3]>=tm)continue;const m=XC[i*3+1],a=XC[i*3+2];r=r*m+a;gg=gg*m+a*1.08;b=b*m+a*1.25}AX[0]=r;AX[1]=gg;AX[2]=b;return AX};
+   const sph=(ox,oy,oz,dx,dy,dz,c,r)=>{const qx=ox-c[0],qy=oy-c[1],qz=oz-c[2],b=qx*dx+qy*dy+qz*dz,cc=qx*qx+qy*qy+qz*qz-r*r,hh=b*b-cc;if(hh<0)return -1;const t=-b-sqrt(hh);return t>1e-3?t:-1};
+   // ---- one still sample: what the ray sees with every moving part taken away, kept so a frame can put them back
+   const SR={md:0,ds:0,ca:new Float32Array(3),cb:new Float32Array(3),id:new Float32Array(3),di:0,lt:new Float32Array(3),eg:0,mg:0,grp:0};
+   const glass=(dx,dy,dz,tb,j)=>{const px=C[0]+dx*tb,py=C[1]+dy*tb,pz=C[2]+dz*tb;bN(px,py,pz);const nx=BN[0],ny=BN[1],nz=BN[2],ci=-(dx*nx+dy*ny+dz*nz);
+    SR.ds=tb;SR.cb.fill(0);SR.lt.fill(0);SR.id.fill(0);SR.di=0;
+    // the keyway's mouth and the rim of the plug on the left face
+    if(nx<-.97){const kw=b2(pz,py-13.2,1.32,5.6);if(kw<0){const e=cl(-kw/1.1);SR.md=0;SR.ca[0]=9-4*e;SR.ca[1]=9-4*e;SR.ca[2]=13-5*e;return}
+     const rr=abs(Math.hypot(py-YC,pz)-RP);if(rr<.3){SR.md=0;SR.ca[0]=17;SR.ca[1]=19;SR.ca[2]=25;return}}
+    const ed0=1-max(abs(nx),abs(ny),abs(nz)),F=min(1,(.045+.955*pow(1-ci,5))*(1+ed0*2.5*sm(-.5,.1,ny))),rx=dx+2*ci*nx,ry=dy+2*ci*ny,rz=dz+2*ci*nz;
+    if(ry<0){const t2=-py/ry;matC(px+rx*t2,pz+rz*t2,tb+t2,ry,j,1);SR.ca[0]=MC[0]*F;SR.ca[1]=MC[1]*F;SR.ca[2]=MC[2]*F}else{const e=env(rx,ry,rz,0);SR.ca[0]=e[0]*F;SR.ca[1]=e[1]*F;SR.ca[2]=e[2]*F}
+    {const gw=lite(rx,ry,rz,GW,GWu,GWv,.2,.5,.012)*sm(.042,.016,rx*GWu[0]+ry*GWu[1]+rz*GWu[2])*(.7+.3*sm(-.45,-.25,ry))*720+lite(rx,ry,rz,GT,GTu,GTv,.34,.2,.06)*300;SR.ca[0]+=gw*F;SR.ca[1]+=gw*F*1.01;SR.ca[2]+=gw*F*1.06}
+    const eta=1/1.49,k2=1-eta*eta*(1-ci*ci),q=eta*ci-sqrt(k2),tx=eta*dx+q*nx,ty=eta*dy+q*ny,tz=eta*dz+q*nz;
+    SR.id[0]=tx;SR.id[1]=ty;SR.id[2]=tz;const tX=SR.id[0],tY=SR.id[1],tZ=SR.id[2];
+    const ox=px,oy=py,oz=pz,te=march(ox-nx*.02,oy-ny*.02,oz-nz*.02,tX,tY,tZ);
+    let to=1e9,bi=-1;for(let i=0;i<2;i++){const t=sph(ox,oy,oz,tX,tY,tZ,BALL[i],BLR);if(t>0&&t<to){to=t;bi=i}}
+    let L0,L1,L2,len,tir=0;
+    if(to<te){len=to;const b=BALL[bi],hx=ox+tX*to-b[0],hy=oy+tY*to-b[1],hz=oz+tZ*to-b[2];const s2=shade(3,hx/BLR,hy/BLR,hz/BLR,tX,tY,tZ);L0=s2[0];L1=s2[1];L2=s2[2];SR.grp=2}
+    else{len=te;let ex=ox+tX*te,ey=oy+tY*te,ez=oz+tZ*te,ux=tX,uy=tY,uz=tZ;bN(ex,ey,ez);let mx=BN[0],my=BN[1],mz=BN[2],ce=ux*mx+uy*my+uz*mz,kk=1-2.2201*(1-ce*ce);
+     if(kk<0){tir=1;ux-=2*ce*mx;uy-=2*ce*my;uz-=2*ce*mz;const sx=ex-mx*.02,sy=ey-my*.02,sz=ez-mz*.02,t2=march(sx,sy,sz,ux,uy,uz);len+=t2;ex=sx+ux*t2;ey=sy+uy*t2;ez=sz+uz*t2;bN(ex,ey,ez);mx=BN[0];my=BN[1];mz=BN[2];ce=ux*mx+uy*my+uz*mz;kk=1-2.2201*(1-ce*ce)}
+     if(kk<0){tir=2;const e=env(ux-2*ce*mx,uy-2*ce*my,uz-2*ce*mz,.15);L0=e[0]*.55;L1=e[1]*.58;L2=e[2]*.62}
+     else{const sk=sqrt(kk),qq=1.49*ce-sk,vx=1.49*ux-qq*mx,vy=1.49*uy-qq*my,vz=1.49*uz-qq*mz,Fe=.045+.955*pow(1-sk,5);
+      if(vy<0){const t3=-ey/vy;matC(ex+vx*t3,ez+vz*t3,tb+len+t3,vy,j,1);L0=MC[0];L1=MC[1];L2=MC[2]}else{const e=env(vx,vy,vz,0);L0=e[0];L1=e[1];L2=e[2]}
+      L0*=1-Fe;L1*=1-Fe;L2*=1-Fe}}
+    SR.di=fr(to<te?to:te);
+    // the acrylic's faint cool tint, deeper along longer paths
+    const T=1-F;SR.cb[0]=T*exp(-len*.0042);SR.cb[1]=T*exp(-len*.0021);SR.cb[2]=T*exp(-len*.0014);SR.lt[0]=L0;SR.lt[1]=L1;SR.lt[2]=L2;SR.md=1;
+    const edg=1-max(abs(nx),abs(ny),abs(nz));SR.eg=min(1,pow(edg*2.4,1.6)+(tir>1?.25:0))};
+   const sample=(dx,dy,dz,j)=>{SR.eg=0;SR.mg=0;SR.grp=0;const tb=bodyHit(C[0],C[1],C[2],dx,dy,dz),tm=dy<0?-C[1]/dy:1e9;
+    if(tb>0&&tb<tm){glass(dx,dy,dz,fr(tb),j);return}
+    if(tm<1e9){const t=fr(tm),X=C[0]+dx*t,Z=C[2]+dz*t;matC(X,Z,t,dy,j);SR.md=2;SR.ds=t;SR.ca[0]=MC[0];SR.ca[1]=MC[1];SR.ca[2]=MC[2];SR.cb[0]=MC[3];SR.cb[1]=MC[4];SR.cb[2]=MC[5];
+     const ex=max(0,abs(X)-BX),ez=max(0,abs(Z)-BZ);SR.mg=exp(-Math.hypot(ex,ez)/8);return}
+    const e=env(dx,dy,dz,0);SR.md=0;SR.ds=1e9;SR.ca[0]=e[0];SR.ca[1]=e[1];SR.ca[2]=e[2];SR.cb.fill(0)};
+   // ---- the part of the frame anything moving can reach, with its shadows: every sample in it is kept
+   const SS=[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]];
+   const sbox=(B,pad,o)=>{for(let a=0;a<8;a++){const p=P(a&1?B[3]:B[0],a&2?B[4]:B[1],a&4?B[5]:B[2]);o[0]=min(o[0],p[0]-pad);o[1]=min(o[1],p[1]-pad);o[2]=max(o[2],p[0]+pad);o[3]=max(o[3],p[1]+pad)}return o};
+   // where the shadows of these boxes fall on the mat, as a box on the mat, widened for the softbox's size
+   const shBox=(B,o)=>{const sx=-SB[0]/SB[1],sz=-SB[2]/SB[1];for(let a=0;a<8;a++){const x=a&1?B[3]:B[0],y=a&2?B[4]:B[1],z=a&4?B[5]:B[2],pad=y*.42+2;o[0]=min(o[0],x+sx*y-pad);o[1]=min(o[1],z+sz*y-pad);o[2]=max(o[2],x+sx*y+pad);o[3]=max(o[3],z+sz*y+pad)}return o};
+   const REG=[1e9,1e9,-1e9,-1e9];
+   sbox([-BX,0,-BZ,BX,2*BY,BZ],3,REG);sbox(PB,3,REG);
+   for(const tt of[-1.2,0,1,2.6,3.2,4.6,6.9])setS(tt),sbox(KB,3,REG),sbox(SHB,3,REG);
+   {setS(4.6);const M=[1e9,1e9,-1e9,-1e9];shBox(SHB,M);shBox(PB,M);shBox(KB,M);setS(-1.2);shBox(KB,M);for(const[a,b]of[[M[0],M[1]],[M[2],M[1]],[M[0],M[3]],[M[2],M[3]]]){const p=P(a,0,b);REG[0]=min(REG[0],p[0]-2);REG[1]=min(REG[1],p[1]-2);REG[2]=max(REG[2],p[0]+2);REG[3]=max(REG[3],p[1]+2)}}
+   const RX0=max(0,Math.floor(REG[0])),RY0=max(0,Math.floor(REG[1])),RX1=min(w,Math.ceil(REG[2])),RY1=min(h,Math.ceil(REG[3])),RW=RX1-RX0,RH=RY1-RY0;
+   const MINT=[125,255,192];
+   const g={P,f,C};
+   g.paint=x=>{const n=w*h,base=new Uint8ClampedArray(n*4),ID=new Uint8Array(n),NS=RW*RH*4;
+    const SCo=new Float32Array(NS*3),MD=new Uint8Array(NS),DS=new Float32Array(NS),CA=new Float32Array(NS*3),CB=new Float32Array(NS*3),IDr=new Float32Array(NS*3),DI=new Float32Array(NS),LT=new Float32Array(NS*3),EG=new Float32Array(RW*RH),MG=new Float32Array(RW*RH);
+    setS(3.2);
+    for(let r=0;r<h;r++)for(let c=0;c<w;c++){const inR=c>=RX0&&c<RX1&&r>=RY0&&r<RY1,ri=inR?(r-RY0)*RW+(c-RX0):-1;let ar=0,ag=0,ab=0,eg=0,mg=0,gr=0;
+     for(let s=0;s<4;s++){const d=ray(c+.5+SS[s][0],r+.5+SS[s][1]),dx=d[0],dy=d[1],dz=d[2];sample(dx,dy,dz,s);
+      if(inR){const jj=ri*4+s;MD[jj]=SR.md;DS[jj]=SR.ds;CA.set(SR.ca,jj*3);CB.set(SR.cb,jj*3);IDr.set(SR.id,jj*3);DI[jj]=SR.di;LT.set(SR.lt,jj*3)}
+      let R=SR.ca[0],G=SR.ca[1],B=SR.ca[2];
+      if(SR.md&1){const ds=SR.ds,ex=C[0]+dx*ds,ey=C[1]+dy*ds,ez=C[2]+dz*ds;cross(ex,ey,ez,SR.id[0],SR.id[1],SR.id[2],SR.di);const a=applyX(SR.lt[0],SR.lt[1],SR.lt[2],SR.di);R+=SR.cb[0]*a[0];G+=SR.cb[1]*a[1];B+=SR.cb[2]*a[2]}
+      if(inR){const jj=(ri*4+s)*3;SCo[jj]=R;SCo[jj+1]=G;SCo[jj+2]=B}
+      ar+=R;ag+=G;ab+=B;eg+=SR.eg;mg+=SR.mg;if(SR.grp>gr)gr=SR.grp}
+     const p=(r*w+c)*4;base[p]=ar/4;base[p+1]=ag/4;base[p+2]=ab/4;base[p+3]=255;ID[r*w+c]=gr;if(inR){EG[ri]=eg/4;MG[ri]=mg/4}}
+    g.D={SCo,MD,DS,CA,CB,IDr,DI,LT,EG,MG};g.ID=ID;g.ID0=ID.slice();g.base=base;g.img=x.createImageData(w,h);g.img.data.set(base);x.putImageData(g.img,0,0)};
+   // ---- a frame. Only the pixels a changed part covers, now or last frame, with its shadow, are traced again; the rest is kept
+   const inB=(B,c,r)=>c>=B[0]&&c<=B[2]&&r>=B[1]&&r<=B[3],reset=o=>{o[0]=o[1]=1e9;o[2]=o[3]=-1e9;return o};
+   const scr=(M,o,pad)=>{for(let a=0;a<4;a++){const p=P(a&1?M[2]:M[0],0,a&2?M[3]:M[1]);o[0]=min(o[0],p[0]-pad);o[1]=min(o[1],p[1]-pad);o[2]=max(o[2],p[0]+pad);o[3]=max(o[3],p[1]+pad)}return o};
+   const FL0=[-BX+.4,SY,0],FLL=BX+PE-.8;
+   const OB=['k','p0','p1','p2','p3','p4','s'].map(()=>({bb:[0,0,0,0],sb:[0,0,0,0],mm:[0,0,0,0],st:null,ob:[0,0,0,0],os:[0,0,0,0]})),FS=[0,0,0,0],FO=[0,0,0,0],MM=[0,0,0,0],PSB=[0,0,0,0];let fk=null;
+   g.frame=(x,t)=>{setS(t);const D=g.D,O=g.img.data;
+    if(!g.gimg){g.gimg=g.base.slice();g.gid=g.ID0.slice()}
+    const th4=S.th.toFixed(4),st=[S.xs.toFixed(3)+','+th4,...[0,1,2,3,4].map(i=>S.vb[i].toFixed(3)+','+th4),S.sh.toFixed(3)],BX3=[KB,...PBI,SHB];const dirty=[];
+    for(let i=0;i<7;i++){const o=OB[i];for(let e=0;e<4;e++){o.ob[e]=o.bb[e];o.os[e]=o.sb[e]}
+     sbox(BX3[i],4,reset(o.bb));shBox(BX3[i],reset(o.mm));scr(o.mm,reset(o.sb),1);
+     if(o.st!==st[i]){if(o.st!==null){dirty.push(o.ob,o.os)}dirty.push(o.bb,o.sb);o.st=st[i]}}
+    for(let e=0;e<4;e++)FO[e]=FS[e];reset(FS);if(S.fl>.01){const a=P(FL0[0],SY,0),b=P(FL0[0]+FLL,SY,0);FS[0]=min(a[0],b[0])-7;FS[1]=min(a[1],b[1])-7;FS[2]=max(a[0],b[0])+7;FS[3]=max(a[1],b[1])+7}
+    const fkey=S.fl>.01?S.fl.toFixed(3):'0';if(fkey!==fk){if(fk!=='0'&&fk!==null)dirty.push(FO);if(fkey!=='0')dirty.push(FS);fk=fkey}
+    if(dirty.length)geom(g.gimg,g.gid,dirty);
+    O.set(g.gimg);g.ID.set(g.gid);glow(O);x.putImageData(g.img,0,0)};
+   const geom=(G,GI,dirty)=>{const{SCo,MD,DS,CA,CB,IDr,DI,LT}=g.D,base=g.base,KS=OB[0].bb,HS=OB[6].bb;sbox(PB,4,reset(PSB));
+    reset(MM);for(let i=0;i<7;i++){const m=OB[i].mm;MM[0]=min(MM[0],m[0]);MM[1]=min(MM[1],m[1]);MM[2]=max(MM[2],m[2]);MM[3]=max(MM[3],m[3])}
+    const U=reset([0,0,0,0]);for(const B of dirty){U[0]=min(U[0],B[0]);U[1]=min(U[1],B[1]);U[2]=max(U[2],B[2]);U[3]=max(U[3],B[3])}
+    const c0=max(RX0,Math.floor(U[0])),r0=max(RY0,Math.floor(U[1])),c1=min(RX1-1,Math.ceil(U[2])),r1=min(RY1-1,Math.ceil(U[3])),fl=S.fl>.01;
+    for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){let dd=false;for(const B of dirty)if(inB(B,c,r)){dd=true;break}if(!dd)continue;
+     const p=(r*w+c)*4,pi=r*w+c;G[p]=base[p];G[p+1]=base[p+1];G[p+2]=base[p+2];GI[pi]=g.ID0[pi];
+     let ms=false;const ip=inB(PSB,c,r)?2:0;for(let i=0;i<7;i++)if(inB(OB[i].sb,c,r)){ms=true;break}const mk=(inB(KS,c,r)?1:0)|ip|(inB(HS,c,r)?4:0),mf=fl&&inB(FS,c,r);if(!mk&&!ms&&!mf)continue;
+     const ri=(r-RY0)*RW+(c-RX0);let ar=0,ag=0,ab=0,touched=false,gr=0;
+     for(let s=0;s<4;s++){const j=ri*4+s,md=MD[j],d=ray(c+.5+SS[s][0],r+.5+SS[s][1]),dx=d[0],dy=d[1],dz=d[2],ds=DS[j];let R=SCo[j*3],G2=SCo[j*3+1],B=SCo[j*3+2];
+      const tH=mk?tmv(C[0],C[1],C[2],dx,dy,dz,md&1?ds:min(ds,1e8),mk,false):-1;
+      if(tH>0){const s2=shade(HR.m,HR.nx,HR.ny,HR.nz,dx,dy,dz);R=s2[0];G2=s2[1];B=s2[2];touched=true;gr=HR.m<2?1:2}
+      else if(md&1){const ex=C[0]+dx*ds,ey=C[1]+dy*ds,ez=C[2]+dz*ds,ix=IDr[j*3],iy=IDr[j*3+1],iz=IDr[j*3+2],di=DI[j];
+       const ti=mk?tmv(ex,ey,ez,ix,iy,iz,di,mk,false):-1;let te=di;
+       if(ti>0){const s2=shade(HR.m,HR.nx,HR.ny,HR.nz,ix,iy,iz),L0=s2[0],L1=s2[1],L2=s2[2];te=ti;touched=true;gr=HR.m<2?1:2;
+        cross(ex,ey,ez,ix,iy,iz,di);const a=applyX(L0,L1,L2,te);R=CA[j*3]+CB[j*3]*a[0];G2=CA[j*3+1]+CB[j*3+1]*a[1];B=CA[j*3+2]+CB[j*3+2]*a[2]}
+       // the shear line flashes mint as the stacks line up on it
+       if(mf){const wx=ex-FL0[0],wy=ey-FL0[1],wz=ez-FL0[2],bb=ix,dq0=ix*wx+iy*wy+iz*wz,den=1-bb*bb;let sc=0;if(den>1e-6)sc=(wx-bb*dq0)/den;sc=cl(sc/FLL)*FLL;const tc=min(te,max(0,sc*bb-dq0));
+        const qx=ex+ix*tc-FL0[0]-sc,qy=ey+iy*tc-FL0[1],qz=ez+iz*tc-FL0[2],dq=sqrt(qx*qx+qy*qy+qz*qz),gl=S.fl*(exp(-dq*dq/.16)*1.1+exp(-dq*dq/3.5)*.3);if(gl>.01){R+=MINT[0]*gl;G2+=MINT[1]*gl;B+=MINT[2]*gl;touched=true;if(gl>.3)gr=3}}}
+      if(!(tH>0)&&md===2&&ms){const X=C[0]+dx*ds,Z=C[2]+dz*ds;if(X>MM[0]&&X<MM[2]&&Z>MM[1]&&Z<MM[3]){let v=0;for(let e=0;e<2;e++){const L=LD[2*s+e];if(tmv(X,0,Z,L[0],L[1],L[2],1e9,7,true)<0)v+=.5}if(v<1){R-=CB[j*3]*(1-v);G2-=CB[j*3+1]*(1-v);B-=CB[j*3+2]*(1-v);touched=true}}}
+      ar+=R;ag+=G2;ab+=B}
+     if(!touched)continue;G[p]=ar/4;G[p+1]=ag/4;G[p+2]=ab/4;if(gr)GI[pi]=gr}};
+   const glow=O=>{const{EG,MG}=g.D;
+    // once it is open, the acrylic's edges glow mint and light the mat around it
+    if(S.eg>.004)for(let r=RY0;r<RY1;r++)for(let c=RX0;c<RX1;c++){const ri=(r-RY0)*RW+(c-RX0),e=EG[ri]*S.eg*1.15,m2=MG[ri]*S.eg*.22;if(e+m2<.004)continue;const p=(r*w+c)*4,a=e+m2;O[p]+=MINT[0]*a;O[p+1]+=MINT[1]*a;O[p+2]+=MINT[2]*a;if(a>.22)g.ID[r*w+c]=3}};
+   return g},
+  bg(x,w,h,k,g){g.paint(x)},
+  fr(x,w,h,t,k,g){g.frame(x,t)}
  },
 
  // ===== certificate and wax seal (sourcing) =====
