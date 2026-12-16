@@ -839,7 +839,7 @@ curl https://api.botting.to/v1/captchas/solve \
 
 <!-- ============ CLOSING ============ -->
 <section class="night" id="cta">
- <div class="art" id="band" data-scene="hw" data-seed="3" role="img" aria-label="Pixel art of a city at dusk seen from high up: an elevated freeway under orange lamps bows across the view with headlights and taillights streaming both ways, a flyover crosses above it, and lit towers stand against a purple and orange sky"><canvas></canvas><div class="dots"></div></div>
+ <div class="art" id="band" data-scene="hw" data-seed="3" role="img" aria-label="Pixel art of a city at blue hour seen from high up: cars and trucks with their headlights and taillights on drive both ways along an elevated freeway under orange lamps, a flyover crosses above it, and lit towers stand against a deep blue sky"><canvas></canvas><div class="dots"></div></div>
  <div class="fade top" id="f2"></div>
  <div class="fade ink" id="f3"></div>
  <div class="in ctac">
@@ -1261,8 +1261,7 @@ const GEO=(()=>{
 // the bricks scene palette, fitted to its own render
 const BRPAL=[[14,32,12],[32,28,18],[18,48,17],[14,27,67],[76,28,7],[87,15,12],[42,66,35],[60,48,46],[112,25,20],[126,42,7],[35,48,95],[55,85,44],[97,61,34],[120,71,8],[55,109,43],[158,32,25],[89,72,58],[40,65,126],[61,132,48],[100,81,63],[104,83,79],[143,82,41],[111,91,66],[147,87,45],[151,105,29],[160,77,52],[45,87,164],[126,101,72],[78,165,57],[120,96,91],[253,36,24],[140,110,74],[177,104,58],[244,93,16],[215,123,19],[151,125,84],[171,115,79],[253,68,48],[79,115,187],[172,137,81],[164,141,103],[108,227,75],[200,129,82],[161,135,122],[188,148,88],[255,150,26],[255,166,16],[183,155,108],[212,148,96],[88,136,235],[206,162,92],[255,202,24],[194,169,123],[235,160,101],[223,181,115],[255,249,20],[254,176,106],[255,247,44],[225,197,142],[247,207,159],[247,221,162],[255,243,180],[255,253,189],[255,254,225]];
 
-// the closing band palette, fitted to its own render
-const HWPAL=[[25,17,26],[31,22,31],[37,22,26],[31,20,38],[29,15,46],[43,27,33],[37,27,42],[36,18,53],[44,28,48],[42,34,45],[42,20,59],[53,37,46],[51,31,54],[49,23,65],[51,35,57],[56,25,71],[58,36,60],[65,41,52],[65,28,76],[65,39,65],[62,45,69],[74,48,57],[76,31,80],[75,44,70],[84,54,61],[87,35,84],[75,57,81],[93,60,65],[97,38,88],[104,68,67],[99,63,78],[108,41,92],[117,44,96],[111,70,79],[92,74,105],[128,47,98],[126,81,71],[122,76,85],[142,54,100],[155,61,102],[129,89,104],[107,96,136],[170,69,103],[159,107,80],[118,107,142],[188,79,105],[152,111,110],[206,91,107],[167,136,119],[196,143,90],[138,121,173],[218,108,107],[220,125,93],[236,125,109],[167,150,191],[252,148,114],[248,179,119],[205,176,236],[255,219,161],[250,243,255]];
+const HWPAL=[[18,21,30],[20,25,44],[36,30,34],[27,32,51],[74,22,28],[30,37,59],[20,33,81],[47,42,46],[34,42,66],[23,37,90],[48,47,61],[38,48,75],[25,41,96],[27,44,102],[42,53,82],[29,47,108],[47,58,88],[31,50,112],[68,60,71],[33,53,117],[50,62,93],[36,57,122],[121,41,57],[55,67,98],[39,61,128],[60,73,105],[42,66,135],[92,76,79],[46,71,143],[67,82,118],[51,79,150],[99,81,102],[112,92,86],[74,90,127],[60,89,158],[121,98,115],[132,110,93],[70,101,168],[158,112,92],[97,113,157],[82,114,178],[227,66,86],[163,129,102],[91,123,184],[149,130,133],[111,131,177],[103,135,192],[194,151,118],[118,148,201],[150,152,183],[194,168,137],[137,162,209],[255,120,151],[233,174,124],[220,175,143],[255,200,145],[160,187,255],[255,227,154],[230,194,219],[255,253,235]];
 
 const PTPAL=[[42,43,47],[72,54,52],[50,76,59],[49,62,82],[103,52,49],[44,75,100],[60,93,71],[62,74,92],[52,79,113],[58,85,103],[124,65,61],[86,81,90],[58,91,122],[111,80,81],[153,65,59],[119,103,57],[77,120,89],[55,98,136],[94,102,102],[74,104,122],[161,76,68],[63,103,141],[68,109,147],[135,120,70],[83,112,133],[60,135,138],[171,89,77],[107,114,118],[76,116,152],[97,125,143],[86,124,159],[150,139,94],[173,145,74],[130,133,133],[97,133,167],[90,140,187],[111,144,176],[141,148,153],[200,168,83],[144,154,161],[125,156,186],[150,162,172],[160,163,162],[173,167,146],[139,167,195],[161,170,176],[138,169,209],[167,177,186],[147,176,212],[170,185,198],[156,183,215],[192,187,183],[165,190,219],[178,193,207],[175,197,222],[200,204,203],[188,203,217],[183,204,226],[193,211,229],[203,214,222],[202,218,232],[221,225,223],[226,233,239],[242,245,246]];
 
@@ -2622,16 +2621,16 @@ const SC={
    const yaw=(port?8:2)*dg,fw=[Math.sin(yaw),0,-Math.cos(yaw)],rt=[Math.cos(yaw),0,Math.sin(yaw)],C=[0,34,0],cx=w*.5,cy=hz;
    const P=(X,Y,Z)=>{const dx=X-C[0],dy=Y-C[1],dz=Z-C[2],z=dx*fw[0]+dz*fw[2];return[cx+f*(dx*rt[0]+dz*rt[2])/z,cy-f*dy/z,z]};
    // freeway A: three lanes each way on an arc that bows toward us (W is half the width); freeway B: two lanes each way, straight, crossing above A
-   const A={ox:0,oz:-420,R:280,H:10,T:1.7,W:12.4},bl=Math.hypot(.42,.91),B={x0:43,z0:-96.6,dx:-.42/bl,dz:-.91/bl,H:19,T:1.5,W:8.4,u0:-160,u1:900};
+   const A={ox:0,oz:-375,R:280,H:10,T:1.7,W:12.4},bl=Math.hypot(.42,.91),B={x0:45.9,z0:-50.7,dx:-.42/bl,dz:-.91/bl,H:19,T:1.5,W:8.4,u0:-24,u1:900};
    const bv=(X,Z)=>(X-B.x0)*-B.dz+(Z-B.z0)*B.dx,bu=(X,Z)=>(X-B.x0)*B.dx+(Z-B.z0)*B.dz,aq=(X,Z)=>Math.hypot(X-A.ox,Z-A.oz)-A.R;
    // pillars [x, z, radius, top]: twin columns under A, single ones under B (none standing on A's deck)
    const PL=[];for(let s=-360;s<=360;s+=34){const ph=s/A.R;for(const o of[-5.4,5.4]){const r=A.R+o;PL.push([A.ox+r*Math.sin(ph),A.oz+r*Math.cos(ph),1.2,A.H-A.T])}}
-   for(let u=-60;u<=880;u+=38){const X=B.x0+B.dx*u,Z=B.z0+B.dz*u;if(Math.abs(aq(X,Z))>A.W+2)PL.push([X,Z,1.1,B.H-B.T])}
+   for(let u=-16;u<=880;u+=38){const X=B.x0+B.dx*u,Z=B.z0+B.dz*u;if(Math.abs(aq(X,Z))>A.W+2)PL.push([X,Z,1.1,B.H-B.T])}
    // lamps: two heads on each pole down A's median (warm sodium), poles along both edges of B (cool white); none right under the flyover
    const SOD=[1,.6,.28],LED=[.56,.62,.74],LM=[];
    for(let s=-380;s<=380;s+=40){const ph=s/A.R,bx=A.ox+A.R*Math.sin(ph),bz=A.oz+A.R*Math.cos(ph);if(Math.abs(bv(bx,bz))<B.W+8&&bu(bx,bz)>B.u0)continue;
     for(const o of[-2.9,2.9]){const r=A.R+o;LM.push({x:A.ox+r*Math.sin(ph),y:A.H+9.4,z:A.oz+r*Math.cos(ph),road:0,c:SOD,bx,by:A.H+.9,bz})}}
-   for(let u=-100;u<=900;u+=42)for(const sd of[-1,1]){const o0=sd*(B.W-.25),o=sd*(B.W-2.4);
+   for(let u=-14;u<=900;u+=42)for(const sd of[-1,1]){const o0=sd*(B.W-.25),o=sd*(B.W-2.4);
     LM.push({x:B.x0+B.dx*u-B.dz*o,y:B.H+8,z:B.z0+B.dz*u+B.dx*o,road:1,c:LED,bx:B.x0+B.dx*u-B.dz*o0,by:B.H+1,bz:B.z0+B.dz*u+B.dx*o0})}
    // the city: a grid of blocks with a wide street every fifth row; low and open along the freeways, taller farther off and toward downtown
    const G=16,I0=-48,I1=48,J0=-50,J1=-3,HB=new Float32Array((I1-I0)*(J1-J0)),AG=24*dg;
@@ -2640,20 +2639,20 @@ const SC={
      hb=d<150?(hq<.5?3+3*hq:0):4+(d<260?10:22)*hq**2.2+(hash(i,j*3+k)<.3?6:0);const dn=Math.exp(-(((be-AG)/(9*dg))**2))*sm(380,620,d);if(dn>.05&&hash(i*3,j+k)<.5)hb+=46*dn*(.3+.7*hash(i,j+7));if(hash(i+5,j*5+k)<.08)hb=0}
     HB[(i-I0)*(J1-J0)+(j-J0)]=hb}
    // lanes: road, offset from the centre line, direction, speed; then the cars on each, spaced at random
-   const LN=[];[[2.6,1,25],[6.2,1,29],[9.8,1,21],[-2.6,-1,27],[-6.2,-1,31],[-9.8,-1,22]].forEach(([o,d,v])=>LN.push({road:0,o,d,v}));
-   [[2.4,1,23],[6,1,27],[-2.4,-1,26],[-6,-1,21]].forEach(([o,d,v])=>LN.push({road:1,o,d,v}));
-   const COL=[[30,30,36],[150,152,160],[120,24,30],[34,50,90],[84,88,98],[176,176,182],[18,18,22],[70,28,36],[52,60,56]];
+   const LN=[];[[2.6,1,17],[6.2,1,20],[9.8,1,14],[-2.6,-1,18],[-6.2,-1,21],[-9.8,-1,15]].forEach(([o,d,v])=>LN.push({road:0,o,d,v}));
+   [[2.4,1,16],[6,1,19],[-2.4,-1,18],[-6,-1,15]].forEach(([o,d,v])=>LN.push({road:1,o,d,v}));
+   const COL=[[196,198,204],[26,27,32],[150,26,34],[30,56,118],[222,224,228],[92,98,108],[20,20,24],[104,34,30],[46,84,70],[172,176,184],[60,64,72]];
    LN.forEach((ln,li)=>{ln.Ls=ln.road?B.u1-B.u0:2.5*(A.R+ln.o);ln.cars=[];let s=hash(li,k+7)*40,q=0;
-    while(s<ln.Ls-16){const hq=a=>hash(li*61+q,k+a),tr=hq(9)<.1,c={s0:s,len:tr?12:4.3+.6*hq(10),wid:tr?2.5:1.82,hgt:tr?3.6:1.38+.16*hq(11),col:tr?[60,58,64]:COL[(hq(12)*COL.length)|0],tr};ln.cars.push(c);q++;s+=c.len+(ln.road?10+hq(13)*46:6+hq(13)*28)}});
+    while(s<ln.Ls-16){const hq=a=>hash(li*61+q,k+a),tr=hq(9)<.055,c={s0:s,len:tr?12:4.3+.6*hq(10),wid:tr?2.5:1.82,hgt:tr?3.6:1.38+.16*hq(11),col:tr?[[150,152,158],[176,178,182],[110,52,44],[60,74,104]][(hq(14)*4)|0]:COL[(hq(12)*COL.length)|0],tr};ln.cars.push(c);q++;s+=c.len+(ln.road?10+hq(13)*46:6+hq(13)*28)}});
    return{C,fw,rt,f,cx,cy,hz,P,A,B,bv,bu,aq,PL,LM,LN,G,I0,I1,J0,J1,HB,AG}},
   bg(x,w,h,k,g){const{C,fw,rt,f,cx,cy,A,B,bv,bu,aq,PL,LM,G,I0,I1,J0,J1,HB,AG}=g,n=w*h,dg=Math.PI/180,NJ=J1-J0;
    const DP=new Float32Array(n),SID=new Uint8Array(n),WX=new Float32Array(n),WZ=new Float32Array(n),DXa=new Float32Array(n),DYa=new Float32Array(n),DZa=new Float32Array(n);
    // ---- the sky by elevation (degrees), warmer toward the sunset behind the towers, thin clouds low down, stars higher up
-   const SK=[[-3,[255,196,138]],[0,[255,190,130]],[2.5,[240,138,106]],[6,[196,80,106]],[11,[122,44,98]],[18,[58,26,74]],[28,[26,14,44]],[42,[18,10,30]]];
+   const SK=[[-3,[96,120,166]],[0,[140,166,206]],[2.5,[104,136,192]],[6,[70,102,170]],[11,[46,72,144]],[18,[30,48,110]],[28,[19,31,78]],[42,[12,20,54]]];
    const skyE=e=>{if(e<=SK[0][0])return SK[0][1].slice();for(let i=1;i<SK.length;i++)if(e<SK[i][0]){const a=SK[i-1],b=SK[i],t=(e-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>v+(b[1][j]-v)*t)}return SK[SK.length-1][1].slice()};
-   const sky=(al,e,px,py)=>{const c=skyE(e),gl=Math.exp(-(((al-AG)/(26*dg))**2))*Math.exp(-Math.max(0,e)/5);c[0]+=90*gl;c[1]+=46*gl;c[2]+=18*gl;
-    if(e>.6&&e<9){const cl2=fbm(al*9+k,e*.55,4),m=sm(.52,.7,cl2)*sm(.6,2,e)*(1-sm(6,9,e));if(m>0){const lit=sm(9,1,e);for(let j=0;j<3;j++)c[j]=mix(c[j],[255,150,120][j]*lit+[70,36,80][j]*(1-lit),m*.55)}}
-    if(px>=0&&e>8){const s2=hash(px*13+k*101,py*7+3);if(s2>.9965){const m=(90+120*hash(px,py*5))*sm(8,16,e);c[0]+=m;c[1]+=m;c[2]+=m*1.1}}return c};
+   const sky=(al,e,px,py)=>{const c=skyE(e),gl=Math.exp(-(((al-AG)/(26*dg))**2))*Math.exp(-Math.max(0,e)/5);c[0]+=26*gl;c[1]+=36*gl;c[2]+=40*gl;
+    if(e>.6&&e<9){const cl2=fbm(al*9+k,e*.55,4),m=sm(.52,.7,cl2)*sm(.6,2,e)*(1-sm(6,9,e));if(m>0){const lit=sm(9,1,e);for(let j=0;j<3;j++)c[j]=mix(c[j],[168,180,214][j]*lit+[44,56,96][j]*(1-lit),m*.5)}}
+    if(px>=0&&e>8){const s2=hash(px*13+k*101,py*7+3);if(s2>.9982){const m=(60+90*hash(px,py*5))*sm(12,22,e);c[0]+=m;c[1]+=m;c[2]+=m*1.1}}return c};
    // ---- far skyline: two rings of towers laid out by bearing beyond the traced city; each screen column keeps one bearing all the way down
    const LY=[{d:980,hz:.5,lo:30,hi:110,town:320},{d:1500,hz:.74,lo:30,hi:130,town:160}],SL=[];
    LY.forEach((L,li)=>{const bs=[];let a=-84*dg,q=0;while(a<84*dg){const hq=s=>hash(q*7+li*1301,k+s),wu=(22+hq(1)*46),aw=wu/L.d,dn=Math.exp(-(((a-AG)/(11*dg))**2));
@@ -2663,8 +2662,8 @@ const SC={
    const skyline=(c,al,e,oy,tH)=>{for(let li=0;li<LY.length;li++){const L=LY[li],b=colB[c].b[li];if(!b||L.d>=tH)continue;const y=oy+Math.tan(e*dg)*L.d;if(y<0)continue;
      let top=b.H;const u=(al-b.a0)/(b.a1-b.a0);if(b.sp&&Math.abs(u-.5)<.06)top=b.H+28;if(y>top)continue;
      const side=b.side?u>.66:u<.34,wl=(al*L.d)/3.4,wv=y/3.8,fu=wl-Math.floor(wl),fv=wv-Math.floor(wv);
-     let col=side?[44,28,58]:[28,18,42];if(Math.abs(al-AG)<.3&&side)col=[70,40,70];
-     if(y>b.H)col=[40,28,52];else if(fu>.3&&fu<.68&&fv>.32&&fv<.72&&hash(Math.floor(wl)+b.id*97,Math.floor(wv)+li*13)<b.lit){const wc=b.warm<.6?[255,196,118]:b.warm<.85?[210,220,255]:[255,236,200];col=wc.map(v=>v*(.5+.5*hash(Math.floor(wl),Math.floor(wv)+b.id)))}
+     let col=side?[36,44,72]:[22,28,50];if(Math.abs(al-AG)<.3&&side)col=[54,66,100];
+     if(y>b.H)col=[30,38,60];else if(fu>.3&&fu<.68&&fv>.32&&fv<.72&&hash(Math.floor(wl)+b.id*97,Math.floor(wv)+li*13)<b.lit){const wc=b.warm<.6?[255,196,118]:b.warm<.85?[210,220,255]:[255,236,200];col=wc.map(v=>v*(.5+.5*hash(Math.floor(wl),Math.floor(wv)+b.id)))}
      const hc=skyE(1.2);return col.map((v,j)=>mix(v,hc[j],L.hz*(.35+.65*(1-y/Math.max(1,b.H)))*.8))}
     return null};
    // ---- rays: the two freeways, their pillars, the city blocks and the ground
@@ -2686,25 +2685,25 @@ const SC={
      else if(cj>=J1&&sz>0)return false;
      if(tmx<tmz){ci+=sx;tc=tmx;tmx+=tdx}else{cj+=sz;tc=tmz;tmz+=tdz}if(oy+Dy*tc>130&&Dy>0)return false}return false};
    // ---- lighting
-   const SKYA=[50,34,78],GLW=[255,150,110],gd=[Math.sin(AG),.12,-Math.cos(AG)],LC=[0,0,0];
+   const SKYA=[42,54,96],GLW=[150,176,222],gd=[Math.sin(AG),.12,-Math.cos(AG)],LC=[0,0,0];
    const lamps=(px,py,pz,nx,ny,nz,road)=>{LC[0]=LC[1]=LC[2]=0;for(let i=0;i<LM.length;i++){const L=LM[i];if(road>=0&&L.road!==road)continue;const lx=L.x-px,ly=L.y-py,lz=L.z-pz,d2=lx*lx+ly*ly+lz*lz;if(d2>2600)continue;
      const d=Math.sqrt(d2),cs=(lx*nx+ly*ny+lz*nz)/d;if(cs<=0)continue;const I=Math.sqrt(cs)/(1+d2/220)*(1-d2/2600)**2*2.4;LC[0]+=L.c[0]*I;LC[1]+=L.c[1]*I;LC[2]+=L.c[2]*I}};
    const lampSpec=(px,py,pz,nx,ny,nz,vx,vy,vz,road)=>{let s0=0,s1=0,s2=0;for(let i=0;i<LM.length;i++){const L=LM[i];if(L.road!==road)continue;let lx=L.x-px,ly=L.y-py,lz=L.z-pz;const d2=lx*lx+ly*ly+lz*lz;if(d2>22000)continue;const d=Math.sqrt(d2);lx/=d;ly/=d;lz/=d;
      let hx=lx+vx,hy=ly+vy,hz2=lz+vz;const hl=Math.hypot(hx,hy,hz2);hx/=hl;hy/=hl;hz2/=hl;const nh=hx*nx+hy*ny+hz2*nz;if(nh<=.9)continue;const sp=Math.pow(nh,120)*10/(1+d2/1200);s0+=L.c[0]*sp;s1+=L.c[1]*sp;s2+=L.c[2]*sp}return[s0,s1,s2]};
    const underB=(X,Z,y)=>{if(y>B.H-B.T)return 0;const u=bu(X,Z);return u>B.u0&&u<B.u1?sm(B.W+5,B.W-1,Math.abs(bv(X,Z))):0},underA=(X,Z,y)=>y>A.H-A.T?0:sm(A.W+4,A.W-1,Math.abs(aq(X,Z)));
    // windows on a block face: lit at random per building, glass catching the sky when dark; far away they blur into an average
-   const WWARM=[255,186,104],WCOOL=[196,212,255],GLS=[34,28,52];
+   const WWARM=[255,190,110],WCOOL=[200,216,255],GLS=[30,40,66];
    const facade=(X,Y,Z,ax,ci,cj,hb,t)=>{const along=ax===0?Z:X,bid=ci*131+cj*17,lit=.1+.38*hash(ci+9,cj*7+k),wu=along/2.6,wv=Y/3.2,fp=t/f,cool=hash(ci,cj+5)<.3;
-    const base=[26,20,38],avgW=(cool?WCOOL:WWARM).map((v,j)=>v*lit*.3+GLS[j]*(1-lit*.3));
+    const base=[20,24,42],avgW=(cool?WCOOL:WWARM).map((v,j)=>v*lit*.3+GLS[j]*(1-lit*.3));
     if(Y<1.6||Y>hb-.8)return base.map(v=>v*.85);const pt=(()=>{const fu=wu-Math.floor(wu),fv=wv-Math.floor(wv);if(fu<.3||fu>.72||fv<.3||fv>.74)return base;
      const on=hash(Math.floor(wu)+bid,Math.floor(wv)*3+k)<lit;return on?(cool?WCOOL:WWARM).map(v=>v*(.6+.4*hash(Math.floor(wu),Math.floor(wv)+bid))):GLS})();
     const m=sm(.6,1.8,fp);return pt.map((v,j)=>mix(v,mix(base[j],avgW[j],.55),m))};
    const ground=(X,Z,t)=>{const gi=Math.floor(X/G),gj=Math.floor(Z/G),street=gi%5===0||gj%5===0,fp=t/f;let c;
-    if(street){c=[30,28,38];const lx=X-gi*G,lz=Z-gj*G,isX=gj%5===0,u=isX?X:Z,e2=isX?lz:lx,side=Math.min(Math.abs(e2-1.5),Math.abs(e2-14.5)),lu=((u%22)+22)%22,dl=Math.hypot(Math.min(lu,22-lu),side);
+    if(street){c=[26,28,40];const lx=X-gi*G,lz=Z-gj*G,isX=gj%5===0,u=isX?X:Z,e2=isX?lz:lx,side=Math.min(Math.abs(e2-1.5),Math.abs(e2-14.5)),lu=((u%22)+22)%22,dl=Math.hypot(Math.min(lu,22-lu),side);
      c=c.map((v,j)=>v+[170,104,46][j]*Math.exp(-dl*dl/22));if(dl<.5*Math.max(1,fp*1.4))c=[255,214,150];if(Math.abs(e2-8)<Math.max(.1,fp*.4)&&(u%9+9)%9<4)c=c.map((v,j)=>v+[60,56,50][j]*Math.min(1,.15/fp))}
     else{const pq=hash(gi+3,gj+k);c=[22+10*pq,24+12*pq,30+10*pq];if(hash(Math.floor(X/3),Math.floor(Z/3)+k*3)>.994)c=[255,200,140]}
     return c};
-   const img=x.createImageData(w,h),O=img.data,hzc=skyE(1),HZ=[92,48,80];
+   const img=x.createImageData(w,h),O=img.data,hzc=skyE(1),HZ=[54,70,112];
    for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,b=(r+.5-cy)/f;let dx=fw[0]+rt[0]*a,dy=-b,dz=fw[2]+rt[2]*a;const dl=Math.hypot(dx,dy,dz);dx/=dl;dy/=dl;dz/=dl;
     DXa[i]=dx;DYa[i]=dy;DZa[i]=dz;Dx=dx;Dy=dy;Dz=dz;const fz=dx*fw[0]+dz*fw[2],hd=Math.hypot(dx,dz),e=Math.atan2(dy,hd)/dg,al=colB[c].al;
     let t=1e9,kind=-1,sid=0,part=0,pn=null,bk=null;
@@ -2723,10 +2722,10 @@ const SC={
      else if(sid===5){const ax=kind>>1,sg=kind&1?1:-1;nx=ax===0?sg:0;ny=ax===1?sg:0;nz=ax===2?sg:0}
      const amb=(.5+.5*ny)*(1-.55*Math.max(underB(X,Z,Y),underA(X,Z,Y))),glw=Math.max(0,nx*gd[0]+ny*gd[1]+nz*gd[2]);
      if(sid===4){col=ground(X,Z,t);const sh=1-.6*Math.max(underA(X,Z,0),underB(X,Z,0));col=col.map(v=>v*sh)}
-     else if(sid===5){const[hb,ci,cj]=bk;if(ny>.5){const ex=Math.min(X-ci*G-1.2,(ci+1)*G-1.2-X,Z-cj*G-1.2,(cj+1)*G-1.2-Z),pq=hash(ci+1,cj*5+k);col=ex<.7?[40,32,52]:[18+6*pq,15+5*pq,28+6*pq];if(hb>60&&hash(ci,cj)<.5&&ex<1.2&&ex>.6)col=[200,40,60]}
+     else if(sid===5){const[hb,ci,cj]=bk;if(ny>.5){const ex=Math.min(X-ci*G-1.2,(ci+1)*G-1.2-X,Z-cj*G-1.2,(cj+1)*G-1.2-Z),pq=hash(ci+1,cj*5+k);col=ex<.7?[34,40,58]:[15+5*pq,18+6*pq,30+7*pq];if(hb>60&&hash(ci,cj)<.5&&ex<1.2&&ex>.6)col=[200,40,60]}
       else{col=facade(X,Y,Z,kind>>1,ci,cj,hb,t);col=col.map((v,j)=>v+GLW[j]*glw*.06)}}
      else{const road=sid===1?0:sid===2?1:-1,top=ny>.9;let alb,base;
-      if(sid===3){alb=.32;base=[150,140,150]}else if(top&&part===0){alb=.16;base=[86,82,96]}else{alb=.5;base=[176,164,176]}
+      if(sid===3){alb=.32;base=[140,146,158]}else if(top&&part===0){alb=.16;base=[84,86,98]}else{alb=.5;base=[168,172,186]}
       // lane markings: solid edges, dashed lane lines; thinner than a pixel far away, so they are blended in by how much of the pixel they cover
       if(top&&part===0&&road>=0){let q,s;if(road===0){q=aq(X,Z);s=A.R*Math.atan2(X-A.ox,Z-A.oz)}else{q=bv(X,Z);s=bu(X,Z)}
        const qa=Math.abs(q),wPx=Math.max(.05,t/f/Math.max(.05,-Dy)),cov=lw=>Math.min(1,lw/wPx),dash=(s%12+12)%12<3.5,ed=road===0?11.65:7.65,lns=road===0?[4.4,8]:[4.2];
@@ -2740,7 +2739,7 @@ const SC={
        let ref=skyline(c,al,er,Y,1e9)||sky(al,er,-1,-1);const ls=lampSpec(X,Y,Z,mx,my,mz,vx,vy,vz,road);ref=ref.map((v,j)=>v+255*ls[j]);col=col.map((v,j)=>v+ref[j]*fr2*.6)}}
      const fg=1-Math.exp(-t/(sid>=4?650:1000));col=col.map((v,j)=>mix(v,HZ[j],fg));
      DP[i]=t*fz;SID[i]=sid;WX[i]=X;WZ[i]=Z}
-    else{DP[i]=1e9;col=skyline(c,al,e,oy,1e9);if(!col)col=e<0?[22,20,30].map((v,j)=>mix(v,HZ[j],.85)):sky(al,e,c,r)}
+    else{DP[i]=1e9;col=skyline(c,al,e,oy,1e9);if(!col)col=e<0?[20,24,36].map((v,j)=>mix(v,HZ[j],.85)):sky(al,e,c,r)}
     const j=i*4;O[j]=col[0];O[j+1]=col[1];O[j+2]=col[2];O[j+3]=255}
    // ---- lamp poles and glowing heads, drawn over the traced image with a depth test
    const put=(c,r,z,cl,a)=>{c=Math.round(c);r=Math.round(r);if(c<0||r<0||c>=w||r>=h)return;const i=r*w+c;if(z>DP[i]+.6)return;const j=i*4;O[j]=mix(O[j],cl[0],a);O[j+1]=mix(O[j+1],cl[1],a);O[j+2]=mix(O[j+2],cl[2],a)};
@@ -2751,7 +2750,7 @@ const SC={
     const R=Math.max(1.8,f/hd[2]*5),Rc=Math.ceil(R),lc=L.c.map(v=>v*255);for(let dy2=-Rc;dy2<=Rc;dy2++)for(let dx2=-Rc;dx2<=Rc;dx2++){const d=Math.hypot(dx2,dy2)/R;if(d>1)continue;const cc=Math.round(hd[0]+dx2),rr=Math.round(hd[1]+dy2);if(cc<0||rr<0||cc>=w||rr>=h||DP[rr*w+cc]<hd[2]-3)continue;addp(cc,rr,lc,.3*(1-d)**2)}
     put(hd[0],hd[1],hd[2]-1,[255,238,206],1)});
    g.D={DP,SID,WX,WZ,DXa,DYa,DZa,BASE:new Uint8ClampedArray(O)};g.img=img;x.putImageData(img,0,0)},
-  fr(x,w,h,t,k,g){const{DP,SID,WX,WZ,DXa,DYa,DZa,BASE}=g.D,O=g.img.data,{C,fw,f,P,A,B,LN}=g;O.set(BASE);
+  fr(x,w,h,t,k,g){const{DP,SID,WX,WZ,DXa,DYa,DZa,BASE}=g.D,O=g.img.data,{C,fw,f,P,A,B,LN}=g;O.set(BASE);const SKYA=[42,54,96],HZ=[54,70,112];if(!g.ZB)g.ZB=new Float32Array(DP.length);const ZB=g.ZB;ZB.set(DP);const SC3=[0,0,0];
    const add=(i,cl,a)=>{const j=i*4;O[j]+=cl[0]*a;O[j+1]+=cl[1]*a;O[j+2]+=cl[2]*a};
    const LT=[],HL=[255,244,220],TL=[255,36,48],AM=[255,170,60];
    for(const ln of LN){const isA=ln.road===0,rho=A.R+ln.o,sidr=isA?1:2;
@@ -2767,34 +2766,48 @@ const SC={
       if(qs.every(q=>q[2]>2)){const ca=Math.max(0,Math.floor(Math.min(...qs.map(q=>q[0])))-1),cb=Math.min(w-1,Math.ceil(Math.max(...qs.map(q=>q[0])))+1),ra=Math.max(0,Math.floor(Math.min(...qs.map(q=>q[1])))-1),rb=Math.min(h-1,Math.ceil(Math.max(...qs.map(q=>q[1])))+1);
        if((cb-ca)*(rb-ra)<6000)for(let r=ra;r<=rb;r++)for(let c=ca;c<=cb;c++){const i=r*w+c;if(SID[i]!==sidr)continue;const ex=WX[i]-bx0,ez=WZ[i]-bz0,u=ex*hx+ez*hz;if(u<=0||u>22)continue;const v=ex*lx+ez*lz,sp=1+u*.18;if(Math.abs(v)>sp*2.2)continue;
         add(i,[170,150,118],(1-u/22)**1.6*Math.exp(-((v/sp)**2))*sm(0,1.5,u)*.3)}}}
-     // the body, traced per pixel: a lower box and a cabin (a cab and a trailer for trucks); dark at dusk, the roof catching the sky
-     const ca=Math.max(0,Math.floor(c0)),cb=Math.min(w-1,Math.ceil(c1)),ra=Math.max(0,Math.floor(r0)),rb=Math.min(h-1,Math.ceil(r1));
-     const BX=car.tr?[[-Lh,Lh*.56,-Wh,Wh,.5,Hc],[Lh*.6,Lh,-Wh*.95,Wh*.95,.4,Hc*.78]]:[[-Lh,Lh,-Wh,Wh,.2,Hc*.58],[-Lh*.55,Lh*.36,-Wh*.86,Wh*.86,Hc*.5,Hc]];
-     for(let r=ra;r<=rb;r++)for(let c=ca;c<=cb;c++){const i=r*w+c,Dx=DXa[i],Dy=DYa[i],Dz=DZa[i],ox=C[0]-px,oz=C[2]-pz,ou=ox*hx+oz*hz,ov=ox*lx+oz*lz,oy=C[1]-py,du=Dx*hx+Dz*hz,dv=Dx*lx+Dz*lz;
-      let best=1e9,ax=-1,sg=0,bi=0;
-      for(let bq=0;bq<2;bq++){const bx=BX[bq];let tn=0,tf=best,a2=-1,s2=0,ok=true;
-       for(let q=0;q<3;q++){const o=q===0?ou:q===1?ov:oy,d=q===0?du:q===1?dv:Dy,lo=q===0?bx[0]:q===1?bx[2]:bx[4],hi=q===0?bx[1]:q===1?bx[3]:bx[5];if(Math.abs(d)<1e-9){if(o<lo||o>hi){ok=false;break}continue}
+     // a soft contact shadow on the deck under the car
+     const ca=Math.max(0,Math.floor(c0)-1),cb=Math.min(w-1,Math.ceil(c1)+1),ra=Math.max(0,Math.floor(r0)-1),rb=Math.min(h-1,Math.ceil(r1)+1);
+     for(let r=ra;r<=rb;r++)for(let c=ca;c<=cb;c++){const i=r*w+c;if(SID[i]!==sidr)continue;const ex=WX[i]-px,ez=WZ[i]-pz,u=Math.abs(ex*hx+ez*hz)-Lh,v=Math.abs(ex*lx+ez*lz)-Wh,q=Math.max(u,v);if(q>.6)continue;const s=.42+.58*sm(-.25,.6,q),j=i*4;O[j]*=s;O[j+1]*=s;O[j+2]*=s}
+     // the body, traced per pixel in the car's own frame: a lower shell on its wheels and a cabin with raked glass (for trucks a box and a cab), lamps lit on its faces
+     const tr=car.tr,yb=tr?0:Hc*.56,Ca=[-.62*Lh,yb,.3*Lh,yb,.04*Lh,Hc,-.44*Lh,Hc],CE=[];for(let q=0;q<4;q++){const a0=Ca[q*2],a1=Ca[q*2+1],b0=Ca[(q*2+2)%8],b1=Ca[(q*2+3)%8];let nu=b1-a1,ny=-(b0-a0);const l=Math.hypot(nu,ny);nu/=l;ny/=l;CE.push([nu,ny,nu*a0+ny*a1])}
+     const BXs=tr?[[-Lh,Lh*.58,-Wh,Wh,.42,Hc],[Lh*.62,Lh,-Wh*.94,Wh*.94,.42,Hc*.82]]:[[-Lh,Lh,-Wh,Wh,.02,yb]];
+     const lt=isA?[1,.62,.3]:[.62,.68,.8],paint=car.col,ox=C[0]-px,oz=C[2]-pz,ou=ox*hx+oz*hz,ov=ox*lx+oz*lz,oy=C[1]-py;
+     for(let r=ra;r<=rb;r++)for(let c=ca;c<=cb;c++){const i=r*w+c,Dx=DXa[i],Dy=DYa[i],Dz=DZa[i],du=Dx*hx+Dz*hz,dv=Dx*lx+Dz*lz,fz=Dx*fw[0]+Dz*fw[2];
+      let best=(ZB[i]+.5)/fz,part=-1,nu=0,nv=0,ny=0;
+      for(let bq=0;bq<BXs.length;bq++){const bx=BXs[bq];let tn=0,tf=best,a2=-1,s2=0,ok=true;
+       for(let q=0;q<3;q++){const o=q===0?ou:q===1?ov:oy,d=q===0?du:q===1?dv:Dy,lo=bx[q*2],hi=bx[q*2+1];if(Math.abs(d)<1e-9){if(o<lo||o>hi){ok=false;break}continue}
         let t0=(lo-o)/d,t1=(hi-o)/d,sgn=-1;if(t0>t1){const z=t0;t0=t1;t1=z;sgn=1}if(t0>tn){tn=t0;a2=q;s2=sgn}if(t1<tf)tf=t1;if(tn>tf){ok=false;break}}
-       if(ok&&a2>=0&&tn<best){best=tn;ax=a2;sg=s2;bi=bq}}
-      if(ax<0||best*(Dx*fw[0]+Dz*fw[2])>DP[i]+.5)continue;
-      const top=ax===2&&sg>0,glass=!car.tr&&bi===1&&!top,bc=car.col,lt=top?.55:ax===0?.3:.24;let col;
-      if(glass)col=[28,24,40].map((v,j)=>v+[110,60,90][j]*.3);else col=bc.map((v,j)=>v*lt+(top?[64,40,74][j]*.55:[20,14,26][j]));
-      const j=i*4;O[j]=col[0];O[j+1]=col[1];O[j+2]=col[2]}
-     // lights, with a short trail along the lane behind each so the streams read at speed
-     const hv=sm(-.3,.15,fwd)*(.2+.8*Math.max(0,fwd)**1.3),tv=sm(.3,-.15,fwd)*(.25+.75*Math.max(0,-fwd)**1.2);
-     for(const sv of[-1,1]){LT.push([car,ln,s,1,sv,.62,HL,hv,sz]);LT.push([car,ln,s,-1,sv,.72,TL,tv*.95,sz])}
-     if(car.tr)for(const sv of[-1,1])LT.push([car,ln,s,-1,sv,Hc-.1,AM,.5,sz])}}
-   for(const[car,ln,s,su,sv,hy,cl,a,sz]of LT){if(a<.02)continue;const isA=ln.road===0,rho=A.R+ln.o;
-    const at=ss=>{let px,pz,hx,hz;if(isA){const ph=ss/rho;px=A.ox+rho*Math.sin(ph);pz=A.oz+rho*Math.cos(ph);hx=Math.cos(ph)*ln.d;hz=-Math.sin(ph)*ln.d}else{const u=ss+(B.u0+B.u1)*.5;px=B.x0+B.dx*u-B.dz*ln.o;pz=B.z0+B.dz*u+B.dx*ln.o;hx=B.dx*ln.d;hz=B.dz*ln.d}
-     return P(px+hx*car.len/2*su*1.01-hz*car.wid/2*sv*.72,(isA?A.H:B.H)+hy,pz+hz*car.len/2*su*1.01+hx*car.wid/2*sv*.72)};
-    const q0=at(s),c=Math.round(q0[0]),r=Math.round(q0[1]);if(c<-8||r<0||c>=w+8||r>=h)continue;
-    // trail: back along the path the light just came from
-    const tlen=ln.v*.16,q1=at(s-ln.d*tlen),steps=Math.min(14,Math.ceil(Math.hypot(q1[0]-q0[0],q1[1]-q0[1])));
-    for(let q=0;q<=steps;q++){const u=steps?q/steps:0,cc=Math.round(mix(q0[0],q1[0],u)),rr=Math.round(mix(q0[1],q1[1],u));if(cc<0||rr<0||cc>=w||rr>=h)continue;const i=rr*w+cc,z=mix(q0[2],q1[2],u);if(SID[i]&&z>DP[i]+2)continue;add(i,cl,a*(q?(1-u)*.55:1.25))}
-    if(c<0||c>=w)continue;const i0=r*w+c;if(SID[i0]&&q0[2]>DP[i0]+2)continue;
-    if(sz>1.4)for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const cc=c+u,rr=r+v;if(cc>=0&&rr>=0&&cc<w&&rr<h)add(rr*w+cc,cl,a*.3)}
-    // a reflection streak on the wet deck below each light
-    for(let q=1;q<=Math.min(7,1+sz*1.5);q++){const rr=r+q;if(rr>=h)break;const ii=rr*w+c;if(SID[ii]!==1&&SID[ii]!==2)break;add(ii,cl,a*.3*(1-q/8))}}
+       if(ok&&a2>=0&&tn<best){best=tn;part=bq;nu=a2===0?s2:0;nv=a2===1?s2:0;ny=a2===2?s2:0}}
+      if(!tr){let tn=0,tf=best,eu=0,ey=0,ev=0,ok=true;for(let q=0;q<4;q++){const ce=CE[q],a=ce[0],b=ce[1],d=ce[2],dn=a*du+b*Dy,dist=d-(a*ou+b*oy);if(Math.abs(dn)<1e-9){if(dist<0){ok=false;break}continue}const tt=dist/dn;if(dn<0){if(tt>tn){tn=tt;eu=a;ey=b;ev=0}}else if(tt<tf)tf=tt;if(tn>tf){ok=false;break}}
+       if(ok){const W2=Wh*.86;let t0=(-W2-ov)/dv,t1=(W2-ov)/dv,sg=-1;if(t0>t1){const z=t0;t0=t1;t1=z;sg=1}if(t0>tn){tn=t0;eu=0;ey=0;ev=sg}if(t1<tf)tf=t1;if(tn<=tf&&tn>0&&tn<best){best=tn;part=9;nu=eu;ny=ey;nv=ev}}}
+      if(part<0)continue;
+      const U=ou+du*best,V=ov+dv*best,Y=oy+Dy*best,aV=Math.abs(V),up=ny>0?ny:0;let em=null,b0,b1,b2,k2=.55,add2=0;
+      // pick the surface: paint, glass, rubber, a lamp; then light it with the sky and the road's lamps
+      if(part===9){if(ny>.9){b0=paint[0];b1=paint[1];b2=paint[2];k2=.75;add2=.3}
+       else{const pil=nv!==0&&(Math.abs(U+.44*Lh+(Y-Hc)*.18*Lh/(Hc-yb))<.16||Math.abs(U-.04*Lh-(Hc-Y)*.26*Lh/(Hc-yb))<.16||Math.abs(U+.12*Lh)<.07);
+        if(pil){b0=paint[0];b1=paint[1];b2=paint[2];k2=.5}else{b0=-1;const gl=Math.max(0,ny+.3)*.14*255,sk=.25*up;SC3[0]=20+lt[0]*gl+60*sk;SC3[1]=26+lt[1]*gl+80*sk;SC3[2]=42+lt[2]*gl+130*sk}}}
+      else if(!tr){if(Y<.26){b0=-1;SC3[0]=10;SC3[1]=10;SC3[2]=13}
+       else if(nv!==0){let wh=0;for(let q=0;q<2;q++){const uw=q?.62*Lh:-.6*Lh,dw=Math.hypot(U-uw,Y-.34);if(dw<.36){wh=dw<.17?1:2;break}}
+        if(wh===1){b0=86;b1=88;b2=96;k2=.6}else if(wh===2){b0=14;b1=14;b2=17;k2=.6}else{b0=paint[0];b1=paint[1];b2=paint[2];if(Y>yb-.14){b0*=1.25;b1*=1.25;b2*=1.25;k2=.75}}}
+       else if(nu>0){if(aV>Wh*.48&&aV<Wh*.9&&Y>.5&&Y<.72)em=HL;else if(aV<Wh*.4&&Y>.36&&Y<.6){b0=22;b1=22;b2=26}else{b0=paint[0];b1=paint[1];b2=paint[2]}}
+       else if(nu<0){if(aV>Wh*.46&&aV<Wh*.94&&Y>.58&&Y<.8)em=TL;else{b0=paint[0];b1=paint[1];b2=paint[2];k2=.5}}
+       else{b0=paint[0];b1=paint[1];b2=paint[2];k2=.75;add2=.25}}
+      else{if(part===0){if(Y<.42){b0=-1;SC3[0]=10;SC3[1]=10;SC3[2]=13}else if(nu<0&&aV>Wh*.6&&Y>.5&&Y<.9)em=TL;else{const rib=nv!==0&&Math.abs(((U+Lh)%1.2)-.6)>.5?.78:1,tp=ny>.5?1.1:1;b0=paint[0]*rib*tp;b1=paint[1]*rib*tp;b2=paint[2]*rib*tp;k2=.5}}
+       else{if(nu>0&&Y>Hc*.5&&aV<Wh*.86){b0=-1;SC3[0]=22+lt[0]*30;SC3[1]=28+lt[1]*30;SC3[2]=44+lt[2]*30}else if(nu>0&&aV>Wh*.55&&Y>.6&&Y<.9)em=HL;else{b0=70;b1=74;b2=84;k2=.6}}}
+      const j=i*4,fg=(1-Math.exp(-best*fz/1000))*.9;
+      if(em){const a=em===HL?.55+.45*Math.max(0,fwd):.6+.4*Math.max(0,-fwd);SC3[0]=em[0]*a;SC3[1]=em[1]*a;SC3[2]=em[2]*a}
+      else if(b0>=0){const am=.9+.9*up,lk=k2*(.55+.45*up);SC3[0]=b0*(SKYA[0]/255*am+lt[0]*lk)+40*add2;SC3[1]=b1*(SKYA[1]/255*am+lt[1]*lk)+56*add2;SC3[2]=b2*(SKYA[2]/255*am+lt[2]*lk)+100*add2}
+      O[j]=SC3[0]+(HZ[0]-SC3[0])*fg;O[j+1]=SC3[1]+(HZ[1]-SC3[1])*fg;O[j+2]=SC3[2]+(HZ[2]-SC3[2])*fg;ZB[i]=best*fz}
+     // glow around the lamps you can see, and their streaks on the wet deck
+     const hv=sm(-.3,.2,fwd)*(.25+.75*Math.max(0,fwd)),tv=sm(.3,-.2,fwd)*(.3+.7*Math.max(0,-fwd));
+     for(const sv of[-1,1]){LT.push([car,ln,s,1,sv*.7,.62,HL,hv,sz]);LT.push([car,ln,s,-1,sv*.72,.7,TL,tv,sz])}
+     if(car.tr)for(const sv of[-1,1])LT.push([car,ln,s,-1,sv*.95,Hc-.15,AM,.5,sz])}}
+   for(const[car,ln,s,su,sv,hy,cl,a,sz]of LT){if(a<.03)continue;const isA=ln.road===0,rho=A.R+ln.o;let px,pz,hx,hz;
+    if(isA){const ph=s/rho;px=A.ox+rho*Math.sin(ph);pz=A.oz+rho*Math.cos(ph);hx=Math.cos(ph)*ln.d;hz=-Math.sin(ph)*ln.d}else{const u=s+(B.u0+B.u1)*.5;px=B.x0+B.dx*u-B.dz*ln.o;pz=B.z0+B.dz*u+B.dx*ln.o;hx=B.dx*ln.d;hz=B.dz*ln.d}
+    const q0=P(px+hx*car.len/2*su*1.04-hz*car.wid/2*sv,(isA?A.H:B.H)+hy,pz+hz*car.len/2*su*1.04+hx*car.wid/2*sv),c=Math.round(q0[0]),r=Math.round(q0[1]);if(c<1||r<1||c>=w-1||r>=h-1)continue;const i0=r*w+c;if(q0[2]>ZB[i0]+1.5)continue;
+    add(i0,cl,a*.5);const g2=sz>1.2?a*.32:a*.16;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])add((r+v)*w+c+u,cl,g2);if(sz>2.4)for(const[u,v]of[[1,1],[-1,1],[1,-1],[-1,-1]])add((r+v)*w+c+u,cl,g2*.4);
+    for(let q=2;q<=Math.min(6,1+sz*1.2);q++){const rr=r+q;if(rr>=h)break;const ii=rr*w+c;if(SID[ii]!==1&&SID[ii]!==2)break;add(ii,cl,a*.22*(1-q/7))}}
    x.putImageData(g.img,0,0)}
  }
 };
