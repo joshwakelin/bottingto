@@ -178,40 +178,35 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .pb-t>p{margin:12px 0 0;max-width:36ch;color:var(--sub);font-size:17px;line-height:1.55}
 .pb-t .pb-m{margin-top:auto;padding-top:28px;font-size:16px}
 .pb-m b{font-weight:500;color:var(--ink)}
-/* the art slot: a quiet pixel canvas for now, with the platform's order and delivery cards laid on it */
-.pcv{position:relative;overflow:hidden;container-type:inline-size;display:flex;align-items:center;justify-content:center;gap:28px;padding:28px;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;border-left:1px solid var(--line)}
-.pui{position:relative;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 40px -16px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.65))}
-.pui-o{width:300px;margin-bottom:56px}
-.pu-h{display:flex;align-items:center;gap:12px;padding:14px 16px}
-.pu-h .logo.xs{width:32px;height:32px;border-radius:9px}.pu-h .logo.xs svg{width:18px;height:18px}
-.pu-h b{display:block;font-weight:500;font-size:15px;line-height:1.25}
-.pu-h small{display:block;font-size:14px;color:var(--sub)}
-.pui-o dl{margin:0;padding:0 16px 6px}
-.pui-o dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
-.pui-o dt{color:var(--sub)}
-.pui-o dd{display:flex;align-items:center;gap:7px;margin:0;white-space:nowrap}
-.pui-o .bub{width:16px;height:16px}
-.pui-a{width:226px;margin-top:84px;padding:12px 14px 10px}
-/* a short line runs from the order to what it delivered */
-.pui-a::before{content:"";position:absolute;right:calc(100% + 1px);top:28px;width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--mint))}
-.pui-a::after{content:"";position:absolute;right:calc(100% + 25px);top:26px;width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--mint) 55%,transparent)}
-@container (max-width:600px){.pui-a{display:none}.pui-o,.pui-s{margin:0}}
-.pu-l{margin:0 0 4px;color:var(--sub)}
-.pui-a ul{margin:0;padding:0;list-style:none}
-.pui-a li{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px}
-.pui-a code{font:500 14px/1 "Geist Mono",ui-monospace,monospace}
-.pui-a em{display:inline-flex;align-items:center;gap:6px;font-style:normal;color:var(--mint)}
-.pui-a em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pui-a li.more{height:26px;color:var(--sub)}
-/* cards settle in when the banner comes into view, and part slightly on hover */
-.js .pban .pui{transition:opacity .5s ease,translate .7s var(--ease)}
-.js .pban .pui-a{transition-delay:.12s}
-.js .pban:not(.on) .pui-o{opacity:0;translate:0 14px}
-.js .pban:not(.on) .pui-a{opacity:0;translate:0 22px}
-.js .pban.on .pui-a li{animation:pin .4s var(--ease) both}
-.js .pban.on .pui-a li:nth-child(1){animation-delay:.45s}.js .pban.on .pui-a li:nth-child(2){animation-delay:.57s}.js .pban.on .pui-a li:nth-child(3){animation-delay:.69s}.js .pban.on .pui-a li:nth-child(4){animation-delay:.81s}
+/* the art slot: the platform's pixel scene fills it, with small dark-glass order tags on a quiet corner (the globe's tag style) */
+.pcv{position:relative;overflow:hidden;container-type:inline-size;background:#0b0c12;border-left:1px solid var(--line)}
+.pcv>.art{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.ptg{position:absolute;z-index:1;display:grid;justify-items:start;gap:6px;width:max-content;margin:0;font-size:14px;color:#fff;transition:translate .7s var(--ease)}
+.ptg[data-at=tl]{top:22px;left:22px}
+.ptg[data-at=bl]{bottom:22px;left:22px}
+.ptg[data-at=br]{bottom:22px;right:22px}
+.ptg>p{display:flex;align-items:center;gap:9px;height:38px;margin:0;padding:0 13px 0 9px;border-radius:11px;background:rgba(7,8,13,.88);border:1px solid rgba(125,255,192,.32);white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.42)}
+.ptg .bub{flex:none;width:20px;height:20px;border-radius:50%}
+.ptg b{font-weight:500}
+.ptg small{font-size:14px;color:rgba(255,255,255,.62)}
+/* a mint line hangs from the location down to the accounts it delivered */
+.ptg ul{position:relative;margin:0;padding:0 0 0 22px;list-style:none;display:grid;justify-items:start;gap:6px}
+.ptg ul::before{content:"";position:absolute;left:9px;top:-6px;bottom:15px;width:1px;background:linear-gradient(rgba(125,255,192,.2),rgba(125,255,192,.55) 40%)}
+.ptg li{position:relative;display:flex;align-items:center;gap:9px;height:36px;padding:0 12px 0 6px;border-radius:10px;background:rgba(7,8,13,.88);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 20px rgba(0,0,0,.38);white-space:nowrap}
+.ptg li::before{content:"";position:absolute;left:-14px;top:50%;width:13px;height:1px;background:rgba(125,255,192,.45)}
+.ptg .logo.xs{flex:none;width:24px;height:24px;border-radius:7px}.ptg .logo.xs svg{width:14px;height:14px}
+.ptg code{font:500 14px/1 "Geist Mono",ui-monospace,monospace}
+.ptg em{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding-left:14px;font-style:normal;color:#9dffd0}
+.ptg em::before{content:"";width:6px;height:6px;border-radius:50%;background:#7dffc0;box-shadow:0 0 6px rgba(125,255,192,.8)}
+.ptg li.more{height:30px;padding:0 10px;color:rgba(255,255,255,.66);background:rgba(7,8,13,.8)}
+/* on a phone the scene keeps more of itself: the location and one account */
+@container (max-width:460px){.ptg[data-at=tl]{top:14px;left:14px}.ptg[data-at=bl]{bottom:14px;left:14px}.ptg[data-at=br]{bottom:14px;right:14px}.ptg li:nth-child(n+2){display:none}}
+/* the tags land one after another when the banner comes into view, and lift a little on hover */
+.js .pban:not(.on) .ptg>p,.js .pban:not(.on) .ptg li{opacity:0}
+.js .pban.on .ptg>p,.js .pban.on .ptg li{animation:pin .45s var(--ease) both}
+.js .pban.on .ptg>p{animation-delay:.25s}.js .pban.on .ptg li:nth-child(1){animation-delay:.45s}.js .pban.on .ptg li:nth-child(2){animation-delay:.57s}.js .pban.on .ptg li:nth-child(3){animation-delay:.69s}
 @keyframes pin{from{opacity:0;translate:-6px 0}}
-@media(hover:hover){.pban.on:hover .pui-o,.pban:not(.js *):hover .pui-o{translate:0 -5px}.pban.on:hover .pui-a{translate:0 5px}.pban:hover .pui{transition-delay:0s}}
+@media(hover:hover){.pban:hover .ptg{translate:0 -4px}}
 /* the whole banner is the button; its glossy tile sits in the corner */
 .pexp{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:inherit;background:none;color:#111;cursor:pointer}
 .pexp:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
@@ -221,7 +216,7 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .pexp-i svg{transition:transform var(--t2) var(--ease)}
 .pexp:hover .pexp-i svg{transform:scale(1.12)}
 @media(max-width:860px){.pban{grid-template-columns:minmax(0,1fr);min-height:0}.pcv{aspect-ratio:16/9;border-left:0;border-top:1px solid var(--line)}.pb-t{padding:28px 28px 26px}.pb-t>p{max-width:52ch}.pb-t .pb-m{padding-top:18px}}
-@media(max-width:560px){.pb-t{padding:24px 22px 22px}.pb-t h3{margin-top:20px;font-size:26px}.pb-t>p{font-size:16px}.pcv{aspect-ratio:4/3;padding:20px}.pui-o{width:min(300px,100%)}.pexp-i{top:16px;right:16px}}
+@media(max-width:560px){.pb-t{padding:24px 22px 22px}.pb-t h3{margin-top:20px;font-size:26px}.pb-t>p{font-size:16px}.pcv{aspect-ratio:4/3}.pexp-i{top:16px;right:16px}}
 /* ---------- platform detail dialog (a bottom sheet on phones) ---------- */
 :root:has(dialog.pdlg[open]){overflow:hidden;background:var(--bg)}
 dialog.pdlg{width:min(1040px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 40px 100px -30px rgba(0,0,0,.5)}
@@ -244,11 +239,24 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .pd-ck li{display:flex;gap:12px;font-size:16px;line-height:1.45}
 .pd-ck i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mintbg);color:var(--mint)}
 .pd-ck svg{width:12px;height:12px}
-.pcv.pcl{margin-top:clamp(32px,4vw,48px);min-height:440px;padding:40px;border:1px solid var(--line);border-radius:18px}
+/* in the dialog the art slot is a quiet placeholder for now (the platform's larger art comes later), holding the pricing and a sample delivery */
+.pcv.pcl{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:clamp(32px,4vw,48px);min-height:440px;padding:40px;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;border:1px solid var(--line);border-radius:18px}
+.pui{position:relative;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 40px -16px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.65))}
 .pcl .pui-s{flex:0 1 480px;margin-bottom:44px;padding:20px 22px 8px}
-.pcl .pui-a{margin-top:96px}
 .pui-s h3{margin:0 0 6px;font:500 16px/1.3 Inter,system-ui,sans-serif}
 .pui-s .spec div{padding:11px 0;font-size:15px}
+.pui-a{width:226px;margin-top:96px;padding:12px 14px 10px}
+/* a short line runs from the order to what it delivered */
+.pui-a::before{content:"";position:absolute;right:calc(100% + 1px);top:28px;width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--mint))}
+.pui-a::after{content:"";position:absolute;right:calc(100% + 25px);top:26px;width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--mint) 55%,transparent)}
+@container (max-width:600px){.pcl .pui-a{display:none}.pcl .pui-s{margin:0}}
+.pu-l{margin:0 0 4px;color:var(--sub)}
+.pui-a ul{margin:0;padding:0;list-style:none}
+.pui-a li{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px}
+.pui-a code{font:500 14px/1 "Geist Mono",ui-monospace,monospace}
+.pui-a em{display:inline-flex;align-items:center;gap:6px;font-style:normal;color:var(--mint)}
+.pui-a em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pui-a li.more{height:26px;color:var(--sub)}
 .pd-more{margin-top:clamp(32px,4vw,48px)}
 .pd-more h3{font:500 18px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em}
 .pd-mr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -669,7 +677,7 @@ pre .c{color:var(--ter);font-style:normal}
 @media(max-width:980px){.dev{grid-template-columns:minmax(0,1fr)}.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fb{grid-column:1/-1}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.btn.sm{font-size:14.5px}.ctas{gap:10px;flex-wrap:nowrap}.word{font-size:24px}.gnum strong{font-size:48px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}.pi b{font-size:28px}}
-@media(prefers-reduced-motion:reduce){.js .pban .pui{transition:none}.js .pban.on .pui-a li{animation:none}.pexp-i,.pexp-i svg,.pd-mc>svg{transition:none}.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtray,.gtray.off{transition:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
+@media(prefers-reduced-motion:reduce){.ptg{transition:none}.js .pban.on .ptg>p,.js .pban.on .ptg li{animation:none}.pexp-i,.pexp-i svg,.pd-mc>svg{transition:none}.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtray,.gtray.off{transition:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
 
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -752,8 +760,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Custom avatars and display names in the regions you choose, ready for QA, load tests and automated play.</p>
      <p class="pb-m" data-draft>From <b>$0.40</b> per 100</p>
     </div>
-    <!-- art slot: this banner's pixel art goes here, behind the cards (left blank for now) -->
-    <div class="pcv" aria-hidden="true"><div class="pui pui-o"><div class="pu-h"><span class="logo xs rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span><span><b>Roblox accounts</b><small>New order · 250 accounts</small></span></div><dl><div><dt>Home</dt><dd><i class="bub f-us"></i>Los Angeles</dd></div><div><dt>Profile</dt><dd>Avatar, name, bio</dd></div><div><dt>Delivery</dt><dd>Webhook</dd></div></dl></div><div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>LA_0421</code><em>Ready</em></li><li><code>LA_0422</code><em>Ready</em></li><li><code>LA_0423</code><em>Ready</em></li><li class="more">+247 more</li></ul></div></div>
+    <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div><div class="ptg" data-at="tl" aria-hidden="true"><p><i class="bub f-us"></i><b>Los Angeles</b><small>250 accounts</small></p><ul><li><span class="logo xs rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span><code>LA_0421</code><em>Ready</em></li><li><span class="logo xs rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span><code>LA_0422</code><em>Ready</em></li><li class="more">+248 more</li></ul></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
    </article>
    <article class="pban" id="discord">
@@ -763,8 +770,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches to your stack.</p>
      <p class="pb-m">From <b>$0.35</b> per 100</p>
     </div>
-    <!-- art slot: this banner's pixel art goes here, behind the cards (left blank for now) -->
-    <div class="pcv" aria-hidden="true"><div class="pui pui-o"><div class="pu-h"><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span><span><b>Discord accounts</b><small>New order · 500 accounts</small></span></div><dl><div><dt>Home</dt><dd><i class="bub f-ca"></i>Toronto</dd></div><div><dt>Profile</dt><dd>Picture, status, bio</dd></div><div><dt>Delivery</dt><dd>Webhook</dd></div></dl></div><div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>tor.0187</code><em>Ready</em></li><li><code>tor.0188</code><em>Ready</em></li><li><code>tor.0189</code><em>Ready</em></li><li class="more">+497 more</li></ul></div></div>
+    <div class="pcv"><div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div><div class="ptg" data-at="br" aria-hidden="true"><p><i class="bub f-ca"></i><b>Toronto</b><small>500 accounts</small></p><ul><li><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span><code>tor.0187</code><em>Ready</em></li><li><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span><code>tor.0188</code><em>Ready</em></li><li class="more">+498 more</li></ul></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-discord" aria-label="Discord accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
    </article>
    <article class="pban" id="instagram">
@@ -774,8 +780,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Your own handles, profile photos and bios, homed where you need them for integrations and publishing.</p>
      <p class="pb-m" data-draft>From <b>$0.60</b> per 100</p>
     </div>
-    <!-- art slot: this banner's pixel art goes here, behind the cards (left blank for now) -->
-    <div class="pcv" aria-hidden="true"><div class="pui pui-o"><div class="pu-h"><span class="logo xs ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span><span><b>Instagram accounts</b><small>New order · 100 accounts</small></span></div><dl><div><dt>Home</dt><dd><i class="bub f-br"></i>São Paulo</dd></div><div><dt>Profile</dt><dd>Handle, photo, bio</dd></div><div><dt>Delivery</dt><dd>Webhook</dd></div></dl></div><div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>@sp.0942</code><em>Ready</em></li><li><code>@sp.0943</code><em>Ready</em></li><li><code>@sp.0944</code><em>Ready</em></li><li class="more">+97 more</li></ul></div></div>
+    <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a camera on its tripod silhouetted against an Instagram-coloured sunset, its screen showing the shot, with a glitter path on the sea, waves washing up wet sand that mirrors the sky, footprints leading to the water and gulls overhead"><canvas></canvas><div class="dots"></div></div><div class="ptg" data-at="bl" aria-hidden="true"><p><i class="bub f-br"></i><b>São Paulo</b><small>100 accounts</small></p><ul><li><span class="logo xs ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span><code>@sp.0942</code><em>Ready</em></li><li><span class="logo xs ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span><code>@sp.0943</code><em>Ready</em></li><li class="more">+98 more</li></ul></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
    </article>
   </div>
@@ -799,7 +804,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Custom avatars, display names and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you choose</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Built for QA, load tests and automated play</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Profiles that rotate across a batch</li></ul>
   </div>
-  <!-- art slot: the larger pixel art for this platform goes here, behind the cards (left blank for now) -->
+  <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
@@ -830,7 +835,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own usernames, pictures, statuses and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Account cookies, online server members and offline bots</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered in batches straight to your stack</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Matched to the region of your proxies</li></ul>
   </div>
-  <!-- art slot: the larger pixel art for this platform goes here, behind the cards (left blank for now) -->
+  <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
@@ -862,7 +867,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own handles, names, photos and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you need</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>For integrations, testing and scheduled publishing</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered by API, webhook or file</li></ul>
   </div>
-  <!-- art slot: the larger pixel art for this platform goes here, behind the cards (left blank for now) -->
+  <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
