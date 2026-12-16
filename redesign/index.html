@@ -136,6 +136,11 @@ h2{margin:0;font:400 clamp(36px,4.6vw,56px)/1.04 Inter,system-ui,sans-serif;lett
 h3{margin:0;font:600 18px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.012em}
 code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .note{margin:18px 0 0;font-size:14px;color:var(--ter)}
+/* the platforms heading: one two-tone heading at a smaller size, no label above it */
+.sh.tt{max-width:700px;margin-bottom:clamp(36px,4.5vw,60px)}
+.sh.tt h2{font-size:clamp(28px,2.7vw,38px);line-height:1.18;letter-spacing:-.024em}
+.sh.tt h2 span{color:var(--sub)}
+@media(min-width:721px){.sh.tt h2 span{display:block}}
 .pmore{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-top:clamp(64px,8vw,112px);padding-top:24px;border-top:1px solid var(--line)}
 .pmore p{margin:0;font-size:16px;color:var(--sub)}
 .art{position:relative;overflow:hidden;background:#111;border-radius:var(--r3);aspect-ratio:4/3}
@@ -164,7 +169,10 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .prow:nth-child(even) .art{order:2}
 .prow .art{aspect-ratio:5/4;border-radius:var(--r3);background:transparent}
 .ph{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
-.ph h3{font:400 clamp(30px,3.2vw,40px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.026em}
+.ph h3{font:400 clamp(26px,2.5vw,32px)/1.08 Inter,system-ui,sans-serif;letter-spacing:-.024em}
+/* the row titles sit under the section heading, so they and their glossy tiles come down a size */
+.ph .holder,.ph .holder .logo{border-radius:16px}.ph .holder .logo{width:56px;height:56px}.ph .holder .logo svg{width:36px;height:36px}
+.ph .holder .logo{box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 -6px 11px rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.35),inset 0 3px 6px rgba(255,255,255,.25)}.ph .holder .logo::after{border-radius:13px 13px 50% 50%/13px 13px 17px 17px}
 .pt>p{margin:22px 0 26px;color:var(--sub);font-size:18px;line-height:1.55;max-width:44ch}
 .pt .spec div:last-child{border-bottom:1px solid var(--line)}
 .pt .pb{padding:28px 0 0}
@@ -590,10 +598,8 @@ pre .c{color:var(--ter);font-style:normal}
 <!-- ============ PLATFORMS ============ -->
 <section class="sec" id="platforms">
  <div class="in">
-  <div class="sh">
-   <span class="eyebrow">Our most popular</span>
-   <h2>Bot accounts for the platforms<br>your automations run on.</h2>
-   <p class="lede">Three platforms at launch, all on the same network, the same API and the same ordering flow. Pick one, set your parameters and receive accounts in minutes.</p>
+  <div class="sh tt">
+   <h2>Our most popular platforms. <span>Bot accounts on one network, one API and one ordering flow, delivered in minutes.</span></h2>
   </div>
   <div class="prows">
    <article class="prow" id="roblox">
