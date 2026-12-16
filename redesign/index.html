@@ -1554,7 +1554,7 @@ const HWPAL=[[18,21,30],[24,26,36],[20,25,46],[45,28,31],[27,32,51],[29,36,59],[
 const PTPAL=[[42,43,47],[72,54,52],[50,76,59],[49,62,82],[103,52,49],[44,75,100],[60,93,71],[62,74,92],[52,79,113],[58,85,103],[124,65,61],[86,81,90],[58,91,122],[111,80,81],[153,65,59],[119,103,57],[77,120,89],[55,98,136],[94,102,102],[74,104,122],[161,76,68],[63,103,141],[68,109,147],[135,120,70],[83,112,133],[60,135,138],[171,89,77],[107,114,118],[76,116,152],[97,125,143],[86,124,159],[150,139,94],[173,145,74],[130,133,133],[97,133,167],[90,140,187],[111,144,176],[141,148,153],[200,168,83],[144,154,161],[125,156,186],[150,162,172],[160,163,162],[173,167,146],[139,167,195],[161,170,176],[138,169,209],[167,177,186],[147,176,212],[170,185,198],[156,183,215],[192,187,183],[165,190,219],[178,193,207],[175,197,222],[200,204,203],[188,203,217],[183,204,226],[193,211,229],[203,214,222],[202,218,232],[221,225,223],[226,233,239],[242,245,246]];
 
 // the router scene palette, fitted to its own render, plus the status lights and the street lamps
-const RTPAL=[[10,10,12],[20,17,16],[16,18,27],[16,28,19],[29,28,27],[25,32,53],[47,36,28],[41,41,39],[38,73,28],[63,44,32],[59,55,46],[41,50,70],[79,53,35],[72,65,51],[93,62,40],[52,61,86],[138,42,25],[61,113,37],[83,74,57],[92,82,63],[49,73,121],[110,82,59],[101,90,66],[53,79,129],[112,98,71],[60,86,136],[81,88,114],[141,94,61],[123,108,77],[125,106,100],[102,174,56],[135,119,83],[165,110,69],[150,132,90],[189,124,76],[166,143,99],[209,137,84],[151,142,151],[181,157,107],[255,173,25],[224,146,87],[244,159,95],[224,170,123],[255,173,104],[255,189,115],[246,206,145],[244,249,187],[255,255,228],[125,255,192],[225,255,240],[84,190,146],[255,206,140],[255,176,96]];
+const RTPAL=[[11,11,12],[12,13,24],[14,17,30],[26,22,20],[22,27,44],[28,46,21],[47,37,31],[35,41,60],[97,30,19],[63,53,46],[46,86,31],[80,60,45],[47,59,90],[93,70,55],[71,111,42],[107,79,59],[50,74,123],[124,79,48],[70,142,41],[160,91,15],[120,88,63],[184,57,34],[87,87,104],[133,96,67],[83,167,48],[125,101,88],[144,103,70],[171,108,63],[155,112,77],[166,119,80],[193,122,69],[135,123,129],[178,127,85],[252,140,19],[210,133,75],[195,147,108],[255,172,29],[230,147,84],[255,215,36],[252,165,95],[225,173,129],[255,180,106],[132,242,185],[254,194,122],[255,223,119],[254,207,145],[255,225,160],[255,251,195],[125,255,192],[225,255,240],[84,190,146],[255,206,140],[255,176,96]];
 
 const DSPAL=[[8,11,25],[17,16,20],[14,19,33],[26,27,34],[22,28,43],[32,33,42],[27,36,51],[38,40,51],[31,41,60],[47,47,55],[40,46,65],[54,53,62],[48,54,74],[59,61,73],[71,67,75],[65,69,85],[60,69,101],[79,78,87],[71,81,114],[89,86,94],[95,93,101],[81,92,126],[103,99,105],[107,105,112],[89,101,138],[255,44,40],[120,116,119],[100,112,149],[133,129,128],[110,123,162],[84,190,146],[144,140,137],[120,133,176],[135,142,168],[202,153,97],[157,152,147],[130,144,189],[255,120,100],[230,160,90],[141,156,202],[174,168,161],[235,175,103],[152,167,216],[255,190,112],[160,176,226],[125,255,192],[171,188,240],[240,203,160],[255,214,150],[200,214,255],[255,236,200],[246,238,215],[229,235,247],[225,255,240],[235,240,255]];
 
@@ -2810,7 +2810,7 @@ const SC={
    const BX=[],addB=(x,y,z,rot,W,H,D,col,kind,bev)=>{const c=Math.cos(rot),s=Math.sin(rot),xs=[],zs=[];for(const[a,b]of[[0,0],[W,0],[0,D],[W,D]]){xs.push(x+c*a+s*b);zs.push(z-s*a+c*b)}
     BX.push({o:[x,y,z],c,s,W,H,D,col,kind,bev,bb:[Math.min(...xs)-.01,Math.max(...xs)+.01,y-.01,y+H+.01,Math.min(...zs)-.01,Math.max(...zs)+.01]})};
    // the router: a low matte box on four little feet
-   addB(-11,.45,-7,0,22,3,14,[.07,.075,.085],'router',.9);
+   addB(-11,.45,-7,0,22,3,14,[.1,.105,.115],'router',.9);
    for(const[x,z]of[[-10,-6],[8.6,-6],[-10,5],[8.6,5]])addB(x,0,z,0,1.4,.46,1,[.03,.03,.035],'foot',.1);
    // two books lying flat at the right edge
    addB(16.5,0,-6.5,-.12,15,1.9,10.5,[.5,.17,.11],'book',.14);addB(17.2,1.9,-5.8,.05,13,1.5,9.4,[.13,.2,.33],'book',.14);
@@ -2835,7 +2835,7 @@ const SC={
    SPH.forEach(s=>s.bb=[s.c[0]-s.r,s.c[0]+s.r,s.c[1]-s.r,s.c[1]+s.r,s.c[2]-s.r,s.c[2]+s.r]);
    for(let q=0;q<34;q+=2){const L2=SPH[q];addC([PX+(L2.c[0]-PX)*.25,5.2,PZ+(L2.c[2]-PZ)*.25],[L2.c[0]-L2.R[0][0]*1.2,L2.c[1]-L2.R[0][1]*1.2,L2.c[2]-L2.R[0][2]*1.2],.12,[.12,.24,.08],'stem')}
    // the room: a deep shelf, a sage wall with a window, the lamp out of frame up to the left
-   const WZ=-14,ZF=10,TH=2.6,WIN=[9.5,10,48,48],MX=28.5,LP=[-40,31,20],WC=[28,28,WZ];
+   const WZ=-14,ZF=10,TH=2.6,WIN=[9.5,10,48,48],MX=28.5,LP=[-14,46,46],WC=[28,28,WZ];
    // status lights along the front: power, internet, two radios, three ports
    const LED=[];for(let q=0;q<7;q++)LED.push([-6+q*2,1.56,7.03]);
    return{C,fw,rt,up,f,cx,cy,P,BX,CP,CY,SPH,WZ,ZF,TH,WIN,MX,LP,WC,LED,img:null}},
@@ -2856,11 +2856,18 @@ const SC={
    const cylT=(O,D,cy)=>{let best=-1,cap=false;const ox=O[0]-cy.x,oz=O[2]-cy.z,a=D[0]*D[0]+D[2]*D[2],b=ox*D[0]+oz*D[2],cc=ox*ox+oz*oz-cy.r*cy.r,hh=b*b-a*cc;
     if(hh>=0&&a>1e-9){const t=(-b-Math.sqrt(hh))/a,y=O[1]+D[1]*t;if(t>1e-4&&y>=cy.y0&&y<=cy.y1)best=t}
     if(D[1]<0){const t=(cy.y1-O[1])/D[1];if(t>1e-4&&(best<0||t<best)){const px=ox+D[0]*t,pz=oz+D[2]*t;if(px*px+pz*pz<cy.r*cy.r){best=t;cap=true}}}return best<0?null:{t:best,cap}};
+   const GRP=[],mkG=(cp,sph,cy)=>{const bb=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(const o of[...cp,...sph])for(let a=0;a<3;a++){bb[a*2]=Math.min(bb[a*2],o.bb[a*2]);bb[a*2+1]=Math.max(bb[a*2+1],o.bb[a*2+1])}
+    for(const c of cy){bb[0]=Math.min(bb[0],c.x-c.r);bb[1]=Math.max(bb[1],c.x+c.r);bb[2]=Math.min(bb[2],c.y0);bb[3]=Math.max(bb[3],c.y1);bb[4]=Math.min(bb[4],c.z-c.r);bb[5]=Math.max(bb[5],c.z+c.r)}GRP.push({bb,cp,sph,cy})};
+   {let cur=[];const flush=()=>{if(cur.length)mkG(cur,[],[]);cur=[]};for(const c of CP){if(c.kind==='stem')continue;const ki=c.kind==='hinge'?'ant':c.kind,pv=cur[cur.length-1];
+     if(pv&&(ki!==(pv.kind==='hinge'?'ant':pv.kind)||(ki==='cable'&&Math.hypot(pv.b[0]-c.a[0],pv.b[1]-c.a[1],pv.b[2]-c.a[2])>.01)))flush();cur.push(c)}flush();mkG(CP.filter(c=>c.kind==='stem'),SPH,CY)}
+   {let u=8;for(const L2 of[BX,CP,SPH,CY])for(const o of L2)o.uid=(u++)*4}
    const cast=(O,D,tM)=>{let r=null,t=tM;for(const b of BX){const q=hitBox(b,O,D,t);if(q){r=q;t=q.t}}
-    for(const c of CP){if(!aabb(c.bb,O,D,t))continue;const q=capT(O,D,c.a,c.b,c.r);if(q>0&&q<t){t=q;r={t,o:c,ty:1}}}
-    for(const s of SPH){if(!aabb(s.bb,O,D,t))continue;const q=sphT(O,D,s);if(q>0&&q<t){t=q;r={t,o:s,ty:2}}}
-    for(const cy of CY){const q=cylT(O,D,cy);if(q&&q.t<t){t=q.t;r={t,o:cy,ty:3,cap:q.cap}}}return r};
-   const occl=(O,D,tM)=>{if(O[1]<-1e-3&&D[1]>0){const t0=-O[1]/D[1],z0=O[2]+D[2]*t0;if(t0<tM&&z0>WZ-.01&&z0<ZF)return true}return !!cast(O,D,tM)};
+    for(const G of GRP){if(!aabb(G.bb,O,D,t))continue;for(const c of G.cp){if(!aabb(c.bb,O,D,t))continue;const q=capT(O,D,c.a,c.b,c.r);if(q>0&&q<t){t=q;r={t,o:c,ty:1}}}
+     for(const s of G.sph){if(!aabb(s.bb,O,D,t))continue;const q=sphT(O,D,s);if(q>0&&q<t){t=q;r={t,o:s,ty:2}}}
+     for(const cy of G.cy){const q=cylT(O,D,cy);if(q&&q.t<t){t=q.t;r={t,o:cy,ty:3,cap:q.cap}}}}return r};
+   const occl=(O,D,tM)=>{if(O[1]<-1e-3&&D[1]>0){const t0=-O[1]/D[1],z0=O[2]+D[2]*t0;if(t0<tM&&z0>WZ-.01&&z0<ZF)return true}
+    for(const b of BX)if(hitBox(b,O,D,tM))return true;for(const G of GRP){if(!aabb(G.bb,O,D,tM))continue;for(const c of G.cp){if(!aabb(c.bb,O,D,tM))continue;const q=capT(O,D,c.a,c.b,c.r);if(q>0&&q<tM)return true}
+     for(const s2 of G.sph){if(!aabb(s2.bb,O,D,tM))continue;const q=sphT(O,D,s2);if(q>0&&q<tM)return true}for(const cy of G.cy){const q=cylT(O,D,cy);if(q&&q.t<tM)return true}}return false};
    // ---- surfaces
    const ash=(X,Z)=>{// a pale ash board, the grain running along it
     const gr=fbm(X*.05+k,Z*.9,3),rg=.5+.5*Math.sin((Z*3.1+gr*7)*1.4),fine=fbm(X*.4,Z*6+3,2);return[.72,.6,.46].map(v=>v*(.84+.12*rg)*(.88+.2*fine))};
@@ -2868,28 +2875,29 @@ const SC={
     const u=cl((Y-14)/32),sky=[mix(66,12,u),mix(96,24,u),mix(150,64,u)],roof=ROOF(X);
     if(Y<roof){const s=cl((Y-10)/(roof-10));return[mix(8,16,s),mix(9,19,s),mix(18,34,s)]}return sky};
    const ROOF=X=>{const hx=Math.floor((X+40)/7.5),fx=(X+40)/7.5-hx,ht=19.2+hash(hx,k+50)*3.4,gab=hash(hx,k+51)>.45?(1-Math.abs(fx-.5)*2)*2.6:0;return fx<.06||fx>.94?ht-3:ht+gab};
-   const wallCol=[.38,.44,.4],frame=[.84,.83,.79];
+   const wallCol=[.41,.385,.35],frame=[.84,.83,.79];
    const winPart=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X<=x0||X>=x1||Y<=y0||Y>=y1)return 0;if(X-x0<1.3||x1-X<1.3||Y-y0<1.3||y1-Y<1.3||Math.abs(X-MX)<.55)return 1;return 2};
    // the lamp, seen from a point: soft shadows from five spots on its shade, falling off with distance
-   const LS=[[0,0,0],[1.6,.4,.6],[-1.2,1.1,-.5],[-.6,-1.3,.9],[1,-.8,-1.2]].map(o=>[LP[0]+o[0],LP[1]+o[1],LP[2]+o[2]]);
+   const SPD=nrm([0-LP[0],4-LP[1],-2-LP[2]]),LS=[[0,0,0],[1.6,.4,.6],[-1.2,1.1,-.5],[-.6,-1.3,.9],[1,-.8,-1.2]].map(o=>[LP[0]+o[0]*2.4,LP[1]+o[1]*2.4,LP[2]+o[2]*2.4]);
    const lamp=(p,nn)=>{const L=nrm([LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]]),ndl=dot(nn,L);if(ndl<=0)return{e:0,L};const o=[p[0]+nn[0]*.02,p[1]+nn[1]*.02,p[2]+nn[2]*.02];let vis=0;
     for(const s of LS){const d=[s[0]-o[0],s[1]-o[1],s[2]-o[2]],l=Math.hypot(d[0],d[1],d[2]);if(!occl(o,[d[0]/l,d[1]/l,d[2]/l],l))vis+=.2}
-    const dd=Math.hypot(LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]);return{e:ndl*vis/(1+(dd/58)**2),L,vis}};
+    const dd=Math.hypot(LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]),sp=sm(.88,.99,-(L[0]*SPD[0]+L[1]*SPD[1]+L[2]*SPD[2]));return{e:ndl*vis*(.3+.7*sp)/(1+(dd/78)**2),L,vis}};
    const fillOf=(p,nn)=>{const Wd=nrm([WC[0]-p[0],WC[1]-p[1],WC[2]-p[2]]);return .25+.75*Math.max(0,dot(nn,Wd))};
    // what glossy surfaces see: the lamp-lit wall and the cool window, softly
    const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t,wp=winPart(X,Y);if(wp===2)return[40,58,104];if(Y>0)return wallCol.map(v=>v*170);return[20,18,20]}const u=cl(D[1]*1.4+.2);return[mix(40,120,u),mix(32,90,u),mix(30,74,u)]};
    // ---- trace every pixel
    const Bv=new Float32Array(n*3),DP=new Float32Array(n),WINpx=[];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,bb=-(r+.5-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]),fz=dot(D,fw);
+   const rayD=(c,r)=>{const a=(c-cx)/f,bb=-(r-cy)/f;return nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb])};
+   const trace=D=>{let win=0,id=3;
     let tS=1e9,tF=1e9;if(D[1]<0){const t=-C[1]/D[1],z=C[2]+D[2]*t;if(z>WZ&&z<ZF)tS=t}if(D[2]<0){const t=(ZF-C[2])/D[2],y=C[1]+D[1]*t;if(y<0&&y>-TH)tF=t}
     const tW=D[2]<0?(WZ-C[2])/D[2]:1e9,tP=Math.min(tS,tF,tW),hb=cast(C,D,tP);let col=[0,0,0],t;
-    if(hb){t=hb.t;const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],o=hb.o;let nn,A=o.col.slice(),spec=.25,gl=30,refl=.12,ao=1;
+    if(hb){t=hb.t;const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],o=hb.o;id=o.uid+(hb.ty?0:(hb.nl[0]?1:hb.nl[1]?2:3));let nn,A=o.col.slice(),spec=.25,gl=30,refl=.12,ao=1;
      if(hb.ty===0){const nl=hb.nl,lp=hb.lp,ax=nl[0]?0:nl[1]?1:2,ext=[o.W,o.H,o.D],tilt=[0,0,0];
       [0,1,2].filter(q=>q!==ax).forEach(q=>{const v=lp[q],e=ext[q],bv=o.bev;if(v<bv)tilt[q]-=(1-v/bv)*.9;else if(e-v<bv)tilt[q]+=(1-(e-v)/bv)*.9});
       const tn2=nrm([nl[0]+tilt[0],nl[1]+tilt[1],nl[2]+tilt[2]]);nn=nrm([o.c*tn2[0]+o.s*tn2[2],tn2[1],-o.s*tn2[0]+o.c*tn2[2]]);
       if(o.kind==='router'){spec=.5;gl=50;refl=.2;
        // vents across the top, the status strip along the front, a seam where the lid meets the base
-       if(nl[1]===1&&lp[2]>2.2&&lp[2]<9.2&&lp[0]>3.5&&lp[0]<18.5&&((lp[2]-2.2)%.9)<.34)A=A.map(v=>v*.3);
+       if(nl[1]===1&&lp[2]>2.2&&lp[2]<9.2&&lp[0]>3.5&&lp[0]<18.5){const vq=(lp[2]-2.2)%.9;if(vq<.34)A=A.map(v=>v*.25);else if(vq<.46){A=A.map(v=>v*1.7);spec=.7}}
        if(nl[2]===1&&lp[1]>.75&&lp[1]<1.55&&lp[0]>3.6&&lp[0]<18.4){A=[.02,.022,.025];spec=.9;gl=90;refl=.35}
        if(nl[1]===0&&Math.abs(lp[1]-.55)<.09)A=A.map(v=>v*.45)}
       else if(o.kind==='book'){spec=.08;gl=12;refl=.03;const side=nl[1]===0&&!(nl[0]===-1);if(side&&lp[1]>.16&&lp[1]<o.H-.16){const pg=.9+.1*Math.sin(lp[1]*60);A=[.86*pg,.81*pg,.7*pg]}}
@@ -2905,7 +2913,7 @@ const SC={
      const nv=Math.max(0,dot(nn,V)),fe=.04+.96*Math.pow(1-nv,5),R=[D[0]-2*dot(D,nn)*nn[0],D[1]-2*dot(D,nn)*nn[1],D[2]-2*dot(D,nn)*nn[2]],ev=env(p,R),fw2=fillOf(p,nn);
      col=A.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*fw2*ao+AMB[q]*ao)+LC[q]*sp*.35+ev[q]*(refl+fe*.3))}
     else if(tP===tS){// the shelf top
-     t=tS;const p=[C[0]+D[0]*t,0,C[2]+D[2]*t],A=ash(p[0],p[2]),nn=[0,1,0];let ao=1;
+     t=tS;id=1;const p=[C[0]+D[0]*t,0,C[2]+D[2]*t],A=ash(p[0],p[2]),nn=[0,1,0];let ao=1;
      for(const o of BX){if(o.o[1]>.01)continue;const qx=p[0]-o.o[0],qz=p[2]-o.o[2],lx=o.c*qx-o.s*qz,lz=o.s*qx+o.c*qz,ex=Math.max(0,-lx,lx-o.W),ez=Math.max(0,-lz,lz-o.D),d=Math.hypot(ex,ez);ao*=1-.5*Math.exp(-d/.25)-.15*Math.exp(-d/1.5)}
      {const o=BX[0],ex=Math.max(0,o.o[0]-p[0],p[0]-o.o[0]-o.W),ez=Math.max(0,o.o[2]-p[2],p[2]-o.o[2]-o.D),d=Math.hypot(ex,ez);ao*=1-.55*Math.exp(-d/.7)-.2*Math.exp(-d/3)}
      {const cy=CY[0],d=Math.max(0,Math.hypot(p[0]-cy.x,p[2]-cy.z)-cy.r);ao*=1-.55*Math.exp(-d/.4)-.15*Math.exp(-d/2)}
@@ -2914,14 +2922,20 @@ const SC={
      const fe=.04+.96*Math.pow(1-Math.max(0,V[1]),5),R=[D[0],-D[1],D[2]];let ev=env(p,R);const rb=cast([p[0],.001,p[2]],R,30);if(rb)ev=rb.o.col.map(v=>v*90);
      col=A.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*.55*ao+AMB[q]*ao)+LC[q]*sp+ev[q]*fe*.45)}
     else if(tP===tF){// its front edge
-     t=tF;const p=[C[0]+D[0]*t,C[1]+D[1]*t,ZF],A=ash(p[0]*1.3+40,p[1]*2+7).map(v=>v*.92),nn=[0,0,1],Lm=lamp(p,nn);let e=Lm.e;if(p[1]>-.18)e*=1.15;
+     t=tF;id=2;const p=[C[0]+D[0]*t,C[1]+D[1]*t,ZF],A=ash(p[0]*1.3+40,p[1]*2+7).map(v=>v*.92),nn=[0,0,1],Lm=lamp(p,nn);let e=Lm.e;if(p[1]>-.18)e*=1.15;
      col=A.map((v,q)=>v*(LC[q]*e+FILL[q]*.2+AMB[q]))}
     else{// the wall, the window frame, and the street through the glass
      t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t,wp=winPart(X,Y);
-     if(wp===2){col=outside(X,Y);WINpx.push(i);t=400}
-     else{const p=[X,Y,WZ+.01],nn=[0,0,1],Lm=lamp(p,nn),A=wp===1?frame:wallCol.map(v=>v*(.96+.06*fbm(X*.6,Y*.6,2)));let ao=1;if(Y>0)ao*=1-.45*Math.exp(-Y/1.4);else ao*=.55;
+     if(wp===2){col=outside(X,Y);win=1;id=4;t=400}
+     else{id=wp===1?5:3;const p=[X,Y,WZ+.01],nn=[0,0,1],Lm=lamp(p,nn),A=wp===1?frame:wallCol.map(v=>v*(.96+.06*fbm(X*.6,Y*.6,2)));let ao=1;if(Y>0)ao*=1-.45*Math.exp(-Y/1.4);else ao*=.55;
       col=A.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*.3*ao+AMB[q]*ao))}}
-    DP[i]=t*fz;Bv[i*3]=col[0];Bv[i*3+1]=col[1];Bv[i*3+2]=col[2]}
+    return{col,t,win,id}};
+   const IDp=new Int32Array(n);
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D);DP[i]=q.t*dot(D,fw);IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=q.col[0];Bv[i*3+1]=q.col[1];Bv[i*3+2]=q.col[2]}
+   // ---- clean edges: a pixel on the border of a part takes four more rays (the wall, frame and window are blurred anyway)
+   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],bgd=v=>v>=3&&v<=5;for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,id=IDp[i];let e=false;
+     for(const j of[c>0?i-1:-1,c<w-1?i+1:-1,r>0?i-w:-1,r<h-1?i+w:-1]){if(j<0)continue;const v=IDp[j];if(v!==id&&!(bgd(v)&&bgd(id))){e=true;break}}if(!e)continue;
+     let a0=Bv[i*3],a1=Bv[i*3+1],a2=Bv[i*3+2];for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));a0+=q.col[0];a1+=q.col[1];a2+=q.col[2]}Bv[i*3]=a0/5;Bv[i*3+1]=a1/5;Bv[i*3+2]=a2/5}}
    // ---- depth of field: the router sharp, the wall just soft, the street through the window melted to bokeh
    const sc=h/100,zf=40,coc=new Float32Array(n);for(let i=0;i<n;i++){const z=DP[i];coc[i]=z>zf+3?Math.min(3.2*sc,9*sc*(z-zf-3)/z):z<zf-14?Math.min(1.4*sc,4*sc*(zf-14-z)/z):0}
    const B2=new Float32Array(n*3),RM=Math.ceil(3.2*sc),OF=[];for(let dy=-RM;dy<=RM;dy++)for(let dx=-RM;dx<=RM;dx++){const d=Math.hypot(dx,dy);if(d<=RM+.5)OF.push([dx,dy,d])}OF.sort((a,b)=>a[2]-b[2]);
