@@ -1010,7 +1010,7 @@ pre .c{color:var(--ter);font-style:normal}
     </div>
    </article>
    <article class="tile" id="t-hook">
-    <div class="art" data-scene="tubes" data-seed="6" role="img" aria-label="Pixel art of a pneumatic tube station on a green-tiled wall: capsules shoot up one glass tube from a brass sending box and drop down another into a brass receiver, where a mint light comes on, a pressure gauge swings with every send, and the last delivery lies in the tray"><canvas></canvas><div class="dots"></div></div>
+    <div class="art" data-scene="dish" data-seed="6" role="img" aria-label="Pixel art of a radio telescope array in the desert at night: a white dish on its yoke looks up beside the Milky Way, more dishes recede along twin rail tracks, and when a signal comes in the receiver at its focus flashes mint and a light on the control hut answers"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>API and webhooks</h3>
      <p>Order accounts and solve captchas over one REST API, with signed webhooks for every status change and SDKs for Node and Python.</p>
@@ -1540,8 +1540,7 @@ const PTPAL=[[42,43,47],[72,54,52],[50,76,59],[49,62,82],[103,52,49],[44,75,100]
 // the router scene palette, fitted to its own render, plus the status lights and the street lamps
 const RTPAL=[[10,10,12],[20,17,16],[16,18,27],[16,28,19],[29,28,27],[25,32,53],[47,36,28],[41,41,39],[38,73,28],[63,44,32],[59,55,46],[41,50,70],[79,53,35],[72,65,51],[93,62,40],[52,61,86],[138,42,25],[61,113,37],[83,74,57],[92,82,63],[49,73,121],[110,82,59],[101,90,66],[53,79,129],[112,98,71],[60,86,136],[81,88,114],[141,94,61],[123,108,77],[125,106,100],[102,174,56],[135,119,83],[165,110,69],[150,132,90],[189,124,76],[166,143,99],[209,137,84],[151,142,151],[181,157,107],[255,173,25],[224,146,87],[244,159,95],[224,170,123],[255,173,104],[255,189,115],[246,206,145],[244,249,187],[255,255,228],[125,255,192],[225,255,240],[84,190,146],[255,206,140],[255,176,96]];
 
-// the tube station palette, fitted to its own render, plus the receiver light
-const TBPAL=[[8,6,4],[22,17,12],[7,25,21],[12,34,27],[39,25,13],[14,46,32],[16,51,36],[56,35,18],[18,55,38],[34,44,37],[21,62,41],[68,43,21],[29,67,45],[26,75,49],[81,46,23],[114,32,19],[40,78,52],[94,52,27],[85,64,30],[99,68,29],[49,89,59],[107,74,32],[47,103,67],[81,80,64],[68,98,67],[139,88,34],[71,114,76],[97,92,72],[121,94,46],[172,56,36],[87,127,85],[119,110,83],[174,112,52],[110,143,95],[145,133,97],[126,157,105],[142,172,115],[234,140,61],[194,158,93],[166,189,127],[255,192,72],[194,214,144],[226,210,162],[255,247,98],[255,255,150],[246,251,172],[255,255,200],[255,255,250],[125,255,192],[84,190,146],[30,70,50],[255,236,200],[150,42,26]];
+const DSPAL=[[8,11,25],[17,16,20],[14,19,33],[26,27,34],[22,28,43],[32,33,42],[27,36,51],[38,40,51],[31,41,60],[47,47,55],[40,46,65],[54,53,62],[48,54,74],[59,61,73],[71,67,75],[65,69,85],[60,69,101],[79,78,87],[71,81,114],[89,86,94],[95,93,101],[81,92,126],[103,99,105],[107,105,112],[89,101,138],[255,44,40],[120,116,119],[100,112,149],[133,129,128],[110,123,162],[84,190,146],[144,140,137],[120,133,176],[135,142,168],[202,153,97],[157,152,147],[130,144,189],[255,120,100],[230,160,90],[141,156,202],[174,168,161],[235,175,103],[152,167,216],[255,190,112],[160,176,226],[125,255,192],[171,188,240],[240,203,160],[255,214,150],[200,214,255],[255,236,200],[246,238,215],[229,235,247],[225,255,240],[235,240,255]];
 
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
@@ -2927,137 +2926,184 @@ const SC={
    x.putImageData(g.img,0,0)}
  },
 
- // ===== API and webhooks: a pneumatic tube station on a green-tiled wall =====
- // two glass tubes rise from brass terminals on a walnut counter: capsules shoot up the left one as requests go out and drop down the right one into the receiver,
- // where a mint light comes on and the last delivery lies in the tray; a pressure gauge between them swings with every send
- tubes:{pal:TBPAL,amp:10,dt:40,
-  geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-   // units: cm; the wall is z=0, the counter top y=0, +z toward the camera
-   const C=[5,21,76],LA=[-.5,18.6,0],fw=nrm(sub(LA,C)),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),f=h*1.42,cx=w*.5,cy=h*.5;
-   const P=(X,Y,Z)=>{const d=[X-C[0],Y-C[1],Z-C[2]],z=dot(d,fw);return[cx+f*dot(d,rt)/z,cy-f*dot(d,up)/z,z]};
-   const BRASS=[.78,.56,.26],DKB=[.5,.34,.15];
-   // boxes [x0,y0,z0,x1,y1,z1], material, bevel
-   const BX=[],B=(a,b,c,d,e,f2,m,bev,kind)=>BX.push({lo:[a,b,c],hi:[d,e,f2],m,bev:bev||.35,kind:kind||''});
-   B(-18.5,0,1,-5.5,9.5,12,BRASS,.5,'send');B(-19.2,9.5,.4,-4.8,10.4,12.6,DKB,.3);
-   B(3.5,0,1,16.5,13,12,BRASS,.5,'recv');B(2.8,13,.4,17.2,13.9,12.6,DKB,.3);
-   // the tray the capsules land in, and its lip
-   B(4.6,0,12,15.4,2.2,18.2,DKB,.25,'tray');B(4.6,2.2,17.4,15.4,3.4,18.2,BRASS,.2);B(4.6,2.2,12,5.2,3.4,18.2,BRASS,.15);B(14.8,2.2,12,15.4,3.4,18.2,BRASS,.15);
-   // vertical cylinders: brass collars and couplings (glass is handled on its own), with brackets back to the wall
-   const TX=[-12,10],TZ=6.5,RG=2.4,RC=1.86,CYL=[];
-   const Cy=(x,z,r,y0,y1,m,kind)=>CYL.push({x,z,r,y0,y1,m,kind});
-   Cy(TX[0],TZ,3.05,10.4,12.6,BRASS,'collar');Cy(TX[1],TZ,3.05,13.9,16.1,BRASS,'collar');
-   for(const tx of TX)for(const yc of[28,41.5]){Cy(tx,TZ,2.95,yc-1.1,yc+1.1,BRASS,'coupling');B(tx-.55,yc-.7,0,tx+.55,yc+.7,TZ-2.7,DKB,.2,'bracket');B(tx-1.6,yc-1.9,0,tx+1.6,yc+1.9,.45,BRASS,.2,'plate')}
-   // glass runs between them, up out of frame
-   const GL=[];for(const[ti,tx]of TX.entries()){const y0=ti?16.1:12.6,cuts=[y0,26.9,29.1,40.4,42.6,90];for(let q=0;q<cuts.length;q+=2)GL.push({x:tx,z:TZ,y0:cuts[q],y1:cuts[q+1],ti})}
-   // the last delivery, lying in the tray
-   const CAP={a:[6.6,4.1,14.6],b:[13.4,4.1,14.6],r:1.86};
-   // the gauge on the wall between the tubes, and the receiver's light
-   const GA={c:[-1,26,1.3],R:3.7,r:3.1},LAMP=[13.6,10.8,12.02],LP=[-45,75,55];
-   return{C,fw,rt,up,f,cx,cy,P,BX,CYL,GL,TX,TZ,RG,RC,CAP,GA,LAMP,LP,BRASS,DKB,img:null}},
-  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,P,BX,CYL,GL,TX,TZ,RG,RC,CAP,GA,LAMP,LP,BRASS}=g,n=w*h;
+ // ===== API and webhooks: a radio telescope array under the Milky Way =====
+ // a white dish on its yoke in a desert at night, lit from the side by a low moon, more dishes receding along twin rail tracks toward the galactic core;
+ // it listens: when a signal comes in the receiver at its focus flashes mint and the lamp on the control hut answers, a satellite drifts over now and then
+ dish:{pal:DSPAL,amp:9,dt:50,
+  geo(w,h,k){const dg=Math.PI/180,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+   // units: metres; the ground is y=0, +z toward the camera; a level camera with its lens shifted so the horizon sits low and verticals stay upright
+   const C=[-10,1.8,48],yaw=4*dg,fw=[Math.sin(yaw),0,-Math.cos(yaw)],rt=[Math.cos(yaw),0,Math.sin(yaw)],f=h*1.2,cx=w*.5,cy=h*.7;
+   const P=(X,Y,Z)=>{const d=[X-C[0],Y-C[1],Z-C[2]],z=dot(d,fw);return[cx+f*dot(d,rt)/z,cy-f*d[1]/z,z]};
+   // the dishes all point the same way, up and a little toward us, so we look into their bowls; b1 is the elevation axis, level
+   const dp=nrm([-.35,.7,.62]),b1=nrm([-dp[2],0,dp[0]]),b2=crs(b1,dp),E=[0,10.5,0],V=[E[0]+dp[0]*.6,E[1]+dp[1]*.6,E[2]+dp[2]*.6],F=9,R=12.5;
+   // the yoke turns with the dish: its arms stand either side along b1, h2 is the level direction the dish faces
+   const h2=nrm([dp[0],0,dp[2]]);
+   // twin rail tracks run from behind us off toward the core; the array stands beside them
+   const T0=[-9,0,60],TD=nrm([-103,0,-400]),TN=[-TD[2],0,TD[0]];
+   const DI=[[0,0,0]];for(const[s,q]of[[150,10],[235,-17],[330,12],[430,-19],[540,14]])DI.push([T0[0]+TD[0]*s+TN[0]*q,0,T0[2]+TD[2]*s+TN[2]*q]);
+   // the control hut and its lamp, to the right of the big dish
+   const HUT={lo:[5.5,0,9],hi:[11,3,13.5]},LAMP=[3.9,5.6,14.4];
+   // a low moon off to the left; the galactic core low in the south-west of the frame, the band rising up and over the dish
+   const LM=nrm([-.85,.42,.1]);
+   const dir=(az,el)=>[Math.sin(az*dg)*Math.cos(el*dg),Math.sin(el*dg),-Math.cos(az*dg)*Math.cos(el*dg)];
+   const g1=dir(-18,10),g2=dir(16,36),gp=nrm(crs(g1,g2)),gq2=crs(gp,g1);
+   return{dg,C,fw,rt,f,cx,cy,P,dp,b1,b2,h2,E,V,F,R,T0,TD,TN,DI,HUT,LAMP,LM,gp,g1,gq2,img:null}},
+  bg(x,w,h,k,g){const{dg,C,fw,rt,f,cx,cy,P,dp,b1,b2,h2,E,V,F,R,T0,TD,TN,DI,HUT,LAMP,LM,gp,g1,gq2}=g,n=w*h;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
-   const LC=[255,196,136].map(v=>v*2.05),FILL=[70,96,110],AMB=[30,34,34],FD=nrm([.6,.25,.75]);
-   // ---- ray tests
-   const boxT=(b,O,D,tM)=>{let tn=1e-4,tf=tM,ax=-1,sg=0;for(let a=0;a<3;a++){if(Math.abs(D[a])<1e-9){if(O[a]<b.lo[a]||O[a]>b.hi[a])return null;continue}let ta=(b.lo[a]-O[a])/D[a],tb=(b.hi[a]-O[a])/D[a],s=-1;if(ta>tb){const q=ta;ta=tb;tb=q;s=1}if(ta>tn){tn=ta;ax=a;sg=s}if(tb<tf)tf=tb;if(tn>tf)return null}
-    if(ax<0)return null;const nl=[0,0,0];nl[ax]=sg;return{t:tn,nl,o:b,ty:0}};
-   const cylT=(O,D,c,cap)=>{let best=-1,top=false;const ox=O[0]-c.x,oz=O[2]-c.z,a=D[0]*D[0]+D[2]*D[2],b=ox*D[0]+oz*D[2],cc=ox*ox+oz*oz-c.r*c.r,hh=b*b-a*cc;
-    if(hh>=0&&a>1e-9){const t=(-b-Math.sqrt(hh))/a,y=O[1]+D[1]*t;if(t>1e-4&&y>=c.y0&&y<=c.y1)best=t}
-    if(cap){for(const yy of[c.y0,c.y1]){if(Math.abs(D[1])<1e-9)continue;const t=(yy-O[1])/D[1];if(t>1e-4&&(best<0||t<best)){const px=ox+D[0]*t,pz=oz+D[2]*t;if(px*px+pz*pz<c.r*c.r){best=t;top=yy}}}}return best<0?null:{t:best,top}};
+   // ---- ray tests, in whichever frame they are given
+   // a cylinder about the local z axis, capped
+   const zcyl=(ox,oy,oz,dx,dy,dz,r,z0,z1)=>{let bt=1e9,nx=0,ny=0,nz=0;const a=dx*dx+dy*dy,b=ox*dx+oy*dy,c=ox*ox+oy*oy-r*r;
+    if(a>1e-12){const hh=b*b-a*c;if(hh>=0){const t=(-b-Math.sqrt(hh))/a;if(t>1e-4){const z=oz+dz*t;if(z>=z0&&z<=z1){bt=t;nx=(ox+dx*t)/r;ny=(oy+dy*t)/r}}}}
+    if(Math.abs(dz)>1e-12)for(const zz of[z0,z1]){const t=(zz-oz)/dz;if(t>1e-4&&t<bt){const px=ox+dx*t,py=oy+dy*t;if(px*px+py*py<=r*r){bt=t;nx=0;ny=0;nz=zz===z0?-1:1}}}
+    return bt<1e9?[bt,nx,ny,nz]:null};
+   // a capsule between a and b
    const capT=(O,D,a,b,r)=>{const ba=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],oa=[O[0]-a[0],O[1]-a[1],O[2]-a[2]],baba=dot(ba,ba),bard=dot(ba,D),baoa=dot(ba,oa),rdoa=dot(D,oa),oaoa=dot(oa,oa);
     const A=baba-bard*bard,Bq=baba*rdoa-baoa*bard,Cc=baba*oaoa-baoa*baoa-r*r*baba,hh=Bq*Bq-A*Cc;if(hh<0)return -1;const t=(-Bq-Math.sqrt(hh))/A,y=baoa+t*bard;if(y>0&&y<baba)return t>1e-4?t:-1;
-    const oc=y<=0?oa:[O[0]-b[0],O[1]-b[1],O[2]-b[2]],b2=dot(D,oc),c2=dot(oc,oc)-r*r,h2=b2*b2-c2;if(h2<=0)return -1;const t2=-b2-Math.sqrt(h2);return t2>1e-4?t2:-1};
-   const cast=(O,D,tM)=>{let r=null,t=tM;for(const b of BX){const q=boxT(b,O,D,t);if(q){r=q;t=q.t}}
-    for(const c of CYL){const q=cylT(O,D,c,true);if(q&&q.t<t){t=q.t;r={t,o:c,ty:1,top:q.top}}}
-    {const q=capT(O,D,CAP.a,CAP.b,CAP.r);if(q>0&&q<t){t=q;r={t,o:CAP,ty:2}}}
-    if(D[2]<0){const tq=(GA.c[2]-O[2])/D[2];if(tq>1e-4&&tq<t){const X=O[0]+D[0]*tq-GA.c[0],Y=O[1]+D[1]*tq-GA.c[1];if(X*X+Y*Y<GA.R*GA.R){t=tq;r={t,o:GA,ty:3,X,Y}}}}return r};
-   const occl=(O,D,tM)=>!!cast(O,D,tM);
-   // ---- the lamp up to the left, with soft shadows from three spots on its shade
-   const LS=[[0,0,0],[2.5,1,-1.5],[-1.5,-2,2]].map(o=>[LP[0]+o[0],LP[1]+o[1],LP[2]+o[2]]);
-   const glassShadow=(o,L)=>{let m=1;for(const gl of GL){const q=cylT(o,L,{x:gl.x,z:gl.z,r:RG,y0:gl.y0,y1:gl.y1},false);if(q)m*=.9}return m};
-   const lamp=(p,nn)=>{const L=nrm([LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]]),ndl=dot(nn,L);if(ndl<=0)return{e:0,L,vis:0};const o=[p[0]+nn[0]*.02,p[1]+nn[1]*.02,p[2]+nn[2]*.02];let vis=0;
-    for(const s of LS){const d=[s[0]-o[0],s[1]-o[1],s[2]-o[2]],l=Math.hypot(d[0],d[1],d[2]);if(!occl(o,[d[0]/l,d[1]/l,d[2]/l],l))vis+=1/3}vis*=glassShadow(o,L);
-    const dd=Math.hypot(LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]);return{e:ndl*vis/(1+(dd/90)**2),L,vis}};
-   // ---- what metal and glaze reflect: a dim room, the lamp's warm glow up to the left, a cool window off to the right
-   const env=R=>{const u=cl(R[1]*.8+.4),base=[mix(26,64,u),mix(22,58,u),mix(20,52,u)],lw=Math.pow(Math.max(0,dot(R,nrm([-.5,.6,.6]))),18)*620,cw=Math.pow(Math.max(0,dot(R,FD)),6)*130;
-    return[base[0]+lw*1+cw*.55,base[1]+lw*.78+cw*.75,base[2]+lw*.55+cw*.95]};
-   // ---- surfaces
-   const tile=(X,Y)=>{// green glazed subway tiles, running bond, with grout between and a slight wave in the glaze
-    const TW=15,TH=7.5,row=Math.floor(Y/TH),xo=X+(row&1?TW/2:0),col=Math.floor(xo/TW),fx=xo/TW-col,fy=Y/TH-row,ex=Math.min(fx,1-fx)*TW,ey=Math.min(fy,1-fy)*TH,e=Math.min(ex,ey),tone=.85+.3*hash(col*7+row,k+20);
-    if(e<.22)return{c:[.44,.45,.41],n:[0,0,1],gl:0};const nx=fx<.5?-1:1,ny=fy<.5?-1:1,b=.7;let n=[0,0,1];if(ex<b)n[0]+=nx*(1-ex/b)*.8;if(ey<b)n[1]+=ny*(1-ey/b)*.8;
-    n[0]+=(fbm(X*.3+col,Y*.3,2)-.5)*.12;n[1]+=(fbm(X*.3,Y*.3+row,2)-.5)*.12;return{c:[.07*tone,.27*tone,.21*tone],n:nrm(n),gl:1}};
-   const walnut=(X,Z)=>{const gr=fbm(X*.04+k,Z*.7,3),rg=.5+.5*Math.sin((Z*2.3+gr*8)*1.2);return[.3,.18,.11].map(v=>v*(.8+.25*rg)*(.9+.15*fbm(X*.5,Z*4,2)))};
-   // ---- shade one opaque hit
-   const shade=(hb,O,D)=>{const t=hb.t,p=[O[0]+D[0]*t,O[1]+D[1]*t,O[2]+D[2]*t],o=hb.o;let nn,A,metal=0,spec=.3,gl=40,ao=1;
-    if(hb.ty===0){const nl=hb.nl,ax=nl[0]?0:nl[1]?1:2,tilt=[0,0,0];for(let q=0;q<3;q++){if(q===ax)continue;const v=p[q]-o.lo[q],e=o.hi[q]-p[q],bv=o.bev;if(v<bv)tilt[q]-=(1-v/bv)*.9;else if(e<bv)tilt[q]+=(1-e/bv)*.9}
-     nn=nrm([nl[0]+tilt[0],nl[1]+tilt[1],nl[2]+tilt[2]]);A=o.m;metal=1;
-     // the receiver's mouth is a dark slot; the send box has a hinged door outlined on its front; panels are brushed
-     if(o.kind==='recv'&&nl[2]===1&&p[0]>5.2&&p[0]<14.8&&p[1]>1.6&&p[1]<8.4){A=[.05,.04,.03];metal=0;ao=.5}
-     if(o.kind==='send'&&nl[2]===1){const ex=Math.min(Math.abs(p[0]+16.6),Math.abs(p[0]+7.4)),ey=Math.min(Math.abs(p[1]-1.8),Math.abs(p[1]-7.8));if((ex<.22&&p[1]>1.8&&p[1]<7.8)||(ey<.22&&p[0]>-16.6&&p[0]<-7.4))A=[.3,.2,.08]}
-     if(o.kind==='bracket'||o.kind==='plate')ao*=.9;if(nl[1]===0&&o.lo[1]<.05)ao*=1-.4*Math.exp(-p[1]/.5)}
-    else if(hb.ty===1){if(hb.top!==false){nn=[0,hb.top===o.y1?1:-1,0]}else nn=nrm([p[0]-o.x,0,p[2]-o.z]);A=o.m;metal=1;const yy=(p[1]-o.y0)/(o.y1-o.y0);if(o.kind==='coupling'&&Math.abs(yy-.5)<.12)A=A.map(v=>v*.6)}
-    else if(hb.ty===2){const ba=[o.b[0]-o.a[0],o.b[1]-o.a[1],o.b[2]-o.a[2]],pa=[p[0]-o.a[0],p[1]-o.a[1],p[2]-o.a[2]],u=dot(pa,ba)/dot(ba,ba),hq=cl(u);nn=nrm([pa[0]-ba[0]*hq,pa[1]-ba[1]*hq,pa[2]-ba[2]*hq]);
-     if(u<.14||u>.86){A=BRASS;metal=1}else{A=[.42,.11,.07];spec=.35;gl=24;if(Math.abs(u-.5)<.05)A=[.62,.5,.26]}}
-    else{nn=[0,0,1];const rr=Math.hypot(hb.X,hb.Y);if(rr>o.r){const q2=(rr-o.r)/(o.R-o.r);nn=nrm([hb.X/rr*(q2-.5)*1.4,hb.Y/rr*(q2-.5)*1.4,1]);A=BRASS;metal=1}
-     else{A=[.86,.83,.74];spec=.6;gl=80;const an=Math.atan2(hb.Y,hb.X);for(let q=0;q<=10;q++){const ta=3.93-q*.471;let da=(((an-ta)%TAU)+TAU)%TAU;da=Math.min(da,TAU-da);if(rr>o.r*.68&&rr<o.r*.88&&da*rr<.16)A=q>=8?[.7,.12,.08]:[.12,.1,.09]}
-      if(rr<.45)A=[.2,.16,.1]}}
-    const V=[-D[0],-D[1],-D[2]],Lm=lamp(p,nn),Hh=nrm([Lm.L[0]+V[0],Lm.L[1]+V[1],Lm.L[2]+V[2]]),nh=Math.max(0,dot(nn,Hh)),R=[D[0]-2*dot(D,nn)*nn[0],D[1]-2*dot(D,nn)*nn[1],D[2]-2*dot(D,nn)*nn[2]],ev=env(R);
-    const fl=.3+.7*Math.max(0,dot(nn,FD));
-    if(metal){// brass: mostly what it reflects, tinted by itself, with a hot lamp highlight
-     const sp=Math.pow(nh,60)*5*Lm.vis+Math.pow(nh,12)*.5*Lm.vis;return A.map((v,q)=>v*(ev[q]*.85+LC[q]*Lm.e*.35+FILL[q]*fl*.25*ao+AMB[q]*ao)+v*LC[q]*sp*.5)}
-    const nv=Math.max(0,dot(nn,V)),fe=.04+.96*Math.pow(1-nv,5),sp=Math.pow(nh,gl)*spec*Lm.vis;
-    return A.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*fl*ao+AMB[q]*ao)+LC[q]*sp*.4+ev[q]*fe*.5)};
-   // ---- the room behind and below: the tiled wall, the counter
-   const room=(O,D)=>{let tW=D[2]<0?-O[2]/D[2]:1e9,tC=D[1]<0?-O[1]/D[1]:1e9;const zc=O[2]+D[2]*tC;if(zc>26||zc<0)tC=1e9;
-    if(tC<tW){const p=[O[0]+D[0]*tC,0,zc],A=walnut(p[0],p[2]),nn=[0,1,0],V=[-D[0],-D[1],-D[2]],Lm=lamp(p,nn);let ao=1;
-     for(const b of BX){if(b.lo[1]>.01)continue;const ex=Math.max(0,b.lo[0]-p[0],p[0]-b.hi[0]),ez=Math.max(0,b.lo[2]-p[2],p[2]-b.hi[2]),d=Math.hypot(ex,ez);ao*=1-.5*Math.exp(-d/.5)-.15*Math.exp(-d/2.5)}ao*=1-.5*Math.exp(-p[2]/1.2);
-     const R=[D[0],-D[1],D[2]],fe=.04+.96*Math.pow(1-Math.max(0,V[1]),5);let ev=env(R);const rb=cast([p[0],.001,p[2]],R,40);if(rb){const c2=rb.o.m||[.4,.12,.08];ev=c2.map(v=>v*120)}
-     const Hh=nrm([Lm.L[0]+V[0],Lm.L[1]+V[1],Lm.L[2]+V[2]]),sp=Math.pow(Math.max(0,Hh[1]),40)*.6*Lm.vis;
-     return{c:A.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*.5*ao+AMB[q]*ao)+LC[q]*sp*.4+ev[q]*fe*.6),t:tC}}
-    if(tW<1e9){const X=O[0]+D[0]*tW,Y=O[1]+D[1]*tW;if(Y<0){// the counter's front edge, below the top
-      const zf=26,t2=(zf-O[2])/D[2];return{c:[12,9,8],t:tW}}
-     const tl=tile(X,Y),p=[X,Y,.01],nn=tl.n,Lm=lamp(p,nn),V=[-D[0],-D[1],-D[2]],Hh=nrm([Lm.L[0]+V[0],Lm.L[1]+V[1],Lm.L[2]+V[2]]),nh=Math.max(0,dot(nn,Hh));let ao=1-.35*Math.exp(-Y/1.5);
-     // contact shadows where the tubes and boxes come near the wall
-     for(const tx of TX){const d=Math.abs(X-tx);ao*=1-.25*Math.exp(-Math.max(0,d-RG)/1.2)*(Y>10?1:0)}
-     const R=[D[0]-2*dot(D,nn)*nn[0],D[1]-2*dot(D,nn)*nn[1],D[2]-2*dot(D,nn)*nn[2]],ev=env(R),nv=Math.max(0,dot(nn,V)),fe=.04+.96*Math.pow(1-nv,5),fl=.3+.7*Math.max(0,dot(nn,FD));
-     const sp=tl.gl?Math.pow(nh,70)*2.4*Lm.vis:0;return{c:tl.c.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*fl*ao*.7+AMB[q]*ao)+LC[q]*sp*.35+ev[q]*fe*(tl.gl?.9:.1)),t:tW}}
-    return{c:[20,18,18],t:500}};
-   // counter front face, as its own plane
-   const front=(O,D)=>{if(D[2]>=0)return null;const t=(26-O[2])/D[2],y=O[1]+D[1]*t;if(y>0||y<-4.5)return null;const p=[O[0]+D[0]*t,y,26],A=walnut(p[0]*1.2+30,p[1]*3+9).map(v=>v*.9),Lm=lamp(p,[0,0,1]);let e=Lm.e;if(y>-.25)e*=1.2;return{c:A.map((v,q)=>v*(LC[q]*e+FILL[q]*.4+AMB[q])),t}};
-   // ---- trace every pixel; glass keeps what's behind it, what it reflects, and where a capsule inside it would be
-   const base=new Uint8ClampedArray(n*4),GI=new Int8Array(n).fill(-1),GS=new Float32Array(n),GK=new Float32Array(n*6),GR=new Float32Array(n*3),GT=new Float32Array(n),DP=new Float32Array(n);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,bb=-(r+.5-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]),fz=dot(D,fw);
-    const fr=front(C,D);let tMax=fr?fr.t:1e9;const rm2=room(C,D);if(rm2.t<tMax)tMax=rm2.t;
-    const hb=cast(C,D,tMax);let col,tOp;if(hb){col=shade(hb,C,D);tOp=hb.t}else if(fr&&fr.t<=rm2.t){col=fr.c;tOp=fr.t}else{col=rm2.c;tOp=rm2.t}
-    // the nearest glass in front of it
-    let g0=null,gt=tOp;for(const gl of GL){const q=cylT(C,D,{x:gl.x,z:gl.z,r:RG,y0:gl.y0,y1:gl.y1},false);if(q&&q.t<gt){gt=q.t;g0=gl}}
-    if(g0){const p=[C[0]+D[0]*gt,C[1]+D[1]*gt,C[2]+D[2]*gt],nn=nrm([p[0]-g0.x,0,p[2]-g0.z]),V=[-D[0],-D[1],-D[2]],nv=Math.max(0,dot(nn,V)),fe=.06+.94*Math.pow(1-nv,4);
-     const R=[D[0]-2*dot(D,nn)*nn[0],D[1]-2*dot(D,nn)*nn[1],D[2]-2*dot(D,nn)*nn[2]],ev=env(R),L=nrm([LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]]),Hh=nrm([L[0]+V[0],L[1]+V[1],L[2]+V[2]]),sp=Math.pow(Math.max(0,dot(nn,Hh)),28)*360,rim=sm(.55,.1,nv);
-     // the glass: a little green and dark, its edges drawn by the thickness you look through there, a bright streak where the lamp catches it
-     const refl=ev.map((v,q)=>v*fe*1.1+sp*[1,.86,.66][q]+[14,20,17][q]),tint=[.64,.76,.7].map(v=>v*(1-fe*.5)*(1-.62*rim));
-     col=col.map((v,q)=>v*tint[q]+refl[q]);GR[i*3]=refl[0];GR[i*3+1]=refl[1];GR[i*3+2]=refl[2];GT[i]=tint[0]*.5+tint[1]*.3+tint[2]*.2;
-     // a capsule inside: where this ray would meet it, and how it would look there in brass and in leather
-     const q=cylT(C,D,{x:g0.x,z:g0.z,r:RC,y0:-1e3,y1:1e3},false);if(q&&q.t<tOp){const pc=[C[0]+D[0]*q.t,C[1]+D[1]*q.t,C[2]+D[2]*q.t],nc=nrm([pc[0]-g0.x,0,pc[2]-g0.z]),Lc=nrm([LP[0]-pc[0],LP[1]-pc[1],LP[2]-pc[2]]),ndl=Math.max(0,dot(nc,Lc)),Rc=[D[0]-2*dot(D,nc)*nc[0],D[1]-2*dot(D,nc)*nc[1],D[2]-2*dot(D,nc)*nc[2]],evc=env(Rc),fl=.3+.7*Math.max(0,dot(nc,FD)),Hc=nrm([Lc[0]+V[0],Lc[1]+V[1],Lc[2]+V[2]]),spc=Math.pow(Math.max(0,dot(nc,Hc)),40);
-      GI[i]=g0.ti;GS[i]=pc[1];for(let qq=0;qq<3;qq++){GK[i*6+qq]=BRASS[qq]*(evc[qq]*.85+LC[qq]*ndl*.3+FILL[qq]*fl*.25)+BRASS[qq]*LC[qq]*spc*2;GK[i*6+3+qq]=[.42,.11,.07][qq]*(LC[qq]*ndl*.9+FILL[qq]*fl+AMB[qq])+LC[qq]*spc*.25}}}
-    DP[i]=tOp*fz;base[i*4]=col[0];base[i*4+1]=col[1];base[i*4+2]=col[2];base[i*4+3]=255}
-   // ---- the gauge's centre and the receiver's light on screen
-   const gc=P(GA.c[0],GA.c[1],GA.c[2]+.05),gpx=f*GA.r/gc[2],lp=P(LAMP[0],LAMP[1],LAMP[2]);
-   g.D={GI,GS,GK,GR,GT,DP,gc,gpx,lp};g.base=base;g.img=x.createImageData(w,h);g.img.data.set(base);x.putImageData(g.img,0,0)},
-  fr(x,w,h,t,k,g){const{GI,GS,GK,GR,GT,gc,gpx,lp}=g.D,O=g.img.data,n=w*h;O.set(g.base);
-   // timing: every 4.4 s a capsule drops down the right tube into the receiver, and halfway between, one shoots up the left tube
-   const PER=4.4,ph=t%PER,ph2=(t+PER/2)%PER,L=6.6;
-   // it drops in fast and the air cushion slows it into the receiver; going out, it gathers speed as it climbs
-   const TD=1.3,TU=1.2,down=ph<TD?{y:mix(70,14.2,1-(1-ph/TD)**2),v:-1}:null,upc=ph2<TU?{y:mix(9.5,72,(ph2/TU)**2),v:1}:null;
-   const caps=[upc,down];
-   for(let i=0;i<n;i++){const ti=GI[i];if(ti<0)continue;const cp=caps[ti];if(!cp)continue;const s=GS[i],y0=cp.y-L/2,y1=cp.y+L/2;
-    // a short smear behind it for speed
-    const tail=cp.v<0?[y1,y1+4]:[y0-4,y0];let m=0,u=0;if(s>=y0&&s<=y1){m=1;u=(s-y0)/L}else if(s>=tail[0]&&s<=tail[1]){m=.45*(cp.v<0?1-(s-tail[0])/4:(s-tail[0])/4);u=cp.v<0?1:0}
-    if(m<=0)continue;const br=u<.16||u>.84,j=i*4,i6=i*6+(br?0:3),tt=GT[i];for(let q=0;q<3;q++){const cap=GK[i6+q]*tt+GR[i*3+q];O[j+q]=O[j+q]*(1-m)+cap*m}}
-   // the gauge needle rises with each send and settles back
-   const since=Math.min(ph2,PER),press=Math.exp(-Math.max(0,since-.15)*1.1)*(since>.05?1:since/.05),wob=Math.sin(t*23)*.03*press,ang=3.93-.471*(1.3+press*6.2)+wob;
-   const nx=Math.cos(ang),ny=-Math.sin(ang);for(let q=0;q<=Math.ceil(gpx*.82);q++){const c=Math.round(gc[0]-.5+nx*q),r=Math.round(gc[1]-.5+ny*q);if(c<0||r<0||c>=w||r>=h)continue;const j=(r*w+c)*4,v=q===0?.9:.85;O[j]=O[j]*(1-v)+20*v;O[j+1]=O[j+1]*(1-v)+16*v;O[j+2]=O[j+2]*(1-v)+14*v}
-   // the receiver's light: mint for a moment after each delivery
-   const got=ph>=TD&&ph<2.9?1-sm(2.3,2.9,ph):0,c0=Math.round(lp[0]-.5),r0=Math.round(lp[1]-.5),add=(c,r,col,v)=>{if(c<0||r<0||c>=w||r>=h)return;const j=(r*w+c)*4;O[j]+=col[0]*v;O[j+1]+=col[1]*v;O[j+2]+=col[2]*v};
-   const MINT=[125,255,192];add(c0,r0,got?MINT:[30,70,50],got?.95:.5);if(got){add(c0-1,r0,MINT,.3*got);add(c0+1,r0,MINT,.3*got);add(c0,r0-1,MINT,.22*got);add(c0,r0+1,MINT,.3*got);add(c0,r0+2,MINT,.12*got)}
+    const oc=y<=0?oa:[O[0]-b[0],O[1]-b[1],O[2]-b[2]],b2q=dot(D,oc),c2=dot(oc,oc)-r*r,h2q=b2q*b2q-c2;if(h2q<=0)return -1;const t2=-b2q-Math.sqrt(h2q);return t2>1e-4?t2:-1};
+   const capN=(p,a,b,r)=>{const ba=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],u=cl(dot([p[0]-a[0],p[1]-a[1],p[2]-a[2]],ba)/dot(ba,ba));return nrm([p[0]-a[0]-ba[0]*u,p[1]-a[1]-ba[1]*u,p[2]-a[2]-ba[2]*u])};
+   // a box on axes u,v,w about centre c with half sizes e
+   const obb=(O,D,c,u,v,wv,e)=>{const q=[O[0]-c[0],O[1]-c[1],O[2]-c[2]],o=[dot(q,u),dot(q,v),dot(q,wv)],d=[dot(D,u),dot(D,v),dot(D,wv)];let tn=1e-4,tf=1e9,ax=-1,sg=0;
+    for(let a=0;a<3;a++){if(Math.abs(d[a])<1e-12){if(Math.abs(o[a])>e[a])return null;continue}let t0=(-e[a]-o[a])/d[a],t1=(e[a]-o[a])/d[a],s=-1;if(t0>t1){const z=t0;t0=t1;t1=z;s=1}if(t0>tn){tn=t0;ax=a;sg=s}if(t1<tf)tf=t1;if(tn>tf)return null}
+    if(ax<0)return null;const A=[u,v,wv][ax];return[tn,A[0]*sg,A[1]*sg,A[2]*sg]};
+   const abox=(O,D,lo,hi)=>{let tn=1e-4,tf=1e9,ax=-1,sg=0;for(let a=0;a<3;a++){if(Math.abs(D[a])<1e-12){if(O[a]<lo[a]||O[a]>hi[a])return null;continue}let t0=(lo[a]-O[a])/D[a],t1=(hi[a]-O[a])/D[a],s=-1;if(t0>t1){const z=t0;t0=t1;t1=z;s=1}if(t0>tn){tn=t0;ax=a;sg=s}if(t1<tf)tf=t1;if(tn>tf)return null}
+    if(ax<0)return null;const nl=[0,0,0];nl[ax]=sg;return[tn,nl[0],nl[1],nl[2]]};
+   // the bowl: z = (x²+y²)/4F in the dish frame, cut at the rim
+   const parab=(ox,oy,oz,dx,dy,dz)=>{const A=dx*dx+dy*dy,B=2*(ox*dx+oy*dy)-4*F*dz,Cq=ox*ox+oy*oy-4*F*oz;let t0,t1;
+    if(Math.abs(A)<1e-12){if(Math.abs(B)<1e-12)return null;t0=t1=-Cq/B}else{const hh=B*B-4*A*Cq;if(hh<0)return null;const sq=Math.sqrt(hh);t0=(-B-sq)/(2*A);t1=(-B+sq)/(2*A);if(t0>t1){const z=t0;t0=t1;t1=z}}
+    for(const t of[t0,t1]){if(t<=1e-4)continue;const px=ox+dx*t,py=oy+dy*t;if(px*px+py*py<=R*R)return[t,px,py]}return null};
+   // feed legs: four struts from near the rim to just under the subreflector, in the dish frame
+   const LEG=[];for(let i=0;i<4;i++){const a=(i+.5)*Math.PI/2,r0=R*.9,ca=Math.cos(a),sa=Math.sin(a);LEG.push([[ca*r0,sa*r0,r0*r0/(4*F)+.15],[ca*.55,sa*.55,F-.35]])}
+   const ARM=[-3.15,3.15].map(o=>[E[0]+b1[0]*o,E[1]-.85,E[2]+b1[2]*o]);
+   // ---- the whole scene: nearest hit as [t, nx, ny, nz, material, extra...]
+   // materials: 0 ground, 1 bowl (inside), 2 bowl (back), 3 white steel, 4 hut wall, 5 hut roof, 6 dark steel, 7 lamp
+   let HX=0,HY=0,HI=0;
+   const cast=(O,D,tM,any)=>{let bt=tM,bn=null,bm=-1;
+    const tryHit=(r,m)=>{if(r&&r[0]<bt){bt=r[0];bn=r;bm=m;return true}return false};
+    for(let j=0;j<DI.length;j++){const B0=DI[j],o=[O[0]-B0[0],O[1]-B0[1],O[2]-B0[2]];
+     // bounding sphere first
+     {const q=[o[0]-E[0],o[1]-E[1]-1.5,o[2]-E[2]],b=dot(q,D),c=dot(q,q)-17.5*17.5;if(c>0&&(b>0||b*b-c<0))continue;if(any&&bm>=0)return true}
+     // pedestal, its plinth and the turntable (vertical cylinders)
+     let r=zcyl(o[0],o[2],o[1],D[0],D[2],D[1],1.7,0,7.7);if(r&&r[0]<bt){bt=r[0];bn=[r[0],r[1],r[3],r[2]];bm=3;HI=j}
+     r=zcyl(o[0],o[2],o[1],D[0],D[2],D[1],3.1,0,.8);if(r&&r[0]<bt){bt=r[0];bn=[r[0],r[1],r[3],r[2]];bm=6;HI=j}
+     r=zcyl(o[0],o[2],o[1],D[0],D[2],D[1],2.6,7.7,8.5);if(r&&r[0]<bt){bt=r[0];bn=[r[0],r[1],r[3],r[2]];bm=3;HI=j}
+     // the yoke's two arms and the elevation axle between them
+     for(const c of ARM){if(tryHit(obb(o,D,c,b1,[0,1,0],h2,[.42,1.2,1]),3))HI=j}
+     {const a=[E[0]-b1[0]*3.4,E[1]-b1[1]*3.4,E[2]-b1[2]*3.4],b=[E[0]+b1[0]*3.4,E[1]+b1[1]*3.4,E[2]+b1[2]*3.4],t=capT(o,D,a,b,.72);
+      if(t>0&&t<bt){const p=[o[0]+D[0]*t,o[1]+D[1]*t,o[2]+D[2]*t],nn=capN(p,a,b,.72);bt=t;bn=[t,nn[0],nn[1],nn[2]];bm=3;HI=j}}
+     // everything on the dish, in its own frame about the vertex
+     const q=[o[0]-V[0],o[1]-V[1],o[2]-V[2]],lo=[dot(q,b1),dot(q,b2),dot(q,dp)],ld=[dot(D,b1),dot(D,b2),dot(D,dp)];
+     const toW=(nx,ny,nz)=>[b1[0]*nx+b2[0]*ny+dp[0]*nz,b1[1]*nx+b2[1]*ny+dp[1]*nz,b1[2]*nx+b2[2]*ny+dp[2]*nz];
+     {const p=parab(lo[0],lo[1],lo[2],ld[0],ld[1],ld[2]);if(p&&p[0]<bt){const nin=nrm(toW(-2*p[1],-2*p[2],4*F)),inside=dot(nin,D)<0;bt=p[0];bn=inside?[p[0],nin[0],nin[1],nin[2]]:[p[0],-nin[0],-nin[1],-nin[2]];bm=inside?1:2;HX=p[1];HY=p[2];HI=j}}
+     const lc=(r2,m)=>{if(r2&&r2[0]<bt){const nw=toW(r2[1],r2[2],r2[3]);bt=r2[0];bn=[r2[0],nw[0],nw[1],nw[2]];bm=m;HI=j}};
+     lc(zcyl(lo[0],lo[1],lo[2],ld[0],ld[1],ld[2],2.1,-2.5,-.25),2);
+     
+     lc(zcyl(lo[0],lo[1],lo[2],ld[0],ld[1],ld[2],1.25,F-.2,F+.32),3);
+     lc(zcyl(lo[0],lo[1],lo[2],ld[0],ld[1],ld[2],.42,F+.32,F+.9),3);
+     for(const[a,b]of LEG){const t=capT(lo,ld,a,b,.2);if(t>0&&t<bt){const p=[lo[0]+ld[0]*t,lo[1]+ld[1]*t,lo[2]+ld[2]*t],nn=capN(p,a,b,.2),nw=toW(nn[0],nn[1],nn[2]);bt=t;bn=[t,nw[0],nw[1],nw[2]];bm=3;HI=j}}
+     if(any&&bm>=0)return true}
+    // the hut, its roof slab, a mast on the roof; the lamp post and its head
+    tryHit(abox(O,D,HUT.lo,HUT.hi),4);tryHit(abox(O,D,[HUT.lo[0]-.25,HUT.hi[1],HUT.lo[2]-.25],[HUT.hi[0]+.25,HUT.hi[1]+.35,HUT.hi[2]+.25]),5);
+    {const a=[HUT.lo[0]+4.1,3.35,HUT.lo[2]+1.2],b=[HUT.lo[0]+4.1,8.2,HUT.lo[2]+1.2],t=capT(O,D,a,b,.07);if(t>0&&t<bt){const p=[O[0]+D[0]*t,O[1]+D[1]*t,O[2]+D[2]*t],nn=capN(p,a,b,.07);bt=t;bn=[t,...nn];bm=6}}
+    {const a=[LAMP[0],0,LAMP[2]],b=[LAMP[0],LAMP[1],LAMP[2]],t=capT(O,D,a,b,.1);if(t>0&&t<bt){const p=[O[0]+D[0]*t,O[1]+D[1]*t,O[2]+D[2]*t],nn=capN(p,a,b,.1);bt=t;bn=[t,...nn];bm=6}}
+    {const a=[LAMP[0],LAMP[1],LAMP[2]],b=[LAMP[0]+.9,LAMP[1]+.12,LAMP[2]-.4],t=capT(O,D,a,b,.2);if(t>0&&t<bt){bt=t;bn=[t,0,-1,0];bm=7}}
+    if(any)return bm>=0;
+    // the ground
+    if(D[1]<0){const t=-O[1]/D[1];if(t<bt){bt=t;bn=[t,0,1,0];bm=0}}
+    return bm>=0?[bn[0],bn[1],bn[2],bn[3],bm]:null};
+   // ---- the sky: deep at the top, a faint green airglow low down, a warm town glow far off to the right, the Milky Way with its dust lanes, and the mesas
+   const MESA=[[-40,7,.9],[-27,4,1.35],[-9,6,.7],[5,3,1.1],[24,8,1.6],[38,5,.85]];
+   const mesaE=az=>{let m=.25+.35*vn(az*.15+3,k*.7);for(const[c,hw,hh]of MESA){const d=Math.abs(az-c);m=Math.max(m,hh*sm(hw+1.6,hw,d)+.12*vn(az*.8,c))}return m};
+   const sky=(D,c,r)=>{const e=Math.asin(D[1])/dg,az=Math.atan2(D[0],-D[2])/dg;
+    let col=[5,8,21].map((v,j)=>mix(v,[30,40,70][j],Math.exp(-Math.max(0,e)/8)));
+    const ag=Math.exp(-(((e-7)/5)**2));col[0]+=5*ag;col[1]+=15*ag;col[2]+=8*ag;
+    const tg=Math.exp(-Math.max(0,e)/3.2)*Math.exp(-(((az-32)/18)**2));col[0]+=46*tg;col[1]+=26*tg;col[2]+=12*tg;
+    const me=mesaE(az);
+    if(e<me){// a mesa: dark rock, its cliff faces toward the moon faintly lit, hazy
+     const sl=mesaE(az+.25)-mesaE(az-.25),lit=cl(-sl*2.4),top=sm(me-.25,me,e);let m=[18,20,33].map((v,j)=>v+[36,38,48][j]*lit*.6+[30,34,46][j]*top*.35);
+     return{col:m.map((v,j)=>mix(v,[30,40,70][j],.35)),star:0}}
+    // the band: brightest and warmest toward the core, broken by star clouds and split by dust
+    const bl=Math.asin(dot(D,gp))/dg,ll=Math.atan2(dot(D,gq2),dot(D,g1))/dg,core=Math.exp(-((ll/30)**2)),wd=5*(1+.7*core);
+    const band=Math.exp(-((bl/wd)**2)),clouds=mix(fbm(ll*.11+k,bl*.2,5),.55,core*.45),fine=fbm(ll*.5,bl*.6+9,3);
+    const rift=sm(.5,.64,fbm(ll*.16+3,bl*.4+k,5))*Math.exp(-(((bl-.8+2*(vn(ll*.07,2)-.5))/(1.5+.8*core))**2));
+    const mw=band*(.35+.9*clouds**1.6+.3*fine)*(1-.7*rift)*(.6+1.05*core)*sm(-1,6,e);
+    const mc=[0,1,2].map(j=>mix([100,120,172][j],[214,194,170][j],core*.8));col=col.map((v,j)=>v+mc[j]*mw*.42);
+    // faint stars, thicker in the band
+    let star=0;const hs=hash(c*7+3,r*13+k);if(hs<.006+.035*band*clouds){const b=hash(c,r*3+k);star=b**3;const tc=hash(c+5,r);const sc=tc<.3?[255,214,170]:tc<.7?[220,230,255]:[190,210,255];col=col.map((v,j)=>v+sc[j]*(.18+.6*star)*sm(-1,3,e))}
+    return{col,star}};
+   // ---- ground: moonlit sand with scrub, the twin tracks on their ballast and sleepers
+   const ground=(X,Z,t,Dy)=>{const fp=t/f,fpS=fp/Math.max(.02,-Dy),s1=fbm(X*.04+k,Z*.04,4),s2=vn(X*.5,Z*.5);
+    let alb=[.42,.38,.33].map(v=>v*(.82+.32*s1+.08*s2));
+    // scrub: dark clumps, averaged out where they are smaller than a pixel
+    const bq=vn(X*1.1+11,Z*1.1+k)*.7+vn(X*.13,Z*.13+5)*.3,bm2=sm(.66,.76,bq)*(1-sm(.25,1.2,fp))+.1*sm(.25,1.2,fp);alb=alb.map((v,j)=>mix(v,[.15,.15,.11][j],bm2*.75));
+    const s=(X-T0[0])*TD[0]+(Z-T0[2])*TD[2],q=(X-T0[0])*TN[0]+(Z-T0[2])*TN[2];let rail=0;
+    for(const qc of[-2.8,2.8]){const dq=q-qc,adq=Math.abs(dq);if(adq<2.1){const gv=.32+.06*vn(X*3,Z*3);alb=[gv,gv*.97,gv*.95].map((v,j)=>mix(v,alb[j],sm(1.7,2.1,adq)))}
+     if(adq<1.35){const ph=((s/.65)%1+1)%1,on=ph<.36?1:0,av=.36,m=sm(.2,.9,fpS);alb=alb.map((v,j)=>mix(v,[.16,.13,.11][j],mix(on,av,m)))}
+     const rd=Math.abs(adq-.72),hw=Math.max(.035,fp*.5);if(rd<hw)rail=Math.max(rail,Math.min(1,.075/Math.max(fp,.075)))}
+    return{alb,rail}};
+   // ---- lighting
+   const MC=[188,198,228],AU=[22,30,56],AD=[12,12,16],LW=[255,168,92];
+   const lampAt=(p,nn)=>{const l=[LAMP[0]+.45-p[0],LAMP[1]-.1-p[1],LAMP[2]-.2-p[2]],d2=dot(l,l),d=Math.sqrt(d2),cs=(l[0]*nn[0]+l[1]*nn[1]+l[2]*nn[2])/d;return cs<=0?0:cs*2.6/(1+d2/5)};
+   const shade=(O,D)=>{const hit=cast(O,D,1e9,false);if(!hit)return null;const[t,nx,ny,nz,m]=hit,p=[O[0]+D[0]*t,O[1]+D[1]*t,O[2]+D[2]*t],nn=[nx,ny,nz],fp=t/f;
+    if(m===7)return{col:[255,214,150],t,m};
+    const hx=HX,hy=HY,hi=HI;
+    const po=[p[0]+nn[0]*.03,p[1]+nn[1]*.03,p[2]+nn[2]*.03],ndl=Math.max(0,dot(nn,LM)),sh=ndl>0&&!cast(po,LM,600,true)?1:0;
+    let alb,spec=0,emit=null;
+    if(m===0){const gr=ground(p[0],p[2],t,D[1]);alb=gr.alb;spec=gr.rail}
+    else if(m===1){// white panels with their seams, a lip at the rim
+     const rr=Math.hypot(hx,hy),ph=Math.atan2(hy,hx),seg=24,da=Math.abs(((ph/(TAU/seg))%1+1)%1-.5)*(TAU/seg)*rr,hw=Math.max(.05,fp*.5);
+     let seam=0;if(Math.abs(da-(TAU/seg)*rr*.5)<hw&&rr>1.5)seam=Math.min(1,.09/Math.max(fp,.09));for(const rg of[3,5.6,8,10.3])if(Math.abs(rr-rg)<hw)seam=Math.max(seam,Math.min(1,.09/Math.max(fp,.09)));
+     const pv=.96+.05*hash(Math.floor(ph/(TAU/seg)),Math.floor(rr/2.5)+hi*9);alb=[.84,.85,.86].map(v=>v*pv*(1-.28*seam));if(rr>R-.32)alb=alb.map(v=>v*.82);if(rr<1.1)alb=alb.map(v=>v*mix(.55,1,sm(.7,1.1,rr)))}
+    else if(m===2){const rr=Math.hypot(hx,hy),ph=Math.atan2(hy,hx),rib=Math.abs(((ph/(TAU/16))%1+1)%1-.5)<.08?1:0;alb=[.5,.51,.53].map(v=>v*(1-.3*rib))}
+    else if(m===3)alb=[.8,.81,.82];
+    else if(m===4){alb=[.5,.47,.43];
+     // windows: one on the front, one on the side, lit warm from inside; a door
+     if(nz>.9&&p[0]>HUT.lo[0]+.8&&p[0]<HUT.lo[0]+2.9&&p[1]>1.05&&p[1]<2.25){const mu=Math.abs(p[0]-HUT.lo[0]-1.85)<.06;emit=mu?[60,44,30]:[255,190,112].map(v=>v*(.82+.18*(p[1]-1.05)))}
+     if(nz>.9&&p[0]>HUT.lo[0]+3.6&&p[0]<HUT.lo[0]+4.6&&p[1]<2.15)alb=[.2,.21,.24]}
+    else if(m===5)alb=[.4,.4,.42];else alb=[.22,.23,.26];
+    if(emit)return{col:emit,t,m,win:1};
+    const amb=[0,1,2].map(j=>mix(AD[j],AU[j],.5+.5*ny)),la=lampAt(p,nn);
+    let col=[0,1,2].map(j=>alb[j]*(MC[j]*ndl*sh+amb[j]+LW[j]*la));
+    // the inside of the bowl also gathers the sky, and the lit ground bounces a little up onto everything
+    if(m===1)col=col.map((v,j)=>v+alb[j]*[16,20,34][j]*.8);
+    col=col.map((v,j)=>v+alb[j]*[20,18,16][j]*Math.max(0,-ny)*.6);
+    if(m===0&&spec>0){const rc=[150,160,190].map((v,j)=>v*(sh?.9:.35)+LW[j]*la*.5);col=col.map((v,j)=>mix(v,rc[j],spec))}
+    // haze with distance
+    const hz=1-Math.exp(-t/1300);col=col.map((v,j)=>mix(v,[30,40,70][j],hz));
+    return{col,t,m}};
+   // ---- trace: four rays a pixel, the sky where they miss
+   const B2=new Float32Array(n*3),DP=new Float32Array(n),WIN=[];const SS=[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]];
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;let acc=[0,0,0],nh=0,dep=1e9,win=0,skyc=null;
+    for(const[sx,sy]of SS){const a=(c+.5+sx-cx)/f,b=(r+.5+sy-cy)/f;const D=nrm([fw[0]+rt[0]*a,-b,fw[2]+rt[2]*a]);const s=shade(C,D);
+     if(s){acc[0]+=s.col[0];acc[1]+=s.col[1];acc[2]+=s.col[2];nh++;if(s.t<dep)dep=s.t;if(s.win)win++}
+     else{if(!skyc){const a0=(c+.5-cx)/f,b0=(r+.5-cy)/f;skyc=sky(nrm([fw[0]+rt[0]*a0,-b0,fw[2]+rt[2]*a0]),c,r).col}acc[0]+=skyc[0];acc[1]+=skyc[1];acc[2]+=skyc[2]}}
+    DP[i]=nh>=2?dep:1e9;B2[i*3]=acc[0]/4;B2[i*3+1]=acc[1]/4;B2[i*3+2]=acc[2]/4;if(win>=2)WIN.push(i)}
+   // the lamp's glow, and a little bloom off the lit windows
+   const lp=P(LAMP[0]+.45,LAMP[1]-.05,LAMP[2]-.2),gr=Math.max(1.6,f/lp[2]*.8);
+   for(let r=Math.floor(lp[1]-gr*3);r<=lp[1]+gr*3;r++)for(let c=Math.floor(lp[0]-gr*3);c<=lp[0]+gr*3;c++){if(r<0||c<0||r>=h||c>=w)continue;const d=Math.hypot(c+.5-lp[0],r+.5-lp[1])/gr;const a=Math.exp(-d*d)*.55+Math.exp(-d)*.12;const i=r*w+c;for(let j=0;j<3;j++)B2[i*3+j]+=LW[j]*a}
+   // where the overlays go: the receiver and red lights on each dish, the hut's lamp, the bright stars
+   const toW=(v)=>[b1[0]*v[0]+b2[0]*v[1]+dp[0]*v[2],b1[1]*v[0]+b2[1]*v[1]+dp[1]*v[2],b1[2]*v[0]+b2[2]*v[1]+dp[2]*v[2]];
+   const fq=toW([0,0,F+.95]),rx=toW([0,0,F-.05]);
+   const DL=DI.map((B0,j)=>{const a=P(B0[0]+V[0]+fq[0],B0[1]+V[1]+fq[1],B0[2]+V[2]+fq[2]),b=P(B0[0]+V[0]+rx[0],B0[1]+V[1]+rx[1],B0[2]+V[2]+rx[2]);return{red:[a[0],a[1],a[2]],rx:[b[0],b[1],b[2]],j}});
+   const mast=P(HUT.lo[0]+4.1,8.25,HUT.lo[2]+1.2),led=P(HUT.lo[0]+.45,2.55,HUT.hi[2]+.03);
+   const ST=[];for(let r=0;r<h*.66;r++)for(let c=0;c<w;c++){const i=r*w+c;if(DP[i]<1e8)continue;if(hash(c*31+7,r*17+k*3)<.0028){const tc=hash(c,r+11);ST.push([i,tc<.3?[255,210,160]:[215,228,255],hash(c+2,r)*TAU,.9+1.6*hash(c,r+5)])}}
+   g.D={B2,DP,WIN,DL,mast,led,ST};g.img=x.createImageData(w,h);g.base=new Uint8ClampedArray(n*4);
+   const d=g.base;for(let i=0;i<n;i++){d[i*4]=B2[i*3];d[i*4+1]=B2[i*3+1];d[i*4+2]=B2[i*3+2];d[i*4+3]=255}g.img.data.set(d);x.putImageData(g.img,0,0)},
+  fr(x,w,h,t,k,g){const{DP,WIN,DL,mast,led,ST}=g.D,O=g.img.data;O.set(g.base);
+   const add=(i,cl,a)=>{const j=i*4;O[j]=Math.min(255,O[j]+cl[0]*a);O[j+1]=Math.min(255,O[j+1]+cl[1]*a);O[j+2]=Math.min(255,O[j+2]+cl[2]*a)};
+   const glow=(px,py,R0,cl,a,sky)=>{const Rc=Math.ceil(R0*2.2);for(let dy=-Rc;dy<=Rc;dy++)for(let dx=-Rc;dx<=Rc;dx++){const c=Math.floor(px)+dx,r=Math.floor(py)+dy;if(c<0||r<0||c>=w||r>=h)continue;const i=r*w+c;if(sky&&DP[i]<1e8)continue;const d=Math.hypot(c+.5-px,r+.5-py)/R0;if(d>2.2)continue;add(i,cl,a*Math.exp(-d*d*1.6))}};
+   // the bright stars twinkle
+   for(const[i,cl,ph,sp]of ST){const v=.55+.45*Math.sin(t*sp+ph)*Math.sin(t*sp*.37+ph*2);add(i,cl,.35+.45*v)}
+   // the hut's windows: someone's screen flickers
+   const fl=.96+.04*Math.sin(t*7.3)*Math.sin(t*2.1);if(fl!==1)for(const i of WIN){const j=i*4;O[j]*=fl;O[j+1]*=fl;O[j+2]*=fl}
+   // a signal comes in every few seconds: the receiver at the big dish's focus flashes mint, then the hut's lamp answers
+   const PER=3.6,ph=(t%PER)/PER,MINT=[125,255,192];
+   const s0=ph<.3?Math.exp(-ph*9)*sm(0,.02,ph):0;if(s0>.01){const q=DL[0].rx;glow(q[0],q[1],Math.max(1.5,g.f/q[2]*1.5),MINT,.75*s0,false);glow(q[0],q[1],Math.max(.7,g.f/q[2]*.5),[225,255,240],.9*s0,false)}
+   const l0=ph>.08&&ph<.42?sm(.08,.12,ph)*(1-sm(.36,.42,ph)):0;if(l0>0)glow(led[0],led[1],1.3,MINT,.9*l0,false);
+   // red lights on each dish and the hut mast, slow and out of step
+   for(const d of DL){const v=sm(.3,.9,Math.sin(t*1.6+d.j*1.9));if(v<=0)continue;const q=d.red;if(q[2]<1)continue;glow(q[0],q[1],d.j?.6:.9,[255,44,40],.85*v,false)}
+   {const v=sm(.3,.9,Math.sin(t*1.6+4));if(v>0)glow(mast[0],mast[1],.7,[255,44,40],.8*v,false)}
+   // now and then a satellite drifts across the top of the sky
+   const SP=17,sq=(t%SP)/SP;if(sq<.55){const u=sq/.55,sx=mix(w*.12,w*.78,u),sy=mix(h*.06,h*.2,u)+Math.sin(u*3)*h*.01,bv=sm(0,.1,u)*(1-sm(.9,1,u));const i=Math.floor(sy)*w+Math.floor(sx);if(i>=0&&i<w*h&&DP[i]>1e8)add(i,[235,240,255],.75*bv)}
    x.putImageData(g.img,0,0)}
  },
 
