@@ -326,14 +326,14 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .tb>p{margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.55}
 .tb .tags{margin-top:auto;padding-top:22px}
 .t-batch{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.t-batch>.art{aspect-ratio:16/10}
+.t-batch>.art{aspect-ratio:auto;min-height:340px}
 .t-batch .tb{justify-content:center;padding:clamp(24px,3.6vw,48px)}
 .t-batch .bn{margin:24px 0 0;font:400 clamp(44px,4.4vw,60px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .t-batch .bnl{display:block;margin-top:10px;font:400 15px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;color:var(--sub)}
 .t-batch .spec{margin-top:28px}
 .t-batch .spec div:last-child{border-bottom:1px solid var(--line)}
 @media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{grid-column:span 1}.t-batch{grid-column:1/-1}.tile:last-child{grid-column:1/-1}}
-@media(max-width:760px){.t-batch{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.t-batch{grid-template-columns:minmax(0,1fr)}.t-batch>.art{aspect-ratio:16/10;min-height:0}}
 @media(max-width:680px){.bento{grid-template-columns:minmax(0,1fr)}.tile:last-child{grid-column:auto}}
 
 /* ---------- geotargeting: globe + target panel ---------- */
@@ -709,7 +709,7 @@ pre .c{color:var(--ter);font-style:normal}
   </div>
   <div class="bento">
    <article class="tile t-batch">
-    <div class="art" data-scene="port" data-seed="3" role="img" aria-label="Pixel art of a harbour crane loading shipping containers onto a cargo ship at sunset"><canvas></canvas><div class="dots"></div></div>
+    <div class="art" data-scene="port" data-seed="3" role="img" aria-label="Pixel art of a container terminal on a clear morning: a ship stacked with colourful containers lies at the quay under three white cranes, the middle crane swings a container into the hold, a red tug crosses the harbour and gulls circle overhead"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>Batch orders</h3>
      <p>One account or ten thousand in a single request, provisioned in parallel and delivered together in minutes, with a manifest you can reconcile line by line.</p>
@@ -1263,6 +1263,8 @@ const BRPAL=[[14,32,12],[32,28,18],[18,48,17],[14,27,67],[76,28,7],[87,15,12],[4
 
 // the closing band palette, fitted to its own render
 const HWPAL=[[25,17,26],[31,22,31],[37,22,26],[31,20,38],[29,15,46],[43,27,33],[37,27,42],[36,18,53],[44,28,48],[42,34,45],[42,20,59],[53,37,46],[51,31,54],[49,23,65],[51,35,57],[56,25,71],[58,36,60],[65,41,52],[65,28,76],[65,39,65],[62,45,69],[74,48,57],[76,31,80],[75,44,70],[84,54,61],[87,35,84],[75,57,81],[93,60,65],[97,38,88],[104,68,67],[99,63,78],[108,41,92],[117,44,96],[111,70,79],[92,74,105],[128,47,98],[126,81,71],[122,76,85],[142,54,100],[155,61,102],[129,89,104],[107,96,136],[170,69,103],[159,107,80],[118,107,142],[188,79,105],[152,111,110],[206,91,107],[167,136,119],[196,143,90],[138,121,173],[218,108,107],[220,125,93],[236,125,109],[167,150,191],[252,148,114],[248,179,119],[205,176,236],[255,219,161],[250,243,255]];
+
+const PTPAL=[[42,43,47],[72,54,52],[50,76,59],[49,62,82],[103,52,49],[44,75,100],[60,93,71],[62,74,92],[52,79,113],[58,85,103],[124,65,61],[86,81,90],[58,91,122],[111,80,81],[153,65,59],[119,103,57],[77,120,89],[55,98,136],[94,102,102],[74,104,122],[161,76,68],[63,103,141],[68,109,147],[135,120,70],[83,112,133],[60,135,138],[171,89,77],[107,114,118],[76,116,152],[97,125,143],[86,124,159],[150,139,94],[173,145,74],[130,133,133],[97,133,167],[90,140,187],[111,144,176],[141,148,153],[200,168,83],[144,154,161],[125,156,186],[150,162,172],[160,163,162],[173,167,146],[139,167,195],[161,170,176],[138,169,209],[167,177,186],[147,176,212],[170,185,198],[156,183,215],[192,187,183],[165,190,219],[178,193,207],[175,197,222],[200,204,203],[188,203,217],[183,204,226],[193,211,229],[203,214,222],[202,218,232],[221,225,223],[226,233,239],[242,245,246]];
 
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
@@ -2246,42 +2248,215 @@ const SC={
     OUT[0]=R;OUT[1]=Gc;OUT[2]=Bc}}
  },
 
- // ===== harbour at sunset (batch orders) =====
- port:{pal:[[255,226,170],[255,196,130],[250,160,100],[236,118,84],[200,84,88],[150,60,90],[96,44,84],[52,28,62],[28,18,40],[12,8,20],[255,244,210],[204,58,48],[150,38,40],[232,176,48],[176,128,32],[44,136,132],[26,92,96],[70,100,170],[44,64,120],[236,232,220],[180,176,168],[240,120,40],[180,80,30]],
-  geo(w,h,k){const wl=R0(h*.82),deck=R0(h*.66),sx0=R0(w*.4),sx1=R0(w*.9),cw=Math.max(5,R0(w*.05)),ch=Math.max(3,R0(h*.06)),n=Math.floor((sx1-sx0)/cw),st=[];
-   for(let i=0;i<n;i++)st.push(2+((hash(i,k)*3)|0));const gap=Math.floor(n*.55);st[gap]=Math.min(st[gap],3);
-   return{wl,deck,sx0,sx1,cw,ch,n,st,gap,C:['#cc3a30','#e8b030','#2c8884','#4664aa','#ece8dc'],boom:R0(h*.22),qx:R0(w*.16),gx:sx0+gap*cw}},
-  bg(x,w,h,k,g){
-   G.sky(x,w,h,[[0,'#3a1e48'],[.34,'#96405a'],[.6,'#ec7654'],[.72,'#ffc482']]);
-   const hz=R0(h*.72),sx=w*.6,sy=h*.33;
-   G.glow(x,sx,sy,h*.55,'rgba(255,200,130,.55)');x.fillStyle='#fff4d2';x.beginPath();x.arc(sx,sy,h*.075,0,TAU);x.fill();
-   x.fillStyle='#602c54';x.fillRect(0,hz-2,w,2);for(let i=0;i<w;i+=5){const hh=(hash(i,k)*5)|0;x.fillRect(i,hz-2-hh,3+(hash(i,9)*4|0),hh)}
-   x.fillStyle=grad(x,0,hz,0,h,[[0,'#602c54'],[1,'#1c1228']]);x.fillRect(0,hz,w,h-hz);
-   G.px(x,w,h,hz,h,(c,r,o)=>{const d=(r-hz)/(h-hz),wd=h*(.05+.28*d);if(Math.abs(c-sx)>wd*(.6+.4*hash(r,3)))return false;if(Math.sin(r*1.9+Math.sin(c*.35+r)*1.3)<.15+.45*d)return false;o[0]=mix(o[0],255,.65);o[1]=mix(o[1],196,.65);o[2]=mix(o[2],130,.65)});
-   const qy=R0(h*.74),qw=R0(w*.34);x.fillStyle='#1c1228';x.fillRect(0,qy,qw,h-qy);x.fillStyle='#96405a';x.fillRect(0,qy,qw,1);
-   for(let i=4;i<qw;i+=R0(w*.06)){x.fillStyle='#34223e';x.fillRect(i,qy+2,2,2)}
-   const{wl,deck,sx0,sx1,cw,ch}=g;
-   x.fillStyle='#96262a';G.line(x,[[sx0-cw*.7,deck],[w+2,deck],[w+2,wl],[sx0+cw*.2,wl]]);x.closePath();x.fill();
-   x.fillStyle='#1c1228';x.fillRect(sx0-cw*.6,deck,w,Math.max(2,R0((wl-deck)*.3)));x.fillStyle='#ec7654';x.fillRect(sx0,wl-1,w,1);
-   const bx=sx1+2,bt=deck-ch*5;x.fillStyle='#ece8dc';x.fillRect(bx,bt,w-bx,deck-bt);x.fillStyle='#b4b0a8';x.fillRect(bx,bt,Math.max(1,R0((w-bx)*.3)),deck-bt);
-   for(let yy=bt+2;yy<deck-2;yy+=3){x.fillStyle='#3a1e48';x.fillRect(bx+2,yy,w-bx-3,1)}x.fillStyle='#cc3a30';x.fillRect(bx+2,bt-3,3,3);
-   g.st.forEach((n,i)=>{for(let j=0;j<n;j++)G.box(x,sx0+i*cw,deck-(j+1)*ch,cw,ch,g.C[(hash(i*7+j,k)*5)|0])});
-   const c='#f07828',d='#b4501e',l1=R0(w*.06),l2=R0(w*.22),by=g.boom,th=Math.max(2,R0(h*.022));
-   x.fillStyle=c;[l1,l2].forEach(l=>x.fillRect(l,by,th,qy-by));x.fillStyle=d;x.fillRect(l1+th-1,by+th,1,qy-by-th);x.fillRect(l2+th-1,by+th,1,qy-by-th);
-   x.strokeStyle=c;x.lineWidth=1;const st=R0(h*.1);for(let yy=by+th;yy<qy-st;yy+=st){G.line(x,[[l1+th,yy],[l2,yy+st]]);x.stroke();G.line(x,[[l2,yy],[l1+th,yy+st]]);x.stroke()}
-   x.fillStyle=c;x.fillRect(R0(w*.01),by,R0(w*.88),th);x.fillStyle=d;x.fillRect(R0(w*.01),by+th-1,R0(w*.88),1);
-   const ax=R0((l1+l2)/2),ay=by-R0(h*.12);x.fillStyle=c;x.fillRect(ax,ay,th,by-ay);x.strokeStyle=d;G.line(x,[[R0(w*.01),by],[ax,ay],[R0(w*.88),by]]);x.stroke();
-   x.fillStyle='#ece8dc';x.fillRect(l2+th,by+th,Math.max(3,R0(w*.035)),Math.max(3,R0(h*.045)));x.fillStyle='#3a1e48';x.fillRect(l2+th+1,by+th+1,Math.max(1,R0(w*.025)),1);
-  },
-  fr(x,w,h,t,k,g){const T=8,cyc=Math.floor(t/T),p=(t%T)/T,e=s=>s*s*(3-2*s),x0=g.qx,x1=g.gx,yUp=g.boom+R0(h*.04),ys=g.deck-(g.st[g.gap]+1)*g.ch;
-   let tx,hy,load=true;
-   if(p<.4){tx=mix(x0,x1,e(p/.4));hy=yUp}else if(p<.6){tx=x1;hy=mix(yUp,ys,e((p-.4)/.2))}else if(p<.7){tx=x1;hy=mix(ys,yUp,e((p-.6)/.1));load=false}else{tx=mix(x1,x0,e((p-.7)/.3));hy=yUp;load=false}
-   const col=g.C[(hash(cyc,k+3)*5)|0],sw=load&&p<.4?Math.sin(t*3)*.8:0;
-   if(!load)G.box(x,x1,ys,g.cw,g.ch,col);
-   x.fillStyle='#3a1e48';x.fillRect(R0(tx)-1,g.boom+Math.max(2,R0(h*.022)),g.cw+2,2);
-   x.strokeStyle='#1c1228';x.lineWidth=1;G.line(x,[[tx+1,g.boom+3],[tx+1+sw,hy]]);x.stroke();G.line(x,[[tx+g.cw-2,g.boom+3],[tx+g.cw-2+sw,hy]]);x.stroke();
-   x.fillStyle='#1c1228';x.fillRect(R0(tx+sw),R0(hy)-1,g.cw,1);
-   if(load)G.box(x,tx+sw,hy,g.cw,g.ch,col)}
+ // ===== batch orders: a container terminal on a clear morning, seen from the water =====
+ // a loaded ship lies alongside the quay under three ship-to-shore cranes; the middle crane lifts a box off the quay and lowers it into the open hold, stacks fill the yard behind, a tug crosses the harbour and gulls wheel overhead
+ port:{pal:PTPAL,amp:9,dt:50,
+  geo(w,h,k){const dg=Math.PI/180;
+   const C=[205,46,105],T=[-15,22,-6];let fx=T[0]-C[0],fy=T[1]-C[1],fz=T[2]-C[2];const fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+   let rx=-fz,rz=fx;const rl=Math.hypot(rx,rz);rx/=rl;rz/=rl;const ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy;
+   const f=w/2/Math.tan(25*dg),cx=w/2,cy=h*.5;
+   const P=(X,Y,Z)=>{const dx=X-C[0],dy=Y-C[1],dz=Z-C[2],z=dx*fx+dy*fy+dz*fz;return[cx+f*(dx*rx+dz*rz)/z,cy-f*(dx*ux+dy*uy+dz*uz)/z,Math.hypot(dx,dy,dz),z]};
+   const L=(()=>{const v=[.36,.62,.7],l=Math.hypot(...v);return v.map(a=>a/l)})();
+   // the hull: a convex outline in plan (stern flat, bow drawn in to a point), from below the water up to the main deck at 12
+   const HV=[[-116,4],[-116,36],[-112,38],[62,38],[80,37.2],[94,34],[104,29.6],[111,25],[115,21.4],[116,20],[115,18.6],[111,15],[104,10.4],[94,6],[80,2.8],[62,2],[-112,2]],HP=[];
+   for(let i=0;i<HV.length;i++){const a=HV[i],b=HV[(i+1)%HV.length];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz);nx/=l;nz/=l;let d=nx*a[0]+nz*a[1];if(nx*0+nz*20>d){nx=-nx;nz=-nz;d=-d}HP.push([nx,nz,d])}
+   const halfW=X=>{if(X<=62)return 18;const pts=[[62,18],[80,17.2],[94,14],[104,9.6],[111,5],[115,1.4],[116,0]];for(let i=1;i<pts.length;i++)if(X<=pts[i][0]){const a=pts[i-1],b=pts[i];return mix(a[1],b[1],(X-a[0])/(b[0]-a[0]))}return 0};
+   // deck stacks: 40-foot boxes in bays along the ship, rows across it, tiers up; bay 6 is open down into the hold
+   const SG={X0:-86,SX:13,NI:14,Z0:3.75,SZ:2.5,NJ:13,Y0:12,TH:2.6,gx:.4,gz:.05,H:new Uint8Array(14*13)},BT=[5,6,6,7,6,7,0,7,7,6,6,5,4,3],OB=6;
+   for(let i=0;i<SG.NI;i++)for(let j=0;j<SG.NJ;j++){const xa=SG.X0+i*SG.SX+SG.gx,xb=xa+SG.SX-2*SG.gx,zc=SG.Z0+(j+.5)*SG.SZ;if(Math.min(halfW(xa),halfW(xb))<Math.abs(zc-20)+1.3)continue;
+    let tr=BT[i];if(!tr)continue;if(j===0||j===SG.NJ-1)tr--;if(hash(i*17+j,k+3)<.22)tr--;if(hash(i*29+j,k+5)<.05)tr-=2;SG.H[i*SG.NJ+j]=Math.max(0,tr)}
+   SG.YM=SG.Y0+8*SG.TH;
+   const HOLE=[SG.X0+OB*SG.SX+SG.gx,4.5,SG.X0+(OB+1)*SG.SX-SG.gx,35.5];
+   // the yard behind the quay: blocks of six rows, lanes between, stacks one to five high
+   const YG={X0:-200,SX:13,NI:32,Z0:-150,SZ:2.6,NJ:39,Y0:4,TH:2.6,gx:.4,gz:.06,H:new Uint8Array(32*39)};
+   for(let i=0;i<YG.NI;i++)for(let j=0;j<YG.NJ;j++){if(j%9>=6||i%9===8)continue;const bi=Math.floor(i/9)*7+Math.floor(j/9),base=2+((hash(bi,k+11)*4)|0);let tr=base;const q=hash(i*41+j,k+13);if(q<.25)tr--;if(q<.07)tr=0;YG.H[i*YG.NJ+j]=Math.max(0,tr)}
+   YG.YM=YG.Y0+6*YG.TH;
+   // the ship's house aft: accommodation block, bridge and its wings, wheelhouse roof, funnel, an orange lifeboat on the near side
+   const SB=[[-104,12,6,-90,37,34,0],[-105,37,2,-92,40,38,0],[-104,40,10,-93,42.5,30,0],[-114,12,15,-107,41,25,1],[-102,24,34.5,-96,26.6,37,2]];
+   // cranes: legs on the quay rails, a portal, the boom out over the ship, an A-frame with stays; prims are boxes [0,x0,y0,z0,x1,y1,z1,mat] or capsules [1,ax,ay,az,bx,by,bz,r,mat]
+   const XC=[-53.5,-1.5,50.5],ACT=1,CR=[];
+   for(let ci=0;ci<3;ci++){const xc=XC[ci],pr=[],xL=xc-9,xR=xc+9,zS=-3,zL=-33,B=(a,b,c,d,e,f2,m)=>pr.push([0,a,b,c,d,e,f2,m]),Cp=(a,b,c,d,e,f2,r,m)=>pr.push([1,a,b,c,d,e,f2,r,m]);
+    for(const xl of[xL,xR]){for(const zz of[zS,zL]){B(xl-.9,6,zz-.9,xl+.9,44.5,zz+.9,0);B(xl-2.4,4,zz-1.6,xl+2.4,6,zz+1.6,2)}
+     B(xl-.6,15,zL,xl+.6,16.6,zS,0);B(xl-.9,42,zL-.9,xl+.9,44.5,zS+.9,0)}
+    for(const zz of[zS,zL])B(xL,42,zz-.9,xR,44.5,zz+.9,0);
+    for(const s of[-1,1]){const gx=xc+s*2.8,axp=xc+s*3;B(gx-.6,45,-56,gx+.6,47.6,60,0);
+     Cp(xc+s*9,44.5,zS,axp,72,-17,.55,0);Cp(xc+s*9,44.5,zL,axp,72,-17,.55,0);
+     Cp(axp,72,-17,gx,47.6,24,.3,0);Cp(axp,72,-17,gx,47.6,50,.3,0);Cp(axp,72,-17,gx,47.6,-52,.36,0)}
+    for(let zz=-50;zz<=56;zz+=12)B(xc-2.8,45,zz-.3,xc+2.8,45.6,zz+.3,0);
+    B(xc-3.6,71,-18,xc+3.6,73,-16,0);B(xc-3.6,44.6,58.5,xc+3.6,48,60.2,0);B(xc-5,47.6,-58,xc+5,53.6,-44,1);B(xc-1,53.6,-52,xc+1,56,-50,0);
+    if(ci!==ACT){const tz=-36+ci*3;B(xc-3.4,47.6,tz-3,xc+3.4,49,tz+3,0);B(xc-4.6,41.8,tz+.4,xc-2.4,44.8,tz+2.8,3);B(xc-6.1,41.6,tz-1.2,xc+6.1,42.4,tz+1.2,5);
+     for(const a of[-1,1])for(const b of[-1,1])Cp(xc+a*2,45,tz+b*1,xc+a*3,42.4,tz+b*1,.1,2)}
+    CR.push({bb:[xL-2.5,4,-58.5,xR+2.5,74,60.5],pr,xc})}
+   // RTG gantries over two yard blocks and three high-mast lights between quay and yard
+   const MS=[],MB=(a,b,c,d,e,f2,m)=>MS.push([0,a,b,c,d,e,f2,m]);
+   for(const[xr,bj]of[[-61,2],[56,3]]){const z0=YG.Z0+bj*9*YG.SZ-1.6,z1=YG.Z0+(bj*9+6)*YG.SZ+1.6;for(const s of[-1,1]){for(const zz of[z0,z1])MB(xr+s*4-.5,4,zz-.5,xr+s*4+.5,21,zz+.5,5);MB(xr+s*4-.6,20,z0-.6,xr+s*4+.6,22,z1+.6,5)}
+    for(const zz of[z0,z1])MB(xr-4.6,20,zz-.7,xr+4.6,22,zz+.7,5);MB(xr-3,22,(z0+z1)/2-2,xr+3,24,(z0+z1)/2+2,5)}
+   for(const mx of[-130,-24,84]){MS.push([1,mx,4,-44,mx,36,-44,.5,6]);MB(mx-1.8,36,-45,mx+1.8,37.2,-43,6)}
+   const MBB=[-220,4,-160,140,40,-40],ML=[];for(const[a,b,c,d]of[[104,10.4,112,-1.2],[96,6.4,104,-1.2],[86,3.4,90,-1.2],[-100,2.6,-112,-1.2],[-108,2.6,-122,-1.2]])ML.push([1,a,12.3,b,c,4.3,d,.14,2]);const MLB=[-125,4,-2,115,13,11];
+   // thin members are drawn at least ~0.6 px wide and blended by how much of that they really cover
+   const thin=p=>{if(p[0]!==1)return;const d=Math.hypot((p[1]+p[4])/2-C[0],(p[2]+p[5])/2-C[1],(p[3]+p[6])/2-C[2]),hp=.5*d/f;if(p[7]>hp*1.6){p.push(p[7],1);return}p.push(p[7]+hp,p[7]/(p[7]+hp))};
+   CR.forEach(c=>c.pr.forEach(thin));MS.forEach(thin);ML.forEach(thin);
+   // the gulls' circles and the crane lights
+   const LIT=[];XC.forEach((xc,ci)=>{LIT.push([xc,73.6,-17,ci*.7]);LIT.push([xc,48.6,60.2,ci*.7+1.1])});
+   return{C,fx,fy,fz,rx,rz,ux,uy,uz,f,cx,cy,P,L,HP,SG,YG,HOLE,SB,CR,XC,ACT,MS,MBB,ML,MLB,LIT}},
+  bg(x,w,h,k,g){const{C,fx,fy,fz,rx,rz,ux,uy,uz,f,cx,cy,L,HP,SG,YG,HOLE,SB,CR,MS,MBB,ML,MLB}=g,n=w*h,dg=Math.PI/180;
+   const img=x.createImageData(w,h),O=img.data;
+   let HK=0,HM=0,HX=0,HY=0,HZ=0,HI=0,HJ=0,HC=1,BA=0,BS=0,CU=0,CP=null,SKIP=0;
+   const box=(ox,oy,oz,ix,iy,iz,x0,y0,z0,x1,y1,z1,tmax)=>{let ta=(x0-ox)*ix,tb=(x1-ox)*ix,tn,tf,a=0,s;if(ta<tb){tn=ta;tf=tb;s=-1}else{tn=tb;tf=ta;s=1}
+    ta=(y0-oy)*iy;tb=(y1-oy)*iy;if(ta<tb){if(ta>tn){tn=ta;a=1;s=-1}if(tb<tf)tf=tb}else{if(tb>tn){tn=tb;a=1;s=1}if(ta<tf)tf=ta}
+    ta=(z0-oz)*iz;tb=(z1-oz)*iz;if(ta<tb){if(ta>tn){tn=ta;a=2;s=-1}if(tb<tf)tf=tb}else{if(tb>tn){tn=tb;a=2;s=1}if(ta<tf)tf=ta}
+    if(tn>tf||tn<1e-3||tn>tmax)return -1;BA=a;BS=s;return tn};
+   const bb=(ox,oy,oz,ix,iy,iz,b,tmax)=>{let ta=(b[0]-ox)*ix,tb=(b[3]-ox)*ix,tn=Math.min(ta,tb),tf=Math.max(ta,tb);ta=(b[1]-oy)*iy;tb=(b[4]-oy)*iy;tn=Math.max(tn,Math.min(ta,tb));tf=Math.min(tf,Math.max(ta,tb));
+    ta=(b[2]-oz)*iz;tb=(b[5]-oz)*iz;tn=Math.max(tn,Math.min(ta,tb));tf=Math.min(tf,Math.max(ta,tb));return tn<=tf&&tf>0&&tn<tmax};
+   const cap=(ox,oy,oz,dx,dy,dz,ax,ay,az,bx,by,bz,r)=>{const bax=bx-ax,bay=by-ay,baz=bz-az,oax=ox-ax,oay=oy-ay,oaz=oz-az,baba=bax*bax+bay*bay+baz*baz,bard=bax*dx+bay*dy+baz*dz,baoa=bax*oax+bay*oay+baz*oaz,rdoa=dx*oax+dy*oay+dz*oaz,oaoa=oax*oax+oay*oay+oaz*oaz;
+    const a=baba-bard*bard;let b=baba*rdoa-baoa*bard,c=baba*oaoa-baoa*baoa-r*r*baba,hh=b*b-a*c;if(hh<0)return -1;let t=(-b-Math.sqrt(hh))/a;const y=baoa+t*bard;
+    if(y>0&&y<baba){CU=y/baba;return t>1e-3?t:-1}const qx=y<=0?oax:ox-bx,qy=y<=0?oay:oy-by,qz=y<=0?oaz:oz-bz;b=dx*qx+dy*qy+dz*qz;c=qx*qx+qy*qy+qz*qz-r*r;hh=b*b-c;if(hh<=0)return -1;CU=y<=0?0:1;t=-b-Math.sqrt(hh);return t>1e-3?t:-1};
+   const hull=(ox,oy,oz,dx,dy,dz,tmax)=>{let tn=-1e30,tf=tmax,nx=0,ny=0,nz=0;for(let q=0;q<HP.length;q++){const p=HP[q],dn=p[0]*dx+p[1]*dz,dist=p[2]-(p[0]*ox+p[1]*oz);if(Math.abs(dn)<1e-12){if(dist<0)return -1;continue}const t=dist/dn;if(dn<0){if(t>tn){tn=t;nx=p[0];ny=0;nz=p[1]}}else if(t<tf)tf=t;if(tn>tf)return -1}
+    const ta=(-8-oy)/dy,tb=(12-oy)/dy;let t0=ta,t1=tb,s=-1;if(t0>t1){t0=tb;t1=ta;s=1}if(t0>tn){tn=t0;nx=0;ny=s;nz=0}if(t1<tf)tf=t1;if(tn>tf||tn<1e-3)return -1;HX=nx;HY=ny;HZ=nz;return tn};
+   // a stack grid walked cell by cell along the ray
+   const grid=(G,ox,oy,oz,dx,dy,dz,ix,iy,iz,tmax)=>{const x0=G.X0,x1=G.X0+G.NI*G.SX,z0=G.Z0,z1=G.Z0+G.NJ*G.SZ;let ta=(x0-ox)*ix,tb=(x1-ox)*ix,tn=Math.min(ta,tb),tf=Math.max(ta,tb);
+    ta=(G.Y0-oy)*iy;tb=(G.YM-oy)*iy;tn=Math.max(tn,Math.min(ta,tb));tf=Math.min(tf,Math.max(ta,tb));ta=(z0-oz)*iz;tb=(z1-oz)*iz;tn=Math.max(tn,Math.min(ta,tb));tf=Math.min(tf,Math.max(ta,tb),tmax);if(tn>tf||tf<0)return -1;
+    let t=Math.max(tn,0)+1e-4;let i=Math.floor((ox+dx*t-x0)/G.SX),j=Math.floor((oz+dz*t-z0)/G.SZ);i=Math.min(G.NI-1,Math.max(0,i));j=Math.min(G.NJ-1,Math.max(0,j));
+    const si=dx>0?1:-1,sj=dz>0?1:-1,tdx=Math.abs(G.SX*ix),tdz=Math.abs(G.SZ*iz);let tmx=(x0+(i+(dx>0?1:0))*G.SX-ox)*ix,tmz=(z0+(j+(dz>0?1:0))*G.SZ-oz)*iz;
+    for(let it=0;it<200&&t<=tf;it++){const hc=G.H[i*G.NJ+j];if(hc){const bx0=x0+i*G.SX+G.gx,bz0=z0+j*G.SZ+G.gz,r=box(ox,oy,oz,ix,iy,iz,bx0,G.Y0,bz0,bx0+G.SX-2*G.gx,G.Y0+hc*G.TH,bz0+G.SZ-2*G.gz,tmax);if(r>0){HI=i;HJ=j;return r}}
+     if(tmx<tmz){t=tmx;tmx+=tdx;i+=si;if(i<0||i>=G.NI)break}else{t=tmz;tmz+=tdz;j+=sj;if(j<0||j>=G.NJ)break}}return -1};
+   const prims=(pr,ox,oy,oz,dx,dy,dz,ix,iy,iz,tmax,shadow)=>{let best=tmax,hit=null,cov=1;for(let q=0;q<pr.length;q++){const p=pr[q];let t;
+     if(p[0]===0){t=box(ox,oy,oz,ix,iy,iz,p[1],p[2],p[3],p[4],p[5],p[6],best);if(t>0){best=t;hit=p;HX=BA===0?BS:0;HY=BA===1?BS:0;HZ=BA===2?BS:0;cov=1;if(shadow)return[t,p,1]}}
+     else{if(SKIP&&p[10]<1)continue;t=cap(ox,oy,oz,dx,dy,dz,p[1],p[2],p[3],p[4],p[5],p[6],p[9]);if(t>0&&t<best){const cpx=p[1]+(p[4]-p[1])*CU,cpy=p[2]+(p[5]-p[2])*CU,cpz=p[3]+(p[6]-p[3])*CU;let cv=p[10];
+      if(cv<1&&!shadow){const qx=cpx-ox,qy=cpy-oy,qz=cpz-oz,pr2=qx*dx+qy*dy+qz*dz,ex=qx-pr2*dx,ey=qy-pr2*dy,ez=qz-pr2*dz,dd=Math.sqrt(ex*ex+ey*ey+ez*ez),hp=.5*pr2/f,r=p[7];cv=Math.max(0,Math.min(dd+r,hp)-Math.max(dd-r,-hp))/(2*hp);if(cv<.02)continue}
+      best=t;hit=p;cov=cv;CP=[cpx,cpy,cpz];HX=-1e9}}}
+    return hit?[best,hit,cov]:null};
+   // the whole scene: returns t and fills the hit record (kind, material, normal, cell, coverage); mode 0 sees the water, 1 is the sun's shadow test
+   const trace=(ox,oy,oz,dx,dy,dz,tmax,mode)=>{dx=dx||1e-9;dy=dy||1e-9;dz=dz||1e-9;const ix=1/dx,iy=1/dy,iz=1/dz;let best=tmax,t,kind=0,mat=0,nx=0,ny=0,nz=0,ci=0,cj=0,cov=1,cpos=null;
+    t=hull(ox,oy,oz,dx,dy,dz,best);if(t>0){const X=ox+dx*t,Z=oz+dz*t;best=t;kind=1;nx=HX;ny=HY;nz=HZ;
+     if(ny>0&&X>HOLE[0]&&X<HOLE[2]&&Z>HOLE[1]&&Z<HOLE[3]){const Y=oy+dy*t;let tf=1e9,ax=0;const ex=(dx>0?HOLE[2]-X:HOLE[0]-X)/dx,ey=(1-Y)/dy,ez=(dz>0?HOLE[3]-Z:HOLE[1]-Z)/dz;tf=ex;ax=0;if(ey<tf){tf=ey;ax=1}if(ez<tf){tf=ez;ax=2}best=t+tf;kind=2;nx=ax===0?-Math.sign(dx):0;ny=ax===1?1:0;nz=ax===2?-Math.sign(dz):0}
+     if(mode===1)return 0}
+    for(let q=0;q<SB.length;q++){const b=SB[q];t=box(ox,oy,oz,ix,iy,iz,b[0],b[1],b[2],b[3],b[4],b[5],best);if(t>0){best=t;kind=3;mat=b[6];nx=BA===0?BS:0;ny=BA===1?BS:0;nz=BA===2?BS:0;if(mode===1)return 0}}
+    t=grid(SG,ox,oy,oz,dx,dy,dz,ix,iy,iz,best);if(t>0){best=t;kind=4;ci=HI;cj=HJ;nx=BA===0?BS:0;ny=BA===1?BS:0;nz=BA===2?BS:0;if(mode===1)return 0}
+    t=grid(YG,ox,oy,oz,dx,dy,dz,ix,iy,iz,best);if(t>0){best=t;kind=5;ci=HI;cj=HJ;nx=BA===0?BS:0;ny=BA===1?BS:0;nz=BA===2?BS:0;if(mode===1)return 0}
+    let trans=1;
+    for(let c=0;c<CR.length;c++){const cr=CR[c];if(!bb(ox,oy,oz,ix,iy,iz,cr.bb,best))continue;const r=prims(cr.pr,ox,oy,oz,dx,dy,dz,ix,iy,iz,best,mode===1);
+     if(r){if(mode===1){if(r[2]>=1)return 0;trans*=1-r[2];continue}best=r[0];kind=6;mat=r[1][r[1][0]?8:7];cov=r[2];if(HX===-1e9){cpos=CP;nx=1e9}else{nx=HX;ny=HY;nz=HZ}ci=c}}
+    if(bb(ox,oy,oz,ix,iy,iz,MBB,best)){const r=prims(MS,ox,oy,oz,dx,dy,dz,ix,iy,iz,best,mode===1);if(r){if(mode===1){if(r[2]>=1)return 0;trans*=1-r[2]}else{best=r[0];kind=7;mat=r[1][r[1][0]?8:7];cov=r[2];if(HX===-1e9){cpos=CP;nx=1e9}else{nx=HX;ny=HY;nz=HZ}}}}
+    if(mode!==1&&bb(ox,oy,oz,ix,iy,iz,MLB,best)){const r=prims(ML,ox,oy,oz,dx,dy,dz,ix,iy,iz,best,0);if(r){best=r[0];kind=7;mat=2;cov=r[2];cpos=CP;nx=1e9}}
+    if(mode===1){if(dy<0){const tl=(4-oy)/dy;if(oz+dz*tl<0&&tl>1e-3)return 0}return trans}
+    // the quay and the land behind it, the quay wall, and (seen directly) the water
+    if(dy<0){t=(4-oy)/dy;if(t>1e-3&&t<best&&oz+dz*t<0){best=t;kind=8;nx=0;ny=1;nz=0;cov=1}}
+    if(dz<0&&oz>0){t=-oz/dz;const Y=oy+dy*t;if(t>1e-3&&t<best&&Y>=0&&Y<=4){best=t;kind=9;nx=0;ny=0;nz=1;cov=1}}
+    if(mode===0&&dy<0){t=-oy/dy;if(t>1e-3&&t<best&&oz+dz*t>0){best=t;kind=10;nx=0;ny=1;nz=0;cov=1}}
+    HK=kind;HM=mat;HX=nx;HY=ny;HZ=nz;HI=ci;HJ=cj;HC=cov;CP=cpos;return kind?best:-1};
+   const shadowT=(X,Y,Z)=>trace(X,Y,Z,L[0],L[1],L[2],900,1);
+   // ---- colour
+   const SUNC=[255,246,228],SKYA=[112,146,194],GRB=[150,140,124],HAZE=[196,212,226];
+   const CPAL=[[164,52,40],[164,52,40],[124,36,38],[196,82,46],[44,70,118],[44,70,118],[64,118,170],[64,118,170],[38,122,124],[60,112,70],[204,160,60],[214,214,208],[214,214,208],[150,154,156],[186,176,158],[96,58,48],[150,154,156],[164,52,40]];
+   const skyC=(dx,dy,dz)=>{const e=Math.asin(Math.max(-1,Math.min(1,dy)))/dg,al=Math.atan2(dx,-dz);const s=Math.pow(sm(-1,42,e),.65);
+    const c=[mix(206,46,s),mix(222,98,s),mix(234,176,s)];const sd=dx*L[0]+dy*L[1]+dz*L[2],gl=Math.exp(-(1-sd)*5)*.4;for(let j=0;j<3;j++)c[j]+=[255,244,226][j]*gl*(1-s*.5);
+    // low cumulus with flat grey bases and sunlit tops, thin cirrus higher up
+    if(e>.3&&e<11){const eb=1+.9*vn(al*3+k,3),cl=fbm(al*6+k*1.7,e*.32,4),m=sm(.53,.66,cl)*sm(0,.5,e-eb)*(1-sm(6,11,e));if(m>0){const lit=sm(0,3.2,e-eb)*(.7+.3*sm(-.4,.4,-dx*L[0]-dz*L[2])),cc=[mix(162,250,lit),mix(176,250,lit),mix(200,248,lit)];for(let j=0;j<3;j++)c[j]=mix(c[j],cc[j],m*.92)}}
+    if(e>10&&e<44){const ci2=fbm(al*2.4+e*.06+k,e*.12+al*.9,4),m=sm(.6,.78,ci2)*sm(10,16,e)*(1-sm(32,44,e))*.4;for(let j=0;j<3;j++)c[j]=mix(c[j],248,m)}
+    // far hills across the harbour, blue in the haze
+    const rg=-.4+2.6*Math.max(0,fbm(al*2.2+5,2,5)-.38)*2.2;if(e<rg&&e>-.5){const hc=[146,166,180];const d=sm(rg-1.2,rg,e)*.25;for(let j=0;j<3;j++)c[j]=mix(hc[j],HAZE[j],.35+d)}
+    return c};
+   const lightAt=(X,Y,Z,nx,ny,nz,sh)=>{const ndl=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]);let s=ndl>0?(sh?shadowT(X+nx*.06,Y+ny*.06,Z+nz*.06):1):0;const sk=.5+.5*ny;
+    return[SUNC[0]/255*ndl*s*1.18+SKYA[0]/255*.34*(.5+.5*sk)+GRB[0]/255*.12*(1-sk),SUNC[1]/255*ndl*s*1.18+SKYA[1]/255*.34*(.5+.5*sk)+GRB[1]/255*.12*(1-sk),SUNC[2]/255*ndl*s*1.18+SKYA[2]/255*.34*(.5+.5*sk)+GRB[2]/255*.12*(1-sk)]};
+   const line=(d,wd,fp)=>d<Math.max(wd,fp*.5)?Math.min(1,2*wd/fp):0;
+   // a box in a stack: its colour by grid, cell and tier, rails and corner posts darkened, a deep slot between bays left in shade
+   const contC=(G,gi,X,Y,Z,nx,ny,nz,i,j,fp)=>{const tr=Math.min(G.H[i*G.NJ+j]-1,Math.max(0,Math.floor((Y-G.Y0-1e-3)/G.TH))),hq=hash(i*977+j*131+tr*31+gi*7,k+21);
+    let c=CPAL[(hq*CPAL.length)|0].map(v=>v*(.84+.3*hash(i*31+j*7+tr,k+23)));const lx=X-(G.X0+i*G.SX+G.gx),lz=Z-(G.Z0+j*G.SZ+G.gz),ly=Y-(G.Y0+tr*G.TH),Lx=G.SX-2*G.gx,Lz=G.SZ-2*G.gz;let dk=0,ao=1;
+    if(ny>.5){dk=Math.max(line(Math.min(lz,Lz-lz),.07,fp),line(Math.min(lx,Lx-lx),.12,fp)*.8)*.5}
+    else{dk=Math.max(line(Math.min(ly,G.TH-ly),.1,fp),Math.abs(nz)>.5?line(Math.min(lx,Lx-lx),.16,fp)*.6:line(Math.min(lz,Lz-lz),.06,fp)*.7)*.55;
+     if(Math.abs(nx)>.5){const ni=i+(nx>0?1:-1);if(ni>=0&&ni<G.NI&&G.Y0+G.H[ni*G.NJ+j]*G.TH>Y)ao=.32+.3*sm(0,4,G.Y0+G.H[ni*G.NJ+j]*G.TH-Y<0?0:1)*0}
+     if(Math.abs(nz)>.5){const nj=j+(nz>0?1:-1);if(nj>=0&&nj<G.NJ&&G.Y0+G.H[i*G.NJ+nj]*G.TH>Y)ao=.3}}
+    return[c.map(v=>v*(1-dk)),ao]};
+   const shadeHit=(ox,oy,oz,dx,dy,dz,t,sh)=>{const X=ox+dx*t,Y=oy+dy*t,Z=oz+dz*t,kind=HK,mat=HM,ci=HI,cj=HJ,fp=t/f;let nx=HX,ny=HY,nz=HZ;
+    if(nx===1e9){const cp=CP;nx=X-cp[0];ny=Y-cp[1];nz=Z-cp[2];const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l}
+    let base,alb=1,ao=1,emis=null;
+    if(kind===1){if(ny>.5)base=[92,100,94];else if(Y>11.3)base=[214,214,208];else if(Y<1.3)base=[150,42,36];else{base=[30,42,64];if(line(Math.abs(Y-2.2),.08,fp))base=[44,56,78]}}
+    else if(kind===2){base=[70,72,76];ao=.12+.5*sm(1,12,Y)*sm(1,12,Y);if(nx!==0&&line(((Z-4.5)%2.5+2.5)%2.5<1.25?((Z-4.5)%2.5+2.5)%2.5:2.5-((Z-4.5)%2.5+2.5)%2.5,.12,fp))base=[120,96,40]}
+    else if(kind===3){if(mat===1){base=Y>36&&Y<38?[214,214,210]:Y>38?[40,40,44]:[36,52,84]}else if(mat===2)base=[236,112,40];
+     else{base=[228,228,222];if(ny<.5){const rw=(Y-13.2)%2.8;if(Y<37&&Y>13&&rw>1.4&&rw<2.3&&(Math.abs(nz)>.5?((X+200)%2.2<1.3):((Z+200)%2.2<1.3)))base=[54,74,104];if(Y>37.6&&Y<39.4)base=[40,56,82]}}}
+    else if(kind===4||kind===5){const r=contC(kind===4?SG:YG,kind,X,Y,Z,nx,ny,nz,ci,cj,fp);base=r[0];ao=r[1]}
+    else if(kind===6||kind===7){base=mat===0?[232,234,234]:mat===1?[40,82,150]:mat===2?[70,72,76]:mat===3?[60,84,112]:mat===5?[214,172,62]:[156,158,162];
+     if(kind===6&&mat===1&&Y>50&&Y<51.4)base=[232,234,234]}
+    else if(kind===8){if(Z>-40){base=[178,174,166];const mx=(c2,m)=>{if(m>0)base=base.map((v,j)=>mix(v,c2[j],m))};mx([96,92,88],Math.max(line(Math.abs(Z+3),.5,fp),line(Math.abs(Z+33),.5,fp)));mx([226,190,70],Math.max(line(Math.abs(Z+10),.15,fp),line(Math.abs(Z+26),.15,fp)));mx([150,146,140],line(Math.abs(Z+1),.14,fp))}
+     else if(Z>-158){base=[106,108,112];const m=line(Math.abs(((Z-YG.Z0)%(9*2.6)+9*2.6)%(9*2.6)-6.5*2.6),.12,fp);if(m>0)base=base.map((v,j)=>mix(v,[210,210,200][j],m))}
+     else{const bx=Math.floor(X/46),bz=Math.floor(Z/34),hq=hash(bx*13+bz,k+31);base=hq<.5?[132,134,138]:hq<.8?[150,146,140]:[112,120,126];if(line(Math.min(((X%46)+46)%46,46-((X%46)+46)%46),.8,fp)||line(Math.min(((Z%34)+34)%34,34-((Z%34)+34)%34),.8,fp))base=[96,98,100]}}
+    else if(kind===9){base=[132,128,120];if(Y>.5&&Y<3.6&&((X%16)+16)%16<2.4)base=[34,34,36];else if(Y<.7)base=[72,78,70]}
+    const li=kind===2?[SKYA[0]/255*.42*ao,SKYA[1]/255*.42*ao,SKYA[2]/255*.42*ao]:lightAt(X,Y,Z,nx,ny,nz,sh);
+    if(kind===2&&sh){const ty=(12-Y)/L[1],hx=X+L[0]*ty,hz=Z+L[2]*ty;if(nx*L[0]+ny*L[1]+nz*L[2]>0&&hx>HOLE[0]&&hx<HOLE[2]&&hz>HOLE[1]&&hz<HOLE[3]){const s=shadowT(hx,12.05,hz);for(let j=0;j<3;j++)li[j]+=SUNC[j]/255*(nx*L[0]+ny*L[1]+nz*L[2])*s}}
+    let col=base.map((v,j)=>v*alb*(kind===2?li[j]:li[j]*(j<3?1:1))*(kind===2?1:(ao<1?(.45+.55*ao):1)));
+    if(ao<1&&kind!==2){const a2=lightAt(X,Y,Z,nx,ny,nz,0);for(let j=0;j<3;j++)col[j]=base[j]*(li[j]-(1-ao)*SKYA[j]/255*.34)}
+    const hz=1-Math.exp(-t/1150);return col.map((v,j)=>mix(v,HAZE[j],hz*.92))};
+   // ---- water: chop as a sum of noise, two phases of it so the frame can shimmer between them
+   const FH=[fx/Math.hypot(fx,fz),fz/Math.hypot(fx,fz)],wH=(X,Z,o)=>{const a=X*FH[0]+Z*FH[1],b=-X*FH[1]+Z*FH[0];return vn(a*.42+o,b*.05)*.65+vn(a*.95+5+o,b*.12+o*.3)*.35};
+   const waterC=(X,Z,dx,dy,dz,t,o)=>{const e=.25,s=1/(1+t/220),gx=(wH(X+e,Z,o)-wH(X-e,Z,o))/(2*e),gz=(wH(X,Z+e,o)-wH(X,Z-e,o))/(2*e);const gF=gx*FH[0]+gz*FH[1],gS=-gx*FH[1]+gz*FH[0];let nx=-(gF*FH[0]-gS*.25*FH[1])*.16*s,nz=-(gF*FH[1]+gS*.25*FH[0])*.16*s,ny=1;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+    const dn=dx*nx+dy*ny+dz*nz;let Rx=dx-2*dn*nx,Ry=dy-2*dn*ny,Rz=dz-2*dn*nz;if(Ry<.02){Ry=.02}const F=.08+.92*Math.pow(1-Math.max(0,-dn),5);
+    const tt=trace(X,.01,Z,Rx,Ry,Rz,2500,2);const rc=tt>0?shadeHit(X,.01,Z,Rx,Ry,Rz,tt,0):skyC(Rx,Ry,Rz);const deep=[16,52,78],sc=[28,84,112];
+    const up=Math.max(0,ny*L[1]+nx*L[0]+nz*L[2]);return[0,1,2].map(j=>mix(deep[j]+sc[j]*.3*up,rc[j],Math.min(.85,F*1.5+.1)))};
+   const DP=new Float32Array(n),SID=new Uint8Array(n),DXa=new Float32Array(n),DYa=new Float32Array(n),DZa=new Float32Array(n),WA=[],WB=[],WI=[],WX=new Float32Array(n),WZ=new Float32Array(n);
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,px=c+.5-cx,py=r+.5-cy;let dx=fx*f+rx*px-ux*py,dy=fy*f-uy*py,dz=fz*f+rz*px-uz*py;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;DXa[i]=dx;DYa[i]=dy;DZa[i]=dz;
+    SKIP=0;let t=trace(C[0],C[1],C[2],dx,dy,dz,3000,0),col;
+    if(t<0){col=skyC(dx,dy,dz);DP[i]=1e9}
+    else if(HK===10){const X=C[0]+dx*t,Z=C[2]+dz*t;col=waterC(X,Z,dx,dy,dz,t,0);const cb=waterC(X,Z,dx,dy,dz,t,2.3);DP[i]=t;SID[i]=10;WX[i]=X;WZ[i]=Z;const hz2=1-Math.exp(-t/1150);for(const cc of[col,cb])for(let j=0;j<3;j++)cc[j]=mix(cc[j],HAZE[j],hz2*.92);WI.push(i);WA.push(col);WB.push(cb)}
+    else{const cov=HC,kd=HK;col=shadeHit(C[0],C[1],C[2],dx,dy,dz,t,1);DP[i]=t;SID[i]=kd;
+     if(cov<1){SKIP=1;const t2=trace(C[0],C[1],C[2],dx,dy,dz,3000,0);let c2;if(t2<0)c2=skyC(dx,dy,dz);else if(HK===10){const X=C[0]+dx*t2,Z=C[2]+dz*t2;c2=waterC(X,Z,dx,dy,dz,t2,0);const hz2=1-Math.exp(-t2/1150);for(let j=0;j<3;j++)c2[j]=mix(c2[j],HAZE[j],hz2*.92)}else c2=shadeHit(C[0],C[1],C[2],dx,dy,dz,t2,1);col=col.map((v,j)=>mix(c2[j],v,cov));if(cov<.5){DP[i]=t2<0?1e9:t2;SID[i]=t2<0?0:HK}}}
+    const j=i*4;O[j]=col[0];O[j+1]=col[1];O[j+2]=col[2];O[j+3]=255}
+   const NW=WI.length,WIa=new Int32Array(WI),WAa=new Float32Array(NW*3),WBa=new Float32Array(NW*3),PH=new Float32Array(NW);
+   for(let q=0;q<NW;q++){for(let j=0;j<3;j++){WAa[q*3+j]=WA[q][j];WBa[q*3+j]=WB[q][j]}const i=WIa[q];PH[q]=WX[i]*.05+WZ[i]*.23+6.28*vn(WX[i]*.03,WZ[i]*.08)}
+   g.D={DP,SID,DXa,DYa,DZa,WX,WZ,WIa,WAa,WBa,PH,BASE:new Uint8ClampedArray(O)};g.img=img;x.putImageData(img,0,0)},
+  fr(x,w,h,t,k,g){const{DP,SID,DXa,DYa,DZa,WX,WZ,WIa,WAa,WBa,PH,BASE}=g.D,O=g.img.data,{C,P,L,XC,ACT,f,LIT}=g;O.set(BASE);
+   const HAZE=[196,212,226],SUNC=[255,246,228],SKYA=[112,146,194];
+   const lit=(b,nx,ny,nz,d)=>{const ndl=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),sk=.5+.5*ny,hz=(1-Math.exp(-d/1150))*.92;return[0,1,2].map(j=>mix(b[j]*(SUNC[j]/255*ndl*1.18+SKYA[j]/255*.34*(.5+.5*sk)),HAZE[j],hz))};
+   let BA=0,BS=0;const box=(ox,oy,oz,ix,iy,iz,x0,y0,z0,x1,y1,z1,tmax)=>{let ta=(x0-ox)*ix,tb=(x1-ox)*ix,tn,tf,a=0,s;if(ta<tb){tn=ta;tf=tb;s=-1}else{tn=tb;tf=ta;s=1}
+    ta=(y0-oy)*iy;tb=(y1-oy)*iy;if(ta<tb){if(ta>tn){tn=ta;a=1;s=-1}if(tb<tf)tf=tb}else{if(tb>tn){tn=tb;a=1;s=1}if(ta<tf)tf=ta}
+    ta=(z0-oz)*iz;tb=(z1-oz)*iz;if(ta<tb){if(ta>tn){tn=ta;a=2;s=-1}if(tb<tf)tf=tb}else{if(tb>tn){tn=tb;a=2;s=1}if(ta<tf)tf=ta}
+    if(tn>tf||tn<1e-3||tn>tmax)return -1;BA=a;BS=s;return tn};
+   const bbox=(bx)=>{let c0=1e9,c1=-1e9,r0=1e9,r1=-1e9;for(const X of[bx[0],bx[3]])for(const Y of[bx[1],bx[4]])for(const Z of[bx[2],bx[5]]){const q=P(X,Y,Z);c0=Math.min(c0,q[0]);c1=Math.max(c1,q[0]);r0=Math.min(r0,q[1]);r1=Math.max(r1,q[1])}
+    return[Math.max(0,Math.floor(c0)-1),Math.min(w-1,Math.ceil(c1)+1),Math.max(0,Math.floor(r0)-1),Math.min(h-1,Math.ceil(r1)+1)]};
+   // the water shimmers between its two phases of chop
+   for(let q=0;q<WIa.length;q++){const a=.5+.5*Math.sin(PH[q]-t*1.5),j=WIa[q]*4,b=q*3;O[j]=WAa[b]+(WBa[b]-WAa[b])*a;O[j+1]=WAa[b+1]+(WBa[b+1]-WAa[b+1])*a;O[j+2]=WAa[b+2]+(WBa[b+2]-WAa[b+2])*a}
+   // the tug: crossing toward the bow, its wash spreading behind; boxes in its own frame [u0,y0,v0,u1,y1,v1,colour]
+   {const PER=72,s=((t/PER)%1)*190-36,hx=.958,hz=-.287,px=5+hx*s,pz=96+hz*s;
+    const TB=[[-11,-.5,-4.4,8,2.6,4.4,0],[8,-.5,-3,12.2,2.9,3,0],[-3,2.6,-3.4,5,5.2,3.4,1],[0,5.2,-2.6,4.5,7.6,2.6,2],[1.8,7.6,-.3,2.4,10.6,.3,3],[-2.6,5.2,-2.2,-1.3,7.4,-1.1,4],[-2.6,5.2,1.1,-1.3,7.4,2.2,4]];
+    const toL=(X,Y,Z)=>{const a=X-px,b=Z-pz;return[a*hx+b*hz,Y,-a*hz+b*hx]};
+    const tug=(ox,oy,oz,dx,dy,dz,tmax)=>{const o=toL(ox,oy,oz),du=dx*hx+dz*hz,dv=-dx*hz+dz*hx,iu=1/(du||1e-9),iy=1/(dy||1e-9),iv=1/(dv||1e-9);let best=tmax,hit=-1,na=0,ns=0;
+     for(let q=0;q<TB.length;q++){const b=TB[q],tt=box(o[0],o[1],o[2],iu,iy,iv,b[0],b[1],b[2],b[3],b[4],b[5],best);if(tt>0){best=tt;hit=q;na=BA;ns=BS}}
+     if(hit<0)return null;const U=o[0]+du*best,Y=o[1]+dy*best,V=o[2]+dv*best,nu=na===0?ns:0,ny=na===1?ns:0,nv=na===2?ns:0;return[best,hit,U,Y,V,nu*hx-nv*hz,ny,nu*hz+nv*hx]};
+    const tcol=(r)=>{const[d,q,U,Y,V]=r;let b;if(q<=1){b=Y>2.35?[226,226,222]:Y>1.1?[186,52,38]:[36,36,40];if(U>9.4&&Y>.4&&Y<2.5)b=[30,30,32]}else if(q===2)b=[232,232,226];else if(q===3)b=Y>6.2&&Y<7.2?[40,58,84]:[236,236,230];else if(q===4)b=[70,72,78];else b=Y>6.6?[40,40,44]:[196,56,40];return lit(b,r[5],r[6],r[7],d)};
+    if(s>-34&&s<152){
+     // wash: a churned lane straight behind, the two arms of the wake fanning out, a bow wave
+     for(let q=0;q<WIa.length;q++){const i=WIa[q],a=WX[i]-px,b=WZ[i]-pz,u=a*hx+b*hz,v=-a*hz+b*hx;if(u>14||u<-120||Math.abs(v)>48)continue;const d=-u-11;let fo=0;
+      if(d>0){const w0=2.6+d*.1;fo+=Math.exp(-d/38)*Math.exp(-((v/w0)**2))*(.55+.45*vn(u*.35+t*.6,v*.6));const arm=Math.abs(v)-(d*.35+4);fo+=Math.exp(-((arm/(1.1+d*.03))**2))*Math.exp(-d/55)*.55*(.6+.4*Math.sin(d*.8-t*3))}
+      if(u>6&&u<14){const bw=Math.abs(v)-(3+(13-u)*.4);fo+=Math.exp(-((bw/.9)**2))*.7}
+      if(Math.abs(v)<5&&u>-11&&u<12)fo+=.25;fo=Math.min(1,fo);if(fo>.03){const j=i*4;O[j]=mix(O[j],234,fo*.85);O[j+1]=mix(O[j+1],240,fo*.85);O[j+2]=mix(O[j+2],242,fo*.85)}}
+     const bx=[Math.min(px-13,px+13),-1,Math.min(pz-13,pz+13),Math.max(px-13,px+13),11,Math.max(pz-13,pz+13)],[c0,c1,r0,r1]=bbox(bx),[,,rm0,rm1]=bbox([bx[0],-11,bx[2],bx[3],0,bx[5]]);
+     for(let r=r0;r<=Math.max(r1,rm1);r++)for(let c=c0;c<=c1;c++){const i=r*w+c,dx=DXa[i],dy=DYa[i],dz=DZa[i];if(r<=r1){const hit=tug(C[0],C[1],C[2],dx,dy,dz,DP[i]);if(hit){const cc=tcol(hit),j=i*4;O[j]=cc[0];O[j+1]=cc[1];O[j+2]=cc[2];continue}}
+      // its reflection, dark and soft, in the water just under it
+      if(SID[i]===10&&r>=rm0){const X=WX[i],Z=WZ[i],hit=tug(X,.01,Z,dx,-dy,dz,400);if(hit&&hit[3]>0){const cc=tcol(hit),j=i*4,m=.42;O[j]=mix(O[j],cc[0]*.7,m);O[j+1]=mix(O[j+1],cc[1]*.7,m);O[j+2]=mix(O[j+2],cc[2]*.7,m)}}}}}
+   // the working crane: lift a box off the quay behind the ship, run it out along the boom, lower it into the open hold, go back for the next
+   {const xc=XC[ACT],PER=18.5,u=t%PER,cyc=Math.floor(t/PER),e=v=>{v=cl(v);return v*v*v*(v*(v*6-15)+10)},zq=-14,zs=10;let tz,sy,load;
+    if(u<2.5){tz=zq;sy=mix(44,8,e(u/2.5));load=0}else if(u<3.2){tz=zq;sy=8;load=u>2.8}else if(u<6.2){tz=zq;sy=mix(8,40,e((u-3.2)/3));load=1}else if(u<9.7){tz=mix(zq,zs,e((u-6.2)/3.5));sy=40;load=1}
+    else if(u<13){tz=zs;sy=mix(40,3.6,e((u-9.7)/3.3));load=1}else if(u<13.6){tz=zs;sy=3.6;load=u<13.3}else if(u<15.6){tz=zs;sy=mix(3.6,40,e((u-13.6)/2));load=0}else{tz=mix(zs,zq,e((u-15.6)/2.9));sy=mix(40,44,e((u-15.6)/2.9));load=0}
+    const sw=u>6.2&&u<11?Math.sin((u-6.2)*2.3)*.5*Math.sin(Math.PI*cl((u-6.2)/4.8)):0,sz=tz+sw;
+    const CPAL=[[164,52,40],[44,70,118],[64,118,170],[38,122,124],[204,160,60],[214,214,208],[196,82,46],[60,112,70]],cc=CPAL[(hash(cyc,k+41)*CPAL.length)|0];
+    const BX=[[xc-3.6,47.6,tz-3,xc+3.6,49,tz+3,[232,234,234]],[xc-4.6,41.8,tz+.4,xc-2.4,44.8,tz+2.8,[60,84,112]],[xc-6.1,sy,sz-1.22,xc+6.1,sy+.8,sz+1.22,[214,172,62]]];if(load)BX.push([xc-6.1,sy-2.6,sz-1.22,xc+6.1,sy,sz+1.22,cc]);
+    const ub=[xc-6.2,sy-2.7,Math.min(tz,sz)-3.1,xc+6.2,49.1,Math.max(tz,sz)+3.1],[c0,c1,r0,r1]=bbox(ub);
+    for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const i=r*w+c,dx=DXa[i]||1e-9,dy=DYa[i]||1e-9,dz=DZa[i]||1e-9,ix=1/dx,iy=1/dy,iz=1/dz;let best=DP[i]-.3,bi=-1,na=0,ns=0;
+     for(let q=0;q<BX.length;q++){const b=BX[q],tt=box(C[0],C[1],C[2],ix,iy,iz,b[0],b[1],b[2],b[3],b[4],b[5],best);if(tt>0){best=tt;bi=q;na=BA;ns=BS}}
+     if(bi<0)continue;const nx=na===0?ns:0,ny=na===1?ns:0,nz=na===2?ns:0;let b=BX[bi][6];
+     if(bi===3){const Y=C[1]+dy*best,X=C[0]+dx*best,fp=best/f,ly=Y-(sy-2.6),lx=X-(xc-6.1),rl=d=>d<Math.max(.1,fp*.5)?Math.min(1,.2/fp):0;const dk=Math.max(ny>.5?0:rl(Math.min(ly,2.6-ly)),Math.abs(nz)>.5?rl(Math.min(lx,12.2-lx))*.6:0)*.55;b=b.map(v=>v*(1-dk))}
+     if(bi===1&&Math.abs(nx)<.5&&ny<.5)b=[150,176,200];const col=lit(b,nx,ny,nz,best),j=i*4;O[j]=col[0];O[j+1]=col[1];O[j+2]=col[2]}
+    // the four hoist ropes
+    for(const a of[-1,1])for(const bq of[-1,1]){const p0=P(xc+a*2,45,tz+bq),p1=P(xc+a*3,sy+.8,sz+bq),n2=Math.ceil(Math.max(Math.abs(p1[0]-p0[0]),Math.abs(p1[1]-p0[1])))+1;
+     for(let q=0;q<=n2;q++){const v=q/n2,c=Math.round(mix(p0[0],p1[0],v)),r=Math.round(mix(p0[1],p1[1],v));if(c<0||r<0||c>=w||r>=h)continue;const i=r*w+c;if(mix(p0[2],p1[2],v)>DP[i]+.5)continue;const j=i*4;O[j]=mix(O[j],70,.35);O[j+1]=mix(O[j+1],74,.35);O[j+2]=mix(O[j+2],82,.35)}}}
+   // gulls wheeling over the cranes
+   for(let q=0;q<4;q++){const ph=t*(.16+q*.03)+q*1.7,R2=22+q*7,X=10+q*14+R2*Math.cos(ph),Y=56+q*4+3*Math.sin(ph*2.1),Z=24-q*6+R2*Math.sin(ph)*.7,pp=P(X,Y,Z);if(pp[3]<5)continue;
+    const c=Math.round(pp[0]),r=Math.round(pp[1]);if(c<2||r<2||c>=w-2||r>=h-2)continue;if(pp[2]>DP[r*w+c])continue;const fl=Math.sin(t*(7+q)+q*2),sz2=f/pp[2]*1.7,wy=fl>.3?-1:fl<-.3?1:0,put=(cc,rr,cl2)=>{const j=(rr*w+cc)*4;O[j]=cl2[0];O[j+1]=cl2[1];O[j+2]=cl2[2]};
+    put(c,r,[236,238,240]);put(c-1,r+wy,[250,250,250]);put(c+1,r+wy,[250,250,250]);if(sz2>2.2){put(c-2,r+wy*2,[214,220,228]);put(c+2,r+wy*2,[214,220,228])}}
+   // red warning lights on the A-frames and boom tips
+   for(const[X,Y,Z,o]of LIT){if((t+o)%2.4>1)continue;const pp=P(X,Y,Z),c=Math.round(pp[0]),r=Math.round(pp[1]);if(c<1||r<1||c>=w-1||r>=h-1||pp[2]>DP[r*w+c]+2)continue;
+    const j=(r*w+c)*4;O[j]=255;O[j+1]=70;O[j+2]=60;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const jj=((r+b)*w+c+a)*4;O[jj]=mix(O[jj],255,.35);O[jj+1]=mix(O[jj+1],90,.35);O[jj+2]=mix(O[jj+2],80,.35)}}
+   x.putImageData(g.img,0,0)}
  },
 
  // ===== workshop with turning gears (customizable) =====
