@@ -336,8 +336,15 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 /* ---------- network: numbered principles ---------- */
 .wide{aspect-ratio:21/9;border-radius:var(--r3)}
 /* network principles: a faceplate joined to the bottom of the data-centre art, three cells with a pixel diagram each */
-.rack{margin-top:clamp(36px,4.5vw,56px)}
-.rack>.art{border-radius:var(--r3) var(--r3) 0 0}
+.rack{margin:0}
+.rk-v{position:relative;border-radius:var(--r3) var(--r3) 0 0;overflow:hidden;background:#0a0c13;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.rk-v>.art{border-radius:0}
+.rack .art.wide{aspect-ratio:2/1}
+.rk-t{position:absolute;inset:0 auto 0 0;width:min(600px,50%);padding:clamp(32px,4.4vw,60px);color:#eef0f4;background:linear-gradient(90deg,rgba(5,7,13,.94) 0%,rgba(5,7,13,.86) 58%,rgba(5,7,13,.5) 82%,rgba(5,7,13,0) 100%);pointer-events:none}
+.rk-t h2{color:#f4f5f8;font-size:clamp(34px,3.6vw,50px)}
+.rk-t p{margin:22px 0 0;max-width:38ch;font-size:clamp(17px,1.35vw,19px);line-height:1.55;color:rgba(232,236,244,.8)}
+@media(max-width:1100px){.rk-v{display:flex;flex-direction:column}.rk-t{order:-1;position:relative;inset:auto;width:auto;padding:clamp(26px,4vw,40px) clamp(22px,4vw,40px) clamp(22px,3vw,30px);background:#0a0c13}.rk-t p{margin-top:16px;max-width:60ch;font-size:17px}}
+@media(max-width:760px){.rack .art.wide{aspect-ratio:4/3}}
 .prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r3) var(--r3);background:var(--panel)}
 .prin li{padding:26px 28px 30px}
 .prin li+li{border-left:1px solid var(--line)}
@@ -357,7 +364,16 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .tile h3{font:500 22px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.018em}
 .tb>p{margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.55}
 .tb .tags{margin-top:auto;padding-top:22px}
-.t-batch{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.bh{grid-column:span 4;display:flex;flex-direction:column;padding:6px 12px 2px 0}
+.bh h2{font-size:clamp(36px,3.5vw,48px);line-height:1.05}
+.bh>p{margin:20px 0 0;max-width:34ch;font-size:17px;line-height:1.55;color:var(--sub)}
+.bsig{margin:auto 0 0;padding:26px 0 0;font:400 15px/1.75 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ter);white-space:pre;overflow-x:auto}
+.bsig code{font:inherit}
+.bsig a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:color var(--t2),text-decoration-color var(--t2)}
+.bsig a:hover,.bsig a:focus-visible,.bsig a.on{color:var(--mint);text-decoration-color:currentColor}
+.tile{transition:border-color var(--t2),box-shadow var(--t2)}
+.tile.hl{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
+.t-batch{grid-column:5/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .t-batch>.art{aspect-ratio:auto;min-height:340px}
 .t-batch .tb{justify-content:center;padding:clamp(24px,3.6vw,48px)}
 .t-batch .bn{margin:24px 0 0;font:400 clamp(44px,4.4vw,60px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -365,10 +381,20 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .t-batch .spec{margin-top:28px}
 .t-batch .spec div:last-child{border-bottom:1px solid var(--line)}
 @media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{grid-column:span 1}.t-batch{grid-column:1/-1}.tile:last-child{grid-column:1/-1}}
+@media(max-width:980px){.bh{grid-column:1/-1;padding:0 0 12px}.bh>p{max-width:56ch}.bsig{margin-top:0;padding-top:22px}}
 @media(max-width:760px){.t-batch{grid-template-columns:minmax(0,1fr)}.t-batch>.art{aspect-ratio:16/10;min-height:0}}
 @media(max-width:680px){.bento{grid-template-columns:minmax(0,1fr)}.tile:last-child{grid-column:auto}}
 
 /* ---------- geotargeting: globe + target panel ---------- */
+/* targeting: centred, the heading's last line follows the globe */
+.gh{max-width:920px;margin:0 auto clamp(40px,5vw,64px);text-align:center}
+.gh h2{font-size:clamp(38px,5vw,66px);line-height:1.04;text-wrap:initial}
+.gwhere{display:inline-block;white-space:nowrap}
+.gwhere .bub{display:inline-block;position:relative;width:.72em;height:.72em;border-radius:50%;margin:0 .16em 0 .04em;vertical-align:-.04em}
+.gwhere.sw{animation:gsw .55s var(--ease)}
+@keyframes gsw{from{opacity:0;filter:blur(5px);transform:translateY(.1em)}}
+.gh .lede{margin:24px auto 0;max-width:58ch}
+@media(max-width:600px){.gwhere{white-space:normal}.gh .lede{font-size:17px}}
 .geox{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 404px;min-height:640px;border-radius:var(--r3);overflow:hidden;background:#04050b;color-scheme:dark;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .geox>.art{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;background:#04050b}
 .gtag{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity var(--t2)}
@@ -693,13 +719,15 @@ pre .c{color:var(--ter);font-style:normal}
 <!-- ============ NETWORK ============ -->
 <section class="sec" id="network">
  <div class="in">
-  <div class="sh split">
-   <div><h2>Infrastructure first.<br>Accounts and solves on top.</h2></div>
-   <p class="lede">botting.to is built like a network, not a storefront. Provisioning, routing, solving and delivery run as one stack, so every account and every captcha solve is created, homed and served in the region you ask for.</p>
-  </div>
-  <!-- the principles sit on the art like the label strip on a rack: each one has a small pixel diagram of what it means, not a number, since they have no order -->
+  <!-- the heading sits on top of the infrastructure: a title card laid over the data-centre art, with the principles hanging below as the rack's faceplate -->
   <div class="rack">
-  <div class="art wide" data-scene="dc" data-seed="2" role="img" aria-label="Pixel art of a data centre aisle with rows of server racks and blinking status lights"><canvas></canvas><div class="dots"></div></div>
+   <div class="rk-v">
+ <div class="art wide" data-scene="dc" data-seed="2" role="img" aria-label="Pixel art of a data centre aisle with rows of server racks and blinking status lights"><canvas></canvas><div class="dots"></div></div>
+    <div class="rk-t">
+     <h2>Infrastructure first.<br>Accounts and solves on top.</h2>
+     <p>botting.to is built like a network, not a storefront. Provisioning, routing, solving and delivery run as one stack, so every account and every captcha solve is created, homed and served in the region you ask for.</p>
+    </div>
+   </div>
   <ul class="prin">
    <li><svg class="pg" viewBox="0 0 48 36" aria-hidden="true" shape-rendering="crispEdges"><path class="d" d="M0 0h48v4h-48zM0 4h32v4h-32zM40 4h8v4h-8zM0 12h48v4h-48zM0 16h32v4h-32zM40 16h8v4h-8zM0 24h48v4h-48zM0 28h32v4h-32zM40 28h8v4h-8z"/><path class="m" d="M32 4h8v4h-8zM32 16h8v4h-8zM32 28h8v4h-8z"/></svg><h3>One stack</h3><p>Provisioning, routing, solving and delivery run on the same infrastructure, so an order or a solve never waits on a third party.</p></li>
    <li><svg class="pg" viewBox="0 0 48 36" aria-hidden="true" shape-rendering="crispEdges"><path class="d" d="M0 0h4v4h-4zM8 0h4v4h-4zM16 0h4v4h-4zM24 0h4v4h-4zM32 0h4v4h-4zM40 0h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM40 8h4v4h-4zM0 16h4v4h-4zM8 16h4v4h-4zM40 16h4v4h-4zM0 24h4v4h-4zM8 24h4v4h-4zM40 24h4v4h-4zM0 32h4v4h-4zM8 32h4v4h-4zM16 32h4v4h-4zM24 32h4v4h-4zM32 32h4v4h-4zM40 32h4v4h-4z"/><path class="m" d="M12 8h24v4h-24zM12 12h4v4h-4zM32 12h4v4h-4zM12 16h4v4h-4zM20 16h8v4h-8zM32 16h4v4h-4zM12 20h4v4h-4zM20 20h8v4h-8zM32 20h4v4h-4zM12 24h4v4h-4zM32 24h4v4h-4zM12 28h24v4h-24z"/></svg><h3>Regional by default</h3><p>Accounts and solves are served from the region you target, on connections that match it.</p></li>
@@ -712,9 +740,10 @@ pre .c{color:var(--ter);font-style:normal}
 <!-- ============ GEOTARGETING: the globe spins to the target and pins it ============ -->
 <section class="sec" id="geo">
  <div class="in">
-  <div class="sh split">
-   <h2>Match your accounts<br>to your proxies.</h2>
-   <p class="lede">An account that signs in from the place it was made looks like an ordinary local user, so it is far less likely to be flagged. We create accounts in 40+ countries and 500+ cities, so every batch can match the country, region or city of the proxies it will run on. Each account keeps that home for life, and its captchas are solved from there too.</p>
+  <!-- centred around the globe; the last line of the heading follows the place the globe is on -->
+  <div class="gh">
+   <h2><span aria-hidden="true">Match your accounts<br>to your proxies<br><span class="gwhere" id="g-wh">in <i class="bub f-us"></i><b>Los Angeles</b>.</span></span><span class="vh">Match your accounts to your proxies, wherever they are.</span></h2>
+   <p class="lede">An account that signs in from the place it was made looks like an ordinary local user, so it is far less likely to be flagged. We create accounts in 40+ countries and 500+ cities, and each one keeps that home for life, with its captchas solved from there too.</p>
   </div>
   <div class="geox">
    <div class="art" data-scene="globe" data-seed="1" role="img" aria-label="Pixel-art globe with real coastlines that spins to the targeted place and pins it"><canvas></canvas><div class="dots"></div>
@@ -748,12 +777,19 @@ pre .c{color:var(--ter);font-style:normal}
 <!-- ============ FEATURES: bento ============ -->
 <section class="sec" id="features">
  <div class="in">
-  <div class="sh">
-   <h2>Every detail<br>is a parameter.</h2>
-   <p class="lede">Choose where accounts live and where captchas are solved from, how many arrive at once and what each account looks like. Set it per order, or save it and reuse it.</p>
-  </div>
+  <!-- no header above the grid: the heading is its first cell, and the call under it names the parameter each tile covers -->
   <div class="bento">
-   <article class="tile t-batch">
+   <div class="bh">
+    <h2>Every detail<br>is a parameter.</h2>
+    <p>Choose where accounts live and where captchas are solved from, how many arrive at once and what each account looks like. Set it per order, or save it and reuse it.</p>
+    <pre class="bsig"><code>bt.orders.create({
+  <a href="#t-batch" data-t="t-batch" aria-label="quantity: batch orders">quantity</a>,
+  <a href="#t-profile" data-t="t-profile" aria-label="profile: customizable">profile</a>,
+  <a href="#t-geo" data-t="t-geo" aria-label="geo: residential routing">geo</a>,
+  <a href="#t-hook" data-t="t-hook" aria-label="webhook: API and webhooks">webhook</a>,
+})</code></pre>
+   </div>
+   <article class="tile t-batch" id="t-batch">
     <div class="art" data-scene="port" data-seed="3" role="img" aria-label="Pixel art of a container terminal on a clear morning: a ship stacked with colourful containers lies at the quay under three white cranes, the middle crane swings a container into the hold, a red tug crosses the harbour and gulls circle overhead"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>Batch orders</h3>
@@ -766,7 +802,7 @@ pre .c{color:var(--ter);font-style:normal}
      </dl>
     </div>
    </article>
-   <article class="tile">
+   <article class="tile" id="t-profile">
     <div class="art" data-scene="gears" data-seed="2" role="img" aria-label="Pixel art close-up of steel gears in mesh: one large gear turning a train of smaller gears of different sizes"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>Customizable</h3>
@@ -774,7 +810,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div class="tags"><span class="tag">Saved templates</span><span class="tag">Name patterns</span><span class="tag">Avatars and bios</span></div>
     </div>
    </article>
-   <article class="tile">
+   <article class="tile" id="t-geo">
     <div class="art" data-scene="suburb" data-seed="4" role="img" aria-label="Pixel art of a suburban street at dawn with data pulses travelling along the utility wires between houses"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>Residential routing</h3>
@@ -782,7 +818,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div class="tags"><span class="tag">Sticky IPs</span><span class="tag">Region-matched</span><span class="tag">ISP and residential</span></div>
     </div>
    </article>
-   <article class="tile">
+   <article class="tile" id="t-hook">
     <div class="art" data-scene="patch" data-seed="6" role="img" aria-label="Pixel art of a vintage switchboard with coloured patch cables and signal lamps"><canvas></canvas><div class="dots"></div></div>
     <div class="tb">
      <h3>API and webhooks</h3>
@@ -2896,7 +2932,8 @@ rm.addEventListener?.('change',()=>{ST.forEach(st=>render(st,tNow()));kick()});
 
 // ---------- code tabs + copy ----------
 const hl=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])).replace(/(\/\/[^\n]*|#[^\n]*)|("[^"\n]*")|\b(import|from|const|await|new|for|in|true)\b/g,(m,c,s2,kw)=>c?`<i class="c">${c}</i>`:s2?`<i class="s">${s2}</i>`:`<i class="k">${kw}</i>`);
-document.querySelectorAll('pre code').forEach(c=>{c.innerHTML=hl(c.textContent)});
+// the call in the features heading keeps its parameter links, so it is left out of the highlighting
+document.querySelectorAll('pre:not(.bsig) code').forEach(c=>{c.innerHTML=hl(c.textContent)});
 const tabs=[...document.querySelectorAll('.tab')];
 const sel=t=>{tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on})};
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>sel(t));t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];sel(n);n.focus()})});
@@ -3018,7 +3055,10 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    tag.querySelectorAll('.gacc li:not(.more)').forEach((li,j)=>li.hidden=j>=amt);more.hidden=amt<=3;set(more,`+${fmtN(Math.max(0,amt-3))} more`);
    rail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.any?A:pr==='country'&&b.dataset.cc===c.cc));
    crail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',(pr==='city'||pr==='region')&&+b.dataset.i===ci));setOpen(A?null:c.cc);
-   seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr))};
+   seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr));
+   // the section heading ends on the same place, and the new place eases in
+   const wh=$('g-wh');if(wh){const h=A?'anywhere.':`in <i class="bub f-${c.cc.toLowerCase()}"></i><b>${esc(place(c,pr))}</b>.`;
+    if(wh.innerHTML!==h){wh.innerHTML=h;if(!rm.matches){wh.classList.remove('sw');void wh.offsetWidth;wh.classList.add('sw')}}}};
   const pick=(i,p,user,mode)=>{const moved=i!==ci;ci=i;pr=p;if(!rm.matches){tag.classList.remove('on','acc');tagK='x'}paint();
    GEO.go(ci,pr,mode!=null?mode:moved?1:0,rm.matches);if(!busy)revealSel(1);
    if(rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
@@ -3112,6 +3152,12 @@ document.querySelectorAll('[data-mq]').forEach(mq=>{const tr=mq.querySelector('.
  build();let rw=mq.clientWidth;new ResizeObserver(()=>{if(Math.abs(mq.clientWidth-rw)>4){rw=mq.clientWidth;build()}}).observe(mq);rm.addEventListener('change',build);
  if(document.fonts)document.fonts.ready.then(build);
  if(btn)btn.addEventListener('click',()=>{const p=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',String(p));mq.classList.toggle('paused',p)})});
+
+// ---------- features: each parameter in the heading's call lights the tile it covers, and the tile lights its parameter ----------
+document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getElementById(a.dataset.t);if(!t)return;
+ const on=()=>t.classList.add('hl'),off=()=>t.classList.remove('hl');
+ a.addEventListener('pointerenter',on);a.addEventListener('pointerleave',off);a.addEventListener('focus',on);a.addEventListener('blur',off);
+ t.addEventListener('pointerenter',()=>a.classList.add('on'));t.addEventListener('pointerleave',()=>a.classList.remove('on'))});
 }
 </script>
 </body>
