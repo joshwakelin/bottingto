@@ -3312,7 +3312,8 @@ const SC={
     if(to<te){len=to;const b=BALL[bi],hx=ox+tX*to-b[0],hy=oy+tY*to-b[1],hz=oz+tZ*to-b[2];const s2=shade(3,hx/BLR,hy/BLR,hz/BLR,tX,tY,tZ);L0=s2[0];L1=s2[1];L2=s2[2];SR.grp=2}
     else{len=te;let ex=ox+tX*te,ey=oy+tY*te,ez=oz+tZ*te,ux=tX,uy=tY,uz=tZ;bN(ex,ey,ez);let mx=BN[0],my=BN[1],mz=BN[2],ce=ux*mx+uy*my+uz*mz,kk=1-2.2201*(1-ce*ce);
      if(kk<0){tir=1;ux-=2*ce*mx;uy-=2*ce*my;uz-=2*ce*mz;const sx=ex-mx*.02,sy=ey-my*.02,sz=ez-mz*.02,t2=march(sx,sy,sz,ux,uy,uz);len+=t2;ex=sx+ux*t2;ey=sy+uy*t2;ez=sz+uz*t2;bN(ex,ey,ez);mx=BN[0];my=BN[1];mz=BN[2];ce=ux*mx+uy*my+uz*mz;kk=1-2.2201*(1-ce*ce)}
-     if(kk<0){tir=2;const e=env(ux-2*ce*mx,uy-2*ce*my,uz-2*ce*mz,.15);L0=e[0]*.55;L1=e[1]*.58;L2=e[2]*.62}
+     if(kk<0){tir=2;// light caught by two inside reflections: a soft, blurred room plus one clean catchlight along the bottom bevel
+      const ex2=ux-2*ce*mx,ey2=uy-2*ce*my,ez2=uz-2*ce*mz,e=env(ex2,ey2,ez2,1),u=sm(-.3,.7,ey2),hl=exp(-(((ny+.42)/.11)**2))*1.4;L0=e[0]*.3+18+30*u+hl*120;L1=e[1]*.3+19+32*u+hl*132;L2=e[2]*.3+23+38*u+hl*150}
      else{const sk=sqrt(kk),qq=1.49*ce-sk,vx=1.49*ux-qq*mx,vy=1.49*uy-qq*my,vz=1.49*uz-qq*mz,Fe=.045+.955*pow(1-sk,5);
       if(vy<0){const t3=-ey/vy;matC(ex+vx*t3,ez+vz*t3,tb+len+t3,vy,j,1);L0=MC[0];L1=MC[1];L2=MC[2]}else{const e=env(vx,vy,vz,0);L0=e[0];L1=e[1];L2=e[2]}
       L0*=1-Fe;L1*=1-Fe;L2*=1-Fe}}
