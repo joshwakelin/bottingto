@@ -1547,7 +1547,7 @@ const GEO=(()=>{
  return api})();
 
 // the bricks scene palette, fitted to its own render
-const BRPAL=[[14,32,12],[32,28,18],[18,48,17],[14,27,67],[76,28,7],[87,15,12],[42,66,35],[60,48,46],[112,25,20],[126,42,7],[35,48,95],[55,85,44],[97,61,34],[120,71,8],[55,109,43],[158,32,25],[89,72,58],[40,65,126],[61,132,48],[100,81,63],[104,83,79],[143,82,41],[111,91,66],[147,87,45],[151,105,29],[160,77,52],[45,87,164],[126,101,72],[78,165,57],[120,96,91],[253,36,24],[140,110,74],[177,104,58],[244,93,16],[215,123,19],[151,125,84],[171,115,79],[253,68,48],[79,115,187],[172,137,81],[164,141,103],[108,227,75],[200,129,82],[161,135,122],[188,148,88],[255,150,26],[255,166,16],[183,155,108],[212,148,96],[88,136,235],[206,162,92],[255,202,24],[194,169,123],[235,160,101],[223,181,115],[255,249,20],[254,176,106],[255,247,44],[225,197,142],[247,207,159],[247,221,162],[255,243,180],[255,253,189],[255,254,225]];
+const BRPAL=[[25,28,16],[17,50,19],[52,36,21],[26,77,29],[18,38,81],[30,94,35],[59,49,54],[131,23,16],[46,105,46],[21,54,124],[83,65,51],[121,83,12],[94,75,57],[175,34,25],[51,134,50],[59,73,104],[34,70,148],[108,86,61],[137,84,44],[59,156,61],[161,112,15],[123,95,70],[133,110,73],[70,180,66],[216,86,18],[254,40,27],[152,103,70],[53,98,179],[176,106,58],[147,122,73],[204,140,18],[144,125,96],[161,132,78],[248,73,54],[191,151,39],[184,119,78],[88,226,72],[176,143,85],[226,160,22],[211,134,82],[168,146,114],[195,149,95],[87,140,222],[255,185,19],[243,180,41],[229,148,88],[177,204,90],[218,160,102],[197,170,122],[255,218,28],[184,167,150],[147,220,138],[248,165,99],[255,253,31],[253,182,109],[205,182,164],[226,197,141],[255,238,77],[214,190,172],[250,221,162],[198,255,180],[255,255,133],[255,248,185],[255,255,241]];
 
 const HWPAL=[[18,21,30],[24,26,36],[20,25,46],[45,28,31],[27,32,51],[29,36,59],[33,40,63],[21,33,83],[50,43,47],[35,44,70],[24,38,92],[46,46,62],[40,50,79],[26,43,100],[62,55,66],[29,47,108],[45,57,88],[108,40,51],[34,54,118],[54,65,95],[77,67,75],[38,61,127],[59,73,107],[42,66,136],[98,78,78],[64,80,116],[46,72,143],[92,86,97],[51,79,150],[73,89,124],[117,89,86],[59,88,157],[114,102,103],[86,100,135],[67,98,166],[255,46,40],[160,87,100],[146,112,96],[255,43,59],[76,108,174],[123,115,127],[98,115,157],[227,66,86],[88,119,182],[167,127,106],[101,131,189],[127,135,166],[109,142,198],[180,150,120],[118,148,201],[127,154,202],[206,155,126],[137,165,212],[255,120,151],[233,174,124],[156,174,208],[220,175,143],[255,189,132],[207,184,204],[255,204,140],[255,200,145],[160,187,255],[255,195,161],[180,199,238],[255,214,160],[248,183,205],[255,227,154],[230,194,219],[255,228,162],[212,226,255],[226,238,255],[255,253,235],[255,254,242]];
 
@@ -1827,23 +1827,23 @@ const SC={
    const C=[-8.4,4.3,16.4],LA=[-1.4,1.95,0],fw=nrm(sub(LA,C)),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),f=h*2.15,cx=w*.5,cy=h*.54;
    const P=(X,Y,Z)=>{const d=[X-C[0],Y-C[1],Z-C[2]],z=dot(d,fw);return[cx+f*dot(d,rt)/z,cy-f*dot(d,up)/z,z]};
    // bricks: corner, turn about the vertical, studs across (W) and deep (D), height (1.2 a brick, .4 a plate, .32 the baseplate), colour
-   const RED=[.74,.05,.04],YEL=[.97,.68,.03],BLU=[.03,.2,.64],GRN=[.1,.46,.14],WHT=[.9,.89,.86],ORG=[.96,.36,.03];
+   const RED=[.78,.05,.04],YEL=[.98,.76,.06],BLU=[.04,.26,.72],GRN=[.08,.5,.16],WHT=[.95,.94,.91],ORG=[.97,.38,.03];
    const BR=[],add=(x,y,z,rot,W,D,H,col)=>{const c=Math.cos(rot),s=Math.sin(rot),xs=[],zs=[];for(const[a,b]of[[0,0],[W,0],[0,D],[W,D]]){xs.push(x+c*a+s*b);zs.push(z-s*a+c*b)}
-    BR.push({o:[x,y,z],c,s,W,D,H,col,bb:[Math.min(...xs)-.01,Math.max(...xs)+.01,y-.01,y+H+.2,Math.min(...zs)-.01,Math.max(...zs)+.01]})};
+    BR.push({ix:BR.length,o:[x,y,z],c,s,W,D,H,col,bb:[Math.min(...xs)-.01,Math.max(...xs)+.01,y-.01,y+H+.2,Math.min(...zs)-.01,Math.max(...zs)+.01]})};
    add(-6,0,-4,0,11,8,.32,GRN);
    // the tower
-   add(-5,.32,-2,0,4,2,1.2,RED);add(-5,.32,0,0,4,2,1.2,WHT);add(-4,1.52,-2,0,2,4,1.2,YEL);add(-4,2.72,-1,0,2,2,1.2,BLU);add(-4,3.92,-1,0,2,2,.4,WHT);
+   add(-5,.32,-2,0,4,2,1.2,RED);add(-5,.32,0,0,4,2,1.2,WHT);add(-4,1.52,-2,0,2,4,1.2,YEL);add(-4,2.72,-1,0,2,2,1.2,BLU);add(-4,3.92,-1,0,2,2,.4,RED);
    // a short stack beside it, and a plate left lying on the baseplate
    add(0,.32,-3,0,2,2,1.2,ORG);add(0,1.52,-3,0,1,2,1.2,BLU);add(.5,.32,1,0,4,1,.4,YEL);
    // loose on the table in front, and a few far behind, out of focus
    add(-.4,0,5.6,.38,4,2,1.2,YEL);add(-8.4,0,4.6,-.26,2,2,1.2,BLU);add(-3.6,0,9.6,.9,2,1,1.2,RED);add(3.2,0,8.4,.15,1,1,1.2,ORG);add(4.6,0,2,1.2,3,2,.4,WHT);
    add(-11,0,-11,.6,4,2,1.2,BLU);add(5,0,-13,-.35,2,2,1.2,RED);
    // the light: low sun from the left, behind, through a window full of leaves
-   const L=nrm([-.7,.38,-.6]),WZ=-26,WIN=[-90,1.4,34,46];
-   return{C,fw,rt,up,f,cx,cy,P,BR,L,WZ,WIN,img:null}},
-  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,BR,L,WZ,WIN}=g,n=w*h,SH=.18,RS=.3;
+   const L=nrm([-.7,.38,-.6]),WZ=-26,WIN=[-90,1.4,34,46],RF=nrm([.55,.5,.68]);
+   return{C,fw,rt,up,f,cx,cy,P,BR,L,WZ,WIN,RF,img:null}},
+  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,BR,L,WZ,WIN,RF}=g,RFC=[255,238,214],n=w*h,SH=.18,RS=.3;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
-   const SUN=[255,184,112].map(v=>v*2.3),sS=(WZ-C[2])/L[2],SX=C[0]+L[0]*sS,SY=C[1]+L[1]*sS,MX=-8,MY=24,SKYF=[100,120,178],ROOM=[156,116,100];
+   const SUN=[255,184,112].map(v=>v*2.3),sS=(WZ-C[2])/L[2],SX=C[0]+L[0]*sS,SY=C[1]+L[1]*sS,MX=-8,MY=24,SKYF=[100,120,178],ROOM=[150,124,104];
    // ---- ray against one brick, in its own frame: the body, then the studs on top
    const aabb=(b,O,D,tM)=>{let tn=0,tf=tM;for(let a=0;a<3;a++){const l=b[a*2],u=b[a*2+1];if(Math.abs(D[a])<1e-9){if(O[a]<l||O[a]>u)return false;continue}let ta=(l-O[a])/D[a],tb=(u-O[a])/D[a];if(ta>tb){const q=ta;ta=tb;tb=q}if(ta>tn)tn=ta;if(tb<tf)tf=tb;if(tn>tf)return false}return true};
    const hitB=(b,O,D,tM)=>{if(!aabb(b.bb,O,D,tM))return null;const dx=O[0]-b.o[0],dy=O[1]-b.o[1],dz=O[2]-b.o[2],ox=b.c*dx-b.s*dz,oy=dy,oz=b.s*dx+b.c*dz,Dx=b.c*D[0]-b.s*D[2],Dy=D[1],Dz=b.s*D[0]+b.c*D[2];
@@ -1865,14 +1865,14 @@ const SC={
     let a=[.74*tone,.52*tone,.32*tone].map(v=>v*(.82+.15*rg)*(.9+.18*fine));if(px<.012||px>.988)a=a.map(v=>v*.5);return a};
    const outside=(X,Y)=>{// late sun through the leaves beyond the glass: a warm sky, backlit foliage glowing at its thin edges
     const sx=X-SX,sy=Y-SY,d2=sx*sx+sy*sy,sun=Math.exp(-d2/40)*1.4+.55*Math.exp(-d2/2600),lv=fbm(X*.07+k,Y*.08,4),lv2=fbm(X*.2+3,Y*.2,2),fol=sm(.5,.6,lv+cl((Y-4)/16)*.12),u=cl((Y-2)/22);
-    const sky=[mix(255,246,u),mix(232,166,u),mix(170,146,u)],g2=lv2*lv2,lf=[mix(30,226,g2),mix(34,164,g2),mix(30,70,g2)];
+    const sky=[mix(255,246,u),mix(232,166,u),mix(170,146,u)],g2=lv2*lv2*lv2,lf=[mix(30,214,g2),mix(28,170,g2),mix(24,62,g2)];
     const c=sky.map((v,i)=>mix(v,lf[i],fol*.96));return c.map((v,i)=>Math.min(255,v+[255,222,160][i]*sun))};
    const wallAt=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X>x0&&X<x1&&Y>y0&&Y<y1){if(Math.abs(X-MX)<.7||Math.abs(Y-MY)<.6)return[46,34,32];if(X-x0<1.2||x1-X<1.2||Y-y0<1.2||y1-Y<1.2)return[62,46,42];return outside(X,Y)}
-    const e=Math.max(0,1-Math.min(Math.abs(X-x0),Math.abs(X-x1),Math.abs(Y-y1))/30);return[84+60*e,64+40*e,58+24*e]};
+    const e=Math.max(0,1-Math.min(Math.abs(X-x0),Math.abs(X-x1),Math.abs(Y-y1))/30);return[60+52*e,46+36*e,42+22*e]};
    // what the glossy surfaces see: the window as a soft glow, since neither the varnish nor the plastic is a perfect mirror
    const softWin=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X>x0&&X<x1&&Y>y0&&Y<y1){const sx=X-SX,sy=Y-SY,d2=sx*sx+sy*sy,sun=Math.exp(-d2/40)*1.4+.55*Math.exp(-d2/2600),u=cl((Y-2)/22),f=.3+cl((Y-4)/16)*.25;
      return[mix(255,246,u),mix(232,166,u),mix(170,146,u)].map((v,i)=>Math.min(255,mix(v,[70,56,40][i],f)+[255,222,160][i]*sun))}return wallAt(X,Y)};
-   const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t;if(Y<0)return[70,50,40];return softWin(X,Y)}const u=cl(D[1]*1.6+.1);return[mix(56,176,u),mix(44,140,u),mix(42,118,u)]};
+   const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t;if(Y<0)return[70,50,40];return softWin(X,Y)}const u=cl(D[1]*1.6+.1),cd=D[0]*RF[0]+D[1]*RF[1]+D[2]*RF[2],cv=sm(.84,.95,cd)*.85+sm(.5,.9,cd)*.15;return[mix(56,176,u)+RFC[0]*cv,mix(44,140,u)+RFC[1]*cv,mix(42,118,u)+RFC[2]*cv]};
    // ---- the leaf pattern the sun throws through the window, as a texture so it can sway every frame
    const LW=512,LH=256,TS=.3,UX=-110,UY=-4,LT=new Float32Array(LW*LH),LT2=new Float32Array(LW*LH),TM=new Float32Array(LW*LH);
    for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const u=UX+i*TS,v=UY+j*TS,a=fbm(u*.36+k*3,v*.36,4),b2=fbm(u*.95+9,v*.95+4,2);LT[j*LW+i]=sm(.35,.49,a+(b2-.5)*.3)}
@@ -1885,10 +1885,10 @@ const SC={
    // ---- trace every pixel
    const TT=new Float32Array(n),Bv=new Float32Array(n*3),Sv=new Float32Array(n*3),DP=new Float32Array(n),LU=new Float32Array(n),LV=new Float32Array(n),WINpx=[];
    const SS=[[0,0],[.7,.3],[-.4,.65],[-.5,-.55],[.35,-.7]].map(([a,b])=>{const t1=nrm([L[2],0,-L[0]]),t2=[L[1]*t1[2]-L[2]*t1[1],L[2]*t1[0]-L[0]*t1[2],L[0]*t1[1]-L[1]*t1[0]],sp=.05;return nrm([L[0]+(t1[0]*a+t2[0]*b)*sp,L[1]+(t1[1]*a+t2[1]*b)*sp,L[2]+(t1[2]*a+t2[2]*b)*sp])});
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,bb=-(r+.5-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]),fz=dot(D,fw);
-    const tT=D[1]<0?-C[1]/D[1]:1e9,tW=D[2]<0?(WZ-C[2])/D[2]:1e9,hb=castB(C,D,Math.min(tT,tW));
+   const rayD=(c,r)=>{const a=(c-cx)/f,bb=-(r-cy)/f;return nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb])};
+   const trace=D=>{let lu0=-1,lv0=0,win=0,id=1;const tT=D[1]<0?-C[1]/D[1]:1e9,tW=D[2]<0?(WZ-C[2])/D[2]:1e9,hb=castB(C,D,Math.min(tT,tW));
     let base=[0,0,0],sun=[0,0,0],t;
-    if(hb){t=hb.t;const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],b=hb.b,lp=hb.lp;let nn=hb.n.slice(),A=b.col.slice(),ao=1;
+    if(hb){t=hb.t;id=(hb.b.ix+1)*16+hb.part*4+(hb.part?0:(hb.nl[0]?1:hb.nl[1]?2:3));const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],b=hb.b,lp=hb.lp;let nn=hb.n.slice(),A=b.col.slice(),ao=1;
      // rounded edges catch the light: tilt the normal near the body's edges
      if(hb.part===0){const nl=hb.nl,ax=nl[0]?0:nl[1]?1:2,tA=[0,1,2].filter(q=>q!==ax),ext=[b.W,b.H,b.D];let tilt=[0,0,0];
       tA.forEach(q=>{const v=lp[q],e=ext[q],bv=.08;if(v<bv)tilt[q]-=(1-v/bv)*.9;else if(e-v<bv)tilt[q]+=(1-(e-v)/bv)*.9});
@@ -1904,9 +1904,10 @@ const SC={
      const fill=SKYF.map((v,q)=>v*(.18+.5*Math.max(0,nn[0]*-.3+nn[1]*.35+nn[2]*-.88)+.25*Math.max(0,nn[1])));
      const room=ROOM.map((v,q)=>v*(.2+.5*Math.max(0,nn[2])+.15*Math.max(0,-nn[1])+.1*Math.max(0,nn[0])));
      const nv=Math.max(0,dot(nn,V)),fe=.04+.96*Math.pow(1-nv,5),R=[D[0]-2*dot(D,nn)*nn[0],D[1]-2*dot(D,nn)*nn[1],D[2]-2*dot(D,nn)*nn[2]],ev=env(p,R);
-     base=A.map((v,q)=>v*(fill[q]+room[q])*ao+ev[q]*fe*.55);
+     const rf=Math.max(0,dot(nn,RF)),H2=nrm([RF[0]+V[0],RF[1]+V[1],RF[2]+V[2]]),n2=Math.max(0,dot(nn,H2)),gl=Math.pow(n2,26)*.32+Math.pow(n2,160)*.9;
+     base=A.map((v,q)=>v*(fill[q]+room[q]+RFC[q]*rf*.5)*ao+ev[q]*fe*.55+RFC[q]*gl*(.5+.5*ao));
      sun=A.map((v,q)=>(v*SUN[q]*Math.max(0,ndl)*vis*1.15+SUN[q]*sp)*(.55+.45*ao));
-     const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);LU[i]=lu[0];LV[i]=lu[1]}
+     const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);lu0=lu[0];lv0=lu[1]}
     else if(tT<tW){// the oak table
      t=tT;const p=[C[0]+D[0]*t,0,C[2]+D[2]*t],A=wood(p[0],p[2]),nn=[0,1,0];let ao=1;
      for(const o of BR){if(o.o[1]>.01)continue;const qx=p[0]-o.o[0],qz=p[2]-o.o[2],lx=o.c*qx-o.s*qz,lz=o.s*qx+o.c*qz,ex=Math.max(0,-lx,lx-o.W),ez=Math.max(0,-lz,lz-o.D),d=Math.hypot(ex,ez);ao*=1-.6*Math.exp(-d/.22)-.2*Math.exp(-d/1.4)}
@@ -1917,10 +1918,17 @@ const SC={
      const rb=castB([p[0],.001,p[2]],R,40);if(rb){const c2=rb.b.col;ev=c2.map((v,q)=>v*(SKYF[q]*.55+ROOM[q]*.3+(rb.n[1]>.5?SUN[q]*.5:0)))}
      base=A.map((v,q)=>v*(SKYF[q]*.36+ROOM[q]*.22)*ao+ev[q]*fe*.8);
      sun=A.map((v,q)=>(v*SUN[q]*L[1]*vis*1.2+SUN[q]*sp)*(.6+.4*ao));
-     const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);LU[i]=lu[0];LV[i]=lu[1]}
-    else{t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t;base=wallAt(X,Y);LU[i]=-1;if(inWin(X,Y))WINpx.push(i)}
-    DP[i]=t*fz;Bv[i*3]=base[0];Bv[i*3+1]=base[1];Bv[i*3+2]=base[2];Sv[i*3]=sun[0];Sv[i*3+1]=sun[1];Sv[i*3+2]=sun[2];
-    TT[i]=t}
+     const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);lu0=lu[0];lv0=lu[1]}
+    else{t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t;base=wallAt(X,Y);id=2;if(inWin(X,Y))win=1}
+    return{base,sun,t,lu0,lv0,win,id}};
+   const IDp=new Int32Array(n);
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D),base=q.base,sun=q.sun;
+    DP[i]=q.t*dot(D,fw);TT[i]=q.t;LU[i]=q.lu0;LV[i]=q.lv0;IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=base[0];Bv[i*3+1]=base[1];Bv[i*3+2]=base[2];Sv[i*3]=sun[0];Sv[i*3+1]=sun[1];Sv[i*3+2]=sun[2]}
+   // ---- clean edges: where a pixel borders another brick, face or the table, four more rays across it
+   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]];for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,id=IDp[i];if(id<16&&(c===0||IDp[i-1]<16)&&(c===w-1||IDp[i+1]<16)&&(r===0||IDp[i-w]<16)&&(r===h-1||IDp[i+w]<16))continue;
+     if((c===0||IDp[i-1]===id)&&(c===w-1||IDp[i+1]===id)&&(r===0||IDp[i-w]===id)&&(r===h-1||IDp[i+w]===id))continue;
+     let b0=Bv[i*3],b1=Bv[i*3+1],b2=Bv[i*3+2],s0=Sv[i*3],s1=Sv[i*3+1],s2=Sv[i*3+2];for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));b0+=q.base[0];b1+=q.base[1];b2+=q.base[2];s0+=q.sun[0];s1+=q.sun[1];s2+=q.sun[2]}
+     Bv[i*3]=b0/5;Bv[i*3+1]=b1/5;Bv[i*3+2]=b2/5;Sv[i*3]=s0/5;Sv[i*3+1]=s1/5;Sv[i*3+2]=s2/5}}
    // ---- the light shafts in the air are smooth, so sample them at half resolution: four points along each view ray, projected back to the window
    const w2=Math.ceil(w/2),h2=Math.ceil(h/2),n2=w2*h2,GU=new Float32Array(n2*4),GV=new Float32Array(n2*4),GM=new Float32Array(n2*4),GN=new Uint8Array(n2),GW=new Float32Array(n2);
    for(let r=0;r<h2;r++)for(let c=0;c<w2;c++){const q2=r*w2+c,c0=Math.min(w-1,c*2),r0=Math.min(h-1,r*2),c1=Math.min(w-1,c0+1),r1=Math.min(h-1,r0+1),a=(c0+1-cx)/f,bb=-(r0+1-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]);
@@ -1942,7 +1950,7 @@ const SC={
      if(d>cj+.5&&j!==i)continue;if(j!==i&&DP[j]>zi+1.2&&d>ci+.5)continue;const ww=1/(cj*cj+1),j3=j*3;wt+=ww;a0+=Bv[j3]*ww;a1+=Bv[j3+1]*ww;a2+=Bv[j3+2]*ww;s0+=Sv[j3]*ww;s1+=Sv[j3+1]*ww;s2+=Sv[j3+2]*ww}
     const i3=i*3;B2[i3]=a0/wt;B2[i3+1]=a1/wt;B2[i3+2]=a2/wt;S2[i3]=s0/wt;S2[i3+1]=s1/wt;S2[i3+2]=s2/wt}
    // ---- out-of-focus highlights in the window, and dust in the beam
-   const BK=[];for(let q=0;q<18&&WINpx.length;q++){const i=WINpx[(hash(q,k+70)*WINpx.length)|0];BK.push([i%w,(i/w)|0,(2.2+hash(q,71)*3.4)*sc,hash(q,72),hash(q,73)])}
+   const BK=[];for(let q=0;q<26&&WINpx.length;q++){const i=WINpx[(hash(q,k+70)*WINpx.length)|0];BK.push([i%w,(i/w)|0,(2.4+hash(q,71)*4.2)*sc,hash(q,72),hash(q,73)])}
    const MO=[];for(let q=0;q<46;q++)MO.push([-11+hash(q,80)*16,.4+hash(q,81)*9,-8+hash(q,82)*22,hash(q,83)*TAU,.6+hash(q,84)*.8]);
    g.D={B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR:new Float32Array(n2),LT,LT2,coc,BK,MO,leafUV,wm};g.img=x.createImageData(w,h);
    const d=g.img.data;for(let i=0;i<n;i++){d[i*4]=B2[i*3]+S2[i*3]*.7;d[i*4+1]=B2[i*3+1]+S2[i*3+1]*.7;d[i*4+2]=B2[i*3+2]+S2[i*3+2]*.7;d[i*4+3]=255}x.putImageData(g.img,0,0)},
@@ -1959,7 +1967,7 @@ const SC={
    const addp=(c,r,col,v)=>{if(c<0||r<0||c>=w||r>=h||v<=0)return;const j=(r*w+c)*4;O[j]+=col[0]*v;O[j+1]+=col[1]*v;O[j+2]+=col[2]*v};
    // bokeh: soft discs with a brighter rim, glinting as the leaves outside move
    BK.forEach(([bx,by,R,h1,h2])=>{const tw=Math.max(0,Math.sin(t*(.5+h1)+h2*TAU)*.6+.4);if(tw<.05)return;const col=h1>.5?[255,236,190]:[255,206,150];
-    for(let r=Math.floor(by-R-1);r<=by+R+1;r++)for(let c=Math.floor(bx-R-1);c<=bx+R+1;c++){const d=Math.hypot(c+.5-bx,r+.5-by)/R;if(d>1)continue;if(c>=0&&r>=0&&c<w&&r<h)addp(c,r,col,tw*(.22+.3*sm(.6,1,d))*(1-sm(.92,1.02,d))*sm(28,40,DP[r*w+c]))}});
+    for(let r=Math.floor(by-R-1);r<=by+R+1;r++)for(let c=Math.floor(bx-R-1);c<=bx+R+1;c++){const d=Math.hypot(c+.5-bx,r+.5-by)/R;if(d>1)continue;if(c>=0&&r>=0&&c<w&&r<h)addp(c,r,col,tw*(.2+.38*sm(.62,.98,d))*(1-sm(.93,1.03,d))*sm(28,40,DP[r*w+c]))}});
    // dust: specks drifting through the sunbeam, bright only where the leaves let the light through
    MO.forEach(([x0,y0,z0,ph,sz])=>{const X=x0+.9*Math.sin(t*.13*sz+ph)+t*.06,Y=y0+.6*Math.sin(t*.19+ph*2),Z=z0+.7*Math.cos(t*.11+ph);const xx=((X+11)%16+16)%16-11,p=[xx,Y,Z],lu=leafUV(p),wk=wm(lu[3],lu[2]);if(wk<.05)return;
     const[sx,sy,sz2]=P(p[0],p[1],p[2]);if(sz2<2)return;const c=Math.round(sx),r=Math.round(sy);if(c<0||r<0||c>=w||r>=h||sz2>DP[r*w+c])return;const v=wk*leaf(lu[0],lu[1],LT)*(.6+.4*Math.sin(t*2+ph*5));if(v<.15)return;
