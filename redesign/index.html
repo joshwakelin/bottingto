@@ -178,35 +178,9 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .pb-t>p{margin:12px 0 0;max-width:36ch;color:var(--sub);font-size:17px;line-height:1.55}
 .pb-t .pb-m{margin-top:auto;padding-top:28px;font-size:16px}
 .pb-m b{font-weight:500;color:var(--ink)}
-/* the art slot: the platform's pixel scene fills it, with small dark-glass order tags on a quiet corner (the globe's tag style) */
+/* the art slot: the platform's pixel scene fills it */
 .pcv{position:relative;overflow:hidden;container-type:inline-size;background:#0b0c12;border-left:1px solid var(--line)}
 .pcv>.art{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
-.ptg{position:absolute;z-index:1;display:grid;justify-items:start;gap:6px;width:max-content;margin:0;font-size:14px;color:#fff;transition:translate .7s var(--ease)}
-.ptg[data-at=tl]{top:22px;left:22px}
-.ptg[data-at=bl]{bottom:22px;left:22px}
-.ptg[data-at=br]{bottom:22px;right:22px}
-.ptg>p{display:flex;align-items:center;gap:9px;height:38px;margin:0;padding:0 13px 0 9px;border-radius:11px;background:rgba(7,8,13,.88);border:1px solid rgba(125,255,192,.32);white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.42)}
-.ptg .bub{flex:none;width:20px;height:20px;border-radius:50%}
-.ptg b{font-weight:500}
-.ptg small{font-size:14px;color:rgba(255,255,255,.62)}
-/* a mint line hangs from the location down to the accounts it delivered */
-.ptg ul{position:relative;margin:0;padding:0 0 0 22px;list-style:none;display:grid;justify-items:start;gap:6px}
-.ptg ul::before{content:"";position:absolute;left:9px;top:-6px;bottom:15px;width:1px;background:linear-gradient(rgba(125,255,192,.2),rgba(125,255,192,.55) 40%)}
-.ptg li{position:relative;display:flex;align-items:center;gap:9px;height:36px;padding:0 12px 0 6px;border-radius:10px;background:rgba(7,8,13,.88);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 20px rgba(0,0,0,.38);white-space:nowrap}
-.ptg li::before{content:"";position:absolute;left:-14px;top:50%;width:13px;height:1px;background:rgba(125,255,192,.45)}
-.ptg .logo.xs{flex:none;width:24px;height:24px;border-radius:7px}.ptg .logo.xs svg{width:14px;height:14px}
-.ptg code{font:500 14px/1 "Geist Mono",ui-monospace,monospace}
-.ptg em{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding-left:14px;font-style:normal;color:#9dffd0}
-.ptg em::before{content:"";width:6px;height:6px;border-radius:50%;background:#7dffc0;box-shadow:0 0 6px rgba(125,255,192,.8)}
-.ptg li.more{height:30px;padding:0 10px;color:rgba(255,255,255,.66);background:rgba(7,8,13,.8)}
-/* on a phone the scene keeps more of itself: the location and one account */
-@container (max-width:460px){.ptg[data-at=tl]{top:14px;left:14px}.ptg[data-at=bl]{bottom:14px;left:14px}.ptg[data-at=br]{bottom:14px;right:14px}.ptg li:nth-child(n+2){display:none}}
-/* the tags land one after another when the banner comes into view, and lift a little on hover */
-.js .pban:not(.on) .ptg>p,.js .pban:not(.on) .ptg li{opacity:0}
-.js .pban.on .ptg>p,.js .pban.on .ptg li{animation:pin .45s var(--ease) both}
-.js .pban.on .ptg>p{animation-delay:.25s}.js .pban.on .ptg li:nth-child(1){animation-delay:.45s}.js .pban.on .ptg li:nth-child(2){animation-delay:.57s}.js .pban.on .ptg li:nth-child(3){animation-delay:.69s}
-@keyframes pin{from{opacity:0;translate:-6px 0}}
-@media(hover:hover){.pban:hover .ptg{translate:0 -4px}}
 /* the whole banner is the button; its glossy tile sits in the corner */
 .pexp{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:inherit;background:none;color:#111;cursor:pointer}
 .pexp:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
@@ -714,7 +688,7 @@ pre .c{color:var(--ter);font-style:normal}
  .fcap.out b,.fcap.out span{opacity:0}.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fb{grid-column:1/-1}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.btn.sm{font-size:14.5px}.ctas{gap:10px;flex-wrap:nowrap}.word{font-size:24px}.gnum strong{font-size:48px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}.pi b{font-size:28px}}
-@media(prefers-reduced-motion:reduce){.ptg{transition:none}.js .pban.on .ptg>p,.js .pban.on .ptg li{animation:none}.pexp-i,.pexp-i svg,.pd-mc>svg{transition:none}.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtray,.gtray.off{transition:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
+@media(prefers-reduced-motion:reduce){.pexp-i,.pexp-i svg,.pd-mc>svg{transition:none}.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtray,.gtray.off{transition:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
 
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -797,7 +771,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Custom avatars and display names in the regions you choose, ready for QA, load tests and automated play.</p>
      <p class="pb-m" data-draft>From <b>$0.40</b> per 100</p>
     </div>
-    <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div><div class="ptg" data-at="tl" aria-hidden="true"><p><i class="bub f-us"></i><b>Los Angeles</b><small>250 accounts</small></p><ul><li><span class="logo xs rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span><code>LA_0421</code><em>Ready</em></li><li><span class="logo xs rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span><code>LA_0422</code><em>Ready</em></li><li class="more">+248 more</li></ul></div></div>
+    <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
    </article>
    <article class="pban" id="discord">
@@ -807,7 +781,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches to your stack.</p>
      <p class="pb-m">From <b>$0.35</b> per 100</p>
     </div>
-    <div class="pcv"><div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div><div class="ptg" data-at="br" aria-hidden="true"><p><i class="bub f-ca"></i><b>Toronto</b><small>500 accounts</small></p><ul><li><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span><code>tor.0187</code><em>Ready</em></li><li><span class="logo xs dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span><code>tor.0188</code><em>Ready</em></li><li class="more">+498 more</li></ul></div></div>
+    <div class="pcv"><div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-discord" aria-label="Discord accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
    </article>
    <article class="pban" id="instagram">
@@ -817,7 +791,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Your own handles, profile photos and bios, homed where you need them for integrations and publishing.</p>
      <p class="pb-m" data-draft>From <b>$0.60</b> per 100</p>
     </div>
-    <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a camera on its tripod silhouetted against an Instagram-coloured sunset, its screen showing the shot, with a glitter path on the sea, waves washing up wet sand that mirrors the sky, footprints leading to the water and gulls overhead"><canvas></canvas><div class="dots"></div></div><div class="ptg" data-at="bl" aria-hidden="true"><p><i class="bub f-br"></i><b>São Paulo</b><small>100 accounts</small></p><ul><li><span class="logo xs ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span><code>@sp.0942</code><em>Ready</em></li><li><span class="logo xs ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span><code>@sp.0943</code><em>Ready</em></li><li class="more">+98 more</li></ul></div></div>
+    <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a camera on its tripod silhouetted against an Instagram-coloured sunset, its screen showing the shot, with a glitter path on the sea, waves washing up wet sand that mirrors the sky, footprints leading to the water and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
    </article>
   </div>
