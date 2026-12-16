@@ -637,12 +637,35 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 /* ---------- api ---------- */
 .dev{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);align-items:start}
 .dev .sh{margin-bottom:28px}
+/* the steps: each is a button that lights its lines in the code sample; the divider above the active one fills as the tour moves on */
 .flow{margin:0 0 32px;padding:0;list-style:none;counter-reset:s}
-.flow li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px;padding:16px 0;border-top:1px solid var(--line)}
+.flow li{position:relative;border-top:1px solid var(--line)}
 .flow li:last-child{border-bottom:1px solid var(--line)}
-.flow li::before{counter-increment:s;content:counter(s);grid-row:1/3;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font:500 14px "Geist Mono",ui-monospace,monospace}
-.flow b{font-weight:600}
+.flow button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px;width:100%;padding:16px 0;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.flow button::before{counter-increment:s;content:counter(s);grid-row:1/3;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font:500 14px "Geist Mono",ui-monospace,monospace;transition:background var(--t2),color var(--t2),border-color var(--t2)}
+.flow b{font-weight:600;color:var(--sub);transition:color var(--t2)}
 .flow span{color:var(--sub);font-size:16px}
+.flow em{display:none;font-style:normal}
+.flow li.on b,.flow button:hover b{color:var(--ink)}
+.flow li.on button::before{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flow button:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:10px}
+.fbar{position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.flow li.on .fbar{transform:scaleX(1)}
+.flow.auto li.on .fbar{animation:fbar 5.2s linear both}
+.flow.auto.hold li.on .fbar{animation-play-state:paused}
+@keyframes fbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fcap{display:none}
+/* the code: lines outside the step dim, the step's own lines get a band and a mint edge */
+#api pre .ln{display:block;min-height:1.7em;margin:0 -22px;padding:0 22px 0 20px;border-left:2px solid transparent;transition:opacity var(--t3),background-color var(--t3),border-color var(--t3)}
+#api .lb.foc pre .ln{opacity:.36}
+#api .lb.foc pre .ln.f{opacity:1;background:color-mix(in srgb,var(--ink) 5%,transparent);border-left-color:var(--mint)}
+/* and what comes back */
+.res{display:flex;align-items:center;gap:12px;margin:auto 0 0;padding:13px 22px;border-top:1px solid var(--line);font:14px/1.5 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub);white-space:nowrap;min-width:0}
+.res .rl{display:inline-flex;align-items:center;gap:8px;flex:none;color:var(--ink);font-weight:500}
+.res .rl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px var(--mintbg)}
+.res .rt{overflow:hidden;text-overflow:ellipsis;min-width:0;transition:opacity var(--t2)}
+.res.out .rt,.res.out .rl{opacity:0}
+.res .rl{transition:opacity var(--t2)}
 .dev .ctas{margin-top:0}
 .seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--rec);margin-right:auto;overflow-x:auto}
 .tab{min-height:38px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--sub);font:500 15px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:color var(--t1)}
@@ -674,7 +697,21 @@ pre .c{color:var(--ter);font-style:normal}
 .fl a:first-child{margin-left:0}
 .disc{margin:18px 0 0;font-size:13px;color:rgba(255,255,255,.56);max-width:80ch}
 
-@media(max-width:980px){.dev{grid-template-columns:minmax(0,1fr)}.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fb{grid-column:1/-1}}
+@media(max-width:980px){.dev{grid-template-columns:minmax(0,1fr);gap:0}
+ .dev>div:first-child{display:contents}.dev .sh{order:1;margin-bottom:24px}.dev .lc{order:4}.dev .ctas{order:5;margin-top:24px}
+ .flow{order:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+ .flow li,.flow li:last-child{border:0}
+ .flow button{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:border-color var(--t2)}
+ .flow button::before{width:auto;height:auto;border:0;background:none;color:var(--ter)}
+ .flow li.on button::before{background:none;color:var(--ink)}
+ .flow li.on button{border-color:var(--line2)}
+ .flow b,.flow span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .flow em{display:block;font-weight:500;font-size:14px;line-height:1.2;color:var(--sub)}
+ .flow li.on em{color:var(--ink)}
+ .fbar{top:auto;bottom:4px;left:12px;right:12px;height:2px;border-radius:2px}
+ .fcap{order:3;display:grid;align-content:start;gap:2px;margin:0 0 16px;min-height:calc(16px*1.5*3 + 2px)}
+ .fcap b{font-weight:600;transition:opacity var(--t2)}.fcap span{color:var(--sub);font-size:16px;transition:opacity var(--t2)}
+ .fcap.out b,.fcap.out span{opacity:0}.fg{grid-template-columns:repeat(2,minmax(0,1fr))}.fb{grid-column:1/-1}}
 @media(max-width:600px){.wide{aspect-ratio:4/3}}
 @media(max-width:440px){.btn{font-size:16px;padding:0 16px;gap:9px;min-height:50px}.btn.sm{font-size:14.5px}.ctas{gap:10px;flex-wrap:nowrap}.word{font-size:24px}.gnum strong{font-size:48px}.chip{height:46px;font-size:14.5px}.bub{width:30px;height:30px}.bub.big{width:48px;height:48px}.pi b{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.ptg{transition:none}.js .pban.on .ptg>p,.js .pban.on .ptg li{animation:none}.pexp-i,.pexp-i svg,.pd-mc>svg{transition:none}.gcur{display:none}.grail{scroll-behavior:auto}.gtray .grail .gchip:not([hidden]){animation:none}.gtray,.gtray.off{transition:none}.gtag,.gchip,.gseg button,.sw2,.czl li,.btn,#menu span,.js .prow .pt,.sw,.js .capx .capl,.hn b i,.site,.pm,.tab,.nav a{transition:none}.hn b.tk{animation:none}.track{animation:none}.frow{overflow-x:auto}.qa details::details-content{transition:none}}
@@ -1029,12 +1066,13 @@ pre .c{color:var(--ter);font-style:normal}
     <h2>A batch or a solve.<br>One request.</h2>
     <p class="lede">Everything is an API call first. Script it into your deploys, trigger it from your own tools, or wire it to a queue.</p>
    </div>
-   <ol class="flow">
-    <li><b>Choose a platform and region</b><span>Roblox, Discord or Instagram, down to the city.</span></li>
-    <li><b>Attach a profile template</b><span>Names, avatars and bios, saved once and reused.</span></li>
-    <li><b>Receive the batch</b><span>By webhook, by polling or as a file, with a manifest.</span></li>
-    <li><b>Solve captchas inline</b><span>Send the challenge and get a token back in seconds, from the same region.</span></li>
+   <ol class="flow" id="flow" aria-label="Steps, each lights its lines in the code sample">
+    <li class="on"><button type="button" aria-pressed="true"><b>Choose a platform and region</b><span>Roblox, Discord or Instagram, down to the city.</span><em aria-hidden="true">Target</em></button><i class="fbar" aria-hidden="true"></i></li>
+    <li><button type="button" aria-pressed="false"><b>Attach a profile template</b><span>Names, avatars and bios, saved once and reused.</span><em aria-hidden="true">Profile</em></button><i class="fbar" aria-hidden="true"></i></li>
+    <li><button type="button" aria-pressed="false"><b>Receive the batch</b><span>By webhook, by polling or as a file, with a manifest.</span><em aria-hidden="true">Receive</em></button><i class="fbar" aria-hidden="true"></i></li>
+    <li><button type="button" aria-pressed="false"><b>Solve captchas inline</b><span>Send the challenge and get a token back in seconds, from the same region.</span><em aria-hidden="true">Solve</em></button><i class="fbar" aria-hidden="true"></i></li>
    </ol>
+   <p class="fcap" aria-hidden="true"><b>Choose a platform and region</b><span>Roblox, Discord or Instagram, down to the city.</span></p>
    <div class="ctas">
     <a class="btn black sm" href="#cta">Get an API key</a>
     <a class="btn white sm" href="#api">Read the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -1097,13 +1135,15 @@ print(solve.token)</code></pre>
     "platform": "discord",
     "quantity": 500,
     "geo": { "country": "DE" },
-    "profile": "tpl_support_team"
+    "profile": "tpl_support_team",
+    "webhook": "https://api.example.com/hooks/botting"
   }'
 
 curl https://api.botting.to/v1/captchas/solve \
   -H "Authorization: Bearer $BOTTING_API_KEY" \
   -d '{ "type": "hcaptcha", "url": "https://app.example.com",
         "sitekey": "example-sitekey" }'</code></pre>
+    <p class="res" aria-hidden="true"><span class="rl">Response</span><span class="rt">202 Accepted · ord_7Kc2 · 250 discord in US, CA</span></p>
    </div>
   </div>
  </div>
@@ -3440,7 +3480,7 @@ const sel=t=>{tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on)
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>sel(t));t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];sel(n);n.focus()})});
 const copyBtn=document.getElementById('copy'),copyLbl=copyBtn.querySelector('span');
 const flash=ok=>{copyLbl.textContent=ok?'Copied':'Select and copy';setTimeout(()=>{copyLbl.textContent='Copy'},1600)};
-copyBtn.addEventListener('click',()=>{const p=document.querySelector('pre:not([hidden])');navigator.clipboard.writeText(p.textContent).then(()=>flash(true),()=>{const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);flash(false)})});
+copyBtn.addEventListener('click',()=>{const p=copyBtn.closest('.lc').querySelector('pre:not([hidden])');navigator.clipboard.writeText(p.querySelector('.ln')?[...p.querySelectorAll('.ln')].map(l=>l.textContent).join('\n'):p.textContent).then(()=>flash(true),()=>{const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);flash(false)})});
 
 // ---------- targeting example: cycles country > region > city ----------
 {const TG=[['us','United States','California','Los Angeles'],['de','Germany','Bavaria','Munich'],['jp','Japan','Kantō','Tokyo'],['br','Brazil','São Paulo','Campinas'],['gb','United Kingdom','England','Manchester'],['in','India','Karnataka','Bengaluru'],['au','Australia','New South Wales','Sydney'],['ca','Canada','Ontario','Toronto'],['fr','France','Île-de-France','Paris'],['mx','Mexico','Jalisco','Guadalajara']];
@@ -3694,6 +3734,37 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
    else{d.style.transition='transform .25s cubic-bezier(.2,.7,.2,1)';d.style.transform='';setTimeout(()=>{d.style.transition=''},260)}};
   bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end)});
 }
+
+// ---------- API steps: each step lights its lines in the code sample, and the card's last line shows what comes back ----------
+{const fl=document.getElementById('flow'),lb=document.querySelector('#api .lb');
+ if(fl&&lb){const LI=[...fl.children],BT=LI.map(li=>li.querySelector('button')),cap=document.querySelector('.fcap'),res=lb.querySelector('.res'),rl=res.querySelector('.rl'),rt=res.querySelector('.rt'),dev=fl.closest('.dev');
+  // the lines each step touches, per sample (counted from 0)
+  const FOC={'p-js':[[4,5,6,7,10],[4,8,10],[4,9,10],[12,13,14,15,16,17,19]],'p-py':[[4,5,6,7,9],[4,8,9],[17,18],[11,12,13,14,15,19]],'p-sh':[[0,3,4,5,6,9],[0,7,9],[0,8,9],[11,12,13,14]]};
+  const RES={'p-js':[['Response','202 Accepted · ord_7Kc2 · 250 discord in US, CA'],['Response','ord_7Kc2 · profile tpl_support_team'],['Webhook','order.completed · 250 of 250 delivered'],['Response','200 OK · token 0.Zx9q…']],
+   'p-py':[['Response','202 Accepted · ord_3Fp8 · 100 roblox in GB'],['Response','ord_3Fp8 · profile tpl_qa_testers'],['Polling','ord_3Fp8 completed · 100 of 100'],['Response','200 OK · token 03AF…']],
+   'p-sh':[['Response','202 Accepted · ord_9Qd1 · 500 discord in DE'],['Response','ord_9Qd1 · profile tpl_support_team'],['Webhook','order.completed · 500 of 500 delivered'],['Response','200 OK · token P1_eyJ…']]};
+  // wrap every line of each sample so it can be lit or dimmed
+  lb.querySelectorAll('pre code').forEach(c=>{c.innerHTML=c.innerHTML.split('\n').map(l=>`<span class="ln">${l}</span>`).join('')});
+  let cur=0,shown=null;const auto=!rm.matches;
+  const swap=(el,fn)=>{if(!auto){fn();return}el.classList.add('out');setTimeout(()=>{fn();el.classList.remove('out')},170)};
+  const paint=()=>{LI.forEach((li,i)=>{li.classList.toggle('on',i===cur);BT[i].setAttribute('aria-pressed',i===cur)});
+   const p=lb.querySelector('pre:not([hidden])'),f=FOC[p.id][cur];lb.classList.add('foc');p.querySelectorAll('.ln').forEach((l,i)=>l.classList.toggle('f',f.includes(i)));
+   const key=p.id+cur;if(key===shown)return;shown=key;const[a,b]=RES[p.id][cur];swap(res,()=>{rl.textContent=a;rt.textContent=b});
+   if(cap)swap(cap,()=>{cap.firstChild.textContent=BT[cur].querySelector('b').textContent;cap.lastChild.textContent=BT[cur].querySelector('span').textContent})};
+  // a short tour while the section is on screen: the bar above the active step fills, then the next step takes over; pointing or focusing pauses it, choosing a step ends it
+  const hold=v=>fl.classList.toggle('hold',v);let over=false,inView=false,inFocus=false;const upd=()=>hold(over||inFocus||!inView);
+  const stop=()=>fl.classList.remove('auto');
+  if(auto){fl.classList.add('auto','hold');
+   LI.forEach(li=>li.querySelector('.fbar').addEventListener('animationend',()=>{if(!fl.classList.contains('auto')||!li.classList.contains('on'))return;cur=(cur+1)%LI.length;paint()}));
+   new IntersectionObserver(es=>{inView=es[0].isIntersecting;upd()},{threshold:.35}).observe(dev);
+   dev.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=true;upd()}});dev.addEventListener('pointerleave',()=>{over=false;upd()});
+   dev.addEventListener('focusin',()=>{inFocus=true;upd()});dev.addEventListener('focusout',e=>{if(!dev.contains(e.relatedTarget)){inFocus=false;upd()}})}
+  BT.forEach((b,i)=>b.addEventListener('click',()=>{stop();cur=i;paint()}));
+  // arrow keys move between steps
+  fl.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;const i=BT.indexOf(document.activeElement);if(!d||i<0)return;e.preventDefault();stop();cur=(i+d+BT.length)%BT.length;paint();BT[cur].focus()});
+  // switching the language keeps the step
+  lb.closest('.lc').querySelector('.seg').addEventListener('click',()=>requestAnimationFrame(paint));lb.closest('.lc').querySelector('.seg').addEventListener('keydown',()=>requestAnimationFrame(paint));
+  paint()}}
 }
 </script>
 </body>
