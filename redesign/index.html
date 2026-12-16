@@ -1533,7 +1533,7 @@ const GEO=(()=>{
 // the bricks scene palette, fitted to its own render
 const BRPAL=[[14,32,12],[32,28,18],[18,48,17],[14,27,67],[76,28,7],[87,15,12],[42,66,35],[60,48,46],[112,25,20],[126,42,7],[35,48,95],[55,85,44],[97,61,34],[120,71,8],[55,109,43],[158,32,25],[89,72,58],[40,65,126],[61,132,48],[100,81,63],[104,83,79],[143,82,41],[111,91,66],[147,87,45],[151,105,29],[160,77,52],[45,87,164],[126,101,72],[78,165,57],[120,96,91],[253,36,24],[140,110,74],[177,104,58],[244,93,16],[215,123,19],[151,125,84],[171,115,79],[253,68,48],[79,115,187],[172,137,81],[164,141,103],[108,227,75],[200,129,82],[161,135,122],[188,148,88],[255,150,26],[255,166,16],[183,155,108],[212,148,96],[88,136,235],[206,162,92],[255,202,24],[194,169,123],[235,160,101],[223,181,115],[255,249,20],[254,176,106],[255,247,44],[225,197,142],[247,207,159],[247,221,162],[255,243,180],[255,253,189],[255,254,225]];
 
-const HWPAL=[[18,21,30],[20,25,44],[36,30,34],[27,32,51],[74,22,28],[30,37,59],[20,33,81],[47,42,46],[34,42,66],[23,37,90],[48,47,61],[38,48,75],[25,41,96],[27,44,102],[42,53,82],[29,47,108],[47,58,88],[31,50,112],[68,60,71],[33,53,117],[50,62,93],[36,57,122],[121,41,57],[55,67,98],[39,61,128],[60,73,105],[42,66,135],[92,76,79],[46,71,143],[67,82,118],[51,79,150],[99,81,102],[112,92,86],[74,90,127],[60,89,158],[121,98,115],[132,110,93],[70,101,168],[158,112,92],[97,113,157],[82,114,178],[227,66,86],[163,129,102],[91,123,184],[149,130,133],[111,131,177],[103,135,192],[194,151,118],[118,148,201],[150,152,183],[194,168,137],[137,162,209],[255,120,151],[233,174,124],[220,175,143],[255,200,145],[160,187,255],[255,227,154],[230,194,219],[255,253,235]];
+const HWPAL=[[18,21,30],[24,26,36],[20,25,46],[45,28,31],[27,32,51],[29,36,59],[33,40,63],[21,33,83],[50,43,47],[35,44,70],[24,38,92],[46,46,62],[40,50,79],[26,43,100],[62,55,66],[29,47,108],[45,57,88],[108,40,51],[34,54,118],[54,65,95],[77,67,75],[38,61,127],[59,73,107],[42,66,136],[98,78,78],[64,80,116],[46,72,143],[92,86,97],[51,79,150],[73,89,124],[117,89,86],[59,88,157],[114,102,103],[86,100,135],[67,98,166],[255,46,40],[160,87,100],[146,112,96],[255,43,59],[76,108,174],[123,115,127],[98,115,157],[227,66,86],[88,119,182],[167,127,106],[101,131,189],[127,135,166],[109,142,198],[180,150,120],[118,148,201],[127,154,202],[206,155,126],[137,165,212],[255,120,151],[233,174,124],[156,174,208],[220,175,143],[255,189,132],[207,184,204],[255,204,140],[255,200,145],[160,187,255],[255,195,161],[180,199,238],[255,214,160],[248,183,205],[255,227,154],[230,194,219],[255,228,162],[212,226,255],[226,238,255],[255,253,235],[255,254,242]];
 
 const PTPAL=[[42,43,47],[72,54,52],[50,76,59],[49,62,82],[103,52,49],[44,75,100],[60,93,71],[62,74,92],[52,79,113],[58,85,103],[124,65,61],[86,81,90],[58,91,122],[111,80,81],[153,65,59],[119,103,57],[77,120,89],[55,98,136],[94,102,102],[74,104,122],[161,76,68],[63,103,141],[68,109,147],[135,120,70],[83,112,133],[60,135,138],[171,89,77],[107,114,118],[76,116,152],[97,125,143],[86,124,159],[150,139,94],[173,145,74],[130,133,133],[97,133,167],[90,140,187],[111,144,176],[141,148,153],[200,168,83],[144,154,161],[125,156,186],[150,162,172],[160,163,162],[173,167,146],[139,167,195],[161,170,176],[138,169,209],[167,177,186],[147,176,212],[170,185,198],[156,183,215],[192,187,183],[165,190,219],[178,193,207],[175,197,222],[200,204,203],[188,203,217],[183,204,226],[193,211,229],[203,214,222],[202,218,232],[221,225,223],[226,233,239],[242,245,246]];
 
@@ -3112,7 +3112,7 @@ const SC={
    for(let u=-14;u<=900;u+=42)for(const sd of[-1,1]){const o0=sd*(B.W-.25),o=sd*(B.W-2.4);
     LM.push({x:B.x0+B.dx*u-B.dz*o,y:B.H+8,z:B.z0+B.dz*u+B.dx*o,road:1,c:LED,bx:B.x0+B.dx*u-B.dz*o0,by:B.H+1,bz:B.z0+B.dz*u+B.dx*o0})}
    // the city: a grid of blocks with a wide street every fifth row; low and open along the freeways, taller farther off and toward downtown
-   const G=16,I0=-48,I1=48,J0=-50,J1=-3,HB=new Float32Array((I1-I0)*(J1-J0)),AG=24*dg;
+   const G=16,I0=-48,I1=48,J0=-50,J1=-3,HB=new Float32Array((I1-I0)*(J1-J0)),AG=(port?18:24)*dg;
    for(let i=I0;i<I1;i++)for(let j=J0;j<J1;j++){let hb=0;const X=(i+.5)*G,Z=(j+.5)*G,d=Math.hypot(X,Z),be=Math.atan2(X,-Z);
     if(i%5!==0&&j%5!==0&&Math.abs(aq(X,Z))>A.W+12&&!(Math.abs(bv(X,Z))<B.W+10&&bu(X,Z)>B.u0)&&d>60){const hq=hash(i*7+31,j*13+k);
      hb=d<150?(hq<.5?3+3*hq:0):4+(d<260?10:22)*hq**2.2+(hash(i,j*3+k)<.3?6:0);const dn=Math.exp(-(((be-AG)/(9*dg))**2))*sm(380,620,d);if(dn>.05&&hash(i*3,j+k)<.5)hb+=46*dn*(.3+.7*hash(i,j+7));if(hash(i+5,j*5+k)<.08)hb=0}
@@ -3132,19 +3132,69 @@ const SC={
    const sky=(al,e,px,py)=>{const c=skyE(e),gl=Math.exp(-(((al-AG)/(26*dg))**2))*Math.exp(-Math.max(0,e)/5);c[0]+=26*gl;c[1]+=36*gl;c[2]+=40*gl;
     if(e>.6&&e<9){const cl2=fbm(al*9+k,e*.55,4),m=sm(.52,.7,cl2)*sm(.6,2,e)*(1-sm(6,9,e));if(m>0){const lit=sm(9,1,e);for(let j=0;j<3;j++)c[j]=mix(c[j],[168,180,214][j]*lit+[44,56,96][j]*(1-lit),m*.5)}}
     if(px>=0&&e>8){const s2=hash(px*13+k*101,py*7+3);if(s2>.9982){const m=(60+90*hash(px,py*5))*sm(12,22,e);c[0]+=m;c[1]+=m;c[2]+=m*1.1}}return c};
-   // ---- far skyline: two rings of towers laid out by bearing beyond the traced city; each screen column keeps one bearing all the way down
-   const LY=[{d:980,hz:.5,lo:30,hi:110,town:320},{d:1500,hz:.74,lo:30,hi:130,town:160}],SL=[];
-   LY.forEach((L,li)=>{const bs=[];let a=-84*dg,q=0;while(a<84*dg){const hq=s=>hash(q*7+li*1301,k+s),wu=(22+hq(1)*46),aw=wu/L.d,dn=Math.exp(-(((a-AG)/(11*dg))**2));
-    let H=L.lo+(L.hi-L.lo)*hq(2)**1.7;if(dn>.15&&hq(3)<.3+dn*.5)H=Math.max(H,L.hi*.7+L.town*dn*(.35+.65*hq(4)));
-    bs.push({a0:a,a1:a+aw,H,lit:.12+.36*hq(5),warm:hq(6),sp:H>200&&hq(7)<.6,side:hq(8)<.5,id:q+li*1000});a+=aw+(hq(9)<.3?hq(10)*20/L.d:0);q++}SL.push(bs)});
-   const colB=[];for(let c=0;c<w;c++){const a=(c+.5-cx)/f,dx=fw[0]+rt[0]*a,dz=fw[2]+rt[2]*a,al=Math.atan2(dx,-dz);colB.push({al,b:SL.map(bs=>{for(const b of bs)if(al>=b.a0&&al<b.a1)return b;return null})})}
-   const skyline=(c,al,e,oy,tH)=>{for(let li=0;li<LY.length;li++){const L=LY[li],b=colB[c].b[li];if(!b||L.d>=tH)continue;const y=oy+Math.tan(e*dg)*L.d;if(y<0)continue;
-     let top=b.H;const u=(al-b.a0)/(b.a1-b.a0);if(b.sp&&Math.abs(u-.5)<.06)top=b.H+28;if(y>top)continue;
-     const side=b.side?u>.66:u<.34,wl=(al*L.d)/3.4,wv=y/3.8,fu=wl-Math.floor(wl),fv=wv-Math.floor(wv);
-     let col=side?[36,44,72]:[22,28,50];if(Math.abs(al-AG)<.3&&side)col=[54,66,100];
-     if(y>b.H)col=[30,38,60];else if(fu>.3&&fu<.68&&fv>.32&&fv<.72&&hash(Math.floor(wl)+b.id*97,Math.floor(wv)+li*13)<b.lit){const wc=b.warm<.6?[255,196,118]:b.warm<.85?[210,220,255]:[255,236,200];col=wc.map(v=>v*(.5+.5*hash(Math.floor(wl),Math.floor(wv)+b.id)))}
-     const hc=skyE(1.2);return col.map((v,j)=>mix(v,hc[j],L.hz*(.35+.65*(1-y/Math.max(1,b.H)))*.8))}
-    return null};
+   // ---- far towers: a downtown of real towers beyond the traced city (turned boxes, octagons and cylinders, set back in tiers, glass or stone),
+   // traced per screen column against the few that column can see; office floors lit in bands, glass mirroring the dusk, crowns lit on the tallest
+   const TWR=[];
+   const mkT=(X,Z,o)=>{const t={X,Z,d:Math.hypot(X,Z),ba:Math.atan2(X,-Z),th:o.th||0,shape:o.shape||'box',a:o.a,b:o.b||o.a,tiers:o.tiers,glass:!!o.glass,warm:o.warm||0,litF:o.litF,crown:o.crown||0,sp:o.sp||0,id:TWR.length+1};
+    t.tiers=t.tiers.map(r=>[r[0]*HS,r[1]*HS,r[2]]);t.sp*=HS;t.H=t.tiers[t.tiers.length-1][1];t.fh=t.glass?3.9:3.3;t.bw=t.glass?3:2.6;t.c=Math.cos(t.th);t.s=Math.sin(t.th);t.rad=Math.hypot(t.a,t.b)*(t.shape==='cyl'?.75:1)+2;TWR.push(t);return t};
+   const tiersOf=(H,n,q)=>{const T=[],sc=[1,.82,.64,.46];let y=0;for(let i=0;i<n;i++){const y1=i===n-1?H:y+(H-y)*(i===0?.6+.18*q:.56);T.push([y,y1,sc[i]]);y=y1}return T};
+   const DC=1250,HS=w/h<1?.7:1,CX=Math.sin(AG)*DC,CZ=-Math.cos(AG)*DC,SPc=82;
+   // three landmarks: a glass octagon stepping up to a spire, a stone tower of setbacks with a floodlit crown, a glass cylinder with a lit ring
+   mkT(CX-96,CZ+46,{shape:'oct',a:27,glass:1,tiers:[[0,214,1],[214,292,.8],[292,336,.6],[336,366,.4]],litF:.72,crown:2,sp:62});
+   mkT(CX+74,CZ-34,{shape:'box',a:24,th:.18,warm:1,tiers:[[0,176,1],[176,226,.8],[226,254,.62],[254,272,.44],[272,280,.28]],litF:.6,crown:1,sp:26});
+   mkT(CX+186,CZ+96,{shape:'cyl',a:23,glass:1,tiers:[[0,232,1],[232,240,.86]],litF:.7,crown:3});
+   for(let i=-4;i<=4;i++)for(let j=-3;j<=3;j++){const q=s2=>hash(i*31+j*7+200,k+s2);if(q(1)<.26)continue;const X=CX+i*SPc+(q(2)-.5)*22,Z=CZ+j*SPc+(q(3)-.5)*22,a=15+q(7)*12;
+    if(TWR.some(t=>Math.hypot(t.X-X,t.Z-Z)<t.rad+a+10))continue;const r=Math.hypot(i,j*1.25),H=48+240*Math.exp(-r*r/7)*(.4+.6*q(4))+30*q(5),glass=q(6)<.62;
+    mkT(X,Z,{shape:q(9)<.12?'oct':'box',a,b:a*(.7+.5*q(8)),th:(q(10)-.5)*.5,glass,warm:glass?(q(11)<.25?1:0):(q(11)<.7?1:0),tiers:tiersOf(H,H>200?3:H>120?2:1,q(12)),litF:.5+.35*q(13),crown:H>190&&q(14)<.45?1:0,sp:H>220&&q(15)<.5?18+q(16)*22:0})}
+   // and lower towers scattered round the rest of the horizon
+   for(let q0=0;q0<80;q0++){const q=s2=>hash(q0*17+900,k+s2),be=(-84+168*q(1))*dg,d=900+800*q(2);if(Math.abs(be-AG)<9*dg)continue;const X=Math.sin(be)*d,Z=-Math.cos(be)*d,a=12+q(5)*14;
+    if(TWR.some(t=>Math.hypot(t.X-X,t.Z-Z)<t.rad+a+10))continue;const H=34+96*q(3)**1.6,glass=q(4)<.4;
+    mkT(X,Z,{a,b:a*(.6+.6*q(6)),th:(q(7)-.5)*1.2,glass,warm:q(8)<.6?1:0,tiers:tiersOf(H,H>90?2:1,q(9)),litF:.18+.4*q(10)})}
+   // which towers each screen column can see, nearest first
+   const colB=[];for(let c=0;c<w;c++){const a=(c+.5-cx)/f,dx=fw[0]+rt[0]*a,dz=fw[2]+rt[2]*a,hl=Math.hypot(dx,dz),al=Math.atan2(dx,-dz);
+    colB.push({al,hx:dx/hl,hz:dz/hl,cand:TWR.filter(t=>{let da=al-t.ba;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));return da*t.d<t.rad+t.d/f*1.5}).sort((p,q)=>p.d-q.d)})}
+   // a level ray from the camera against one tier's footprint: where it enters along the ground, the face it meets, and how far along that face
+   const slab2=(lx,lz,dx,dz,ha,hb)=>{let tn=-1e9,tf=1e9,ax=-1,sg=0;for(let q=0;q<2;q++){const o=q?lz:lx,d=q?dz:dx,hh=q?hb:ha;if(Math.abs(d)<1e-12){if(Math.abs(o)>hh)return null;continue}let t0=(-hh-o)/d,t1=(hh-o)/d,s2=-1;if(t0>t1){const z=t0;t0=t1;t1=z;s2=1}if(t0>tn){tn=t0;ax=q;sg=s2}if(t1<tf)tf=t1}return tn<=tf?{tn,tf,ax,sg}:null};
+   const hitFoot=(t,sc,hx,hz)=>{const ox=-t.X,oz=-t.Z,lx=t.c*ox+t.s*oz,lz=-t.s*ox+t.c*oz,dx=t.c*hx+t.s*hz,dz=-t.s*hx+t.c*hz,A2=t.a*sc,B2=t.b*sc;let s2,nl,px,pz;
+    if(t.shape==='cyl'){const bq=lx*dx+lz*dz,cc=lx*lx+lz*lz-A2*A2,hh=bq*bq-cc;if(hh<0)return null;s2=-bq-Math.sqrt(hh);if(s2<=0)return null;px=lx+dx*s2;pz=lz+dz*s2;nl=[px/A2,pz/A2];
+     const wnx=t.c*nl[0]-t.s*nl[1],wnz=t.s*nl[0]+t.c*nl[1],cv=Math.abs(wnx*hx+wnz*hz);return{s:s2,nx:wnx,nz:wnz,u:Math.atan2(pz,px)*A2,edge:cv*A2/(s2/f)*1.2,eg:wnx*gd[0]+wnz*gd[2]}}
+    const r=slab2(lx,lz,dx,dz,A2,B2);if(!r)return null;nl=r.ax?[0,r.sg]:[r.sg,0];s2=r.tn;let tf=r.tf;
+    if(t.shape==='oct'){const k2=Math.SQRT1_2,cut=(A2+B2)*.5*1.1,r2=slab2((lx+lz)*k2,(lz-lx)*k2,(dx+dz)*k2,(dz-dx)*k2,cut,cut);if(!r2)return null;
+     if(r2.tn>s2){s2=r2.tn;const n2=r2.ax?[0,r2.sg]:[r2.sg,0];nl=[(n2[0]-n2[1])*k2,(n2[0]+n2[1])*k2]}tf=Math.min(tf,r2.tf);if(s2>tf)return null}
+    if(s2<=0)return null;px=lx+dx*s2;pz=lz+dz*s2;const u=-px*nl[1]+pz*nl[0],fp2=s2/f;let edge=9,eg=0;
+    if(t.shape==='box'){const L=nl[0]?B2:A2,tx=-nl[1],tz=nl[0],twx=t.c*tx-t.s*tz,twz=t.s*tx+t.c*tz,sd=twx*gd[0]+twz*gd[2];edge=(L-Math.abs(u))/fp2;eg=Math.sign(u)*sd}
+    return{s:s2,nx:t.c*nl[0]-t.s*nl[1],nz:t.s*nl[0]+t.c*nl[1],u,edge,eg}};
+   const hc12=skyE(1.2),MAST=[40,44,60];
+   const shadeT=(hb,cb,e,c,rv)=>{const t=hb.t,y=hb.y,s2=hb.s,fp=s2/f,nx=hb.nx,nz=hb.nz,hx=cb.hx,hz=cb.hz,dn=hx*nx+hz*nz,cosv=Math.abs(dn),glw=Math.max(0,nx*gd[0]+nz*gd[2]),tr=hb.tr;
+    // what the face mirrors: the dusk sky the other way round, its glow included
+    const rx=hx-2*dn*nx,rz=hz-2*dn*nz,refl=sky(Math.atan2(rx,-rz),Math.max(.4,e),-1,-1);
+    // the window grid is laid on the pixel grid, as a pixel artist would: a floor is two rows (a row of windows over a spandrel), a bay one column;
+    // offices are lit a tenant at a time, runs of whole floors broken by the odd dark stretch of bays
+    const q2=(rv+.5+(t.id&1))/2,fl=Math.floor(q2),winRow=q2-fl>=.5,bc=c+t.id*3,ten=Math.floor((fl+Math.floor(hash(t.id,7+k)*5))/(2+Math.floor(hash(t.id,9+k)*4)));
+    const pane=winRow&&(t.glass?true:(bc&1)===0),mull=t.glass&&bc%4===0,
+     lit=pane&&hash(ten*5+t.id*7,t.id+k)<t.litF&&hash(Math.floor(bc/6)+ten*11,t.id*5+k)<.86&&(t.glass||hash(bc+t.id*31,fl+k*3)<.82);
+    const wl=t.warm?[255,204,140]:[212,226,255],wv=(.78+.22*hash(fl*3+t.id,t.id+k))*(mull?.7:1);
+    let wall,dark;const pan=.92+.16*hash(Math.floor(bc/2)+t.id*13,t.id);
+    if(t.glass){const fr2=.32+.5*(1-cosv)**2,vg=.85+.3*sm(0,t.H,y);dark=[10,14,28].map((v,j)=>mix(v,refl[j]*vg,fr2)*pan);wall=[16,20,36].map((v,j)=>v+refl[j]*.3*vg+GLW[j]*glw*.1)}
+    else{wall=[118,110,102].map((v,j)=>v/255*(SKYA[j]*1.3+GLW[j]*glw*.6));dark=[12,15,27].map((v,j)=>v+refl[j]*.1)}
+    const lv=[1,.72,.46][Math.floor(hash(ten*3+t.id,t.id*7+k)*3)];let col=(lit?wl.map((v,j)=>mix(dark[j],v*wv,lv)):pane?dark:wall).slice();if(mull&&pane)col=col.map((v,j)=>mix(v,wall[j],.5));
+    // the corner toward the glow catches it, and every setback ends in a pale parapet
+    if(hb.edge<1.1&&hb.eg>0)col=col.map((v,j)=>mix(v,mix(refl[j],GLW[j],.4)*1.15,.55*(1.1-hb.edge)/1.1*Math.min(1,hb.eg*2.5)));
+    if(tr[1]-y<fp*.95&&tr[1]<t.H)col=col.map((v,j)=>mix(v,[96,110,146][j],.5));
+    // crowns: a floodlit stone top with dark fins, a lit cap under the spire, or a lit ring round the cylinder
+    if(t.crown){const top=t.tiers[t.tiers.length-1],h0=top[0];
+     if(t.crown===1&&y>h0){const fin=((hb.u/2.4)%1+1)%1<.45,m=(.45+.3*sm(h0,t.H,y))*(fin?.4:1);col=col.map((v,j)=>mix(v,[255,214,160][j]*(.6+.4*cosv),m))}
+     if(t.crown===2&&y>t.H-10){col=col.map((v,j)=>mix(v,[226,238,255][j],.7*(1-.5*((y/2.2)%1<.4))))}
+     if(t.crown===3&&y>h0-6&&y<h0-1.5)col=col.map((v,j)=>mix(v,[214,232,255][j],.85))}
+    col=col.map((v,j)=>v+GLW[j]*glw*.06);
+    const hzf=(.12+.55*sm(800,1750,s2))*(.45+.55*(1-y/Math.max(1,t.H)));return col.map((v,j)=>mix(v,hc12[j],hzf))};
+   const skyline=(c,al,e,oy,tH)=>{const cb=colB[c],te=Math.tan(e*dg);let best=null;
+    for(const t of cb.cand){if(t.d-t.rad>=tH)break;if(best&&t.d-t.rad>best.s)break;
+     for(const tr of t.tiers){const hf=hitFoot(t,tr[2],cb.hx,cb.hz);if(!hf)continue;const y=oy+te*hf.s;if(y<tr[0]-.01||y>tr[1])continue;if(!best||hf.s<best.s){hf.y=y;hf.t=t;hf.tr=tr;best=hf}}
+     // a mast above the top: thinner than a pixel, so blended by how much of the pixel it covers
+     if(!best&&t.sp){const sa=cb.hx*t.X+cb.hz*t.Z,perp=Math.abs(cb.hx*t.Z-cb.hz*t.X),y=oy+te*sa,fp=sa/f,wm=mix(2.2,.8,cl((y-t.H)/t.sp));
+      if(y>t.H&&y<t.H+t.sp&&perp<Math.max(wm*.5,fp*.5)){const cv=Math.min(1,wm/fp),bgc=sky(al,e,-1,-1);return MAST.map((v,j)=>mix(bgc[j],mix(v,hc12[j],.3),cv))}}}
+    return best?shadeT(best,cb,e,c,te*f):null};
    // ---- rays: the two freeways, their pillars, the city blocks and the ground
    let ox=0,oy=C[1],oz=0,Dx=0,Dy=0,Dz=0;const RS=[0,0];
    const ring=(cx2,cz2,r0,r1,y0,y1,tM)=>{let ta,tb,ka;if(Dy===0){if(oy<y0||oy>y1)return false;ta=0;tb=tM;ka=-1}else{const t0=(y0-oy)/Dy,t1=(y1-oy)/Dy;if(t0<t1){ta=t0;tb=t1;ka=1}else{ta=t1;tb=t0;ka=0}}
@@ -3172,9 +3222,13 @@ const SC={
    const underB=(X,Z,y)=>{if(y>B.H-B.T)return 0;const u=bu(X,Z);return u>B.u0&&u<B.u1?sm(B.W+5,B.W-1,Math.abs(bv(X,Z))):0},underA=(X,Z,y)=>y>A.H-A.T?0:sm(A.W+4,A.W-1,Math.abs(aq(X,Z)));
    // windows on a block face: lit at random per building, glass catching the sky when dark; far away they blur into an average
    const WWARM=[255,190,110],WCOOL=[200,216,255],GLS=[30,40,66];
-   const facade=(X,Y,Z,ax,ci,cj,hb,t)=>{const along=ax===0?Z:X,bid=ci*131+cj*17,lit=.1+.38*hash(ci+9,cj*7+k),wu=along/2.6,wv=Y/3.2,fp=t/f,cool=hash(ci,cj+5)<.3;
+   const facade=(X,Y,Z,ax,ci,cj,hb,t,c,r)=>{const along=ax===0?Z:X,bid=ci*131+cj*17,lit=.1+.38*hash(ci+9,cj*7+k),wu=along/2.6,wv=Y/3.2,fp=t/f,cool=hash(ci,cj+5)<.3;
     const base=[20,24,42],avgW=(cool?WCOOL:WWARM).map((v,j)=>v*lit*.3+GLS[j]*(1-lit*.3));
-    if(Y<1.6||Y>hb-.8)return base.map(v=>v*.85);const pt=(()=>{const fu=wu-Math.floor(wu),fv=wv-Math.floor(wv);if(fu<.3||fu>.72||fv<.3||fv>.74)return base;
+    if(Y<1.6||Y>hb-.8)return base.map(v=>v*(Y>hb-.8&&fp>.9?1.35:.85));
+    // far off, where a window is smaller than a pixel: windows on the pixel grid, a dot every other column on every other row, lit by floor
+    if(Math.hypot((ci+.5)*G,(cj+.5)*G)/f>.95){const on=((r+ci)&1)===0&&((c+cj)&1)===0;if(!on)return base;const fl=r>>1;
+     return hash(fl*7+bid,k+3)<lit*1.4&&hash(c+bid,fl+k)<.7?(cool?WCOOL:WWARM).map(v=>v*(.55+.35*hash(c,fl+bid))):GLS}
+    const pt=(()=>{const fu=wu-Math.floor(wu),fv=wv-Math.floor(wv);if(fu<.3||fu>.72||fv<.3||fv>.74)return base;
      const on=hash(Math.floor(wu)+bid,Math.floor(wv)*3+k)<lit;return on?(cool?WCOOL:WWARM).map(v=>v*(.6+.4*hash(Math.floor(wu),Math.floor(wv)+bid))):GLS})();
     const m=sm(.6,1.8,fp);return pt.map((v,j)=>mix(v,mix(base[j],avgW[j],.55),m))};
    const ground=(X,Z,t)=>{const gi=Math.floor(X/G),gj=Math.floor(Z/G),street=gi%5===0||gj%5===0,fp=t/f;let c;
@@ -3202,7 +3256,7 @@ const SC={
      const amb=(.5+.5*ny)*(1-.55*Math.max(underB(X,Z,Y),underA(X,Z,Y))),glw=Math.max(0,nx*gd[0]+ny*gd[1]+nz*gd[2]);
      if(sid===4){col=ground(X,Z,t);const sh=1-.6*Math.max(underA(X,Z,0),underB(X,Z,0));col=col.map(v=>v*sh)}
      else if(sid===5){const[hb,ci,cj]=bk;if(ny>.5){const ex=Math.min(X-ci*G-1.2,(ci+1)*G-1.2-X,Z-cj*G-1.2,(cj+1)*G-1.2-Z),pq=hash(ci+1,cj*5+k);col=ex<.7?[34,40,58]:[15+5*pq,18+6*pq,30+7*pq];if(hb>60&&hash(ci,cj)<.5&&ex<1.2&&ex>.6)col=[200,40,60]}
-      else{col=facade(X,Y,Z,kind>>1,ci,cj,hb,t);col=col.map((v,j)=>v+GLW[j]*glw*.06)}}
+      else{col=facade(X,Y,Z,kind>>1,ci,cj,hb,t,c,r);col=col.map((v,j)=>v+GLW[j]*glw*.06)}}
      else{const road=sid===1?0:sid===2?1:-1,top=ny>.9;let alb,base;
       if(sid===3){alb=.32;base=[140,146,158]}else if(top&&part===0){alb=.16;base=[84,86,98]}else{alb=.5;base=[168,172,186]}
       // lane markings: solid edges, dashed lane lines; thinner than a pixel far away, so they are blended in by how much of the pixel they cover
@@ -3228,9 +3282,12 @@ const SC={
     seg(b0,tp,[46,38,58],fade*.9);seg(tp,hd,[46,38,58],fade*.9);
     const R=Math.max(1.8,f/hd[2]*5),Rc=Math.ceil(R),lc=L.c.map(v=>v*255);for(let dy2=-Rc;dy2<=Rc;dy2++)for(let dx2=-Rc;dx2<=Rc;dx2++){const d=Math.hypot(dx2,dy2)/R;if(d>1)continue;const cc=Math.round(hd[0]+dx2),rr=Math.round(hd[1]+dy2);if(cc<0||rr<0||cc>=w||rr>=h||DP[rr*w+cc]<hd[2]-3)continue;addp(cc,rr,lc,.3*(1-d)**2)}
     put(hd[0],hd[1],hd[2]-1,[255,238,206],1)});
-   g.D={DP,SID,WX,WZ,DXa,DYa,DZa,BASE:new Uint8ClampedArray(O)};g.img=img;x.putImageData(img,0,0)},
+   const AV=[];TWR.forEach(t=>{if(!t.sp&&t.H<200)return;const q=P(t.X,t.H+t.sp,t.Z);if(q[2]<2)return;const c=Math.round(q[0]-.5),r=Math.round(q[1]-.5);if(c>0&&r>0&&c<w-1&&r<h-1&&DP[r*w+c]>1e8)AV.push([c,r,t.id*1.7])});
+   g.D={DP,SID,WX,WZ,DXa,DYa,DZa,AV,BASE:new Uint8ClampedArray(O)};g.img=img;x.putImageData(img,0,0)},
   fr(x,w,h,t,k,g){const{DP,SID,WX,WZ,DXa,DYa,DZa,BASE}=g.D,O=g.img.data,{C,fw,f,P,A,B,LN}=g;O.set(BASE);const SKYA=[42,54,96],HZ=[54,70,112];if(!g.ZB)g.ZB=new Float32Array(DP.length);const ZB=g.ZB;ZB.set(DP);const SC3=[0,0,0];
    const add=(i,cl,a)=>{const j=i*4;O[j]+=cl[0]*a;O[j+1]+=cl[1]*a;O[j+2]+=cl[2]*a};
+   // red aviation lights on the masts and the tallest roofs, slow and out of step
+   for(const[c,r,ph]of g.D.AV){const v=sm(.35,.9,Math.sin(t*1.9+ph));if(v<=0)continue;const i=r*w+c;add(i,[255,46,40],.9*v);for(const[u,q]of[[1,0],[-1,0],[0,1],[0,-1]])add(i+q*w+u,[255,46,40],.22*v)}
    const LT=[],HL=[255,244,220],TL=[255,36,48],AM=[255,170,60];
    for(const ln of LN){const isA=ln.road===0,rho=A.R+ln.o,sidr=isA?1:2;
     const pose=s=>{if(isA){const ph=s/rho;return[A.ox+rho*Math.sin(ph),A.oz+rho*Math.cos(ph),Math.cos(ph)*ln.d,-Math.sin(ph)*ln.d,ph]}const u=s+(B.u0+B.u1)*.5;return[B.x0+B.dx*u-B.dz*ln.o,B.z0+B.dz*u+B.dx*ln.o,B.dx*ln.d,B.dz*ln.d,0]};
