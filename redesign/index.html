@@ -1228,9 +1228,9 @@ function aurora(bg,toff,onBuild){
   ridgeRow=new Int32Array(cols);tint=new Float32Array(cols*3);
   const vS=.77;shoreR=Math.round(vS*rows);
   const sc=Math.max(H,W*.75),us=new Float32Array(cols),hN=new Float32Array(cols),hF=new Float32Array(cols),sN=new Float32Array(cols),e=.004;
+  const rn=x=>ridged(x*1.05+2.3,9);
   for(let c=0;c<cols;c++){
    const u=c*cell/sc;us[c]=u;
-   const rn=x=>ridged(x*1.05+2.3,9);
    hN[c]=vS-.24*rn(u);hF[c]=vS-.035-.12*ridged(u*1.7+11,3);
    sN[c]=(rn(u+e)-rn(u-e))/(2*e);
    ridgeRow[c]=Math.max(0,Math.floor(Math.min(hN[c],hF[c])*rows)-3);
@@ -1248,8 +1248,10 @@ function aurora(bg,toff,onBuild){
      const st=hash(c*13+5,r*7+3);
      if(st>.9955){const m=140+115*hash(c,r*5);R+=m;G+=m;B+=m*1.05}else if(st>.988){R+=40;G+=46;B+=70}
      if(v>hN[c]){
-      const d=v-hN[c],s=sN[c],dir=s>0?1:-1,lit=s/(Math.abs(s)+2.5);
-      const g=fbm((u+dir*d*1.2)*15,d*4+3,4),L=.5+.28*lit+(g-.5)*1.5+(vn(u*60,v*90)-.5)*.3-d*2.2;
+      // the face's slope is read off the skyline over a window that widens with depth, so a sharp crest stays a crisp ridge line up top
+      // and blends into the broad face lower down, instead of the whole column flipping light and texture at once
+      const d=v-hN[c],ew=e+d*0.5,s=d<.002?sN[c]:(rn(u+ew)-rn(u-ew))/(2*ew),wR=sm(-0.3,0.3,s),lit=s/(Math.abs(s)+2.5);
+      const gA=wR<.999?fbm((u-d*1.2)*15,d*4+3,4):0,gB=wR>.001?fbm((u+d*1.2)*15,d*4+3,4):0,g=mix(gA,gB,wR),L=.5+.28*lit+(g-.5)*1.5+(vn(u*60,v*90)-.5)*.3-d*2.2;
       const sn=sm(.42,.62,L+(d<.02+.03*vn(u*9,2)?.3:0));
       R=mix(8,mix(80,175,cl(L)),sn);G=mix(12,mix(100,198,cl(L)),sn);B=mix(26,mix(150,228,cl(L)),sn);
       const m=sm(vS-.07,vS,v)*.55;R=mix(R,22,m);G=mix(G,30,m);B=mix(B,64,m);
