@@ -119,8 +119,8 @@ h1,.big{margin:0;max-width:20ch;font:400 clamp(44px,6vw,76px)/1.04 Inter,system-
 .pfacts a{color:var(--ink);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color var(--t2)}
 .pfacts a:hover{text-decoration-color:currentColor}
 .pfacts b,.pfacts b i{font-weight:inherit;text-decoration:inherit}
-.hn b i{display:inline-block;font-style:normal;margin-left:.02em;transition:opacity .35s,transform .45s cubic-bezier(.3,1.7,.5,1)}
-.hn b.cnt i{opacity:0;transform:scale(.3)}
+.hn b i{display:inline-block;max-width:.8em;font-style:normal;margin-left:.02em;transition:opacity .35s,transform .45s cubic-bezier(.3,1.7,.5,1),max-width .3s ease-out,margin .3s ease-out}
+.hn b.cnt i{max-width:0;margin-left:0;opacity:0;transform:scale(.3)}
 .hn b{display:inline-block}
 .hn b.tk{animation:tk .18s ease-out}
 @keyframes tk{from{transform:translateY(.06em);opacity:.55}to{transform:none;opacity:1}}
@@ -128,6 +128,7 @@ h1,.big{margin:0;max-width:20ch;font:400 clamp(44px,6vw,76px)/1.04 Inter,system-
 
 /* ---------- section system ---------- */
 .sec{padding:clamp(88px,11vw,152px) 0 0}
+.proof+.sec{padding-top:clamp(64px,7vw,100px)}
 .sh{max-width:760px;margin-bottom:clamp(40px,5vw,64px)}
 .sh.split{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px clamp(32px,5vw,80px);align-items:end}
 .sh.split .lede{margin:0}
@@ -417,7 +418,13 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .capx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px);align-items:center}
 .capl .lede{margin-bottom:30px}
 .capl .spec div:last-child{border-bottom:1px solid var(--line)}
-.capl .pb{padding:30px 0 0}
+.capl .pb{padding:30px 0 0;align-items:center}
+.pdemo{display:inline-flex;align-items:center;gap:9px;margin-left:10px;padding:6px 2px;border-radius:6px;font:500 15px/1.2 Inter,system-ui,sans-serif;color:rgba(238,240,244,.78);text-decoration:none;white-space:nowrap;transition:color var(--t2)}
+.pdemo svg{flex:none;transition:transform var(--t2)}
+.pdemo:hover,.pdemo:focus-visible{color:#fff}
+.pdemo:hover svg{transform:scale(1.08)}
+.pdemo:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:520px){.pdemo{margin-left:0}}
 .js .capx .capl{transition:opacity .5s ease,transform .6s var(--ease)}
 .js .capx:not(.on) .capl{opacity:0;transform:translateY(16px)}
 .capx .art{aspect-ratio:5/4;border-radius:var(--r3)}
@@ -435,15 +442,14 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .rk-t p{margin:22px 0 0;max-width:38ch;font-size:clamp(17px,1.35vw,19px);line-height:1.55;color:rgba(232,236,244,.8)}
 @media(max-width:1100px){.rk-v{display:flex;flex-direction:column}.rk-t{order:-1;position:relative;inset:auto;width:auto;padding:clamp(26px,4vw,40px) clamp(22px,4vw,40px) clamp(22px,3vw,30px);background:#0a0c13}.rk-t p{margin-top:16px;max-width:60ch;font-size:17px}}
 @media(max-width:760px){.rack .art.wide{aspect-ratio:4/3}}
-.prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r3) var(--r3);background:var(--panel)}
-.prin li{padding:26px 28px 30px}
-.prin li+li{border-left:1px solid var(--line)}
-.pg{display:block;width:48px;height:36px;margin:0 0 22px}
-.pg .d{fill:var(--ter);opacity:.5}
-.pg .m{fill:var(--mint)}
-.prin h3{font:600 18px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.012em}
-.prin p{margin:8px 0 0;color:var(--sub);font-size:16px;line-height:1.55;max-width:40ch}
-@media(max-width:760px){.prin{grid-template-columns:minmax(0,1fr)}.prin li{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:18px;align-items:start;padding:22px 20px 24px}.prin li+li{border-left:0;border-top:1px solid var(--line)}.pg{grid-row:1/3;margin:3px 0 0}}
+.prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border-radius:0 0 var(--r3) var(--r3);background:#0b0e15;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);color:#eef0f4}
+/* the card's faceplate: one dark plate under the aisle, split by hairlines, a lit status light on each heading */
+.prin li{padding:26px 28px 30px;border-top:1px solid rgba(255,255,255,.07)}
+.prin li+li{border-left:1px solid rgba(255,255,255,.07)}
+.prin h3{display:flex;align-items:center;gap:12px;font:600 18px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.012em;color:#f4f5f8}
+.prin h3::before{content:"";flex:none;width:6px;height:6px;background:#7dffc0;box-shadow:0 0 0 3px rgba(125,255,192,.1),0 0 9px rgba(125,255,192,.55)}
+.prin p{margin:10px 0 0;color:rgba(232,236,244,.66);font-size:16px;line-height:1.55;max-width:40ch}
+@media(max-width:760px){.prin{grid-template-columns:minmax(0,1fr)}.prin li{padding:22px 20px 24px}.prin li+li{border-left:0}}
 @media(max-width:980px){.sh.split{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- features: restrained bento ---------- */
@@ -454,10 +460,10 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .tile h3{font:500 22px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.018em}
 .tb>p{margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.55}
 .tb .tags{margin-top:auto;padding-top:22px}
-.bh{grid-column:span 4;display:flex;flex-direction:column;padding:6px 12px 2px 0}
+.bh{grid-column:span 4;display:flex;flex-direction:column;padding:6px 12px 0 0}
 .bh h2{font-size:clamp(36px,3.5vw,48px);line-height:1.05}
 .bh>p{margin:20px 0 0;max-width:34ch;font-size:17px;line-height:1.55;color:var(--sub)}
-.bsig{margin:auto 0 0;padding:26px 0 0;font:400 15px/1.75 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ter);white-space:pre;overflow-x:auto}
+.bsig{margin:auto 0 0;padding:18px 22px;border:1px solid var(--line);border-radius:var(--r2);background:var(--elev);font:400 15px/1.75 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ter);white-space:pre;overflow-x:auto}
 .bsig code{font:inherit}
 .bsig a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:color var(--t2),text-decoration-color var(--t2)}
 .bsig a:hover,.bsig a:focus-visible,.bsig a.on{color:var(--mint);text-decoration-color:currentColor}
@@ -471,7 +477,7 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .t-batch .spec{margin-top:28px}
 .t-batch .spec div:last-child{border-bottom:1px solid var(--line)}
 @media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{grid-column:span 1}.t-batch{grid-column:1/-1}.tile:last-child{grid-column:1/-1}}
-@media(max-width:980px){.bh{grid-column:1/-1;padding:0 0 12px}.bh>p{max-width:56ch}.bsig{margin-top:0;padding-top:22px}}
+@media(max-width:980px){.bh{grid-column:1/-1;padding:0 0 12px}.bh>p{max-width:56ch}.bsig{margin-top:26px}}
 @media(max-width:760px){.t-batch{grid-template-columns:minmax(0,1fr)}.t-batch>.art{aspect-ratio:16/10;min-height:0}}
 @media(max-width:680px){.bento{grid-template-columns:minmax(0,1fr)}.tile:last-child{grid-column:auto}}
 
@@ -909,7 +915,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
      <div><dt>Access</dt><dd>Same API key as your accounts</dd></div>
     </dl>
-    <div class="pb"><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn black sm" href="#api">Explore the docs</a><a class="btn black sm" href="#api"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M8.4 6.9v6.2l4.9-3.1z" fill="currentColor" stroke-width="1.2"/></svg>Watch a demo</a></div>
+    <div class="pb"><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn black sm" href="#api">Explore the docs</a><a class="pdemo" href="#api"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M8.4 6.9v6.2l4.9-3.1z" fill="currentColor" stroke-width="1.2"/></svg>Watch a demo</a></div>
    </div>
    <!-- the captcha art: a clear acrylic padlock that its brass key opens (5:4) -->
    <div class="art" data-scene="lock" data-seed="5" data-reveal role="img" aria-label="Pixel art of a clear acrylic padlock on a dark cutting mat: a brass key slides into the keyway, the pins inside line up on the shear line with a mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint"><canvas></canvas><div class="dots"></div></div>
@@ -931,9 +937,9 @@ pre .c{color:var(--ter);font-style:normal}
     </div>
    </div>
   <ul class="prin">
-   <li><svg class="pg" viewBox="0 0 48 36" aria-hidden="true" shape-rendering="crispEdges"><path class="d" d="M0 0h48v4h-48zM0 4h32v4h-32zM40 4h8v4h-8zM0 12h48v4h-48zM0 16h32v4h-32zM40 16h8v4h-8zM0 24h48v4h-48zM0 28h32v4h-32zM40 28h8v4h-8z"/><path class="m" d="M32 4h8v4h-8zM32 16h8v4h-8zM32 28h8v4h-8z"/></svg><h3>One stack</h3><p>Provisioning, routing, solving and delivery run on the same infrastructure, so an order or a solve never waits on a third party.</p></li>
-   <li><svg class="pg" viewBox="0 0 48 36" aria-hidden="true" shape-rendering="crispEdges"><path class="d" d="M0 0h4v4h-4zM8 0h4v4h-4zM16 0h4v4h-4zM24 0h4v4h-4zM32 0h4v4h-4zM40 0h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM40 8h4v4h-4zM0 16h4v4h-4zM8 16h4v4h-4zM40 16h4v4h-4zM0 24h4v4h-4zM8 24h4v4h-4zM40 24h4v4h-4zM0 32h4v4h-4zM8 32h4v4h-4zM16 32h4v4h-4zM24 32h4v4h-4zM32 32h4v4h-4zM40 32h4v4h-4z"/><path class="m" d="M12 8h24v4h-24zM12 12h4v4h-4zM32 12h4v4h-4zM12 16h4v4h-4zM20 16h8v4h-8zM32 16h4v4h-4zM12 20h4v4h-4zM20 20h8v4h-8zM32 20h4v4h-4zM12 24h4v4h-4zM32 24h4v4h-4zM12 28h24v4h-24z"/></svg><h3>Regional by default</h3><p>Accounts and solves are served from the region you target, on connections that match it.</p></li>
-   <li><svg class="pg" viewBox="0 0 48 36" aria-hidden="true" shape-rendering="crispEdges"><path class="d" d="M0 4h12v4h-12zM32 4h12v4h-12zM0 8h4v4h-4zM8 8h4v4h-4zM32 8h4v4h-4zM40 8h4v4h-4zM0 12h12v4h-12zM32 12h12v4h-12zM0 20h12v4h-12zM16 20h12v4h-12zM32 20h12v4h-12zM0 24h4v4h-4zM8 24h4v4h-4zM16 24h4v4h-4zM24 24h4v4h-4zM32 24h4v4h-4zM40 24h4v4h-4zM0 28h12v4h-12zM16 28h12v4h-12zM32 28h12v4h-12z"/><path class="m" d="M16 4h12v4h-12zM16 8h12v4h-12zM16 12h12v4h-12z"/></svg><h3>Isolated per customer</h3><p>Your accounts, templates, solve history and orders are never pooled, shared or resold.</p></li>
+   <li><h3>One stack</h3><p>Provisioning, routing, solving and delivery run on the same infrastructure, so an order or a solve never waits on a third party.</p></li>
+   <li><h3>Regional by default</h3><p>Accounts and solves are served from the region you target, on connections that match it.</p></li>
+   <li><h3>Isolated per customer</h3><p>Your accounts, templates, solve history and orders are never pooled, shared or resold.</p></li>
   </ul>
   </div>
  </div>
@@ -3970,8 +3976,12 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
 // ---------- the platform rail under the hero: loops with enough copies to fill it, pauses on hover, focus or its button, stands still for reduced motion ----------
 document.querySelectorAll('[data-mq]').forEach(mq=>{const tr=mq.querySelector('.pmt'),src=[...tr.children],btn=mq.parentNode.querySelector('.pmp');
  const build=()=>{tr.querySelectorAll('[data-clone]').forEach(n=>n.remove());mq.classList.remove('run');
+  tr.style.removeProperty('gap');
   if(rm.matches){mq.classList.add('still');requestAnimationFrame(()=>mq.classList.toggle('ovf',tr.scrollWidth>mq.clientWidth+1));return}mq.classList.remove('still','ovf');
-  const gap=parseFloat(getComputedStyle(tr).columnGap)||0,setW=src.reduce((a,n)=>a+n.getBoundingClientRect().width+gap,0);if(!setW)return;
+  // spread one set across the whole rail (plus one name), so a platform never shows twice at once
+  const ws=src.map(n=>n.getBoundingClientRect().width),sum=ws.reduce((a,v)=>a+v,0);if(!sum)return;
+  const gap=Math.max(parseFloat(getComputedStyle(tr).columnGap)||0,(mq.clientWidth+Math.max(...ws)-sum)/src.length);tr.style.gap=gap+'px';
+  const setW=sum+gap*src.length;
   const need=Math.ceil(mq.clientWidth*2/setW)+1;
   for(let c=1;c<need;c++)src.forEach(n=>{const d=n.cloneNode(true);d.setAttribute('data-clone','');d.setAttribute('aria-hidden','true');d.inert=true;d.querySelectorAll('a').forEach(a=>a.tabIndex=-1);tr.appendChild(d)});
   tr.style.setProperty('--mqw',setW+'px');tr.style.setProperty('--mqd',(setW/30).toFixed(2)+'s');mq.classList.add('run')};
