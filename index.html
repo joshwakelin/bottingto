@@ -965,7 +965,6 @@ pre .c{color:var(--ter);font-style:normal}
     <dl class="gkv">
      <div><dt id="g-k1">Coordinates</dt><dd id="g-v1">34.05° N, 118.24° W</dd></div>
      <div><dt>Local time</dt><dd id="g-v2">–</dd></div>
-     <div><dt>Pair with</dt><dd id="g-v3">A proxy in Los Angeles</dd></div>
     </dl>
     <pre class="gcode"><code id="g-code"></code></pre>
     <div class="gp-c"><span class="gp-l" id="g-cl">Location</span>
@@ -3871,7 +3870,7 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    set($('g-s'),A?'Any country, region or city':pr==='city'?`${c.r} · ${c.c}`:pr==='region'?`Region · ${c.c}`:'Country');
    set($('g-k1'),pr==='city'?'Coordinates':'Coverage');
    set($('g-v1'),A?'40+ countries':pr==='city'?fmt(c.la,c.lo):'Anywhere in '+place(c,pr));
-   time();set($('g-v3'),A?'Any proxy':'A proxy in '+place(c,pr));
+   time();
    const q=s=>`<i class="s">"${esc(s)}"</i>`,cm=s=>`<i class="c">// ${s}</i>`;
    const code=[`<i class="k">amount</i>: <i class="n">${amt}</i>,`,`<i class="k">geo</i>: {`,A?`  country: ${cm('any country')}`:`  country: ${q(c.c)},`,
     A||pr==='country'?`  region:  ${cm('any region')}`:`  region:  ${q(c.r)},`,
