@@ -1,0 +1,202 @@
+# bots.sc dashboard API
+
+The dashboard at `/panel/` is a static page. Everything it shows comes from the
+JSON API below; it holds no data of its own. Until the API answers, the page shows
+loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
+
+## Basics
+
+- **Base URL:** `/api/v1` on the same origin as the page. To use another one, set
+  it before the dashboard script runs:
+  `<script>window.BOTS_CONFIG = { api: 'https://api.bots.sc/v1', signIn: '/signin/' }</script>`.
+- **Auth:** a session cookie. Requests are sent with `credentials: 'include'`.
+  Any `401` sends the browser to `signIn` (default `/signin/`).
+- **Format:** JSON in and out, `Content-Type: application/json`.
+- **Money:** whole US cents (`124050` is $1,240.50).
+- **Times:** ISO 8601 in UTC (`2026-12-12T18:05:00Z`). The page shows them in the
+  viewer's time zone.
+- **Countries:** ISO 3166-1 alpha-2, lowercase (`us`, `gb`). The page has flags for
+  au, br, ca, de, es, fr, gb, in, jp, kr, mx, nl, pl and us; others get a plain marker.
+- **Errors:** any non-2xx status, with a body like
+  `{ "error": { "code": "insufficient_balance", "message": "Your balance is too low." } }`.
+  The page shows `message` in a toast when it has one.
+
+## Objects
+
+### Account
+
+```json
+{
+  "id": "acc_8f2k",
+  "username": "LA_0421",
+  "display_name": "Nova",
+  "avatar_url": "https://cdn.bots.sc/avatars/acc_8f2k.png",
+  "bio": "",
+  "followers": 1240,
+  "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
+  "created_at": "2026-12-12T18:05:00Z"
+}
+```
+
+`avatar_url` may be `null`; the page then shows a plain silhouette. Serve avatar
+images from your own servers or CDN: the page never calls Roblox itself.
+
+### Order
+
+```json
+{
+  "id": "ord_7Kc2",
+  "type": "followers",
+  "title": "500 followers to @LA_0421",
+  "location": null,
+  "note": null,
+  "status": "sending",
+  "progress": { "done": 320, "total": 500 },
+  "created_at": "2026-12-21T10:40:00Z",
+  "downloadable": false,
+  "cancellable": false,
+  "target": "LA_0421"
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `type` | `accounts`, `followers`, `friend_requests`, `game_likes` or `customize` |
+| `title` | Shown as is, for example `100 accounts`, `1,000 game likes on place 4829105`, `Randomize 3 avatars` |
+| `location` | Accounts orders only: `{ country_code, country, city }`. `city` may be `null` (whole country). `null` means any location |
+| `note` | Optional line under the title, for example `Place is private. Refunded to your balance.` |
+| `status` | `queued`, `sending`, `delivered`, `sent`, `done`, `failed`, `waitlist` or `cancelled` |
+| `progress` | `{ done, total }` while `queued` or `sending`, otherwise `null` |
+| `downloadable` | `true` shows CSV and TXT buttons (delivered accounts orders) |
+| `cancellable` | `true` shows Cancel (waitlist orders) |
+| `target` | Username or place ID for followers, friend requests and game likes; used by Try again on failed orders |
+
+The page treats `queued`, `sending` and `waitlist` as active, and refreshes every
+5 seconds while any order is active.
+
+### History event
+
+```json
+{
+  "id": "evt_31",
+  "kind": "followers",
+  "title": "500 followers",
+  "detail": "Over 1 day",
+  "at": "2026-12-21T10:40:00Z",
+  "progress": { "done": 320, "total": 500 }
+}
+```
+
+`kind` picks the icon: `followers`, `friend_requests`, `game_likes`, `delivered`,
+`profile`, `avatar`, `cookie_copied` or `cookie_downloaded`. `progress` is set only
+while that order is still sending. Events are grouped by day on the page.
+
+## Reading
+
+| Method and path | Returns | Used for |
+| --- | --- | --- |
+| `GET /me` | `{ username, balance_cents, add_funds_url, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
+| `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`. `total` counts matches |
+| `GET /roblox/accounts/{id}` | `Account` | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
+| `GET /roblox/accounts/{id}/history` | `{ events: [HistoryEvent] }`, newest first | History tab |
+| `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Record a `cookie_copied` event |
+| `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
+| `GET /roblox/profile-preview?avatar=1&display_name=1&bio=0&country_code=us&city=Los%20Angeles&n=0` | `{ display_name, username, bio, avatar_url }` | The example account on Buy accounts. `n` changes with each Another click |
+
+### Catalog
+
+```json
+{
+  "pricing": {
+    "account_cents_per_100": 40,
+    "country_cents_per_100": 10,
+    "city_cents_per_100": 20,
+    "followers_cents_per_100": null,
+    "friend_requests_cents_per_100": null,
+    "game_likes_cents_per_100": null,
+    "customize_cents_per_account": null
+  },
+  "limits": {
+    "accounts": [10, 10000],
+    "followers": [100, 100000],
+    "friend_requests": [10, 10000],
+    "game_likes": [100, 100000]
+  },
+  "locations": [
+    { "code": "us", "name": "United States", "cities": [{ "name": "Los Angeles", "stock": 2400 }] }
+  ]
+}
+```
+
+A `null` price shows as a dash, and that order's total is shown as a dash too.
+`stock` is how many accounts are ready now; a city or country with none shows
+Waitlist.
+
+## Downloads
+
+Plain links, so answer with the file and a `Content-Disposition: attachment` header.
+Record a `cookie_downloaded` event for each account included.
+
+| Path | File |
+| --- | --- |
+| `GET /roblox/accounts/{id}/cookie?format=csv` or `format=txt` | One account |
+| `GET /roblox/accounts/export?format=csv` | Every account. Add `&ids=acc_1,acc_2` for a selection, or `&q=` for a search |
+| `GET /orders/{id}/cookies?format=csv` or `format=txt` | The accounts in one order |
+| `GET /orders/export?format=csv` | The order list |
+
+CSV columns: `display_name,username,city,country,cookie`. TXT lines:
+`username | display_name | city | cookie`.
+
+## Actions
+
+Each returns `201` with the new `Order`, or an error. After a success the page
+reloads `/me` (balance), the orders lists and whatever view is open.
+
+| Method and path | Body |
+| --- | --- |
+| `POST /roblox/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist }` |
+| `POST /roblox/orders/followers` | `{ target, quantity, spread }` |
+| `POST /roblox/orders/friend_requests` | `{ target, quantity, spread }` |
+| `POST /roblox/orders/game_likes` | `{ place, quantity, spread }` |
+| `POST /roblox/orders/customize` | `{ account_ids, all, avatar, display_name: { mode, value }, bio, rotate }` |
+| `POST /orders/{id}/cancel` | none |
+
+- **Accounts:** `location.city` is `null` for a whole country; `location` is `null`
+  for any location. `profile` flags say what each account gets: a random avatar, a
+  natural display name, a short bio, and whether avatar and name rotate every few
+  weeks. `waitlist: true` places a waitlist order when stock is short: fill it within
+  48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
+  balance is too low, and `409` with code `out_of_stock` when stock has changed.
+- **Followers, friend requests, game likes:** `target` is a username (no `@`) or a
+  profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
+  `30d`.
+- **Customize** (also Randomize avatars): send `account_ids`, or `all: true` for every
+  account. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
+  `randomize` or `set`; with `set` and several accounts, number the name for each one.
+  `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.
+  Record a `profile` or `avatar` event on each account.
+
+## Testing without the API
+
+The page sends every request through one small object. A script that runs before the
+dashboard script can replace it with a stand-in:
+
+```js
+window.BOTS_MOCK = {
+  request(method, path, body) { /* return a Promise of the JSON the API would send */ },
+  file(path) { /* return a URL for a download link, such as a data: URL */ },
+  opened(url) { /* a download was opened */ }
+};
+```
+
+`path` is relative to the base URL, for example `/orders?status=active&per_page=3`. A
+rejected promise should carry `status`, `code` and `message` like an API error. The live
+page never sets this.
+
+## Not wired yet
+
+- **Add funds** links to `add_funds_url` from `/me`. If it is `null`, the buttons stay
+  on the page but do nothing.
+- **Discord and Instagram** appear in the platform menu with their counts from `/me`;
+  their dashboards are not built yet.
