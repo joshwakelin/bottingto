@@ -28,15 +28,20 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
 ```json
 {
   "id": "acc_8f2k",
-  "username": "LA_0421",
+  "username": "novabuilds22",
   "display_name": "Nova",
   "avatar_url": "https://cdn.bots.sc/avatars/acc_8f2k.png",
   "bio": "",
   "followers": 1240,
   "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
-  "created_at": "2026-12-12T18:05:00Z"
+  "created_at": "2026-12-09T14:02:11Z",
+  "delivered_at": "2026-12-12T18:05:42Z"
 }
 ```
+
+Accounts are made ahead of time: `created_at` is when the account was made,
+`delivered_at` when it was delivered to this customer. My accounts shows and sorts by
+`delivered_at`.
 
 `avatar_url` may be `null`; the page then shows a plain silhouette. Serve avatar
 images from your own servers or CDN: the page never calls Roblox itself.
@@ -47,7 +52,7 @@ images from your own servers or CDN: the page never calls Roblox itself.
 {
   "id": "ord_7Kc2",
   "type": "followers",
-  "title": "500 followers to @LA_0421",
+  "title": "500 followers to @obbyqueen_44",
   "location": null,
   "note": null,
   "status": "sending",
@@ -55,7 +60,7 @@ images from your own servers or CDN: the page never calls Roblox itself.
   "created_at": "2026-12-21T10:40:00Z",
   "downloadable": false,
   "cancellable": false,
-  "target": "LA_0421"
+  "target": "obbyqueen_44"
 }
 ```
 
@@ -74,22 +79,20 @@ images from your own servers or CDN: the page never calls Roblox itself.
 The page treats `queued`, `sending` and `waitlist` as active, and refreshes every
 5 seconds while any order is active.
 
-### History event
+### Log
 
 ```json
 {
-  "id": "evt_31",
-  "kind": "followers",
-  "title": "500 followers",
-  "detail": "Over 1 day",
-  "at": "2026-12-21T10:40:00Z",
-  "progress": { "done": 320, "total": 500 }
+  "id": "log_31",
+  "at": "2026-12-09T14:02:11Z",
+  "message": "Created on device fingerprint 9f3ac21e7b04d618 from Los Angeles, United States"
 }
 ```
 
-`kind` picks the icon: `followers`, `friend_requests`, `game_likes`, `delivered`,
-`profile`, `avatar`, `cookie_copied` or `cookie_downloaded`. `progress` is set only
-while that order is still sending. Events are grouped by day on the page.
+Each account has a log the backend writes; the page shows `message` as it is, with
+the time to the second, newest first, grouped by day. For example: `Created on device
+fingerprint … from …`, then `Delivered`, then `Cookie copied`, `Cookie downloaded as
+CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
 ## Reading
 
@@ -97,10 +100,10 @@ while that order is still sending. Events are grouped by day on the page.
 | --- | --- | --- |
 | `GET /me` | `{ username, balance_cents, add_funds_url, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
-| `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`. `total` counts matches |
+| `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
 | `GET /roblox/accounts/{id}` | `Account` | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
-| `GET /roblox/accounts/{id}/history` | `{ events: [HistoryEvent] }`, newest first | History tab |
-| `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Record a `cookie_copied` event |
+| `GET /roblox/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
+| `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
 | `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /roblox/profile-preview?avatar=1&display_name=1&bio=0&country_code=us&city=Los%20Angeles&n=0` | `{ display_name, username, bio, avatar_url }` | The example account on Buy accounts. `n` changes with each Another click |
 
@@ -115,7 +118,7 @@ while that order is still sending. Events are grouped by day on the page.
     "followers_cents_per_100": null,
     "friend_requests_cents_per_100": null,
     "game_likes_cents_per_100": null,
-    "customize_cents_per_account": null
+    "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 }
   },
   "limits": {
     "accounts": [10, 10000],
@@ -130,13 +133,16 @@ while that order is still sending. Events are grouped by day on the page.
 ```
 
 A `null` price shows as a dash, and that order's total is shown as a dash too.
+`customize_cents_per_account` prices each change per account: a random avatar, a new
+display name (random or set), a new bio, and turning on rotation. The Customize panel
+adds up the changes chosen; Randomize avatars uses `avatar`.
 `stock` is how many accounts are ready now; a city or country with none shows
 Waitlist.
 
 ## Downloads
 
 Plain links, so answer with the file and a `Content-Disposition: attachment` header.
-Record a `cookie_downloaded` event for each account included.
+Log the download on each account included.
 
 | Path | File |
 | --- | --- |
@@ -168,14 +174,14 @@ reloads `/me` (balance), the orders lists and whatever view is open.
   weeks. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
-- **Followers, friend requests, game likes:** `target` is a username (no `@`) or a
-  profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
+- **Followers, friend requests, game likes:** for any Roblox profile or game. `target`
+  is a username (no `@`) or a profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
   `30d`.
 - **Customize** (also Randomize avatars): send `account_ids`, or `all: true` for every
   account. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.
   `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.
-  Record a `profile` or `avatar` event on each account.
+  Charge the prices in `customize_cents_per_account`, and log each change on each account.
 
 ## Testing without the API
 
