@@ -29,6 +29,15 @@ homepage. Without a key, or when Claude cannot be reached, the scene is made up 
 - If Claude declines a title, another Claude model picks it up (`fallbacks` in `claude.js`).
 - Claude Opus 5.6 needs 30-day data retention on your Anthropic account.
 
+## Put a name on the posts
+
+Add a username to `server/.env` and start the server again. Posts you write from then on carry it, with one of our default
+pictures. This is only for your own computer: on the real site it comes from whoever is logged in (`who`, below).
+
+```
+BLOG_AUTHOR=your-username
+```
+
 ## Put it on your own server
 
 `blog.js` takes a web `Request` and gives a `Response`, or `null` when the address is not its own:
@@ -42,11 +51,13 @@ const handle = blog({
   data: '/srv/bots.sc-data',         // drafts and uploads, outside the site
   origin: 'https://bots.sc',         // where the editor is opened from
   isEditor: async (request) => false, // your sign-in check: true only for people who may publish
+  who: async (request) => null,      // who that is: { username, picture, role, bio }. Only username is needed
   idea: hasKey() ? claude() : null,
 });
 ```
 
-Nobody can edit until `isEditor` says so. `index.js` is for your own computer: do not put it on the internet.
+Nobody can edit until `isEditor` says so. The author comes from `who` and never from the page, so nobody can sign a post as
+somebody else. `index.js` is for your own computer: do not put it on the internet.
 
 ## Check it
 

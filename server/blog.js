@@ -2,9 +2,9 @@
 // web Request and answers with a Response, or null when the address is not its own, so it fits any Node framework.
 // Published posts are plain files under /blog/, so readers never need this server.
 import fs from 'node:fs/promises'; import { existsSync } from 'node:fs'; import path from 'node:path'; import { randomBytes } from 'node:crypto';
-import { homePage, postPage, feed, sitemap } from '../blog/pages.js'; import { slug as slugOf, split } from '../blog/markdown.js'; import { compose } from '../blog/art/compose.js'; import { SCENES } from '../blog/art/scenes.js'; import { pictures, enlarge } from '../blog/art/node.mjs';
+import { homePage, postPage, feed, sitemap } from '../blog/pages.js'; import { slug as slugOf, split } from '../blog/markdown.js'; import { trim } from '../blog/title.js'; import { compose } from '../blog/art/compose.js'; import { SCENES } from '../blog/art/scenes.js'; import { pictures, enlarge } from '../blog/art/node.mjs';
 
-const AT = '/api/v1/blog', ID = /^[a-z0-9]{6,32}$/, SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, FILE = /^[a-z0-9][a-z0-9-]{0,60}\.(png|jpe?g|webp|gif|avif|mp4|webm)$/, OWN = new Set(['art', 'editor', 'index', 'feed', 'page', 'pages']), COVER = ['hero', 'tall', 'card', 'share'], TAKEN = /^(hero|tall|card|share|scene-\d+)\.png$/;
+const AT = '/api/v1/blog', ID = /^[a-z0-9]{6,32}$/, SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, FILE = /^[a-z0-9][a-z0-9-]{0,60}\.(png|jpe?g|webp|gif|avif|mp4|webm)$/, OWN = new Set(['art', 'editor', 'index', 'feed', 'page', 'pages', 'people', 'title']), COVER = ['hero', 'tall', 'card', 'share'], TAKEN = /^(hero|tall|card|share|scene-\d+)\.png$/;
 class Refused extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
 const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n);
@@ -17,13 +17,16 @@ const inScenes = (md) => [...String(md).matchAll(/^!\[([^\]]*)\]\(scene(?::[^)\s
 
 // a post as the page sent it, with nothing in it that should not be there
 function clean(p) {
-  const c = p.cover && typeof p.cover === 'object' ? p.cover : null, tone = (c && c.tone) || {}, num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(1, +v)) : 0), title = text(p.title, 200).replace(/\s+/g, ' ').trim(); let cover = null;
+  const c = p.cover && typeof p.cover === 'object' ? p.cover : null, tone = (c && c.tone) || {}, num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(1, +v)) : 0), { title, fills } = trim(text(p.title, 200), p.fills); let cover = null;
   if (c) { const about = { alt: text(c.alt, 300), by: c.by === 'hand' ? 'hand' : 'title', text: text(c.text, 200), seed: Math.max(1, Math.min(1e6, parseInt(c.seed, 10) || 1)), from: c.from === 'claude' ? 'claude' : 'us', tried: (Array.isArray(c.tried) ? c.tried : []).slice(0, 14).map((x) => text(x, 60)), tone: { shade: num(tone.shade), top: num(tone.top) } }; if (Object.hasOwn(SCENES, c.ready)) cover = { ...about, ready: c.ready, scene: null }; else if (c.scene && typeof c.scene === 'object' && Array.isArray(c.scene.things)) { if (JSON.stringify(c.scene).length > 200_000) throw new Refused(413, 'too_big', 'That scene is too large'); cover = { ...about, scene: c.scene }; } }
   const date = /^\d{4}-\d{2}-\d{2}/.test(p.date) && !Number.isNaN(Date.parse(String(p.date).slice(0, 10))) ? String(p.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  return { id: p.id, slug: slugOf(p.slug || title), ownSlug: p.ownSlug === true, title, description: text(p.description, 400).replace(/\s+/g, ' ').trim(), category: text(p.category, 40).trim(), date, markdown: text(p.markdown, 400_000), cover };
+  return { id: p.id, slug: slugOf(p.slug || title), ownSlug: p.ownSlug === true, title, fills, description: text(p.description, 400).replace(/\s+/g, ' ').trim(), category: text(p.category, 40).trim(), date, markdown: text(p.markdown, 400_000), cover };
 }
 
-export function blog({ site, data, isEditor = async () => false, idea = null, origin = null }) {
+// who a post is by: only what a page shows, and only pictures a page may load
+const person = (a) => { const username = text(a && a.username, 40).trim(), line = (v, n) => text(v, n).replace(/\s+/g, ' ').trim(); return username ? { username, picture: /^(https:\/\/|\/(?!\/))[^\s"'<>\\]+$/.test(a.picture || '') ? String(a.picture).slice(0, 400) : null, role: line(a.role, 60), bio: line(a.bio, 240) } : null; };
+
+export function blog({ site, data, isEditor = async () => false, who = async () => null, idea = null, origin = null }) {
   const LIVE = path.join(site, 'blog'), draftAt = (id) => path.join(data, 'posts', id + '.json'), filesAt = (id) => path.join(data, 'files', id);
   // changes happen one after another
   let last = Promise.resolve(); const alone = (f) => { const p = last.then(f, f); last = p.catch(() => {}); return p; }; let asking = 0;
@@ -55,12 +58,12 @@ export function blog({ site, data, isEditor = async () => false, idea = null, or
     // a page on another site cannot use an editor's sign-in
     if (M !== 'GET') { const o = req.headers.get('origin'); if (o && o !== (origin || url.origin)) throw new Refused(403, 'other_site', 'That came from another site'); }
     if (!(await isEditor(req))) throw new Refused(401, 'not_signed_in', 'Log in with an account that can edit the blog');
-    if (what === 'status' && M === 'GET') return { claude: !!idea, publish: true };
+    if (what === 'status' && M === 'GET') return { claude: !!idea, publish: true, user: person(await who(req)) };
     if (what === 'cover' && M === 'POST') { const q = await parsed(req, 20_000), title = text(q.title, 200).trim(), avoid = (Array.isArray(q.avoid) ? q.avoid : []).slice(0, 14).map((x) => text(x, 60)).filter((x) => /^[a-z ]+\/[a-z]+\/[a-z]+$/.test(x)); if (!title) throw new Refused(400, 'no_title', 'Send a title'); if (!idea) return { scene: null }; if (asking > 2) throw new Refused(429, 'busy', 'A few covers are already being thought up'); asking++; try { return { scene: await idea({ title, description: text(q.description, 400), avoid }) }; } finally { asking--; } }
     if (what !== 'posts') throw new Refused(404, 'not_found', 'There is nothing here'); if (!id) { if (M !== 'GET') throw new Refused(405, 'no', 'Not that way'); const P = await drafts(); return { posts: P.sort((a, b) => String(b.updated).localeCompare(String(a.updated))).map(({ markdown, cover, ...p }) => ({ ...p, cover: cover && cover.scene ? { scene: { mark: text(cover.scene.mark, 60) } } : null })) }; }
     if (!ID.test(id)) throw new Refused(400, 'bad_id', 'That is not a post');
     if (!act && M === 'GET') return { post: await draft(id) };
-    if (!act && M === 'PUT') { const q = await parsed(req, 1_000_000); if (q.id !== id) throw new Refused(400, 'bad_id', 'That is another post'); return alone(async () => { const was = await read(draftAt(id)), on = was && was.status === 'published'; if (was && was.rev !== q.rev) throw new Refused(409, 'changed', 'This post was changed somewhere else'); const p = clean(q); if (on) p.slug = was.slug; Object.assign(p, { rev: ((was && was.rev) || 0) + 1, updated: new Date().toISOString(), status: on ? 'published' : 'draft', changed: !!on }); await write(draftAt(id), JSON.stringify(p)); return { rev: p.rev, updated: p.updated, changed: p.changed }; }); }
+    if (!act && M === 'PUT') { const q = await parsed(req, 1_000_000); if (q.id !== id) throw new Refused(400, 'bad_id', 'That is another post'); const me = person(await who(req)); return alone(async () => { const was = await read(draftAt(id)), on = was && was.status === 'published'; if (was && was.rev !== q.rev) throw new Refused(409, 'changed', 'This post was changed somewhere else'); const p = clean(q); if (on) p.slug = was.slug; Object.assign(p, { author: (was && was.author) || me, rev: ((was && was.rev) || 0) + 1, updated: new Date().toISOString(), status: on ? 'published' : 'draft', changed: !!on }); await write(draftAt(id), JSON.stringify(p)); return { rev: p.rev, updated: p.updated, changed: p.changed }; }); }
     if (!act && M === 'DELETE') return alone(async () => { await draft(id); await takeDown(id); await render(); await fs.rm(draftAt(id)); await fs.rm(filesAt(id), { recursive: true, force: true }); return { deleted: true }; });
     if (act === 'publish' && M === 'POST') { const q = await parsed(req, 9_000_000); return alone(() => publish(id, q.share)); }
     if (act === 'unpublish' && M === 'POST') { await parsed(req, 1000); return alone(async () => { const p = { ...(await draft(id)), status: 'draft', changed: false }; await takeDown(id); await render(); await write(draftAt(id), JSON.stringify(p)); return { post: p }; }); }

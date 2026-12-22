@@ -24,7 +24,9 @@ export function enhance(root) {
 
   // category and search: the stories make way for a plain list of what matches
   const find = $('.find'); if (find) { const top = $('[data-top]'), more = $('[data-more]'), found = $('[data-found]'), box = $('input', find), none = $('.none', found); let cat = ''; const run = () => { const w = box.value.toLowerCase().split(/\s+/).filter(Boolean), all = !cat && !w.length; let n = 0; $$('li', found).forEach((li) => { const y = (!cat || li.dataset.c === cat) && w.every((x) => li.dataset.q.includes(x)); li.hidden = !y; if (y) n++; }); top.hidden = !all; if (more) more.hidden = !all; found.hidden = all; none.hidden = n > 0; };
-    on(find, 'click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('[data-cat]', find).forEach((x) => x.setAttribute('aria-pressed', x === b)); run(); }); on(box, 'input', run); on(box, 'keydown', (e) => { if (e.key === 'Escape') { box.value = ''; run(); } }); }
+    on(find, 'click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('[data-cat]', find).forEach((x) => x.setAttribute('aria-pressed', x === b)); run(); }); on(box, 'input', run); on(box, 'keydown', (e) => { if (e.key === 'Escape') { box.value = ''; run(); } });
+    // /blog/#in=Guides and /blog/#by=name, from a post's own page
+    const ask = () => { const q = new URLSearchParams(location.hash.slice(1).replace(/^[^=]*&/, '')), b = $$('[data-cat]', find).find((x) => x.dataset.cat && x.dataset.cat === q.get('in')); if (b) b.click(); else if (q.get('by')) { box.value = q.get('by'); run(); } }; on(window, 'hashchange', ask); ask(); }
 
   charts(root);
   return () => off.forEach((f) => f());

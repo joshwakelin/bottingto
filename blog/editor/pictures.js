@@ -1,6 +1,6 @@
 // Pictures in the editor: drawing them one after another, keeping them, bringing a new cover in cell by cell, and the
 // picture that goes with a link when the post is shared.
-import { draw } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js';
+import { draw } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js'; import { trim, pieces } from '../title.js';
 const VERSION = 1, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
 const hash = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (Math.imul(a, 33) ^ c) >>> 0; b = (Math.imul(b, 31) ^ c) >>> 0; } return a.toString(36) + b.toString(36); };
 const gone = () => new DOMException('Stopped', 'AbortError');
@@ -34,13 +34,23 @@ export function reveal(canvas, img, ms = 700) {
   canvas.raf = requestAnimationFrame(step);
 }
 
-// 1200 by 630: the art, its grid, and the title. Nothing else.
-export async function shareImage(title, img, shade = 0.2) {
-  const W = 1200, H = 630, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), a = document.createElement('canvas'); a.width = img.width; a.height = img.height; a.getContext('2d').putImageData(img, 0, 0);
+// 1200 by 630: the art, its grid, and the title with its colours. Nothing else.
+const TINT = { green: '#7dffc0', blue: '#a6ceff', gold: '#ffd65a', pink: '#ffb0d6' }, FLAG = [['#fff', [6, 0], [6, 2]], ['#d62828', [6, 0], [6, 1]], ['#fcd856', [4, 0]], ['#003f87', [2, 0]]]; // bands from the bottom left corner, on a flag 6 by 3
+export async function shareImage(name, img, shade = 0.2, fills = []) {
+  const W = 1200, H = 630, { title, fills: F } = trim(name || 'Untitled', fills), c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), a = document.createElement('canvas'); a.width = img.width; a.height = img.height; a.getContext('2d').putImageData(img, 0, 0);
   x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, W, H); x.fillStyle = 'rgba(2,3,10,.38)'; for (let i = 0; i < W; i += 3) x.fillRect(i, 0, 1, H); for (let i = 0; i < H; i += 3) x.fillRect(0, i, W, 1);
   const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, `rgba(5,7,16,${shade + 0.16})`); g.addColorStop(0.36, `rgba(5,7,16,${shade + 0.1})`); g.addColorStop(0.68, 'rgba(5,7,16,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  await document.fonts.load('400 80px Inter', title).catch(() => {}); const words = String(title || 'Untitled').trim().split(/\s+/); let size = 92, lines;
-  for (; size > 40; size -= 4) { x.font = `400 ${size}px Inter, system-ui, sans-serif`; x.letterSpacing = `${-0.03 * size}px`; lines = ['']; for (const w of words) { const t = lines.at(-1) ? lines.at(-1) + ' ' + w : w; if (x.measureText(t).width > 650 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; } if (lines.length * size * 1.08 <= 500 && lines.every((l) => x.measureText(l).width <= 660)) break; }
-  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.shadowColor = 'rgba(4,8,24,.5)'; x.shadowBlur = 24; const lh = size * 1.08; lines.forEach((l, i) => x.fillText(l, 62, H - 68 - (lines.length - 1 - i) * lh));
+  const font = (q, z) => { q.font = `400 ${z}px Inter, system-ui, sans-serif`; q.letterSpacing = `${-0.03 * z}px`; q.textBaseline = 'alphabetic'; }; await document.fonts.load('400 80px Inter', title).catch(() => {}); let size = 92, lines;
+  for (; size > 40; size -= 4) { font(x, size); lines = ['']; for (const w of title.split(' ')) { const t = lines.at(-1) ? lines.at(-1) + ' ' + w : w; if (x.measureText(t).width > 650 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; } if (lines.length * size * 1.08 <= 500 && lines.every((l) => x.measureText(l).width <= 660)) break; }
+  const shadow = () => { x.shadowColor = 'rgba(4,8,24,.5)'; x.shadowBlur = 24; }, lh = size * 1.08; let at = 0;
+  lines.forEach((l, i) => {
+    const y = H - 68 - (lines.length - 1 - i) * lh, mine = F.map(([p, q, n]) => [Math.max(0, p - at), Math.min(l.length, q - at), n]).filter(([p, q]) => q > p); at += l.length + 1;
+    for (const [words, n, from] of pieces(l, mine).reduce((o, [t, k]) => { o.list.push([t, k, o.n]); o.n += t.length; return o; }, { list: [], n: 0 }).list) {
+      const X = 62 + x.measureText(l.slice(0, from)).width; shadow(); if (n !== 'seychelles') { x.fillStyle = TINT[n] || '#fff'; x.fillText(words, X, y); continue; }
+      // the flag, stretched to the words and cut to their shape, inside a fine white edge
+      const w = x.measureText(words).width, f = Object.assign(document.createElement('canvas'), { width: W, height: H }), q = f.getContext('2d'), top = y - size * 0.769, h = size * 0.8, on = ([u, v]) => [X + (u / 6) * w, top + (v / 3) * h]; x.strokeStyle = '#fff'; x.lineWidth = 3; x.lineJoin = 'round'; x.strokeText(words, X, y); x.shadowColor = 'transparent';
+      font(q, size); q.fillStyle = '#007a3d'; q.fillText(words, X, y); q.globalCompositeOperation = 'source-atop'; q.fillRect(0, 0, W, H); for (const [ink, ...far] of FLAG) { q.fillStyle = ink; q.beginPath(); for (const p of [[0, 3], [0, 0], ...far]) q.lineTo(...on(p)); q.fill(); } x.drawImage(f, 0, 0);
+    }
+  });
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }

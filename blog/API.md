@@ -6,6 +6,8 @@
 | `editor/` | Where posts are written |
 | `markdown.js` | Markdown and our own blocks. The editor and the published pages both use it |
 | `pages.js`, `page.js`, `blog.css` | The pages, what they do, and how they look |
+| `title.js` | Words in a title that wear a colour |
+| `people/` | Default pictures for authors, drawn by `art/people.mjs` |
 | `art/` | The pixel painter and everything it can draw |
 | `../server/` | Drafts, publishing and the call to Claude. See `server/README.md` |
 
@@ -39,6 +41,8 @@ The title is turned into a scene, and the scene into pixels.
 
 1. **The scene** is a short description: a place, a time of day, and the things in it. `art/compose.js` makes one from the
    words in the title. With a key, Claude makes it instead (`art/brief.js` holds what it is asked and checks the answer).
+   It is given the same pixel art research the homepage's hero was painted from: depth by colour, planes, true sizes, no dead
+   greys or blacks, a reason for every light. Anything it leaves hanging in the air or standing on open water is set down.
 2. **The picture** is drawn by `art/painter.js`, which is the homepage hero's own code: the same 3-pixel cells, light,
    dithering and colours. The colours are limited to the ones the homepage uses (`art/ink.js`).
 
@@ -51,12 +55,22 @@ are avoided, so no two look alike. No cover has a logo in it. The eleven scenes 
 ```json
 {
   "id": "k3f9a0c2", "rev": 4, "slug": "introducing-batch-orders", "status": "draft",
-  "title": "Introducing batch orders", "description": "One sentence.", "category": "Product",
+  "title": "Introducing batch orders", "fills": [[12, 24, "seychelles"]],
+  "description": "One sentence.", "category": "Product",
+  "author": { "username": "…", "picture": null, "role": "", "bio": "" },
   "date": "2026-12-18", "updated": "2026-12-18T09:30:00.000Z", "changed": false,
   "markdown": "The post.",
   "cover": { "scene": { "mark": "parachute/isles/golden" }, "ready": null, "alt": "Pixel art of…", "by": "title", "tone": { "shade": 0.2, "top": 0.2 } }
 }
 ```
+
+`title` is always plain text. `fills` says which of its characters wear a colour: from, to, and `green`, `blue`, `gold`, `pink`
+or `seychelles`. In the editor, select words in the title to give them one.
+
+`author` is set by the server from whoever is logged in when the post is first saved; what the page sends is ignored. Only
+`username` is needed. With no `picture`, the username picks one of the six in `people/`, always the same one. `role` and `bio`
+show at the end of the post. A post with no author shows none, and search engines are told it is by bots.sc. "Updated" shows
+when a post was published again on a later day than it came out.
 
 `rev` goes up by one on each save, and a save with an old `rev` is refused, so two windows cannot overwrite each other.
 `changed` is true when a published post has edits that readers cannot see yet. `cover.by` is `title` when the picture follows the
@@ -69,7 +83,7 @@ the message can be shown as it is.
 
 | | Send | Get |
 |---|---|---|
-| `GET /status` | | `{ claude, publish }`: whether a key is set, and whether publishing works |
+| `GET /status` | | `{ claude, publish, user }`: whether a key is set, whether publishing works, and who is writing |
 | `GET /posts` | | `{ posts }`, newest first, without their text |
 | `GET /posts/:id` | | `{ post }` |
 | `PUT /posts/:id` | the post | `{ rev, updated, changed }`, or `409 changed` |
