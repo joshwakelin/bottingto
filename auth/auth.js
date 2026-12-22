@@ -30,7 +30,7 @@ function show(name, { push = true, focus = true, replace = false } = {}) {
   for (const k in steps) steps[k].hidden = k !== name;
   at = name; document.title = steps[name].dataset.title + ' · bots.sc';
   const url = location.pathname + (Q.get('next') ? '?next=' + encodeURIComponent(Q.get('next')) : '') + (name === 'start' ? '' : '#' + name);
-  if (replace) history.replaceState({ step: name }, '', url); else if (push) history.pushState({ step: name }, '', url);
+  try { if (replace) history.replaceState({ step: name }, '', url); else if (push) history.pushState({ step: name }, '', url); } catch {} // some in-app browsers refuse
   $$('[data-email]').forEach((b) => { b.textContent = mem.get().email || 'your email'; });
   if (focus) { const i = $('input:not([type=hidden])', steps[name]); (i && matchMedia('(pointer:fine)').matches ? i : $('h1', steps[name])).focus({ preventScroll: true }); scrollTo(0, 0); }
 }
