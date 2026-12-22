@@ -15,9 +15,8 @@ a:hover{text-decoration-color:currentColor}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* the column starts at a fixed height, so nothing jumps when a step changes */
-main{width:min(400px,100% - 40px);margin:0 auto;padding:clamp(24px,8vh,104px) 0 204px;text-align:center}
+main{width:min(400px,100% - 40px);margin:0 auto;padding:clamp(24px,12vh,128px) 0 204px;text-align:center}
 .brand{display:grid;justify-items:center;gap:18px;margin-bottom:26px}
-.mark{display:block;width:112px;height:112px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.16)) drop-shadow(0 9px 14px light-dark(rgba(0,0,0,.2),rgba(0,0,0,.6)))}
 .word{font:600 44px/1 Geist,Inter,system-ui,sans-serif;color:inherit;text-decoration:none;letter-spacing:-.045em}
 /* .sc is the Seychelles flag, as on the homepage */
 .word span{padding-right:.06em;margin-right:-.06em;background:conic-gradient(from 0deg at .215em 1.015em,#003F87 0 33.7deg,#FCD856 0 53.1deg,#D62828 0 71.6deg,#fff 0 80.5deg,#007A3D 0 180deg,#003F87 0 360deg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.5px light-dark(rgba(20,20,22,.3),transparent)}
@@ -74,5 +73,5 @@ form{margin-top:24px;display:grid;gap:12px;text-align:left}
 .cove{position:absolute;left:50%;bottom:0;z-index:-1;translate:-50% 0;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;opacity:0;transition:opacity .5s}
 .cove.on{opacity:1}
 @media (max-width:700px){main{padding-top:clamp(24px,6vh,64px);padding-bottom:196px}.word{font-size:40px}}
-@media (max-height:640px){.brand{gap:12px;margin-bottom:18px}.mark{width:84px;height:84px}}
+@media (max-height:640px){.brand{gap:12px;margin-bottom:18px}}
 @media (prefers-reduced-motion:reduce){.step{animation:none}.btn,.inp,.cove{transition:none}}
