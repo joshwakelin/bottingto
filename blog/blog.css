@@ -83,7 +83,7 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 /* W is the picture's width, X where its subject stands in it, --s where the subject goes across the box */
 .cover{--c:3px;--W:1920px;--H:570px;--X:1224px;--s:.72;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;background:#0b0d18;color:#fff}
 .cells{position:absolute;z-index:-1;bottom:0;width:var(--W);height:var(--H);left:clamp(100cqw - var(--W),var(--s)*100cqw - var(--X),0px);left:round(clamp(100cqw - var(--W),var(--s)*100cqw - var(--X),0px),1px)}
-.cells img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.cells :is(img,canvas){display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .dots{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(90deg,rgba(2,3,10,.38) 1px,transparent 1px),linear-gradient(rgba(2,3,10,.38) 1px,transparent 1px);background-size:var(--c,3px) var(--c,3px)}
 /* the dark the title needs behind it, measured from each picture when it is drawn */
 .veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgb(5 7 16/calc(var(--shade,.2) + .14)) 0,rgb(5 7 16/calc(var(--shade,.2) + .08)) 34%,transparent 66%)}
@@ -163,7 +163,7 @@ a.lead:hover .cells,.cd:hover .cells{filter:brightness(1.09)}
 
 /* ---------- the words ---------- */
 .prose{font-size:17px;line-height:1.68}
-.prose>*{margin:0 0 22px}.prose>*:last-child{margin-bottom:0}
+.prose>*,.vw>*,.live>*{margin:0 0 22px}.prose>*:last-child{margin-bottom:0}
 .prose p{margin:0 0 22px}.prose :is(li,.call,blockquote,.tog,.cmp section,.steps li)>:last-child{margin-bottom:0}
 .prose h2{margin:52px 0 16px;font:400 30px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance;scroll-margin-top:96px}
 .prose h3{margin:34px 0 10px;font:600 18px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.008em;scroll-margin-top:96px}

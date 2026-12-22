@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posts · bots.sc blog</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../brand/icon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../blog.css"><link rel="stylesheet" href="../flags.css"><link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:40px">The editor needs JavaScript.</p></noscript>
+<script type="module">
+import { connect } from './store.js'; import { mount } from './editor.js';
+const app = document.getElementById('app');
+connect().then(({ api, can }) => mount(app, { api, can }), () => { app.innerHTML = '<main class="in ls"><div class="lh"><div><h1>Posts</h1><p>Log in with an account that can edit the blog.</p></div><a class="btn black" href="../../login/">Log in</a></div></main>'; });
+</script>
+</body>
+</html>
