@@ -40,6 +40,11 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 #hero h1,#hero .sub{text-shadow:0 1px 2px rgba(4,22,64,.28),0 0 22px rgba(4,22,64,.3)}
 .scene{position:absolute;inset:0;overflow:hidden;z-index:-1}
 .scene canvas,.art canvas{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
+/* the scene's own colours, row by row, behind the hero until its first picture fades in */
+#bg{background:linear-gradient(#143370,#21447a 20%,#335eaa 35%,#6a8bc1 45%,#99a9bc 55%,#7a90a8 62%,#8ea6b2 80%,#cad0cb 95%)}
+@media (max-width:600px){#bg{background:linear-gradient(#0a2a72,#0d3887 20%,#0c4194 30%,#35529c 45%,#4275c3 55%,#94aacb 65%,#8a9fb3 75%,#8c9fa1 85%,#ebdfd3 97%)}}
+#sky{opacity:0;transition:opacity .5s}#sky.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#sky{transition:none}}
 .dots{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(90deg,rgba(2,3,10,.38) 1px,transparent 1px),linear-gradient(rgba(2,3,10,.38) 1px,transparent 1px);background-size:var(--c,3px) var(--c,3px)}
 .fade{position:absolute;left:0;right:0;pointer-events:none;background:var(--bg);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-position:0 0;mask-position:0 0}
 .fade.top{top:0;height:72px}
@@ -1216,6 +1221,8 @@ const alignFade=(f,H)=>{if(!f)return;const top=Math.floor(H/3)*3-FR*3;f.style.to
 // A small ray tracer on the same 3px grid as the other scenes. A camera on the beach looks across a clear lagoon:
 // pink granite boulders and leaning coconut palms on the right, a giant tortoise walking the sand,
 // a pirogue at anchor in the shallows flying the Seychelles flag, fairy terns and trade-wind cumulus overhead.
+// the lower scenes wait for the hero's first picture, so the top of the page is drawn first
+let heroReady=false;const heroWait=[];const heroDone=()=>{if(heroReady)return;heroReady=true;heroWait.splice(0).forEach(f=>f())};
 function seychelles(bg,toff,onBuild){
  const cv=bg.querySelector('canvas'),ctx=cv.getContext('2d'),D2R=Math.PI/180;
  const EH=2.4;
@@ -1689,33 +1696,34 @@ function seychelles(bg,toff,onBuild){
 
  // caustic tiles: light refracted through a periodic wavy surface, gathered on the floor; 16 frames that loop
  const CT=64,CF=16;let CAU=null;
- function mkCaustics(){CAU=new Float32Array(CT*CT*CF);const W=[[1,2,.9],[3,-1,.6],[-2,3,.5],[4,1,.35],[-1,-4,.3],[5,-3,.2]];
-  for(let f=0;f<CF;f++){const acc=new Float32Array(CT*CT),ph=f/CF*TAU;
+ function* mkCaustics(){const CA=new Float32Array(CT*CT*CF);const W=[[1,2,.9],[3,-1,.6],[-2,3,.5],[4,1,.35],[-1,-4,.3],[5,-3,.2]];
+  for(let f=0;f<CF;f++){yield;const acc=new Float32Array(CT*CT),ph=f/CF*TAU;
    for(let y=0;y<CT;y++)for(let x=0;x<CT;x++){const px=x+.5*hash(x,y+f*97),py=y+.5*hash(y+3,x+f*31);let gx=0,gy=0;
     for(let k=0;k<W.length;k++){const [a,b,A]=W[k],kx=a*TAU/CT,ky=b*TAU/CT,m=k%3+1,arg=kx*px+ky*py+ph*m*(k%2?-1:1);gx+=A*kx*Math.cos(arg);gy+=A*ky*Math.cos(arg)}
     const qx=px+gx*55,qy=py+gy*55,ix=Math.floor(qx),iy=Math.floor(qy),fx=qx-ix,fy=qy-iy;
     const i00=((iy%CT+CT)%CT)*CT+((ix%CT+CT)%CT),i10=((iy%CT+CT)%CT)*CT+(((ix+1)%CT+CT)%CT),i01=(((iy+1)%CT+CT)%CT)*CT+((ix%CT+CT)%CT),i11=(((iy+1)%CT+CT)%CT)*CT+(((ix+1)%CT+CT)%CT);
     acc[i00]+=(1-fx)*(1-fy);acc[i10]+=fx*(1-fy);acc[i01]+=(1-fx)*fy;acc[i11]+=fx*fy}
-   for(let i=0;i<CT*CT;i++){const v=acc[i];CAU[f*CT*CT+i]=Math.pow(v,1.6)}}
-  let s=0;for(let i=0;i<CAU.length;i++)s+=CAU[i];s/=CAU.length;for(let i=0;i<CAU.length;i++)CAU[i]=CAU[i]/s-1}
+   for(let i=0;i<CT*CT;i++){const v=acc[i];CA[f*CT*CT+i]=Math.pow(v,1.6)}}
+  let s=0;for(let i=0;i<CA.length;i++)s+=CA[i];s/=CA.length;for(let i=0;i<CA.length;i++)CA[i]=CA[i]/s-1;CAU=CA}
 
  // ---------- build ----------
  // a growable number list, so the per-pixel tables never churn the garbage collector
  const Buf=()=>{let a=new Float64Array(1<<16),n=0;return{push(){const m=arguments.length;if(n+m>a.length){const b=new Float64Array(a.length*2);b.set(a);a=b}for(let k=0;k<m;k++)a[n++]=arguments[k]},get length(){return n},at:k=>a[k],set:(k,v)=>{a[k]=v}}};
- function build(){
+ // the build is a generator: it pauses once a row of its passes, so it can run in short slices (see the scheduler below)
+ function* buildG(){
   const W=bg.clientWidth,H=bg.clientHeight;if(!W||!H)return false;
   const cell=3;cols=Math.ceil(W/cell);rows=Math.ceil(H/cell);N=cols*rows;
-  cv.width=cols;cv.height=rows;cv.style.width=cols*cell+'px';cv.style.height=rows*cell+'px';bg.style.setProperty('--c',cell+'px');
+  bg.style.setProperty('--c',cell+'px');
   img=ctx.createImageData(cols,rows);out=new Uint32Array(img.data.buffer);
   // the horizon sits just under the hero's paragraph, so text only ever crosses sky
   // on a phone the text runs the full width, so the horizon drops below the buttons and the lens widens
   const hero=bg.parentElement,sub=hero&&hero.querySelector('.sub'),cta=hero&&hero.querySelector('.ctas'),A=W/H,narrow=A<.85;let vh=.6;
-  if(sub){const R=bg.getBoundingClientRect(),S=(narrow&&cta?cta:sub).getBoundingClientRect();vh=narrow?Math.max(.6,Math.min(.8,(S.bottom-R.top)/R.height+.08)):Math.max(.6,Math.min(.68,(S.bottom-R.top)/R.height+.03))}
+  if(sub){const R=bg.getBoundingClientRect(),S=(narrow&&cta?cta:sub).getBoundingClientRect();ANC=S.bottom-R.top;vh=narrow?Math.max(.6,Math.min(.8,(S.bottom-R.top)/R.height+.08)):Math.max(.6,Math.min(.68,(S.bottom-R.top)/R.height+.03))}
     // a shorter flagpole on phones, so the flag clears the buttons
     PHONE=narrow&&A<.7;POLE[3]=PHONE?3.0:3.5;
   hr=vh*rows;const ta=cl((A-.6)/.9);FF=narrow?rows*mix(.62,.8,cl((A-.45)/.4)):rows*mix(.85,1.05,ta);yaw=(narrow?-1:mix(13,0,ta))*D2R;cY=Math.cos(yaw);sY=Math.sin(yaw);
   eTop=Math.atan(hr/FF);
-  if(!CAU)mkCaustics();
+  if(!CAU)yield* mkCaustics();
   skyStop(.012,HZC);mkClouds();BB=mkBoxes(false);BBM=mkBoxes(true);
   thr=new Float32Array(N);base=new Float32Array(N*3);SHD=new Float32Array(N*3);TNAR=narrow;cur=new Float32Array(N*3);kind=new Uint8Array(N);zb=new Float32Array(N);
   ovC=new Uint32Array(N);ovD=new Float32Array(N).fill(1e9);
@@ -1727,14 +1735,14 @@ function seychelles(bg,toff,onBuild){
   const g=[0,0,0],g2=[0,0,0],sc=[0,0,0],hc=[0,0,0],o=[0,0,0],o2=[0,0,0],U=[0,0,0];
   // a coarse pass first: which boulder each 4x4 block sees, straight on and in the water, so full-size rays only march those
   const CS=4,ccn=Math.ceil(cols/CS)+1,crn=Math.ceil(rows/CS)+1,CH=new Int16Array(ccn*crn).fill(-1),CM=new Int16Array(ccn*crn).fill(-1);
-  for(let cr=0;cr<crn;cr++)for(let cc=0;cc<ccn;cc++){const c=Math.min(cols-1,cc*CS),r=Math.min(rows-1,cr*CS);ray(c,r);const dx=RAY[0],dy=RAY[1],dz=RAY[2],tg=dy<0?EH/-dy:900;
+  for(let cr=0;cr<crn;cr++)for(let cc=0;cc<ccn;cc++){if(cc===0)yield;const c=Math.min(cols-1,cc*CS),r=Math.min(rows-1,cr*CS);ray(c,r);const dx=RAY[0],dy=RAY[1],dz=RAY[2],tg=dy<0?EH/-dy:900;
    NEARO=true;NEAR=ZB;let h=traceAll(0,EH,0,dx,dy,dz,tg,BB,c,r);CH[cr*ccn+cc]=h;
    if(h<0&&dy<0){const t=tg;h=traceAll(dx*t,0,dz*t,dx,-dy,dz,300,BBM,c,r);CM[cr*ccn+cc]=h}NEAR=null;NEARO=false}
   const MK=new Uint8Array(64),MKR=new Uint8Array(64);
   const mask=(A,c,r,M)=>{M.fill(0);const c0=Math.floor(c/CS),r0=Math.floor(r/CS);for(let a=-1;a<=2;a++)for(let b=-1;b<=2;b++){const x=c0+a,y=r0+b;if(x<0||y<0||x>=ccn||y>=crn)continue;const h=A[y*ccn+x];if(h>=0)M[h]=1}for(let j=0;j<OB.length;j++)M[NB+j]=1;return M};
   const addQ=(i,x,y,z,sh)=>{const u=x*SU[0]+y*SU[1]+z*SU[2],v=x*SV[0]+y*SV[1]+z*SV[2],iu=Math.floor((u-SMu0)/SMT),iv=Math.floor((v-SMv0)/SMT);
    if(iu<0||iv<0||iu>=SMW||iv>=SMH)return;ql.push(i,iv*SMW+iu,x*SUN[0]+y*SUN[1]+z*SUN[2],sh[0],sh[1],sh[2])};
-  for(let r=0;r<rows;r++){
+  for(let r=0;r<rows;r++){yield;
    for(let c=0;c<cols;c++){
     const i=r*cols+c;ray(c,r);const dx=RAY[0],dy=RAY[1],dz=RAY[2],azd=Math.atan2(dx,dz)/D2R;
     let K=0,Z=1e9;
@@ -1811,34 +1819,39 @@ function seychelles(bg,toff,onBuild){
    const march=(dx,dy,dz)=>{const s=ob.bs;if(!hitS(s[0],s[1],s[2],s[3],0,EH,0,dx,dy,dz))return 1e9;const te=HH[1];let t=Math.max(0,HH[0]);
     for(let k=0;k<90&&t<te;k++){const d=ob.sd3(dx*t,EH+dy*t,dz*t);if(d<.002)return t;t+=Math.max(d*.85,.002)}return 1e9};
    if(p){const pc=p[0],pr=p[1],R=3.5*FF/p[2];
-    for(let r=Math.max(0,Math.floor(pr-R));r<=Math.min(rows-1,Math.ceil(pr+R));r++)for(let c=Math.max(0,Math.floor(pc-R));c<=Math.min(cols-1,Math.ceil(pc+R));c++){
+    for(let r=Math.max(0,Math.floor(pr-R));r<=Math.min(rows-1,Math.ceil(pr+R));r++)for(let c=Math.max(0,Math.floor(pc-R));c<=Math.min(cols-1,Math.ceil(pc+R));c++){if(c===Math.max(0,Math.floor(pc-R)))yield;
      const i=r*cols+c;if(kind[i]!==6)continue;ray(c,r);const t0=march(RAY[0],RAY[1],RAY[2]);if(!(t0<zb[i]+.05&&t0>zb[i]-.3))continue;
      let ar=0,ag=0,ab=0,n=0;
      for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const rx=(c+(sx+.5)/3-cols*.5)/FF,ry=(hr-(r+(sy+.5)/3))/FF;let dx=rx*cY+sY,dz=-rx*sY+cY,dy=ry;const l=1/HYP(dx,dy,dz);dx*=l;dy*=l;dz*=l;
       const t=march(dx,dy,dz);if(t>1e8)continue;shadeHit(bi,dx*t,EH+dy*t,dz*t,g,null,false);T3(g[0],g[1],g[2],o);ar+=o[0];ag+=o[1];ab+=o[2];n++}
      if(n){base[i*3]=ar/n;base[i*3+1]=ag/n;base[i*3+2]=ab/n}}}}
-  nW=wl.length/15;WI=new Int32Array(nW);WU=new Float32Array(nW*3);WR=new Float32Array(nW*3);WF=new Float32Array(nW);WFX=new Float32Array(nW);WFZ=new Float32Array(nW);WCG=new Float32Array(nW);WRF=new Float32Array(nW);WXZ=new Float32Array(nW*2);WRA=new Float32Array(nW);
+  yield;nW=wl.length/15;WI=new Int32Array(nW);WU=new Float32Array(nW*3);WR=new Float32Array(nW*3);WF=new Float32Array(nW);WFX=new Float32Array(nW);WFZ=new Float32Array(nW);WCG=new Float32Array(nW);WRF=new Float32Array(nW);WXZ=new Float32Array(nW*2);WRA=new Float32Array(nW);
   for(let k=0;k<nW;k++){const p=k*15;WRA[k]=wl.at(p+14);WI[k]=wl.at(p);WU[k*3]=wl.at(p+1);WU[k*3+1]=wl.at(p+2);WU[k*3+2]=wl.at(p+3);WR[k*3]=wl.at(p+4);WR[k*3+1]=wl.at(p+5);WR[k*3+2]=wl.at(p+6);WF[k]=wl.at(p+7);WFX[k]=wl.at(p+8);WFZ[k]=wl.at(p+9);WCG[k]=wl.at(p+10);WRF[k]=wl.at(p+11);WXZ[k*2]=wl.at(p+12);WXZ[k*2+1]=wl.at(p+13)}
-  nS=sl.length/10;SI=new Int32Array(nS);SS=new Float32Array(nS);SZ=new Float32Array(nS);SX=new Float32Array(nS);SSC=new Float32Array(nS*3);SFC=new Float32Array(nS*3);
+  yield;nS=sl.length/10;SI=new Int32Array(nS);SS=new Float32Array(nS);SZ=new Float32Array(nS);SX=new Float32Array(nS);SSC=new Float32Array(nS*3);SFC=new Float32Array(nS*3);
   for(let k=0;k<nS;k++){const p=k*10;SI[k]=sl.at(p);SS[k]=sl.at(p+1);SZ[k]=sl.at(p+2);SX[k]=sl.at(p+3);SSC[k*3]=sl.at(p+4);SSC[k*3+1]=sl.at(p+5);SSC[k*3+2]=sl.at(p+6);SFC[k*3]=sl.at(p+7);SFC[k*3+1]=sl.at(p+8);SFC[k*3+2]=sl.at(p+9)}
   // sand pixels in the swash band keep their own sand colour; water pixels there take the wet-sand colour computed above
   for(let k=0;k<nS;k++){if(SS[k]>0){/* sand: SSC holds dry/wet sand, SFC the thin film */}else{const a=SSC[k*3];if(a===0){}}}
-  nQ=ql.length/6;QI=new Int32Array(nQ);QM=new Int32Array(nQ);QD=new Float32Array(nQ);QC=new Float32Array(nQ*3);
+  yield;nQ=ql.length/6;QI=new Int32Array(nQ);QM=new Int32Array(nQ);QD=new Float32Array(nQ);QC=new Float32Array(nQ*3);
   for(let k=0;k<nQ;k++){const p=k*6;QI[k]=ql.at(p);QM[k]=ql.at(p+1);QD[k]=ql.at(p+2);QC[k*3]=ql.at(p+3);QC[k*3+1]=ql.at(p+4);QC[k*3+2]=ql.at(p+5)}
     WIX=new Int32Array(N).fill(-1);for(let k=0;k<nW;k++)WIX[WI[k]]=k;
+  if(!SLUT)yield* mkSLUTG();
+  // the tortoise's pixels from before this build are stale: the first frame after it traces him afresh
+  TKK=-1;
   if(onBuild)onBuild(H);
   return true;
  }
+ function build(){const g=buildG();let r;while(!(r=g.next()).done);return r.value}
 
   // ---------- the palette: 103 colours fitted to this scene (the flag's own colours and shades among them) ----------
  const SPAL='003f87004492007a3d00844202723a03387703683a053169055838065e3a0a2a721232861a429e1e1e1e224ea62a2a2a2a3e222e5eba2e629a363232364a263a729e3e424a3e72c6423a32427aae464e5a4686b24a5e2e4a92b24e463e4e56664e82d2528ec6566272569ab25a22265a4e465e6e325e96ca5ea2ca626e7e665646665e5a66868666a2b266aebe6e7e3a6e829a6eaad272a2de766252768e9a7ab6c27e6e627e8e3e7e9a967e9ac27eaab282aede86423a86c2ce8e7a6e8ea2468eaaca92222a92ae8a92bae296a6aa96b2b696d2da9e8676a2764aa2b252a2c292a6968aa6c6e6aabec2ab9648adb0b8ae9e96aece92aedee2b22529b6c65abaaa9ebad6eebe9e86becacac2b6aac6f6f6cada66d1b54fd2aa92d2c2b6d4d5d9d62828dae6eadecebee2b69ee72b2beadacaf2c2aaf6decef6f2eefa7266fad2bafaeadafcd856ffe95dffffff';let SLUT=null;
  const okl=(r,g,b,o)=>{const f=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)},R=f(r),G=f(g),B=f(b);
   const l=Math.cbrt(.4122214708*R+.5363325363*G+.0514459929*B),m=Math.cbrt(.2119034982*R+.6806995451*G+.1073969566*B),s=Math.cbrt(.0883024619*R+.2817188376*G+.6299787005*B);
   o[0]=.2104542553*l+.793617785*m-.0040720468*s;o[1]=1.9779984951*l-2.428592205*m+.4505937099*s;o[2]=.0259040371*l+.7827717662*m-.808675766*s;return o};
- const mkSLUT=()=>{const n=SPAL.length/6,PC=new Uint32Array(n),PL3=new Float32Array(n*3),t=[0,0,0];
+ function* mkSLUTG(){const n=SPAL.length/6,PC=new Uint32Array(n),PL3=new Float32Array(n*3),t=[0,0,0];
   for(let k=0;k<n;k++){const r=parseInt(SPAL.substr(k*6,2),16),g=parseInt(SPAL.substr(k*6+2,2),16),b=parseInt(SPAL.substr(k*6+4,2),16);PC[k]=((255<<24)|(b<<16)|(g<<8)|r)>>>0;okl(r,g,b,t);PL3[k*3]=t[0];PL3[k*3+1]=t[1];PL3[k*3+2]=t[2]}
-  SLUT=new Uint32Array(32768);for(let i=0;i<32768;i++){okl(((i>>10)<<3)+4,(((i>>5)&31)<<3)+4,((i&31)<<3)+4,t);let bi=0,bd=1e9;
-   for(let k=0;k<n;k++){const a=t[0]-PL3[k*3],b=t[1]-PL3[k*3+1],c=t[2]-PL3[k*3+2],d=a*a+b*b+c*c;if(d<bd){bd=d;bi=k}}SLUT[i]=PC[bi]}};
+  const LU=new Uint32Array(32768);for(let i=0;i<32768;i++){if((i&2047)===0)yield;okl(((i>>10)<<3)+4,(((i>>5)&31)<<3)+4,((i&31)<<3)+4,t);let bi=0,bd=1e9;
+   for(let k=0;k<n;k++){const a=t[0]-PL3[k*3],b=t[1]-PL3[k*3+1],c=t[2]-PL3[k*3+2],d=a*a+b*b+c*c;if(d<bd){bd=d;bi=k}}LU[i]=PC[bi]}SLUT=LU}
+ const mkSLUT=()=>{const g=mkSLUTG();while(!g.next().done);};
  const q5=x=>x<0?0:x>=255?31:(x|0)>>3;
  // ---------- per-frame drawing ----------
  const pk=(r,g,b)=>((255<<24)|((b<0?0:b>255?255:b|0)<<16)|((g<0?0:g>255?255:g|0)<<8)|(r<0?0:r>255?255:r|0))>>>0;
@@ -1993,7 +2006,7 @@ function seychelles(bg,toff,onBuild){
    if(sv<1){const k2=1-sv;cur[j]=mix(cur[j],SHD[j],k2);cur[j+1]=mix(cur[j+1],SHD[j+1],k2);cur[j+2]=mix(cur[j+2],SHD[j+2],k2)}
       if(f<1){cur[j]*=f;cur[j+1]*=f;cur[j+2]*=f}
    if(sv<1||f<1)tkPut(i,cur[j],cur[j+1],cur[j+2])}}
- function frame(t){
+ function* frameG(t){
   if(!cols)return;
   const P0=performance.now(),PF={};cur.set(base);
   // water: caustics on the floor, ripples changing how much sky the surface throws back, the reef surf breathing
@@ -2008,35 +2021,58 @@ function seychelles(bg,toff,onBuild){
    let r=mix(u0,WR[k*3],F),g=mix(u1,WR[k*3+1],F),b=mix(u2,WR[k*3+2],F);
    const rf=WRF[k];if(rf>0){const fo=rf*cl(.55+.45*Math.sin(t*.9+x*.08-z*.015));r=mix(r,246,fo);g=mix(g,250,fo);b=mix(b,252,fo)}
    cur[j]=r;cur[j+1]=g;cur[j+2]=b}
-  PF.water=performance.now()-P0;
+  PF.water=performance.now()-P0;yield;
   // swash: a thin sheet runs up the sand and slides back, a lace of foam at its edge
   for(let k=0;k<nS;k++){const i=SI[k],j=i*3,s=SS[k],z=SZ[k],x=SX[k];const sf=.55*Math.sin(t*.85+z*.22)+.25*Math.sin(t*1.6+z*.61)-.15;
    if(s<sf){const d=sf-s;if(s>0){cur[j]=SFC[k*3];cur[j+1]=SFC[k*3+1];cur[j+2]=SFC[k*3+2]}
     if(d<.32){const fo=sm(.32,0,d)*(vn(x*7+t*.6,z*3)>.38?1:.3);cur[j]=mix(cur[j],250,fo);cur[j+1]=mix(cur[j+1],252,fo);cur[j+2]=mix(cur[j+2],250,fo)}}
    else if(s<=0){cur[j]=SSC[k*3];cur[j+1]=SSC[k*3+1];cur[j+2]=SSC[k*3+2]}}
-  PF.swash=performance.now()-P0;
+  PF.swash=performance.now()-P0;yield;
   // overlay: fronds, flag and birds; the palms' shadows move with them
   ob0=cols;ob1=-1;ob2=rows;ob3=-1;
   SM.fill(-1e9);
-  for(let k=0;k<PL.length;k++)drawPalm(PL[k],t,PL[k].cz<40);
-  PF.palms=performance.now()-P0;drawFlag(t);drawBirds(t);
+  for(let k=0;k<PL.length;k++){drawPalm(PL[k],t,PL[k].cz<40);yield}
+  PF.palms=performance.now()-P0;drawFlag(t);yield;drawBirds(t);
   for(let k=0;k<nQ;k++){if(SM[QM[k]]>QD[k]+.25){const j=QI[k]*3;cur[j]=QC[k*3];cur[j+1]=QC[k*3+1];cur[j+2]=QC[k*3+2]}}
   for(let r=Math.max(0,ob2);r<=ob3;r++)for(let c=Math.max(0,ob0);c<=ob1;c++){const i=r*cols+c;if(ovD[i]<1e9){const v=ovC[i],j=i*3;cur[j]=v&255;cur[j+1]=(v>>8)&255;cur[j+2]=(v>>16)&255;ovD[i]=1e9}}
+  yield;
         {const T0=performance.now();drawTortoise(t);PF.tort=performance.now()-T0}
+  yield;
       // ordered dither into the palette
   if(!SLUT)mkSLUT();const DA=18;
   for(let i=0;i<N;i++){const b=i*3,th=thr[i]*DA;out[i]=SLUT[(q5(cur[b]+th)<<10)|(q5(cur[b+1]+th)<<5)|q5(cur[b+2]+th)]}
-    PF.all=performance.now()-P0;PF.tdc=TDC;TDC=0;window.SEY_PROF=PF;ctx.putImageData(img,0,0);
+    PF.all=performance.now()-P0;PF.tdc=TDC;TDC=0;window.SEY_PROF=PF;
+  if(cv.width!==cols||cv.height!==rows){cv.width=cols;cv.height=rows;cv.style.width=cols*3+'px';cv.style.height=rows*3+'px'}ctx.putImageData(img,0,0);
  }
+ function frame(t){const g=frameG(t);while(!g.next().done);}
    window.SEY_FR=frame;window.SEY_BD=build;
    
 
  const rmq=typeof rm!=='undefined'?rm:matchMedia('(prefers-reduced-motion: reduce)');
- let raf=0,last=0,vis=true;const t0=performance.now();
- const fixed=()=>window.SEY_T!=null;
- const loop=now=>{raf=0;if(document.hidden||rmq.matches||!vis||fixed())return;if(now-last>=66){last=now;frame((now-t0)/1000+toff)}raf=requestAnimationFrame(loop)};
- const start=()=>{if(!raf&&!rmq.matches&&!fixed())raf=requestAnimationFrame(loop)};
- const redraw=()=>{const tb=performance.now();if(build()){window.SEY_BUILD=performance.now()-tb;const tf=performance.now();frame(fixed()?window.SEY_T:rmq.matches?toff:(performance.now()-t0)/1000+toff);window.SEY_FRAME=performance.now()-tf;start()}};
+ let raf=0,last=0,vis=true,bj=null,bq=false,ANC=0;const t0=performance.now();
+ const fixed=()=>window.SEY_T!=null,tAt=()=>fixed()?window.SEY_T:rmq.matches?toff:(performance.now()-t0)/1000+toff;
+ // on a slow device each frame may take up to about a third of the time between frames, so the hero never holds more
+ // than about a third of the processor: the rate drops from 15 a second to no fewer than 5, and below that the picture holds still
+ let gap=66,ema=0,nf=0,still=false;
+ const loop=now=>{raf=0;if(document.hidden||rmq.matches||!vis||fixed()||bj||still)return;
+  if(now-last>=gap){last=now;const a=performance.now();frame((now-t0)/1000+toff);const d=performance.now()-a;
+   if(++nf>3){ema=ema?ema*.85+d*.15:d;gap=Math.min(200,Math.max(66,ema*3));if(nf>30&&ema>90)still=true}}
+  raf=requestAnimationFrame(loop)};
+ const start=()=>{if(!raf&&!rmq.matches&&!fixed()&&!bj&&!still)raf=requestAnimationFrame(loop)};
+ // the scene is built and its first frame drawn in short slices, so the page stays responsive meanwhile (longer ones, still
+ // too short to notice, while there is no picture yet); until then
+ // the canvas keeps its last picture, or the first time the gradient behind it, and then fades in
+ function* jobG(){const tb=performance.now();if(!(yield* buildG()))return;window.SEY_BUILD=performance.now()-tb;
+  const tf=performance.now();yield* frameG(tAt());window.SEY_FRAME=performance.now()-tf;cv.classList.add('on')}
+ const bch=new MessageChannel();
+ bch.port1.onmessage=()=>{bq=false;if(!bj)return;const a=performance.now();
+  try{const cut=heroReady?8:30;while(!bj.next().done)if(performance.now()-a>cut){bq=true;bch.port2.postMessage(0);return}}catch(err){console.error(err)}
+  bj=null;heroDone();start()};
+ const redraw=()=>{bj=jobG();if(!bq){bq=true;bch.port2.postMessage(0)}};
+ // web fonts can land after the build has measured the text; if the text moved, the horizon is placed again
+ const anc=()=>{const W=bg.clientWidth,H=bg.clientHeight,hero=bg.parentElement,sub=hero&&hero.querySelector('.sub'),cta=hero&&hero.querySelector('.ctas');
+  if(!sub||!H)return ANC;const S=(W/H<.85&&cta?cta:sub).getBoundingClientRect();return S.bottom-bg.getBoundingClientRect().top};
+ if(document.fonts)document.fonts.ready.then(()=>{if(ANC&&Math.abs(anc()-ANC)>2)redraw()});
  let rt=0,lastW=0,lastH=0;
  const ro=new ResizeObserver(()=>{const w=bg.clientWidth,h=bg.clientHeight;if(w===lastW&&Math.abs(h-lastH)<2)return;const first=!lastW;lastW=w;lastH=h;clearTimeout(rt);rt=setTimeout(redraw,first?0:120)});
  ro.observe(bg);
@@ -2046,9 +2082,10 @@ function seychelles(bg,toff,onBuild){
 seychelles(document.getElementById('bg'),0,H=>alignFade(document.getElementById('f1'),H));
 
 // ---------- scene engine: same 3px cells, ordered dither and grid as the hero, one palette per scene ----------
-const mkPick=pal=>{const pu=pal.map(([r,g,b])=>((255<<24)|(b<<16)|(g<<8)|r)>>>0),lut=new Uint32Array(32768);
- for(let i=0;i<32768;i++){const r=((i>>10)<<3)+4,g=(((i>>5)&31)<<3)+4,b=((i&31)<<3)+4;let bi=0,bd=1e12;for(let k=0;k<pal.length;k++){const p=pal[k],dr=r-p[0],dg=g-p[1],db=b-p[2],d=2*dr*dr+4*dg*dg+3*db*db;if(d<bd){bd=d;bi=k}}lut[i]=pu[bi]}
- return(r,g,b)=>lut[(q(r)<<10)|(q(g)<<5)|q(b)]};
+function* pickG(pal){const pu=pal.map(([r,g,b])=>((255<<24)|(b<<16)|(g<<8)|r)>>>0),lut=new Uint32Array(32768);
+ for(let i=0;i<32768;i++){if((i&1023)===0)yield;const r=((i>>10)<<3)+4,g=(((i>>5)&31)<<3)+4,b=((i&31)<<3)+4;let bi=0,bd=1e12;for(let k=0;k<pal.length;k++){const p=pal[k],dr=r-p[0],dg=g-p[1],db=b-p[2],d=2*dr*dr+4*dg*dg+3*db*db;if(d<bd){bd=d;bi=k}}lut[i]=pu[bi]}
+ return(r,g,b)=>lut[(q(r)<<10)|(q(g)<<5)|q(b)]}
+const mkPick=pal=>{const g=pickG(pal);let r;while(!(r=g.next()).done);return r.value};
 const grad=(x,x0,y0,x1,y1,st)=>{const g=x.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
 const R0=Math.round;
 const G={
@@ -2160,13 +2197,13 @@ const GEO=(()=>{
  function* buildG(){
   const B=new Int8Array(128);'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.split('').forEach((ch,i)=>B[ch.charCodeAt(0)]=i);
   const ID=new Uint8Array(MW*MH),s=EARTH_RLE;let p=0;for(let i=0;i<s.length;){const v=B[s.charCodeAt(i++)];let n=0,sh=0,q;do{q=B[s.charCodeAt(i++)];n|=(q&31)<<sh;sh+=5}while(q&32);ID.fill(v,p,p+n);p+=n}
-  const LM=new Float32Array(MW*MH);for(let i=0;i<MW*MH;i++)LM[i]=ID[i]?1:0;
+  yield;const LM=new Float32Array(MW*MH);for(let i=0;i<MW*MH;i++)LM[i]=ID[i]?1:0;yield;
   // blurred land at the albedo size: shallow water and coastal light spill
   const LA=new Float32Array(AW*AH);for(let r=0;r<AH;r++)for(let c=0;c<AW;c++){const i=r*2*MW+c*2;LA[r*AW+c]=(LM[i]+LM[i+1]+LM[i+MW]+LM[i+MW+1])/4}
   const blur=(A,w,h,rad)=>{const o=new Float32Array(w*h),t=new Float32Array(w*h),n=rad*2+1;
    for(let r=0;r<h;r++){let s=0;for(let k=-rad;k<=rad;k++)s+=A[r*w+((k+w)%w)];for(let c=0;c<w;c++){t[r*w+c]=s/n;s+=A[r*w+((c+rad+1)%w)]-A[r*w+((c-rad+w)%w)]}}
    for(let c=0;c<w;c++)for(let r=0;r<h;r++){let s=0,m=0;for(let k=-rad;k<=rad;k++){const rr=r+k;if(rr<0||rr>=h)continue;s+=t[rr*w+c];m++}o[r*w+c]=s/m}return o};
-  const LB=blur(blur(LA,AW,AH,2),AW,AH,2);yield;
+  yield;const LB1=blur(LA,AW,AH,2);yield;const LB=blur(LB1,AW,AH,2);yield;
   // mountain belts: [lat, lon] polylines and half-widths in degrees
   const BELT=[[2.2,[[35.5,73.5],[33,78],[29.5,82],[28,86],[27.6,91],[28.5,96]]],[2.4,[[11,-73.5],[2,-77.5],[-6,-78.5],[-15,-72.5],[-23,-67.5],[-32,-70],[-41,-71.6],[-50,-73.2]]],[3.2,[[63,-146],[59,-135],[55,-126],[49,-116],[44,-110],[39,-106.5],[33,-107]]],[1.2,[[44.2,6.6],[46,7.6],[46.6,10.2],[47.1,13.4]]],[1,[[43.4,40],[42.4,44.5],[41.2,48]]],[1.4,[[37.2,44.6],[33.5,48],[29.8,52.5],[27.6,56.5]]],[1.1,[[30.8,-8.6],[32.6,-4],[35.2,2.4]]],[1,[[68,66],[61,59.5],[54,58.6]]],[1.4,[[-16,145.4],[-23,148.4],[-29.5,152],[-37,148.4]]],[1.5,[[69.5,19],[65,14],[61,8.2]]],[2.2,[[42,72],[42.6,80],[43.4,86],[45,94]]],[1.6,[[52,89],[49.5,96],[47.8,103]]],[1.2,[[59,-153],[61.5,-148]]],[1.3,[[9,38],[12,39.4]]],[1.5,[[-28.8,29],[-31,27.3]]],[1.6,[[34,99],[29,102],[25.5,99.5]]]];
   const SNW=[.82,.58,.42,.85,.7,.12,.1,0,0,.2,.62,.4,.85,0,0,.5];let bSn=0;
@@ -2196,14 +2233,14 @@ const GEO=(()=>{
    const ic=Math.max(sm(-59,-64,la),(la>59.5&&lo>-74&&lo<-11&&!(la<67&&lo>-26))?sm(.2,.85,LB[i]):0,sm(73,78,la)*.8);lr=mix(lr,226,ic);lg=mix(lg,234,ic);lb=mix(lb,244,ic);
    AL[o]=lr;AL[o+1]=lg;AL[o+2]=lb}}
   // hillshade baked from the relief
-  for(let r=1;r<AH-1;r++)for(let c=0;c<AW;c++){const i=r*AW+c,o=i*3;if(!HL[i])continue;const gx=HL[r*AW+(c+1)%AW]-HL[r*AW+(c+AW-1)%AW],gy=HL[i+AW]-HL[i-AW],k=Math.max(.6,Math.min(1.4,1-gx*1.6+gy*1.6));AL[o]*=k;AL[o+1]*=k;AL[o+2]*=k}
+  for(let r=1;r<AH-1;r++)for(let c=0;c<AW;c++){if(c===0&&r%16===0)yield;const i=r*AW+c,o=i*3;if(!HL[i])continue;const gx=HL[r*AW+(c+1)%AW]-HL[r*AW+(c+AW-1)%AW],gy=HL[i+AW]-HL[i-AW],k=Math.max(.6,Math.min(1.4,1-gx*1.6+gy*1.6));AL[o]*=k;AL[o+1]*=k;AL[o+2]*=k}
   // night lights: a core and a speckled sprawl around each metro, kept to land
   yield;const LI=new Float32Array(MW*MH);
-  for(let j=0;j<LT.length;j+=3){const la=LT[j],lo=LT[j+1],wt=LT[j+2],s1=.16+.07*Math.sqrt(wt),s2=.8+.34*Math.sqrt(wt),a1=.5+.16*Math.log(1+wt),a2=.2+.05*Math.log(1+wt),cs=Math.max(.2,Math.cos(la*D)),rad=s2*2.8,
+  for(let j=0;j<LT.length;j+=3){if(j%12===0)yield;const la=LT[j],lo=LT[j+1],wt=LT[j+2],s1=.16+.07*Math.sqrt(wt),s2=.8+.34*Math.sqrt(wt),a1=.5+.16*Math.log(1+wt),a2=.2+.05*Math.log(1+wt),cs=Math.max(.2,Math.cos(la*D)),rad=s2*2.8,
    r0=Math.max(0,Math.floor((90-la-rad)*2)),r1=Math.min(MH-1,Math.ceil((90-la+rad)*2)),cw=Math.ceil(rad/cs*2);
    const c0=Math.floor((lo+180)*2);for(let r=r0;r<=r1;r++){const tl=90-(r+.5)/2,dl=tl-la;for(let k=-cw;k<=cw;k++){const c=((c0+k)%MW+MW)%MW,i=r*MW+c,tn=-180+(c+.5)/2;let dn=tn-lo;if(dn>180)dn-=360;if(dn<-180)dn+=360;dn*=cs;const d2=dl*dl+dn*dn,hh=hash(c*7+3,r*13+1);
     LI[i]+=a1*Math.exp(-d2/(2*s1*s1))+a2*Math.exp(-d2/(2*s2*s2))*(hh>.5?.35+.65*hash(c,r*3):.06)}}}
-  for(let i=0;i<MW*MH;i++){const r=(i/MW)|0,c=i%MW,lb2=LB[((r>>1)*AW)+(c>>1)];LI[i]=Math.min(1.15,LI[i])*Math.max(LM[i],sm(.3,.9,lb2)*.4)}
+  for(let i=0;i<MW*MH;i++){if(i%(MW*24)===0)yield;const r=(i/MW)|0,c=i%MW,lb2=LB[((r>>1)*AW)+(c>>1)];LI[i]=Math.min(1.15,LI[i])*Math.max(LM[i],sm(.3,.9,lb2)*.4)}
   // clouds: warped noise, banded by the general circulation
   yield;const CL=new Float32Array(AW*AH);
   for(let r=0;r<AH;r++){if(r%3===2)yield;const la=90-(r+.5)/AH*180,al=Math.abs(la),band=.13*Math.exp(-(((la-6)/8)**2))-.15*Math.exp(-(((al-24)/8)**2))+.1*Math.exp(-(((al-54)/11)**2))-.06*sm(70,85,al);
@@ -2322,7 +2359,7 @@ const SC={
    // the glaring screen, from blown-out white to the cool violet at its edges, and the rim light it throws on whatever stands in front of it
    [[246,248,255],[232,236,255],[216,222,255],[198,206,255],[178,186,250],[156,164,238],[132,138,222],[110,112,200],[200,204,232],[150,154,190],[104,106,140],[72,72,100]].forEach(add);
    [[255,40,60],[120,20,30]].forEach(add);return P})(),amp:8,dt:40,
-  geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  *geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // camera above and left of the chair, looking down at the desk (units: cm, desk top is y=0, +z away); in a wide, short frame it pulls back so the mug stays in shot
    const C=[-9,62,-8],LA=[1,16,70],f=Math.min(w,h*1.45),cx=w/2,cy=h/2,fw=nrm(sub(LA,C)),rt=nrm([fw[2],0,-fw[0]]),up=crs(fw,rt);
    const P=p=>{const D=sub(p,C),z=dot(D,fw);return[cx+f*dot(D,rt)/z,cy-f*dot(D,up)/z]};
@@ -2352,7 +2389,7 @@ const SC={
     return[mix(112,252,m),mix(110,253,m),mix(204,255,Math.min(1,m*1.2))]};
    const ang=(X,Y)=>(Math.atan2((Y-M[1])*1.7,X-M[0])/TAU+1)%1,glw=(X,Y,b)=>{const dd=Math.hypot(Math.max(0,Math.abs(X-M[0])-24),Math.max(0,Math.abs(Y-M[1])-12));return .9*Math.exp(-dd/(8+b))+.42*Math.exp(-dd/(24+b))+.16*Math.exp(-dd/70)};
    const rdist=(X,Z,a,b,c2,d2)=>Math.hypot(Math.max(0,a-X,X-b),Math.max(0,c2-Z,Z-d2)),tS=dot(sub(M,C),mn);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,dir=RY(c+.5,r+.5),vg=1-.55*sm(.42,1.05,Math.hypot((c/w-.5)*1.15,(r/h-.46)*1.05)*1.35);let R=0,Gc=0,B=0;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,dir=RY(c+.5,r+.5),vg=1-.55*sm(.42,1.05,Math.hypot((c/w-.5)*1.15,(r/h-.46)*1.05)*1.35);let R=0,Gc=0,B=0;
     const push=(wt,a,ty)=>{if(wt*vg>.004){EI.push(i);EW.push(wt*vg);EA.push(a);ET.push(ty)}};
     // screen
     {const dn=dot(dir,mn),tt=tS/dn;if(tt>0){const hp=[C[0]+dir[0]*tt-M[0],C[1]+dir[1]*tt-M[1],C[2]+dir[2]*tt-M[2]],uu=hp[0],vv=dot(hp,ey),dl=Math.hypot(dir[0],dir[1],dir[2]),ts=tt*dl/f/Math.max(.3,Math.abs(dn)/dl);
@@ -2569,9 +2606,9 @@ const SC={
    const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t;if(Y<0)return[70,50,40];return softWin(X,Y)}const u=cl(D[1]*1.6+.1),cd=D[0]*RF[0]+D[1]*RF[1]+D[2]*RF[2],cv=sm(.84,.95,cd)*.85+sm(.5,.9,cd)*.15;return[mix(56,176,u)+RFC[0]*cv,mix(44,140,u)+RFC[1]*cv,mix(42,118,u)+RFC[2]*cv]};
    // ---- the leaf pattern the sun throws through the window, as a texture so it can sway every frame
    const LW=512,LH=256,TS=.3,UX=-110,UY=-4,LT=new Float32Array(LW*LH),LT2=new Float32Array(LW*LH),TM=new Float32Array(LW*LH);
-   for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const u=UX+i*TS,v=UY+j*TS,a=fbm(u*.36+k*3,v*.36,4),b2=fbm(u*.95+9,v*.95+4,2);LT[j*LW+i]=sm(.35,.49,a+(b2-.5)*.3)}
+   for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){if(i===0)yield;const u=UX+i*TS,v=UY+j*TS,a=fbm(u*.36+k*3,v*.36,4),b2=fbm(u*.95+9,v*.95+4,2);LT[j*LW+i]=sm(.35,.49,a+(b2-.5)*.3)}
    const box=(A,B,dx,dy,R)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){let s2=0;for(let q=-R;q<=R;q++)s2+=A[(((j+q*dy)&(LH-1))*LW)+((i+q*dx)&(LW-1))];B[j*LW+i]=s2/(2*R+1)}};
-   box(LT,TM,1,0,4);box(TM,LT2,0,1,4);
+   box(LT,TM,1,0,4);yield;box(TM,LT2,0,1,4);
    const leafUV=p=>{const s=(WZ-p[2])/L[2],xw=p[0]+L[0]*s,yw=p[1]+L[1]*s;return[(xw-UX)/TS,(yw-UY)/TS,yw,xw]};
    const inWin=(X,Y)=>X>WIN[0]+1&&X<WIN[2]-1&&Y>WIN[1]+1&&Y<WIN[3]-1&&Math.abs(X-MX)>.7&&Math.abs(Y-MY)>.6;
    // how much sun gets through at a point on the window: the frame and the glazing bars cast soft shadows
@@ -2686,7 +2723,7 @@ const SC={
    // black metal and carbon catching a little of the sky
    [[13,12,17],[24,21,28],[36,31,40],[50,43,54],[66,56,70],[88,72,90],[116,92,112],[60,44,50],[84,60,64]].forEach(add);
    return P})(),amp:8,dt:40,
-  geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  *geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // eye 1.3m above the sand, looking out to sea (metres; sand and sea at y=0, +z out to sea)
    const C=[0,1.3,0],LA=[0,-2.7,100],f=w,cx=w/2,cy=h/2,fw=nrm(sub(LA,C)),rt=nrm([fw[2],0,-fw[0]]),up=crs(fw,rt);
    const P=p=>{const D=sub(p,C),z=dot(D,fw);return[cx+f*dot(D,rt)/z,cy-f*dot(D,up)/z]},RY=(sx,sy)=>{const a=(sx-cx)/f,b=-(sy-cy)/f;return nrm([fw[0]+rt[0]*a+up[0]*b,fw[1]+rt[1]*a+up[1]*b,fw[2]+rt[2]*a+up[2]*b])};
@@ -2713,7 +2750,7 @@ const SC={
    const PR=[];{let X=-.8,Z=3.05;for(let i=0;i<9;i++){PR.push([X+(i%2?.085:-.085),Z,Math.atan2(.2,.62)]);X+=.2;Z+=.62}}
    const WV=[[.07,.08,.62,0],[.05,-.22,.95,1.3],[.03,.5,1.75,2.1],[.018,-.9,3.2,.7],[.01,1.6,5.5,4]];
    const N=w*h,BASE=new Float32Array(N*3),SKM=new Uint8Array(N),GI=[],GW=[],FI=[],FD=[],FN=[],FX=[],WI=[],WD=[],WN=[],WC=[];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,d=RY(c+.5,r+.5),vg=1-.42*sm(.5,1.1,Math.hypot((c/w-.5)*1.1,(r/h-.5)*1.15)*1.3);let R,G,B;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,d=RY(c+.5,r+.5),vg=1-.42*sm(.5,1.1,Math.hypot((c/w-.5)*1.1,(r/h-.5)*1.15)*1.3);let R,G,B;
     if(d[1]>-.0006){const s=sky(d);R=s[0];G=s[1];B=s[2];if(s[3]!==1)SKM[i]=1}
     else{const t=-C[1]/d[1],X=C[0]+d[0]*t,Z=C[2]+d[2]*t,dz=Z-shore(X),hzc=sky([d[0],.0006,d[2]]),hz=1-Math.exp(-t/420);
      if(dz>0){// sea: waves (smoothed with distance), the sky in them, a glitter path under the sun
@@ -2735,7 +2772,7 @@ const SC={
     BASE[i*3]=R*vg;BASE[i*3+1]=G*vg;BASE[i*3+2]=B*vg}
    const hsh=i=>[2+4*hash(i,11),hash(i,13)*TAU];const GR=new Float32Array(GI.length),GP=new Float32Array(GI.length);GI.forEach((_,j)=>{const[a,b]=hsh(j);GR[j]=a;GP[j]=b});
    return{P,RY,sky,C,f,SD,SAZ,DG,shore,isl,BASE,SKM,GI:Int32Array.from(GI),GW:Float32Array.from(GW),GR,GP,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
-  bg(x,w,h,k,g){const{P,SD,DG}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
+  *bg(x,w,h,k,g){const{P,SD,DG}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
    const ob=document.createElement('canvas');ob.width=w;ob.height=h;const o=ob.getContext('2d',{willReadFrequently:true}),pl=(c,...p)=>{o.fillStyle=c;poly(o,...p)};
    const pc=p=>{const a=P(p),b=P([p[0]+.01,p[1],p[2]]);return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
    const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(q,a,b)=>(a[0]-q[0])*(b[1]-q[1])-(a[1]-q[1])*(b[0]-q[0]),lo=[],hi=[];for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}hi.pop();lo.pop();return lo.concat(hi)};
@@ -2842,9 +2879,9 @@ const SC={
     const sp=p=>{const q=P(toW(p));return[q[0]-x0,q[1]-y0]},pr=(p,r)=>r*w/Math.max(.2,Math.hypot(...S3(toW(p),g.C)));
     G.forEach(q=>q.it.forEach(p=>{if(p.k===1){const A=sp(p.a),B=sp(p.b);mq2.lineWidth=2*Math.max(pr(p.a,p.r),pr(p.b,p.r))+3;mq2.beginPath();mq2.moveTo(A[0],A[1]);mq2.lineTo(B[0],B[1]);mq2.stroke()}else{const c=sp(p.c);mq2.beginPath();mq2.arc(c[0],c[1],pr(p.c,p.k===0?p.r:p.k===4?p.r+Math.hypot(...p.s):Math.hypot(...p.h))+1.5,0,TAU);mq2.fill()}}));
     const MK=mq2.getImageData(0,0,RW,RH).data,ID=new Int32Array(RW*RH),FL=new Uint8Array(RW*RH),HT=new Array(RW*RH);
-    for(let r=0;r<RH;r++)for(let c=0;c<RW;c++){const i=r*RW+c;if(!MK[i*4+3])continue;const d=dL(g.RY(x0+c+.5,y0+r+.5)),H=hit(ro,d,1e9);if(H){ID[i]=H.p.id;FL[i]=H.p.f?1:0;HT[i]=[d,H]}}
+    for(let r=0;r<RH;r++)for(let c=0;c<RW;c++){if(c===0)yield;const i=r*RW+c;if(!MK[i*4+3])continue;const d=dL(g.RY(x0+c+.5,y0+r+.5)),H=hit(ro,d,1e9);if(H){ID[i]=H.p.id;FL[i]=H.p.f?1:0;HT[i]=[d,H]}}
     const RG=[.375,.125,.875,.375,.125,.625,.625,.875],tim=new ImageData(RW,RH),td=tim.data;
-    for(let r=0;r<RH;r++)for(let c=0;c<RW;c++){const i=r*RW+c;if(!MK[i*4+3])continue;let ed=FL[i];for(let dy=-1;dy<=1&&!ed;dy++)for(let dx=-1;dx<=1;dx++){const rr=r+dy,cc=c+dx;if(rr<0||cc<0||rr>=RH||cc>=RW)continue;if(ID[rr*RW+cc]!==ID[i]){ed=1;break}}
+    for(let r=0;r<RH;r++)for(let c=0;c<RW;c++){if(c===0)yield;const i=r*RW+c;if(!MK[i*4+3])continue;let ed=FL[i];for(let dy=-1;dy<=1&&!ed;dy++)for(let dx=-1;dx<=1;dx++){const rr=r+dy,cc=c+dx;if(rr<0||cc<0||rr>=RH||cc>=RW)continue;if(ID[rr*RW+cc]!==ID[i]){ed=1;break}}
      let R=0,Gc=0,B=0,cv=0;
      if(ed){let n=0;for(let a=0;a<4;a++){const q=tr(x0+c+RG[a*2],y0+r+RG[a*2+1]);if(q){R+=q[1][0];Gc+=q[1][1];B+=q[1][2];n++}}cv=n/4;if(n){R/=n;Gc/=n;B/=n}}
      else if(HT[i]){const q=shade(ro,HT[i][0],HT[i][1]);R=q[0];Gc=q[1];B=q[2];cv=1}
@@ -4077,7 +4114,8 @@ const SC={
    const scr=(M,o,pad)=>{for(let a=0;a<4;a++){const p=P(a&1?M[2]:M[0],0,a&2?M[3]:M[1]);o[0]=min(o[0],p[0]-pad);o[1]=min(o[1],p[1]-pad);o[2]=max(o[2],p[0]+pad);o[3]=max(o[3],p[1]+pad)}return o};
    const FL0=[-BX+.4,SY,0],FLL=BX+PE-.8;
    const OB=['k','p0','p1','p2','p3','p4','s'].map(()=>({bb:[0,0,0,0],sb:[0,0,0,0],mm:[0,0,0,0],st:null,ob:[0,0,0,0],os:[0,0,0,0]})),FS=[0,0,0,0],FO=[0,0,0,0],MM=[0,0,0,0],PSB=[0,0,0,0];let fk=null;
-   g.frame=(x,t)=>{setS(t);const D=g.D,O=g.img.data;
+   // what moved since the last frame, as boxes on screen
+   const moved=t=>{setS(t);
     if(!g.gimg){g.gimg=g.base.slice();g.gid=g.ID0.slice()}
     const th4=S.th.toFixed(4),st=[S.xs.toFixed(3)+','+th4,...[0,1,2,3,4].map(i=>S.vb[i].toFixed(3)+','+th4),S.sh.toFixed(3)],BX3=[KB,...PBI,SHB];const dirty=[];
     for(let i=0;i<7;i++){const o=OB[i];for(let e=0;e<4;e++){o.ob[e]=o.bb[e];o.os[e]=o.sb[e]}
@@ -4085,13 +4123,16 @@ const SC={
      if(o.st!==st[i]){if(o.st!==null){dirty.push(o.ob,o.os)}dirty.push(o.bb,o.sb);o.st=st[i]}}
     for(let e=0;e<4;e++)FO[e]=FS[e];reset(FS);if(S.fl>.01){const a=P(FL0[0],SY,0),b=P(FL0[0]+FLL,SY,0);FS[0]=min(a[0],b[0])-7;FS[1]=min(a[1],b[1])-7;FS[2]=max(a[0],b[0])+7;FS[3]=max(a[1],b[1])+7}
     const fkey=S.fl>.01?S.fl.toFixed(3):'0';if(fkey!==fk){if(fk!=='0'&&fk!==null)dirty.push(FO);if(fkey!=='0')dirty.push(FS);fk=fkey}
-    if(dirty.length)geom(g.gimg,g.gid,dirty);
+    return dirty};
+   g.frame=(x,t)=>{const O=g.img.data,dirty=moved(t);if(dirty.length){const q=geom(g.gimg,g.gid,dirty);while(!q.next().done);}
     O.set(g.gimg);g.ID.set(g.gid);glow(O);x.putImageData(g.img,0,0)};
-   const geom=(G,GI,dirty)=>{const{SCo,MD,DS,CA,CB,IDr,DI,LT}=g.D,base=g.base,KS=OB[0].bb,HS=OB[6].bb;sbox(PB,4,reset(PSB));
+   // the first full trace of the moving parts, done with the build so the first frame on screen has little left to draw
+   g.warm=function*(t){const dirty=moved(t);if(dirty.length)yield* geom(g.gimg,g.gid,dirty)};
+   const geom=function*(G,GI,dirty){const{SCo,MD,DS,CA,CB,IDr,DI,LT}=g.D,base=g.base,KS=OB[0].bb,HS=OB[6].bb;sbox(PB,4,reset(PSB));
     reset(MM);for(let i=0;i<7;i++){const m=OB[i].mm;MM[0]=min(MM[0],m[0]);MM[1]=min(MM[1],m[1]);MM[2]=max(MM[2],m[2]);MM[3]=max(MM[3],m[3])}
     const U=reset([0,0,0,0]);for(const B of dirty){U[0]=min(U[0],B[0]);U[1]=min(U[1],B[1]);U[2]=max(U[2],B[2]);U[3]=max(U[3],B[3])}
     const c0=max(RX0,Math.floor(U[0])),r0=max(RY0,Math.floor(U[1])),c1=min(RX1-1,Math.ceil(U[2])),r1=min(RY1-1,Math.ceil(U[3])),fl=S.fl>.01;
-    for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){let dd=false;for(const B of dirty)if(inB(B,c,r)){dd=true;break}if(!dd)continue;
+    for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(c===c0)yield;let dd=false;for(const B of dirty)if(inB(B,c,r)){dd=true;break}if(!dd)continue;
      const p=(r*w+c)*4,pi=r*w+c;G[p]=base[p];G[p+1]=base[p+1];G[p+2]=base[p+2];GI[pi]=g.ID0[pi];
      let ms=false;const ip=inB(PSB,c,r)?2:0;for(let i=0;i<7;i++)if(inB(OB[i].sb,c,r)){ms=true;break}const mk=(inB(KS,c,r)?1:0)|ip|(inB(HS,c,r)?4:0),mf=fl&&inB(FS,c,r);if(!mk&&!ms&&!mf)continue;
      const ri=(r-RY0)*RW+(c-RX0);let ar=0,ag=0,ab=0,touched=false,gr=0;
@@ -4112,7 +4153,7 @@ const SC={
     // once it is open, the acrylic's edges glow mint and light the mat around it
     if(S.eg>.004)for(let r=RY0;r<RY1;r++)for(let c=RX0;c<RX1;c++){const ri=(r-RY0)*RW+(c-RX0),e=EG[ri]*S.eg*1.15,m2=MG[ri]*S.eg*.22;if(e+m2<.004)continue;const p=(r*w+c)*4,a=e+m2;O[p]+=MINT[0]*a;O[p+1]+=MINT[1]*a;O[p+2]+=MINT[2]*a;if(a>.22)g.ID[r*w+c]=3}};
    return g},
-  *bg(x,w,h,k,g){yield*g.paint(x)},
+  *bg(x,w,h,k,g){yield*g.paint(x);yield*g.warm(tNow())},
   fr(x,w,h,t,k,g){g.frame(x,t)}
  },
 
@@ -4414,18 +4455,25 @@ const SC={
 // ---------- painter: static background once, moving parts per frame, quantised every time ----------
 const ST=new Map(),vis=new Set();
 function quant(st,src){const d=src.data,o=st.out,pk=st.sc.pick,th=st.th,rv=st.rv,rk=st.rk;for(let i=0,n=o.length;i<n;i++){if(rv<1&&rk[i]>=rv){o[i]=0;continue}const j=i*4,v=th[i];o[i]=pk(d[j]+v,d[j+1]+v,d[j+2]+v)}st.c2.putImageData(st.img,0,0)}
-function render(st,t){if(!st.sc.fr){quant(st,st.bx.getImageData(0,0,st.cols,st.rows));return}
- const x=st.wx;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(st.b,0,0);x.globalCompositeOperation='source-over';
- st.sc.fr(x,st.cols,st.rows,t,st.k,st.g);quant(st,x.getImageData(0,0,st.cols,st.rows))}
+// again: only the reveal has moved on, so the last picture is quantised once more instead of drawn afresh
+function render(st,t,again){if(again&&st.src){quant(st,st.src);return}
+ if(!st.sc.fr){st.src=st.bx.getImageData(0,0,st.cols,st.rows);quant(st,st.src);return}
+ const a=performance.now(),x=st.wx;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(st.b,0,0);x.globalCompositeOperation='source-over';
+ st.sc.fr(x,st.cols,st.rows,t,st.k,st.g);st.src=x.getImageData(0,0,st.cols,st.rows);quant(st,st.src);
+ const d=performance.now()-a;st.nr=(st.nr||0)+1;if(st.nr>1)st.ema=st.ema?st.ema*.8+d*.2:d}
 const T0=performance.now(),tNow=()=>rm.matches?3.2:(performance.now()-T0)/1000+3;
 // a scene is built in two parts: its geometry and background, drawn offscreen (slow backgrounds are generators that
 // pause once a row, so they can be spread over many short tasks), then everything else, shown in one go
+const isIt=v=>v&&typeof v.next==='function';
+function* jobG(J){const{sc,cols,rows,k,bx}=J;
+ if(sc.geo){const r=sc.geo(cols,rows,k);if(isIt(r)){let q;while(!(q=r.next()).done)yield;J.g=q.value}else J.g=r}
+ const it=sc.bg(bx,cols,rows,k,J.g);if(isIt(it))yield* it;
+ if(!sc.pick)sc.pick=yield* pickG(sc.pal)}
 function setupJob(el){const sc=SC[el.dataset.scene],W=el.clientWidth,H=el.clientHeight;if(!sc||!W||!H)return null;
  const cols=Math.ceil(W/3),rows=Math.ceil(H/3),k=+(el.dataset.seed||1);
  const b=document.createElement('canvas');b.width=cols;b.height=rows;const bx=b.getContext('2d',{willReadFrequently:true});
- const g=sc.geo?sc.geo(cols,rows,k):null,it=sc.bg(bx,cols,rows,k,g);
- return{el,sc,H,cols,rows,k,b,bx,g,it:it&&typeof it.next==='function'?it:null}}
-function setup(el){const J=setupJob(el);if(!J)return;if(J.it)while(!J.it.next().done);finish(J)}
+ const J={el,sc,H,cols,rows,k,b,bx,g:null};J.it=jobG(J);return J}
+function setup(el){const J=setupJob(el);if(!J)return;while(!J.it.next().done);finish(J)}
 function finish(J){const{el,sc,H,cols,rows,k,b,bx,g}=J,cv=el.querySelector('canvas');
  cv.width=cols;cv.height=rows;cv.style.width=cols*3+'px';cv.style.height=rows*3+'px';sc.pick=sc.pick||mkPick(sc.pal);
  let wx=null;if(sc.fr){const wc=document.createElement('canvas');wc.width=cols;wc.height=rows;wx=wc.getContext('2d',{willReadFrequently:true})}
@@ -4434,7 +4482,10 @@ function finish(J){const{el,sc,H,cols,rows,k,b,bx,g}=J,cv=el.querySelector('canv
  const prev=ST.get(el),rvz=el.hasAttribute('data-reveal')&&!rm.matches;let rk=null;
  if(el.hasAttribute('data-reveal')){rk=new Float32Array(cols*rows);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)rk[r*cols+c]=.58*(c/cols*.55+r/rows*.45)+.42*((BY[(r&3)*4+(c&3)]+.5)/16*.7+hash(c,r)*.3)}
  const st={sc,cols,rows,k,g,b,bx,wx,c2,img,out:new Uint32Array(img.data.buffer),th,rk,rv:prev?prev.rv:(rvz?0:1),rs:prev?prev.rs:(rvz&&el._rv?performance.now():null),dots:el.querySelector('.dots')};
- ST.set(el,st);if(st.dots)st.dots.style.opacity=st.rv;render(st,tNow());
+ ST.set(el,st);if(st.dots)st.dots.style.opacity=st.rv;let show=!(rk&&st.rv<=0);
+  // a reveal that came due before the scene was ready plays now if the scene is on screen, else it is skipped
+  if(st.rs!=null&&st.rv<1){const q=el.getBoundingClientRect();if(q.bottom>0&&q.top<innerHeight){vis.add(el);kick();show=false}else{st.rv=1;st.rs=null;if(st.dots)st.dots.style.opacity=1;show=true}}
+  if(show)render(st,tNow());
  if(el.id==='band')alignFade(document.getElementById('f3'),H)}
 // scenes are drawn only once they come within about a screen of the viewport, one per task, nearest first,
 // so opening the page never waits on art far below it and taps stay responsive between scenes
@@ -4445,7 +4496,7 @@ const pump=()=>{qt=false;const t0=performance.now();
  if(!job){const vh=innerHeight;let best=null,bd=1e9;
   pend.forEach(el=>{if(!near.has(el))return;const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(d<bd){bd=d;best=el}});
   if(!best)return;pend.delete(best);try{job=setupJob(best)}catch(err){console.error(err);job=null}}
- if(job){try{if(job.it)while(performance.now()-t0<8)if(job.it.next().done){job.it=null;break}
+ if(job){try{if(job.it){const q=job.el.getBoundingClientRect(),cut=q.bottom>0&&q.top<innerHeight?30:8;while(performance.now()-t0<cut)if(job.it.next().done){job.it=null;break}}
    if(!job.it){finish(job);job=null;kick()}}catch(err){console.error(err);job=null}}
  queue()};
 // the next slice runs as soon as the browser is free, without the clamping nested timers get
@@ -4453,10 +4504,12 @@ const qch=new MessageChannel();qch.port1.onmessage=pump;
 const queue=()=>{if(!qt){qt=true;qch.port2.postMessage(0)}};
 const nearIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)near.add(e.target);else near.delete(e.target)});queue()},{rootMargin:'100% 0px'});
 const artRO=new ResizeObserver(es=>{for(const e of es){const el=e.target,key=el.clientWidth+'x'+el.clientHeight;if(sizes.get(el)===key)continue;sizes.set(el,key);pend.add(el)}
- if(!booted){booted=true;queue()}else{clearTimeout(pt);pt=setTimeout(queue,140)}});
+ if(!booted){booted=true;if(heroReady)queue();else{heroWait.push(queue);setTimeout(queue,4000)}}else{clearTimeout(pt);pt=setTimeout(queue,140)}});
 let raf=0;
 const tick=now=>{raf=0;if(document.hidden||!vis.size)return;let need=false;const t=tNow();
- vis.forEach(el=>{const st=ST.get(el);if(!st)return;try{if(st.rs!=null&&st.rv<1){st.rv=Math.min(1,(now-st.rs)/1150);if(st.dots)st.dots.style.opacity=st.rv;render(st,t);need=true}else if(!rm.matches&&st.sc.fr&&now-(st.lf||0)>=(st.sc.dt||80)){st.lf=now;render(st,t)}}catch(err){console.error(err)}if(st.sc.fr&&!rm.matches)need=true});
+ let S=0;vis.forEach(el=>{const st=ST.get(el);if(st&&st.ema)S+=st.ema});const slow=Math.min(500,S*3);
+ vis.forEach(el=>{const st=ST.get(el);if(!st)return;try{const due=!rm.matches&&st.sc.fr&&now-(st.lf||0)>=Math.max(st.sc.dt||80,slow);if(due)st.lf=now;
+  if(st.rs!=null&&st.rv<1){st.rv=Math.min(1,(now-st.rs)/1150);if(st.dots)st.dots.style.opacity=st.rv;render(st,t,!due);need=true}else if(due)render(st,t)}catch(err){console.error(err)}if(st.sc.fr&&!rm.matches)need=true});
  if(need)raf=requestAnimationFrame(tick)};
 const kick=()=>{if(!raf&&vis.size)raf=requestAnimationFrame(tick)};
 const artIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)vis.add(e.target);else{vis.delete(e.target);const st=ST.get(e.target);if(st&&st.rs!=null&&st.rv<1){st.rv=1;if(st.dots)st.dots.style.opacity=1;try{render(st,tNow())}catch(err){console.error(err)}}}});kick()});
