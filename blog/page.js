@@ -1,0 +1,38 @@
+// What a reader's page does: the header, code tabs and copy buttons, the list of parts, search and the line chart's reading.
+// Everything can be read without it. enhance(root) returns a function that undoes the page-wide listeners.
+export function enhance(root) {
+  const $ = (q, e = root) => e.querySelector(q), $$ = (q, e = root) => [...e.querySelectorAll(q)], off = [], on = (t, e, f, o) => { t.addEventListener(e, f, o); off.push(() => t.removeEventListener(e, f, o)); };
+  const site = $('#site'), menu = $('#menu'), links = $('#links');
+  if (site) {
+    // over the art it is clear, then solid, then the page's own colour; it leaves on the way down and is back on the way up
+    const over = site.hasAttribute('data-over') && $('.ph'), open = () => menu.getAttribute('aria-expanded') === 'true', set = (o) => { menu.setAttribute('aria-expanded', o); menu.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); links.classList.toggle('open', o); if (o) site.classList.remove('away'); };
+    on(menu, 'click', () => set(!open())); on(links, 'click', (e) => { if (e.target.closest('a')) set(false); }); on(document, 'keydown', (e) => { if (e.key === 'Escape' && open()) { set(false); menu.focus(); } }); on(document, 'pointerdown', (e) => { if (open() && !site.contains(e.target)) set(false); });
+    let last = scrollY, wait = false; const upd = () => { wait = false; const y = Math.max(0, scrollY), h = over ? over.offsetHeight - site.offsetHeight : 0, d = y - last; if (over) { site.classList.toggle('solid', y > 8); site.classList.toggle('page', y > h - 60); } if (Math.abs(d) > 6) { if (d > 0 && y > Math.max(120, h * 0.6) && !open() && !site.contains(document.activeElement)) site.classList.add('away'); else if (d < 0) site.classList.remove('away'); last = y; } if (y < 60) site.classList.remove('away'); const toc = $('.toc'); if (toc) toc.style.top = site.classList.contains('away') ? '' : '104px'; };
+    on(window, 'scroll', () => { if (!wait) { wait = true; requestAnimationFrame(upd); } }, { passive: true }); on(window, 'resize', upd); on(site, 'focusin', () => site.classList.remove('away')); upd();
+  }
+  const say = (b, t) => { const s = $('span', b) || b, was = b.dataset.was || (b.dataset.was = s.textContent); s.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => { s.textContent = was; }, 1600); }, copy = (b, t) => navigator.clipboard.writeText(t).then(() => say(b, 'Copied'), () => say(b, 'Press Ctrl C'));
+  on(root, 'click', (e) => {
+    const c = e.target.closest('[data-copy]'), l = e.target.closest('[data-link]'), t = e.target.closest('.code [role=tab]');
+    if (c) { const p = $$('pre', c.closest('.code')).find((x) => !x.hidden); if (p) copy(c, p.textContent.replace(/\n$/, '')); }
+    if (l) copy(l, location.href.replace(/#.*$/, '')); if (t) pick(t);
+  });
+  const pick = (t) => { const box = t.closest('.code'); $$('[role=tab]', box).forEach((x) => { const s = x === t; x.setAttribute('aria-selected', s); x.tabIndex = s ? 0 : -1; const p = box.querySelector('#' + CSS.escape(x.getAttribute('aria-controls'))); if (p) p.hidden = !s; }); };
+  on(root, 'keydown', (e) => { const t = e.target.closest && e.target.closest('.code [role=tab]'); if (!t || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return; e.preventDefault(); const T = $$('[role=tab]', t.parentNode), i = T.indexOf(t), n = e.key === 'Home' ? 0 : e.key === 'End' ? T.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + T.length) % T.length; pick(T[n]); T[n].focus(); });
+
+  // the part being read, in the list beside the post
+  const toc = $$('.toc a'); if (toc.length) { const heads = toc.map((a) => root.querySelector('#' + CSS.escape(decodeURIComponent(a.hash.slice(1))))).filter(Boolean), mark = () => { let k = 0; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.32) k = i; }); toc.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }; let q = false; on(window, 'scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; mark(); }); } }, { passive: true }); mark(); }
+
+  // category and search: the stories make way for a plain list of what matches
+  const find = $('.find'); if (find) { const top = $('[data-top]'), more = $('[data-more]'), found = $('[data-found]'), box = $('input', find), none = $('.none', found); let cat = ''; const run = () => { const w = box.value.toLowerCase().split(/\s+/).filter(Boolean), all = !cat && !w.length; let n = 0; $$('li', found).forEach((li) => { const y = (!cat || li.dataset.c === cat) && w.every((x) => li.dataset.q.includes(x)); li.hidden = !y; if (y) n++; }); top.hidden = !all; if (more) more.hidden = !all; found.hidden = all; none.hidden = n > 0; };
+    on(find, 'click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('[data-cat]', find).forEach((x) => x.setAttribute('aria-pressed', x === b)); run(); }); on(box, 'input', run); on(box, 'keydown', (e) => { if (e.key === 'Escape') { box.value = ''; run(); } }); }
+
+  charts(root);
+  return () => off.forEach((f) => f());
+}
+// point at the line to read a value off it
+export function charts(root) {
+  root.querySelectorAll('.line[data-line]').forEach((el) => {
+    if (el.ready) return; el.ready = 1; const P = JSON.parse(el.dataset.line), plot = el.querySelector('.plot'), bar = document.createElement('i'), tip = document.createElement('div'); bar.className = 'tipl'; tip.className = 'tipb'; const hide = () => { bar.remove(); tip.remove(); };
+    plot.addEventListener('pointermove', (e) => { const r = plot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, p = P.reduce((a, b) => (Math.abs(b[2] - x) < Math.abs(a[2] - x) ? b : a)); bar.style.left = p[2] + '%'; tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: p[1] }), ' ' + p[0]); plot.append(bar, tip); const w = tip.offsetWidth / 2, X = Math.max(w, Math.min(r.width - w, p[2] / 100 * r.width)); tip.style.left = X + 'px'; }); plot.addEventListener('pointerleave', hide);
+  });
+}

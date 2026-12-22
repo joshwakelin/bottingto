@@ -1,0 +1,46 @@
+{
+ "beach": {
+  "shade": 0.25,
+  "top": 0
+ },
+ "bricks": {
+  "shade": 0.52,
+  "top": 0.52
+ },
+ "phone": {
+  "shade": 0.52,
+  "top": 0.52
+ },
+ "lock": {
+  "shade": 0,
+  "top": 0
+ },
+ "dc": {
+  "shade": 0,
+  "top": 0.44
+ },
+ "globe": {
+  "shade": 0,
+  "top": 0.15
+ },
+ "port": {
+  "shade": 0.45,
+  "top": 0.45
+ },
+ "gears": {
+  "shade": 0,
+  "top": 0
+ },
+ "router": {
+  "shade": 0.24,
+  "top": 0.14
+ },
+ "dish": {
+  "shade": 0,
+  "top": 0.22
+ },
+ "hw": {
+  "shade": 0.16,
+  "top": 0
+ }
+}
