@@ -35,7 +35,7 @@ const PLACES = {
   isles: { on: 'sea', say: 'among green islands', moods: ['day', 'morning', 'golden', 'sunset', 'night'], make: (R, s) => ({ ground: { kind: 'sea' }, things: [L({ shape: 'isles', seed: s, height: between(R, 0.8, 1.3), near: between(R, 9, 14), water: true, trees: 60, tree: 'tree' })] }) },
   lake: { on: 'sea', say: 'on a mountain lake', moods: ['day', 'morning', 'golden', 'dusk', 'aurora', 'night'], make: (R, s) => ({ ground: { kind: 'sea', tint: [0.006, 0.05, 0.085] }, things: [L({ shape: 'alps', seed: s, height: between(R, 0.7, 1.2), near: between(R, 13, 18), water: true, trees: 120, color: pick(R, ['#e6edf6', '#cfd8e0']) })] }) },
   ocean: { on: 'sea', say: 'out at sea', moods: ['day', 'sunset', 'golden', 'night', 'dusk', 'morning'], make: (R) => ({ ground: { kind: 'sea', open: R() < 0.55 }, things: [] }) },
-  ice: { on: 'sea', say: 'among icebergs', moods: ['day', 'morning', 'golden', 'dusk', 'aurora'], make: (R, s) => ({ ground: { kind: 'sea', open: true, tint: [0.006, 0.055, 0.13] }, things: [...Array.from({ length: 6 }, (_, i) => ({ kind: 'iceberg', at: [[9, -11, 15, -22, 5, -6][i] + between(R, -2, 2), 0, [-15, -24, -30, -38, -44, -52][i]], size: between(R, 0.9, 2.1), seed: s + i, turn: between(R, 0, 360) }))] }) },
+  ice: { on: 'sea', say: 'among icebergs', moods: ['day', 'morning', 'golden', 'dusk', 'aurora'], make: (R, s) => ({ ground: { kind: 'sea', open: true, tint: [0.006, 0.055, 0.13] }, things: [...Array.from({ length: 6 }, (_, i) => ({ kind: 'iceberg', fine: 0.25, at: [[9, -11, 15, -22, 5, -6][i] + between(R, -2, 2), 0, [-15, -24, -30, -38, -44, -52][i]], size: between(R, 0.9, 2.1), seed: s + i, turn: between(R, 0, 360) }))] }) },
   beach: { on: 'land', say: 'on a beach', moods: ['day', 'golden', 'sunset', 'night'], make: (R, s) => ({ ground: { kind: 'beach', shore: between(R, -3.2, -1.6) }, things: [{ kind: 'palm', at: [between(R, 2.5, 3.4), 0, between(R, -1, 0)], lean: between(R, -0.9, 0.3), seed: s, height: between(R, 3.8, 5) }, { kind: 'palm', at: [between(R, 3.8, 5), 0, 0.4], lean: between(R, -0.5, 0.6), seed: s + 2 }, { kind: 'rock', at: [between(R, 2.6, 3.6), -0.1, between(R, 0.6, 1.4)], size: [1.2, 0.75, 0.9], seed: s }, { kind: 'rock', at: [between(R, 4.4, 5.6), -0.15, -0.4], size: [1.7, 1.3, 1.3], seed: s + 1 }, { kind: 'hill', at: [between(R, 10, 26), -0.5, -52], size: [22, between(R, 9, 16), 8], seed: s, color: '#47724c' }] }) },
 };
 const LANDS = ['dunes', 'mesa', 'alps', 'hills', 'autumn', 'forest', 'savanna', 'beach'], GREEN = ['hills', 'autumn', 'forest', 'savanna'], WATER = ['isles', 'lake', 'ocean', 'ice'];
@@ -113,7 +113,8 @@ export function compose(title, { seed = 1, avoid = [] } = {}) {
   const fresh = (i, v, span) => { const n = since(i, v); return n >= span ? 1 : 0.02 + 0.1 * (n / span); };
   const name = choice(fits, ([k, n]) => ((n / (top || 1)) ** 1.5 || 1) * fresh(0, k, 14))[0], S = SUBJECTS[name];
   const w = words(title), say1 = asked(WHERE, w), say2 = asked(SKY, w), only = (list, want) => { const l = list.filter((x) => want.includes(x)); return l.length ? l : list; };
-  const place = choice(only(S.in, say1), (p) => fresh(1, p, 5)), P = PLACES[place], dark = (m) => DARK.includes(m);
+  const where = only(S.in, say1), when = where.filter((p) => PLACES[p].moods.some((m) => say2.includes(m)));
+  const place = choice(when.length ? when : where, (p) => fresh(1, p, 5)), P = PLACES[place], dark = (m) => DARK.includes(m);
   const moods = S.mood ? [S.mood] : only(P.moods, say2).filter((m) => (S.dark ? dark(m) : S.light ? !dark(m) : true) && !(S.high && !['day', 'morning'].includes(m))), mood = choice(moods.length ? moods : P.moods, (m) => fresh(2, m, 4) * (late[0] && dark(late[0][2]) === dark(m) ? 0.5 : 1));
   return stage(R, { name, place, mood, say: S.say, make: S.make, h: S.h, wide: S.wide, high: S.high, lamps: S.lamps });
 }
@@ -128,7 +129,7 @@ export function stage(R, { name, place, mood, say, make, h, wide = 1, high = 0, 
   for (const t of base.things) if (t.kind === 'land') { if (high) { t.near = 20; t.clear = 5.5; t.trees = Math.min(t.trees || 0, 46); } t.front = dist + 2; }
   // round the numbers off: the scene is saved with the post and read by people
   const tidy = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, tidy(q)])) : v), cap = (t) => t[0].toUpperCase() + t.slice(1), text = `${say} ${P.say} ${M.say}`;
-  return tidy({ mark: [name, place, mood].join('/'), idea: idea || cap(text), alt: alt || `Pixel art of ${text}`, time: M.time, sky: { seed: s % 50, ...M.sky, ...(base.sky || {}) }, light: M.light, ground: base.ground || { kind: 'none' }, camera: { from, to, fov: 33 }, things: [...base.things, ...things], lamps: lamps ? lamps() : [] });
+  return tidy({ mark: [name, place, mood].join('/'), idea: idea || cap(text), alt: alt || `Pixel art of ${text}`, time: M.time, sky: { seed: s % 50, ...M.sky, ...(base.sky || {}) }, light: M.light, ground: base.ground || { kind: 'none' }, camera: { from, to, fov: 33 }, things: [...things, ...base.things], lamps: lamps ? lamps() : [] });
 }
 export const seeded = (text) => { const R = rng(hash(text)); for (let i = 0; i < 5; i++) R(); return R; };
 export const moodsOf = (place) => PLACES[place].moods;

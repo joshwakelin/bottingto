@@ -1,7 +1,7 @@
 // The blog editor: the list of posts, and a post you write on the page it will be. mount(root, { api, can }) starts it.
 import { esc, slug as slugOf, minutes } from '../markdown.js';
 import { CATEGORIES, postBody, day } from '../pages.js'; import { enhance } from '../page.js';
-import { compose } from '../art/compose.js'; import { SCENES } from '../art/scenes.js'; import { stop } from '../art/draw.js';
+import { compose, rank } from '../art/compose.js'; import { SCENES } from '../art/scenes.js'; import { stop } from '../art/draw.js';
 import { blocks } from './blocks.js'; import { coverOf, sceneUrl, reveal, shareImage } from './pictures.js'; import { lasting } from './store.js';
 
 const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>', BACK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
@@ -59,7 +59,7 @@ ${P.length ? `<ul class="rows">${P.map(row).join('')}</ul>` : '<p class="none">N
         let cov; const avoid = [...(post.cover && post.cover.tried || []), ...used].slice(0, 14);
         if (ready) cov = { ready, scene: null, alt: SCENES[ready].alt, by: 'hand', text: '' };
         else { let s = null, from = 'us'; if (can.claude) { tellBusy('Choosing a scene'); try { s = await api.cover({ title: text, description: by === 'title' ? post.description : '', avoid }); from = 'claude'; } catch (e) { s = null; } if (sig.aborted) return; } s = s || compose(text, { seed, avoid }); cov = { scene: s, alt: s.alt, by, text, seed, from, tried: [s.mark, ...(seed > 1 && post.cover && post.cover.tried || [])].slice(0, 8) }; tellBusy('Drawing'); }
-        const r = await coverOf(cov, { signal: sig, onProgress: (k) => { if (!sig.aborted) tellBusy(`Drawing ${Math.round(k * 100)}%`); } }); if (sig.aborted || shut) return; post.cover = cov; paint(r); tellBusy(''); touch();
+        const r = await coverOf(cov, { signal: sig, onProgress: (k) => { if (!sig.aborted) tellBusy(`Drawing ${Math.round(k * 100)}%`); } }); if (sig.aborted || shut) return; post.cover = cov; paint(r); tellBusy(by === 'hand' && cov.from === 'us' && !rank(text)[0][1] ? 'That is not one we can draw yet, so here is something else' : ''); touch();
       } catch (e) { if (e.name !== 'AbortError' && !sig.aborted) { tellBusy('The picture could not be drawn'); $('[data-act=again]').disabled = false; } }
     }
     const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, ' '), follow = () => { const t = title.value.trim(); if (t.length < 3 || shut) return; if (post.cover && (post.cover.by === 'hand' || norm(post.cover.text || '') === norm(t))) return; redraw({ text: t }); }, again0 = wait(follow, can.claude ? 2200 : 1200);
@@ -103,7 +103,7 @@ ${P.length ? `<ul class="rows">${P.map(row).join('')}</ul>` : '<p class="none">N
     const click = (e) => { const a = e.target.closest('[data-act]'), m = e.target.closest('[data-mode]'), k = e.target.closest('[data-do]'); if (a && !a.disabled) acts[a.dataset.act](); if (m) setMode(m.dataset.mode); if (k) { if (k.dataset.do === 'done') body.blur(); else body.do(k.dataset.do); } bars(); }, hold = (e) => { if (e.target.closest('.keys')) e.preventDefault(); }, hide = () => { if (document.hidden) later.now(); }, key = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); later.stop(); save(); } }, unl = (e) => { if (saved.textContent !== 'Saved' && !blank() && saved.textContent) { later.now(); e.preventDefault(); } };
     root.addEventListener('click', click); root.addEventListener('pointerdown', hold); root.addEventListener('focusin', bars); document.addEventListener('visibilitychange', hide); document.addEventListener('keydown', key); addEventListener('beforeunload', unl);
     // the phone's bar sits on top of its keyboard
-    const vv = window.visualViewport, sit = () => { const k = $('.keys'); if (k && vv) k.style.transform = `translateY(${-Math.max(0, innerHeight - vv.height - vv.offsetTop)}px)`; }; if (vv) { vv.addEventListener('resize', sit); vv.addEventListener('scroll', sit); }
+    const vv = window.visualViewport, sit = () => { root.style.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px'); root.style.setProperty('--vh', vv.height + 'px'); }; if (vv) { vv.addEventListener('resize', sit); vv.addEventListener('scroll', sit); }
     leave = async () => { body.blur(); if (mode === 'markdown') post.markdown = raw.value; if (!shut) await later.now(); if (going) await going; shut = true; if (stopArt) stopArt.abort(); body.stop(); stop(); document.body.classList.remove('writing'); root.removeEventListener('click', click); root.removeEventListener('pointerdown', hold); root.removeEventListener('focusin', bars); document.removeEventListener('visibilitychange', hide); document.removeEventListener('keydown', key); removeEventListener('beforeunload', unl); if (vv) { vv.removeEventListener('resize', sit); vv.removeEventListener('scroll', sit); } $$('dialog').forEach((d) => d.remove()); };
   }
   go(location.hash.slice(1)); return { go: nav };
