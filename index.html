@@ -6,6 +6,7 @@
 <title>bots.sc</title>
 <meta name="description" content="Bot accounts for Roblox, Discord and Instagram and captcha solving for 5+ vendors, on one network and one API.">
 <meta name="claude:search" content="The bots.sc homepage: bot accounts for Roblox, Discord and Instagram plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art Seychelles beach hero (pink granite, palms, a walking giant tortoise, a boat flying the Seychelles flag) with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, three wide platform banners for Roblox, Discord and Instagram, each with an order card and a delivered-accounts card on a blank pixel canvas, opening a detail dialog (a bottom sheet on phones) with a checklist, prices, customizations and links to the other platforms, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Instagram, Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet with the amount and the full country, region and city names, a Location section with a search box, a scrolling row of an Any option and countries, and a tray below it with the chosen country's cities, both with arrow buttons, an Amount stepper from 1 to 10,000 accounts, and a demo cursor that searches, scrolls and changes the amount during the tour, a features grid led by batch orders with a close-up of steel gears in mesh for customizable accounts, the API sample and the closing highway band.">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="brand/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -542,9 +543,9 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .gchip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--elev);color:var(--sub);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;transition:color var(--t1),border-color var(--t1),background-color var(--t1)}
 .gchip .bub{width:20px;height:20px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .gchip:focus-visible,.garr:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.gsrch{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line);background:var(--elev);color:var(--ter);cursor:text;transition:border-color var(--t1),background-color var(--t1)}
-.gsrch:hover{border-color:var(--line2)}
-.gsrch:focus-within,.gsrch.act{border-color:var(--line2);background:var(--panel)}
+.gsrch{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;margin-bottom:10px;border-radius:10px;border:1px solid light-dark(#dcdce0,#262a34);background:light-dark(#f3f3f5,#0b0d12);box-shadow:inset 0 1.5px 2.5px light-dark(rgba(0,0,0,.075),rgba(0,0,0,.6)),0 1px 0 light-dark(#fff,rgba(255,255,255,.045));color:var(--ter);cursor:text;transition:border-color var(--t1),background-color var(--t1)}
+.gsrch:hover{border-color:light-dark(#c9c9cf,#343946)}
+.gsrch:focus-within,.gsrch.act{border-color:light-dark(#c9c9cf,#343946);background-color:light-dark(#fff,#0e1016)}
 .gsrch:focus-within{outline:2px solid var(--focus);outline-offset:2px}
 .gsrch svg{flex:none}
 .gsrch input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--ink);font:400 14px Inter,system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
@@ -585,15 +586,15 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .gamt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .gamt .gp-l{margin:0}
 .gamt small{display:block;margin-top:2px;font-size:14px;color:var(--ter)}
-.gstep{flex:none;display:flex;align-items:center;gap:2px;height:40px;padding:3px;border-radius:11px;background:var(--rec)}
-.gstep.act input,.gstep input:focus{box-shadow:0 0 0 1px var(--line2),0 1px 2px rgba(0,0,0,.08)}
+.gstep{flex:none;display:flex;align-items:center;gap:2px;height:40px}
+.gstep.act input,.gstep input:focus{border-color:light-dark(#c9c9cf,#343946);background-color:light-dark(#fff,#0e1016)}
 .gstep:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 .gsb{display:grid;place-items:center;width:34px;height:100%;padding:0;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer;touch-action:manipulation;transition:color var(--t1),background-color var(--t1),opacity var(--t1)}
 .gsb:hover:not(:disabled){color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .gsb:active:not(:disabled){background:color-mix(in srgb,var(--ink) 11%,transparent)}
 .gsb:disabled{opacity:.3;cursor:default}
 .gsb:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.gstep input{width:64px;height:100%;padding:0 4px;border:0;border-radius:8px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06);transition:box-shadow var(--t1);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;outline:none}
+.gstep input{width:64px;height:100%;padding:0 4px;border:1px solid light-dark(#dcdce0,#262a34);border-radius:8px;background:light-dark(#f3f3f5,#0b0d12);box-shadow:inset 0 1.5px 2.5px light-dark(rgba(0,0,0,.075),rgba(0,0,0,.6)),0 1px 0 light-dark(#fff,rgba(255,255,255,.045));transition:border-color var(--t1),background-color var(--t1);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;outline:none}
 .gcode .n{color:var(--ink)}
 .gacc li[hidden]{display:none}
 .gacc li.more{height:30px;padding:0 10px;font:500 14px Inter,system-ui,sans-serif;color:var(--sub);background:rgba(7,8,13,.8)}
@@ -723,11 +724,11 @@ pre .c{color:var(--ter);font-style:normal}
   <a class="word" href="#hero" aria-label="bots.sc home">bots<span>.sc</span></a>
   <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a></nav>
   <div class="acts">
-   <a class="signin" href="panel/">Sign in</a>
-   <a class="btn white sm signup" href="#cta">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="signin" href="login/">Log in</a>
+   <a class="btn white sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a><hr><a href="panel/">Sign in</a></nav>
+  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
  </div>
 </header>
 

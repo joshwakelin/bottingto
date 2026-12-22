@@ -1,0 +1,77 @@
+/* sign-up and login. Tokens, buttons and wordmark are the homepage's own. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fafafa,#08090d);--panel:light-dark(#fff,#111319);--elev:light-dark(#f4f4f5,#0c0e13);
+ --line:light-dark(#e4e4e7,#1f222b);--line2:light-dark(#d4d4d8,#2c303b);
+ --ink:light-dark(#141416,#eef0f4);--sub:light-dark(#52525b,#a8aebb);--ter:light-dark(#6b6b73,#868c9b);
+ --mint:light-dark(#06754a,#7dffc0);--bad:light-dark(#c42b1c,#ff8a7a);--focus:light-dark(#141416,#9dffd0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .2s}
+a:hover{text-decoration-color:currentColor}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* the column starts at a fixed height, so nothing jumps when a step changes */
+main{flex:1;width:min(400px,100% - 40px);margin:0 auto;padding:clamp(28px,9vh,104px) 0 48px;text-align:center}
+.brand{display:grid;justify-items:center;gap:18px;margin-bottom:26px}
+.mark{display:block;width:112px;height:112px;border-radius:27px;image-rendering:pixelated;box-shadow:0 0 0 1px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1)),0 1px 2px rgba(0,0,0,.14),0 10px 28px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.5))}
+@supports (corner-shape:squircle){.mark{border-radius:44px;corner-shape:squircle}}
+.word{font:600 44px/1 Geist,Inter,system-ui,sans-serif;color:inherit;text-decoration:none;letter-spacing:-.045em}
+/* .sc is the Seychelles flag, as on the homepage */
+.word span{padding-right:.06em;margin-right:-.06em;background:conic-gradient(from 0deg at .215em 1.015em,#003F87 0 33.7deg,#FCD856 0 53.1deg,#D62828 0 71.6deg,#fff 0 80.5deg,#007A3D 0 180deg,#003F87 0 360deg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.5px light-dark(rgba(20,20,22,.3),transparent)}
+@media (forced-colors:active){.word span{background:none;color:LinkText;-webkit-text-fill-color:currentColor}}
+h1{margin:0;font:500 20px/1.35 Inter,system-ui,sans-serif;letter-spacing:-.012em;text-wrap:balance}
+h1:focus{outline:none}
+.lead{margin:8px 0 0;color:var(--sub);text-wrap:pretty}
+.lead b{font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.step{animation:in .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.stack{display:grid;gap:12px;margin-top:26px}
+
+/* buttons: the homepage's, unchanged */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;padding:0 24px;border-radius:10px;font:500 18px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.98)}
+.white{background:linear-gradient(180deg,#fff 0%,#fafafa 48%,#ececec 100%);color:#111;border:1.5px solid #d9d9d9;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.22)}
+.white:hover{background:linear-gradient(180deg,#fff 0%,#fff 48%,#f2f2f2 100%)}
+.black{background:linear-gradient(180deg,#444 0%,#1c1c1c 48%,#050505 100%);color:#fff;border:1.5px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.35)}
+.black:hover{background:linear-gradient(180deg,#505050 0%,#262626 48%,#0a0a0a 100%)}
+.btn svg{flex:none;width:21px;height:21px}
+.btn[aria-busy=true]{cursor:progress;filter:saturate(.6) opacity(.72)}
+
+/* fields: pressed into the page, as the buttons stand out of it */
+form{margin-top:24px;display:grid;gap:12px;text-align:left}
+.f{display:grid;gap:7px}
+.f label{font-size:15px;font-weight:500}.f+.f{margin-top:4px}
+.inp{display:flex;align-items:center;height:54px;border-radius:10px;border:1px solid light-dark(#dcdce0,#262a34);background:light-dark(#f3f3f5,#0b0d12);box-shadow:inset 0 1.5px 2.5px light-dark(rgba(0,0,0,.075),rgba(0,0,0,.6)),0 1px 0 light-dark(#fff,rgba(255,255,255,.045));transition:border-color .1s,background-color .1s}
+.inp:hover{border-color:light-dark(#c9c9cf,#343946)}
+.inp:focus-within{background:light-dark(#fff,#0e1016);border-color:light-dark(#c9c9cf,#343946);outline:2px solid var(--focus);outline-offset:2px}
+.inp.bad{border-color:var(--bad)}
+.inp input{flex:1;width:0;height:100%;padding:0 16px;border:0;border-radius:inherit;background:none;color:var(--ink);font:400 17px Inter,system-ui,sans-serif;outline:0;-webkit-appearance:none;appearance:none}
+.inp input::placeholder{color:var(--ter);opacity:1}
+.code input::placeholder{color:light-dark(#c4c4ca,#3a3f4b)}
+.inp input:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);transition:background-color 99999s}
+.code input{font:500 24px Inter,system-ui,sans-serif;letter-spacing:.36em;text-align:center;padding:0 0 0 .36em;font-variant-numeric:tabular-nums}
+.show{flex:none;height:40px;margin-right:7px;padding:0 11px;border:0;border-radius:7px;background:none;color:var(--sub);font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.show:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.show:focus-visible{outline-offset:-2px}
+/* one line under each field, always there, so an answer never moves the page */
+.note{min-height:21px;margin:0;font-size:14px;line-height:21px;color:var(--ter);overflow-wrap:anywhere}
+.note.ok{color:var(--mint)}.note.no{color:var(--bad)}
+.alert{margin:18px 0 -6px;padding:11px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 7%,transparent);color:var(--ink);font-size:15px;text-align:left}
+
+.txt{display:inline-block;padding:6px 4px;border:0;background:none;color:var(--ink);font:500 15px/1.5 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .2s}
+.txt:hover{text-decoration-color:currentColor}
+.txt:disabled{color:var(--ter);text-decoration:none;cursor:default}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:14px}
+.other{margin:22px 0 0;color:var(--sub);font-size:15px}
+.other a{font-weight:500}
+.legal{margin:14px auto 0;max-width:34ch;font-size:14px;line-height:1.5;color:var(--ter);text-wrap:balance}
+.legal a{color:var(--sub)}
+
+/* the meadow he stands in, along the foot of the page */
+.grass{flex:none;display:block;width:100%;height:84px;image-rendering:pixelated;image-rendering:crisp-edges}
+@media (max-width:600px){.grass{height:66px}main{padding-top:clamp(24px,6vh,64px);padding-bottom:32px}.word{font-size:40px}}
+@media (max-height:640px){.brand{gap:12px;margin-bottom:18px}.mark{width:84px;height:84px;border-radius:20px;image-rendering:auto}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}.btn,.inp{transition:none}}

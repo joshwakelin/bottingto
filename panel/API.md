@@ -8,9 +8,9 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
 
 - **Base URL:** `/api/v1` on the same origin as the page. To use another one, set
   it before the dashboard script runs:
-  `<script>window.BOTS_CONFIG = { api: 'https://api.bots.sc/v1', signIn: '/signin/' }</script>`.
+  `<script>window.BOTS_CONFIG = { api: 'https://api.bots.sc/v1', signIn: '/login/' }</script>`.
 - **Auth:** a session cookie. Requests are sent with `credentials: 'include'`.
-  Any `401` sends the browser to `signIn` (default `/signin/`).
+  Any `401` sends the browser to `signIn` (default `/login/`).
 - **Format:** JSON in and out, `Content-Type: application/json`.
 - **Money:** whole US cents (`124050` is $1,240.50).
 - **Times:** ISO 8601 in UTC (`2026-12-12T18:05:00Z`). The page shows them in the
@@ -20,6 +20,38 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
 - **Errors:** any non-2xx status, with a body like
   `{ "error": { "code": "insufficient_balance", "message": "Your balance is too low." } }`.
   The page shows `message` in a toast when it has one.
+
+## Signing up and logging in
+
+The pages at `/signup/` and `/login/` share `auth/auth.js`. They use the same base URL,
+cookies and error format as the dashboard. Three ways in: Discord, Google, email.
+
+An account exists only once `POST /auth/signup` succeeds. Until then, a person who has
+proved an email address, or come back from Discord or Google, is a **pending sign-up**:
+keep it on the server for about 30 minutes, tied to a short-lived `HttpOnly; Secure;
+SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoint.
+
+| Request | Does | Answers |
+| --- | --- | --- |
+| `GET /auth/discord?intent=&next=` `GET /auth/google?intent=&next=` | A page visit, not a fetch: sends the browser to Discord or Google. `intent` is `signup` or `login` | On return: existing account, log in and redirect to `next`. New person, redirect to `/signup/?step=username`. Trouble, redirect to `/signup/?error=` or `/login/?error=` with `access_denied`, `no_account`, `email_in_use` or `expired` |
+| `POST /auth/code` `{email, intent}` | Emails a 6-digit code and a link. `intent` is `signup` or `reset` | `{resend_in: 30}` in seconds. **Answer the same whether or not the email has an account**, and say which in the email itself |
+| `POST /auth/verify` `{email, code, intent}` or `{token}` | Checks the code, or the token from the link | `{email, method: "email", needs_password: true}`, or `{logged_in: true}` when that email already has an account. `400` with a `message` when it's wrong or expired |
+| `GET /auth/pending` | The pending sign-up in this browser | `{email, method, needs_password, suggested_username}`. `method` is `email`, `discord` or `google`. `404` when there is none |
+| `GET /auth/username?name=` | Is this name free? Called about 0.3 s after typing stops | `{available: true}` or `{available: false, reason}`. `reason` is optional and shown as is; without it the page says "*name* is taken" |
+| `POST /auth/signup` `{username, password}` | **Makes the account** and logs in. `password` is left out for Discord and Google | `200`. `409 username_taken`, `400 weak_password`, `401` when the pending sign-up has run out |
+| `POST /auth/login` `{login, password}` | `login` is an email or a username | `200` and the session cookie. `401` with one message for every wrong pair |
+| `POST /auth/password` `{password}` | Sets a new password after `verify` with `intent: "reset"` | `200`, and logs in |
+
+- **Link in the email:** `/signup/?token=…` for a sign-up, `/login/?token=…` for a reset. The page
+  takes the token out of the address bar and sends it with `POST /auth/verify`, so a mail
+  scanner that opens the link doesn't use it up. Single use, 15 minutes.
+- **Usernames:** 3 to 20 letters, numbers or underscores. Compare without case, and check again
+  inside `POST /auth/signup` with a unique index: two people can both be told a name is free.
+- **Passwords:** at least 10 characters, up to 128, any characters. Refuse known leaked
+  passwords with `weak_password`; don't ask for symbols or capitals.
+- **Limits:** codes run out after 10 minutes and 5 wrong tries. Limit `code`, `verify`, `login` and
+  `username` by address and by email, and answer `429`.
+- **`next`:** only ever redirect to a path on this site.
 
 ## Objects
 
