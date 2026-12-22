@@ -2535,7 +2535,7 @@ const SC={
    // the light: low sun from the left, behind, through a window full of leaves
    const L=nrm([-.7,.38,-.6]),WZ=-26,WIN=[-90,1.4,34,46],RF=nrm([.55,.5,.68]);
    return{C,fw,rt,up,f,cx,cy,P,BR,L,WZ,WIN,RF,img:null}},
-  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,BR,L,WZ,WIN,RF}=g,RFC=[255,238,214],n=w*h,SH=.18,RS=.3;
+  *bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,BR,L,WZ,WIN,RF}=g,RFC=[255,238,214],n=w*h,SH=.18,RS=.3;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
    const SUN=[255,184,112].map(v=>v*2.3),sS=(WZ-C[2])/L[2],SX=C[0]+L[0]*sS,SY=C[1]+L[1]*sS,MX=-8,MY=24,SKYF=[100,120,178],ROOM=[150,124,104];
    // ---- ray against one brick, in its own frame: the body, then the studs on top
@@ -2616,16 +2616,16 @@ const SC={
     else{t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t;base=wallAt(X,Y);id=2;if(inWin(X,Y))win=1}
     return{base,sun,t,lu0,lv0,win,id}};
    const IDp=new Int32Array(n);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D),base=q.base,sun=q.sun;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D),base=q.base,sun=q.sun;
     DP[i]=q.t*dot(D,fw);TT[i]=q.t;LU[i]=q.lu0;LV[i]=q.lv0;IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=base[0];Bv[i*3+1]=base[1];Bv[i*3+2]=base[2];Sv[i*3]=sun[0];Sv[i*3+1]=sun[1];Sv[i*3+2]=sun[2]}
    // ---- clean edges: where a pixel borders another brick, face or the table, four more rays across it
-   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]];for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,id=IDp[i];if(id<16&&(c===0||IDp[i-1]<16)&&(c===w-1||IDp[i+1]<16)&&(r===0||IDp[i-w]<16)&&(r===h-1||IDp[i+w]<16))continue;
+   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]];for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,id=IDp[i];if(id<16&&(c===0||IDp[i-1]<16)&&(c===w-1||IDp[i+1]<16)&&(r===0||IDp[i-w]<16)&&(r===h-1||IDp[i+w]<16))continue;
      if((c===0||IDp[i-1]===id)&&(c===w-1||IDp[i+1]===id)&&(r===0||IDp[i-w]===id)&&(r===h-1||IDp[i+w]===id))continue;
      let b0=Bv[i*3],b1=Bv[i*3+1],b2=Bv[i*3+2],s0=Sv[i*3],s1=Sv[i*3+1],s2=Sv[i*3+2];for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));b0+=q.base[0];b1+=q.base[1];b2+=q.base[2];s0+=q.sun[0];s1+=q.sun[1];s2+=q.sun[2]}
      Bv[i*3]=b0/5;Bv[i*3+1]=b1/5;Bv[i*3+2]=b2/5;Sv[i*3]=s0/5;Sv[i*3+1]=s1/5;Sv[i*3+2]=s2/5}}
    // ---- the light shafts in the air are smooth, so sample them at half resolution: four points along each view ray, projected back to the window
    const w2=Math.ceil(w/2),h2=Math.ceil(h/2),n2=w2*h2,GU=new Float32Array(n2*4),GV=new Float32Array(n2*4),GM=new Float32Array(n2*4),GN=new Uint8Array(n2),GW=new Float32Array(n2);
-   for(let r=0;r<h2;r++)for(let c=0;c<w2;c++){const q2=r*w2+c,c0=Math.min(w-1,c*2),r0=Math.min(h-1,r*2),c1=Math.min(w-1,c0+1),r1=Math.min(h-1,r0+1),a=(c0+1-cx)/f,bb=-(r0+1-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]);
+   for(let r=0;r<h2;r++)for(let c=0;c<w2;c++){if(c===0)yield;const q2=r*w2+c,c0=Math.min(w-1,c*2),r0=Math.min(h-1,r*2),c1=Math.min(w-1,c0+1),r1=Math.min(h-1,r0+1),a=(c0+1-cx)/f,bb=-(r0+1-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]);
     const t=(TT[r0*w+c0]+TT[r0*w+c1]+TT[r1*w+c0]+TT[r1*w+c1])/4,tEnd=Math.min(t,45);let gn=0;
     for(let q=0;q<4;q++){const tq=4+(tEnd-4)*(q+.5)/4;if(tq>=tEnd)continue;const lu=leafUV([C[0]+D[0]*tq,C[1]+D[1]*tq,C[2]+D[2]*tq]),m=wm(lu[3],lu[2]);if(m<=0)continue;GU[q2*4+gn]=lu[0];GV[q2*4+gn]=lu[1];GM[q2*4+gn]=m;gn++}
     GN[q2]=gn;GW[q2]=gn?(.14+.6*Math.pow(Math.max(0,dot(D,L)),5))*(tEnd-4)/40/4:0}
@@ -2634,12 +2634,12 @@ const SC={
    const B2=new Float32Array(n*3),S2=new Float32Array(n*3),RM=Math.ceil(5*sc);
    // each pixel only looks as far as the widest blur near it: the largest circle of confusion per 8x8 tile, spread to the tiles around
    const TZ=8,tw=Math.ceil(w/TZ),th=Math.ceil(h/TZ),tm=new Float32Array(tw*th),tm2=new Float32Array(tw*th),tr=Math.ceil(RM/TZ);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ti=(r/TZ|0)*tw+(c/TZ|0),v=coc[r*w+c];if(v>tm[ti])tm[ti]=v}
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const ti=(r/TZ|0)*tw+(c/TZ|0),v=coc[r*w+c];if(v>tm[ti])tm[ti]=v}
    for(let a=0;a<th;a++)for(let b=0;b<tw;b++){let m=0;for(let u=-tr;u<=tr;u++)for(let v=-tr;v<=tr;v++){const aa=a+u,bb=b+v;if(aa>=0&&bb>=0&&aa<th&&bb<tw&&tm[aa*tw+bb]>m)m=tm[aa*tw+bb]}tm2[a*tw+b]=m}
    // every tap out to the widest radius, nearest first; and for wide blurs a spiral of taps across the disc instead
    const OF=[];for(let dy=-RM;dy<=RM;dy++)for(let dx=-RM;dx<=RM;dx++){const d=Math.hypot(dx,dy);if(d<=RM+.5)OF.push([dx,dy,d])}OF.sort((a,b)=>a[2]-b[2]);
    const SPd=new Map();SPd.set('0,0',[0,0,0]);for(let q=0;q<60;q++){const rr=(RM+.4)*Math.sqrt((q+.5)/60),a=q*2.39996,dx=Math.round(rr*Math.cos(a)),dy=Math.round(rr*Math.sin(a));SPd.set(dx+','+dy,[dx,dy,Math.hypot(dx,dy)])}const SP=[...SPd.values()];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,ci=coc[i],zi=DP[i],R=tm2[(r/TZ|0)*tw+(c/TZ|0)]+.5,L2=R>3.5?SP:OF;let wt=0,a0=0,a1=0,a2=0,s0=0,s1=0,s2=0;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,ci=coc[i],zi=DP[i],R=tm2[(r/TZ|0)*tw+(c/TZ|0)]+.5,L2=R>3.5?SP:OF;let wt=0,a0=0,a1=0,a2=0,s0=0,s1=0,s2=0;
     for(let q=0;q<L2.length;q++){const o=L2[q],d=o[2];if(d>R){if(L2===OF)break;continue}const rr=r+o[1],cc=c+o[0];if(rr<0||rr>=h||cc<0||cc>=w)continue;const j=rr*w+cc,cj=coc[j];
      if(d>cj+.5&&j!==i)continue;if(j!==i&&DP[j]>zi+1.2&&d>ci+.5)continue;const ww=1/(cj*cj+1),j3=j*3;wt+=ww;a0+=Bv[j3]*ww;a1+=Bv[j3+1]*ww;a2+=Bv[j3+2]*ww;s0+=Sv[j3]*ww;s1+=Sv[j3+1]*ww;s2+=Sv[j3+2]*ww}
     const i3=i*3;B2[i3]=a0/wt;B2[i3+1]=a1/wt;B2[i3+2]=a2/wt;S2[i3]=s0/wt;S2[i3+1]=s1/wt;S2[i3+2]=s2/wt}
@@ -3296,7 +3296,7 @@ const SC={
    // the gulls' circles and the crane lights
    const LIT=[];XC.forEach((xc,ci)=>{LIT.push([xc,73.6,-17,ci*.7]);LIT.push([xc,48.6,60.2,ci*.7+1.1])});
    return{C,fx,fy,fz,rx,rz,ux,uy,uz,f,cx,cy,P,L,HP,SG,YG,HOLE,SB,CR,XC,ACT,MS,MBB,ML,MLB,LIT}},
-  bg(x,w,h,k,g){const{C,fx,fy,fz,rx,rz,ux,uy,uz,f,cx,cy,L,HP,SG,YG,HOLE,SB,CR,MS,MBB,ML,MLB}=g,n=w*h,dg=Math.PI/180;
+  *bg(x,w,h,k,g){const{C,fx,fy,fz,rx,rz,ux,uy,uz,f,cx,cy,L,HP,SG,YG,HOLE,SB,CR,MS,MBB,ML,MLB}=g,n=w*h,dg=Math.PI/180;
    const img=x.createImageData(w,h),O=img.data;
    let HK=0,HM=0,HX=0,HY=0,HZ=0,HI=0,HJ=0,HC=1,BA=0,BS=0,CU=0,CP=null,SKIP=0;
    const box=(ox,oy,oz,ix,iy,iz,x0,y0,z0,x1,y1,z1,tmax)=>{let ta=(x0-ox)*ix,tb=(x1-ox)*ix,tn,tf,a=0,s;if(ta<tb){tn=ta;tf=tb;s=-1}else{tn=tb;tf=ta;s=1}
@@ -3391,7 +3391,7 @@ const SC={
     const tt=trace(X,.01,Z,Rx,Ry,Rz,2500,2);const rc=tt>0?shadeHit(X,.01,Z,Rx,Ry,Rz,tt,0):skyC(Rx,Ry,Rz);const deep=[16,52,78],sc=[28,84,112];
     const up=Math.max(0,ny*L[1]+nx*L[0]+nz*L[2]);return[0,1,2].map(j=>mix(deep[j]+sc[j]*.3*up,rc[j],Math.min(.85,F*1.5+.1)))};
    const DP=new Float32Array(n),SID=new Uint8Array(n),DXa=new Float32Array(n),DYa=new Float32Array(n),DZa=new Float32Array(n),WA=[],WB=[],WI=[],WX=new Float32Array(n),WZ=new Float32Array(n);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,px=c+.5-cx,py=r+.5-cy;let dx=fx*f+rx*px-ux*py,dy=fy*f-uy*py,dz=fz*f+rz*px-uz*py;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;DXa[i]=dx;DYa[i]=dy;DZa[i]=dz;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,px=c+.5-cx,py=r+.5-cy;let dx=fx*f+rx*px-ux*py,dy=fy*f-uy*py,dz=fz*f+rz*px-uz*py;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;DXa[i]=dx;DYa[i]=dy;DZa[i]=dz;
     SKIP=0;let t=trace(C[0],C[1],C[2],dx,dy,dz,3000,0),col;
     if(t<0){col=skyC(dx,dy,dz);DP[i]=1e9}
     else if(HK===10){const X=C[0]+dx*t,Z=C[2]+dz*t;col=waterC(X,Z,dx,dy,dz,t,0);const cb=waterC(X,Z,dx,dy,dz,t,2.3);DP[i]=t;SID[i]=10;WX[i]=X;WZ[i]=Z;const hz2=1-Math.exp(-t/1150);for(const cc of[col,cb])for(let j=0;j<3;j++)cc[j]=mix(cc[j],HAZE[j],hz2*.92);WI.push(i);WA.push(col);WB.push(cb)}
@@ -3534,7 +3534,7 @@ const SC={
    // status lights along the front: power, internet, two radios, three ports
    const LED=[];for(let q=0;q<7;q++)LED.push([-6+q*2,1.56,7.03]);
    return{C,fw,rt,up,f,cx,cy,P,BX,CP,CY,SPH,WZ,ZF,TH,WIN,MX,LP,WC,LED,img:null}},
-  bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,P,BX,CP,CY,SPH,WZ,ZF,TH,WIN,MX,LP,WC,LED}=g,n=w*h,PX2=CY[0].x,PZ2=CY[0].z;
+  *bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,P,BX,CP,CY,SPH,WZ,ZF,TH,WIN,MX,LP,WC,LED}=g,n=w*h,PX2=CY[0].x,PZ2=CY[0].z;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
    const LC=[255,186,118].map(v=>v*3.4),FILL=[50,70,116],AMB=[30,25,28];
    // ---- ray tests
@@ -3626,15 +3626,15 @@ const SC={
       col=A.map((v,q)=>v*(LC[q]*Lm.e+FILL[q]*.3*ao+AMB[q]*ao))}}
     return{col,t,win,id}};
    const IDp=new Int32Array(n);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D);DP[i]=q.t*dot(D,fw);IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=q.col[0];Bv[i*3+1]=q.col[1];Bv[i*3+2]=q.col[2]}
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D);DP[i]=q.t*dot(D,fw);IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=q.col[0];Bv[i*3+1]=q.col[1];Bv[i*3+2]=q.col[2]}
    // ---- clean edges: a pixel on the border of a part takes four more rays (the wall, frame and window are blurred anyway)
-   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],bgd=v=>v>=3&&v<=5;for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,id=IDp[i];let e=false;
+   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],bgd=v=>v>=3&&v<=5;for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,id=IDp[i];let e=false;
      for(const j of[c>0?i-1:-1,c<w-1?i+1:-1,r>0?i-w:-1,r<h-1?i+w:-1]){if(j<0)continue;const v=IDp[j];if(v!==id&&!(bgd(v)&&bgd(id))){e=true;break}}if(!e)continue;
      let a0=Bv[i*3],a1=Bv[i*3+1],a2=Bv[i*3+2];for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));a0+=q.col[0];a1+=q.col[1];a2+=q.col[2]}Bv[i*3]=a0/5;Bv[i*3+1]=a1/5;Bv[i*3+2]=a2/5}}
    // ---- depth of field: the router sharp, the wall just soft, the street through the window melted to bokeh
    const sc=h/100,zf=40,coc=new Float32Array(n);for(let i=0;i<n;i++){const z=DP[i];coc[i]=z>zf+3?Math.min(3.2*sc,9*sc*(z-zf-3)/z):z<zf-14?Math.min(1.4*sc,4*sc*(zf-14-z)/z):0}
    const B2=new Float32Array(n*3),RM=Math.ceil(3.2*sc),OF=[];for(let dy=-RM;dy<=RM;dy++)for(let dx=-RM;dx<=RM;dx++){const d=Math.hypot(dx,dy);if(d<=RM+.5)OF.push([dx,dy,d])}OF.sort((a,b)=>a[2]-b[2]);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,ci=coc[i],zi=DP[i];let wt=0,a0=0,a1=0,a2=0;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,ci=coc[i],zi=DP[i];let wt=0,a0=0,a1=0,a2=0;
     for(let q=0;q<OF.length;q++){const o=OF[q],d=o[2];if(d>RM+.5)break;const rr=r+o[1],cc=c+o[0];if(rr<0||rr>=h||cc<0||cc>=w)continue;const j=rr*w+cc,cj=coc[j];
      if(d>cj+.5&&j!==i)continue;if(j!==i&&DP[j]>zi+1.5&&d>ci+.5)continue;const ww=1/(cj*cj+1),j3=j*3;wt+=ww;a0+=Bv[j3]*ww;a1+=Bv[j3+1]*ww;a2+=Bv[j3+2]*ww}
     const i3=i*3;B2[i3]=a0/wt;B2[i3+1]=a1/wt;B2[i3+2]=a2/wt}
@@ -3683,7 +3683,7 @@ const SC={
    const dir=(az,el)=>[Math.sin(az*dg)*Math.cos(el*dg),Math.sin(el*dg),-Math.cos(az*dg)*Math.cos(el*dg)];
    const g1=dir(-18,10),g2=dir(16,36),gp=nrm(crs(g1,g2)),gq2=crs(gp,g1);
    return{dg,C,fw,rt,f,cx,cy,P,dp,b1,b2,h2,E,V,F,R,T0,TD,TN,DI,HUT,LAMP,LM,gp,g1,gq2,img:null}},
-  bg(x,w,h,k,g){const{dg,C,fw,rt,f,cx,cy,P,dp,b1,b2,h2,E,V,F,R,T0,TD,TN,DI,HUT,LAMP,LM,gp,g1,gq2}=g,n=w*h;
+  *bg(x,w,h,k,g){const{dg,C,fw,rt,f,cx,cy,P,dp,b1,b2,h2,E,V,F,R,T0,TD,TN,DI,HUT,LAMP,LM,gp,g1,gq2}=g,n=w*h;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
    // ---- ray tests, in whichever frame they are given
    // a cylinder about the local z axis, capped
@@ -3812,7 +3812,7 @@ const SC={
     return{col,t,m}};
    // ---- trace: four rays a pixel, the sky where they miss
    const B2=new Float32Array(n*3),DP=new Float32Array(n),WIN=[];const SS=[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;let acc=[0,0,0],nh=0,dep=1e9,win=0,skyc=null;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c;let acc=[0,0,0],nh=0,dep=1e9,win=0,skyc=null;
     for(const[sx,sy]of SS){const a=(c+.5+sx-cx)/f,b=(r+.5+sy-cy)/f;const D=nrm([fw[0]+rt[0]*a,-b,fw[2]+rt[2]*a]);const s=shade(C,D);
      if(s){acc[0]+=s.col[0];acc[1]+=s.col[1];acc[2]+=s.col[2];nh++;if(s.t<dep)dep=s.t;if(s.win)win++}
      else{if(!skyc){const a0=(c+.5-cx)/f,b0=(r+.5-cy)/f;skyc=sky(nrm([fw[0]+rt[0]*a0,-b0,fw[2]+rt[2]*a0]),c,r).col}acc[0]+=skyc[0];acc[1]+=skyc[1];acc[2]+=skyc[2]}}
@@ -4060,10 +4060,10 @@ const SC={
    const RX0=max(0,Math.floor(REG[0])),RY0=max(0,Math.floor(REG[1])),RX1=min(w,Math.ceil(REG[2])),RY1=min(h,Math.ceil(REG[3])),RW=RX1-RX0,RH=RY1-RY0;
    const MINT=[125,255,192];
    const g={P,f,C};
-   g.paint=x=>{const n=w*h,base=new Uint8ClampedArray(n*4),ID=new Uint8Array(n),NS=RW*RH*4;
+   g.paint=function*(x){const n=w*h,base=new Uint8ClampedArray(n*4),ID=new Uint8Array(n),NS=RW*RH*4;
     const SCo=new Float32Array(NS*3),MD=new Uint8Array(NS),DS=new Float32Array(NS),CA=new Float32Array(NS*3),CB=new Float32Array(NS*3),IDr=new Float32Array(NS*3),DI=new Float32Array(NS),LT=new Float32Array(NS*3),EG=new Float32Array(RW*RH),MG=new Float32Array(RW*RH);
     setS(3.2);
-    for(let r=0;r<h;r++)for(let c=0;c<w;c++){const inR=c>=RX0&&c<RX1&&r>=RY0&&r<RY1,ri=inR?(r-RY0)*RW+(c-RX0):-1;let ar=0,ag=0,ab=0,eg=0,mg=0,gr=0;
+    for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const inR=c>=RX0&&c<RX1&&r>=RY0&&r<RY1,ri=inR?(r-RY0)*RW+(c-RX0):-1;let ar=0,ag=0,ab=0,eg=0,mg=0,gr=0;
      for(let s=0;s<4;s++){const d=ray(c+.5+SS[s][0],r+.5+SS[s][1]),dx=d[0],dy=d[1],dz=d[2];sample(dx,dy,dz,s);
       if(inR){const jj=ri*4+s;MD[jj]=SR.md;DS[jj]=SR.ds;CA.set(SR.ca,jj*3);CB.set(SR.cb,jj*3);IDr.set(SR.id,jj*3);DI[jj]=SR.di;LT.set(SR.lt,jj*3)}
       let R=SR.ca[0],G=SR.ca[1],B=SR.ca[2];
@@ -4112,7 +4112,7 @@ const SC={
     // once it is open, the acrylic's edges glow mint and light the mat around it
     if(S.eg>.004)for(let r=RY0;r<RY1;r++)for(let c=RX0;c<RX1;c++){const ri=(r-RY0)*RW+(c-RX0),e=EG[ri]*S.eg*1.15,m2=MG[ri]*S.eg*.22;if(e+m2<.004)continue;const p=(r*w+c)*4,a=e+m2;O[p]+=MINT[0]*a;O[p+1]+=MINT[1]*a;O[p+2]+=MINT[2]*a;if(a>.22)g.ID[r*w+c]=3}};
    return g},
-  bg(x,w,h,k,g){g.paint(x)},
+  *bg(x,w,h,k,g){yield*g.paint(x)},
   fr(x,w,h,t,k,g){g.frame(x,t)}
  },
 
@@ -4179,7 +4179,7 @@ const SC={
    LN.forEach((ln,li)=>{ln.Ls=ln.road?B.u1-B.u0:2.5*(A.R+ln.o);ln.cars=[];let s=hash(li,k+7)*40,q=0;
     while(s<ln.Ls-16){const hq=a=>hash(li*61+q,k+a),tr=hq(9)<.055,c={s0:s,len:tr?12:4.3+.6*hq(10),wid:tr?2.5:1.82,hgt:tr?3.6:1.38+.16*hq(11),col:tr?[[150,152,158],[176,178,182],[110,52,44],[60,74,104]][(hq(14)*4)|0]:COL[(hq(12)*COL.length)|0],tr};ln.cars.push(c);q++;s+=c.len+(ln.road?10+hq(13)*46:6+hq(13)*28)}});
    return{C,fw,rt,f,cx,cy,hz,P,A,B,bv,bu,aq,PL,LM,LN,G,I0,I1,J0,J1,HB,AG}},
-  bg(x,w,h,k,g){const{C,fw,rt,f,cx,cy,A,B,bv,bu,aq,PL,LM,G,I0,I1,J0,J1,HB,AG}=g,n=w*h,dg=Math.PI/180,NJ=J1-J0;
+  *bg(x,w,h,k,g){const{C,fw,rt,f,cx,cy,A,B,bv,bu,aq,PL,LM,G,I0,I1,J0,J1,HB,AG}=g,n=w*h,dg=Math.PI/180,NJ=J1-J0;
    const DP=new Float32Array(n),SID=new Uint8Array(n),WX=new Float32Array(n),WZ=new Float32Array(n),DXa=new Float32Array(n),DYa=new Float32Array(n),DZa=new Float32Array(n);
    // ---- the sky by elevation (degrees), warmer toward the sunset behind the towers, thin clouds low down, stars higher up
    const SK=[[-3,[96,120,166]],[0,[140,166,206]],[2.5,[104,136,192]],[6,[70,102,170]],[11,[46,72,144]],[18,[30,48,110]],[28,[19,31,78]],[42,[12,20,54]]];
@@ -4296,7 +4296,7 @@ const SC={
    const ulPool=(X,Z)=>{const s=ulS(X,Z),ds=((s-UL0)%ULs+ULs*1.5)%ULs-ULs/2,q=aq(X,Z);return(64/(64+ds*ds+q*q))**1.5};
    const ulLight=(px,py,pz,nx,nz)=>{const s=ulS(px,pz),n=Math.floor((s-UL0)/ULs);let I=0;for(const m of[n,n+1]){const ph=(UL0+m*ULs)/A.R,lx=A.ox+A.R*Math.sin(ph)-px,ly=ulY-py,lz=A.oz+A.R*Math.cos(ph)-pz,d2=lx*lx+ly*ly+lz*lz,cs=(lx*nx+lz*nz)/Math.sqrt(d2);if(cs>0)I+=cs/(1+d2/45)}return I};
    const img=x.createImageData(w,h),O=img.data,hzc=skyE(1),HZ=[54,70,112];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,a=(c+.5-cx)/f,b=(r+.5-cy)/f;let dx=fw[0]+rt[0]*a,dy=-b,dz=fw[2]+rt[2]*a;const dl=Math.hypot(dx,dy,dz);dx/=dl;dy/=dl;dz/=dl;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,a=(c+.5-cx)/f,b=(r+.5-cy)/f;let dx=fw[0]+rt[0]*a,dy=-b,dz=fw[2]+rt[2]*a;const dl=Math.hypot(dx,dy,dz);dx/=dl;dy/=dl;dz/=dl;
     DXa[i]=dx;DYa[i]=dy;DZa[i]=dz;Dx=dx;Dy=dy;Dz=dz;const fz=dx*fw[0]+dz*fw[2],hd=Math.hypot(dx,dz),e=Math.atan2(dy,hd)/dg,al=colB[c].al;
     let t=1e9,kind=-1,sid=0,part=0,pn=null,bk=null;
     if(ring(A.ox,A.oz,A.R-A.W,A.R+A.W,A.H-A.T,A.H+1.05,t)){for(const[r0,r1,y0,y1,pt]of[[A.R-A.W,A.R+A.W,A.H-A.T,A.H,0],[A.R+A.W-.45,A.R+A.W,A.H,A.H+1.05,1],[A.R-A.W,A.R-A.W+.45,A.H,A.H+1.05,1],[A.R-.35,A.R+.35,A.H,A.H+.9,2]])
@@ -4418,11 +4418,16 @@ function render(st,t){if(!st.sc.fr){quant(st,st.bx.getImageData(0,0,st.cols,st.r
  const x=st.wx;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(st.b,0,0);x.globalCompositeOperation='source-over';
  st.sc.fr(x,st.cols,st.rows,t,st.k,st.g);quant(st,x.getImageData(0,0,st.cols,st.rows))}
 const T0=performance.now(),tNow=()=>rm.matches?3.2:(performance.now()-T0)/1000+3;
-function setup(el){const sc=SC[el.dataset.scene],W=el.clientWidth,H=el.clientHeight;if(!sc||!W||!H)return;
- const cols=Math.ceil(W/3),rows=Math.ceil(H/3),cv=el.querySelector('canvas'),k=+(el.dataset.seed||1);
- cv.width=cols;cv.height=rows;cv.style.width=cols*3+'px';cv.style.height=rows*3+'px';
+// a scene is built in two parts: its geometry and background, drawn offscreen (slow backgrounds are generators that
+// pause once a row, so they can be spread over many short tasks), then everything else, shown in one go
+function setupJob(el){const sc=SC[el.dataset.scene],W=el.clientWidth,H=el.clientHeight;if(!sc||!W||!H)return null;
+ const cols=Math.ceil(W/3),rows=Math.ceil(H/3),k=+(el.dataset.seed||1);
  const b=document.createElement('canvas');b.width=cols;b.height=rows;const bx=b.getContext('2d',{willReadFrequently:true});
- const g=sc.geo?sc.geo(cols,rows,k):null;sc.bg(bx,cols,rows,k,g);sc.pick=sc.pick||mkPick(sc.pal);
+ const g=sc.geo?sc.geo(cols,rows,k):null,it=sc.bg(bx,cols,rows,k,g);
+ return{el,sc,H,cols,rows,k,b,bx,g,it:it&&typeof it.next==='function'?it:null}}
+function setup(el){const J=setupJob(el);if(!J)return;if(J.it)while(!J.it.next().done);finish(J)}
+function finish(J){const{el,sc,H,cols,rows,k,b,bx,g}=J,cv=el.querySelector('canvas');
+ cv.width=cols;cv.height=rows;cv.style.width=cols*3+'px';cv.style.height=rows*3+'px';sc.pick=sc.pick||mkPick(sc.pal);
  let wx=null;if(sc.fr){const wc=document.createElement('canvas');wc.width=cols;wc.height=rows;wx=wc.getContext('2d',{willReadFrequently:true})}
  const c2=cv.getContext('2d'),img=c2.createImageData(cols,rows),amp=sc.amp||36,th=new Float32Array(cols*rows);
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)th[r*cols+c]=thrAt(c,r)*amp;
@@ -4431,10 +4436,24 @@ function setup(el){const sc=SC[el.dataset.scene],W=el.clientWidth,H=el.clientHei
  const st={sc,cols,rows,k,g,b,bx,wx,c2,img,out:new Uint32Array(img.data.buffer),th,rk,rv:prev?prev.rv:(rvz?0:1),rs:prev?prev.rs:(rvz&&el._rv?performance.now():null),dots:el.querySelector('.dots')};
  ST.set(el,st);if(st.dots)st.dots.style.opacity=st.rv;render(st,tNow());
  if(el.id==='band')alignFade(document.getElementById('f3'),H)}
-const sizes=new WeakMap(),pend=new Set();let pt=0,booted=false;
-const runSetup=()=>{pend.forEach(el=>{try{setup(el)}catch(err){console.error(err)}});pend.clear();kick()};
+// scenes are drawn only once they come within about a screen of the viewport, one per task, nearest first,
+// so opening the page never waits on art far below it and taps stay responsive between scenes
+const sizes=new WeakMap(),pend=new Set(),near=new Set();let pt=0,qt=false,booted=false,job=null;
+const pump=()=>{qt=false;const t0=performance.now();
+ // a scene resized mid-build starts again
+ if(job&&pend.has(job.el))job=null;
+ if(!job){const vh=innerHeight;let best=null,bd=1e9;
+  pend.forEach(el=>{if(!near.has(el))return;const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(d<bd){bd=d;best=el}});
+  if(!best)return;pend.delete(best);try{job=setupJob(best)}catch(err){console.error(err);job=null}}
+ if(job){try{if(job.it)while(performance.now()-t0<8)if(job.it.next().done){job.it=null;break}
+   if(!job.it){finish(job);job=null;kick()}}catch(err){console.error(err);job=null}}
+ queue()};
+// the next slice runs as soon as the browser is free, without the clamping nested timers get
+const qch=new MessageChannel();qch.port1.onmessage=pump;
+const queue=()=>{if(!qt){qt=true;qch.port2.postMessage(0)}};
+const nearIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)near.add(e.target);else near.delete(e.target)});queue()},{rootMargin:'100% 0px'});
 const artRO=new ResizeObserver(es=>{for(const e of es){const el=e.target,key=el.clientWidth+'x'+el.clientHeight;if(sizes.get(el)===key)continue;sizes.set(el,key);pend.add(el)}
- if(!booted){booted=true;runSetup()}else{clearTimeout(pt);pt=setTimeout(runSetup,140)}});
+ if(!booted){booted=true;queue()}else{clearTimeout(pt);pt=setTimeout(queue,140)}});
 let raf=0;
 const tick=now=>{raf=0;if(document.hidden||!vis.size)return;let need=false;const t=tNow();
  vis.forEach(el=>{const st=ST.get(el);if(!st)return;try{if(st.rs!=null&&st.rv<1){st.rv=Math.min(1,(now-st.rs)/1150);if(st.dots)st.dots.style.opacity=st.rv;render(st,t);need=true}else if(!rm.matches&&st.sc.fr&&now-(st.lf||0)>=(st.sc.dt||80)){st.lf=now;render(st,t)}}catch(err){console.error(err)}if(st.sc.fr&&!rm.matches)need=true});
@@ -4443,7 +4462,7 @@ const kick=()=>{if(!raf&&vis.size)raf=requestAnimationFrame(tick)};
 const artIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)vis.add(e.target);else{vis.delete(e.target);const st=ST.get(e.target);if(st&&st.rs!=null&&st.rv<1){st.rv=1;if(st.dots)st.dots.style.opacity=1;try{render(st,tNow())}catch(err){console.error(err)}}}});kick()});
 const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,st=ST.get(el);el.closest('.prow,.capx')?.classList.add('on');el._rv=1;
  if(st&&st.rv<1&&st.rs==null){st.rs=performance.now();vis.add(el);kick()}revIO.unobserve(el)}),{threshold:.3});
-document.querySelectorAll('.art').forEach(el=>{artRO.observe(el);if(SC[el.dataset.scene]&&SC[el.dataset.scene].fr)artIO.observe(el);if(el.hasAttribute('data-reveal'))revIO.observe(el)});
+document.querySelectorAll('.art').forEach(el=>{artRO.observe(el);nearIO.observe(el);if(SC[el.dataset.scene]&&SC[el.dataset.scene].fr)artIO.observe(el);if(el.hasAttribute('data-reveal'))revIO.observe(el)});
 document.querySelectorAll('.prow .pt,.capx .capl').forEach(el=>revIO.observe(el));
 document.addEventListener('visibilitychange',kick);
 rm.addEventListener?.('change',()=>{ST.forEach(st=>render(st,tNow()));kick()});
