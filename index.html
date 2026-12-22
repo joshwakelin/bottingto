@@ -2707,71 +2707,103 @@ const SC={
  },
 
  // ===== Instagram row: golden hour on a palm beach, a camera on its tripod shooting the sunset, the shot on its screen =====
- phone:{pal:(()=>{const P=[],add=c=>P.push(c.map(v=>Math.round(Math.max(0,Math.min(255,v)))));
-   // the sunset from the horizon up, each at a few strengths for the sea, plus the steps between
-   const SK=[[255,240,190],[255,214,124],[255,186,100],[252,148,92],[244,104,104],[226,70,120],[194,50,140],[150,46,158],[100,48,166],[60,40,136],[34,28,96]];
-   SK.forEach((c,i)=>{[1,.66,.42,.26].forEach(m=>add(c.map(v=>v*m)));if(i<SK.length-1)add(c.map((v,j)=>(v+SK[i+1][j])/2))});
-   [[255,252,240],[255,246,214],[255,232,176],[255,200,150],[255,170,120],[255,140,100],[255,120,140]].forEach(add);
-   // silhouettes and the hazy island
-   [[14,6,20],[22,9,30],[32,13,42],[44,18,56],[60,24,72],[82,32,90],[108,42,108],[136,56,124],[168,74,134]].forEach(add);
-   // sand, dusk-lit, from shade to the crests catching the sun
-   [[64,36,52],[86,50,64],[110,66,76],[136,84,90],[160,102,102],[186,122,114],[208,142,124],[228,164,136],[244,188,152],[255,212,172]].forEach(add);
-   // foam
-   [[255,238,232],[255,218,214],[248,196,200],[226,166,186]].forEach(add);
-   // the camera, its screen
-   [[8,8,12],[18,17,24],[30,28,38],[46,42,56],[70,66,82],[104,100,118],[150,148,164],[210,210,222],[255,255,255],[255,64,72]].forEach(add);
-   // black metal and carbon catching a little of the sky
-   [[13,12,17],[24,21,28],[36,31,40],[50,43,54],[66,56,70],[88,72,90],[116,92,112],[60,44,50],[84,60,64]].forEach(add);
-   return P})(),amp:8,dt:40,
+ phone:{// the sunset, the sea that mirrors it, sand, silhouettes and black metal: fitted to the colours the scene really produces
+  pal:'0a0a0e1a121a1e0a2622161e22163a2a122e2e1e2e3616363a2632421a3a462e724a263a522e3a56264e5e223e5e3642662a5e6a3e466e2a46723692762e667646467a6a867e324e86424e8642728652528a2a6692365a964e5e965a56967a9e9a32729a42a29a467a9a72569e3a56a63e66a65666a6625eae367aae425aae4e7ab25e6ab26a62b286aab64e5eba426abe567abe7666c25662c26a72c63e86c6668aca767ace466ece96a6d25672d25e6ad2665ed68abeda667ada725ede468ede7a7ede8262deb2b6e24e76e27296e65e72e6868ee69a6aee6a72ee7a6aee8a62f2a2b2f65286f6c2befa7682fa8272fa926efaa66efe627efe8a8efe9e8afeb28efeba7afece82feceb2fee28efee2cafefa9efefac2ff463cfffcf0ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:50,
   *geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // eye 1.3m above the sand, looking out to sea (metres; sand and sea at y=0, +z out to sea)
    const C=[0,1.3,0],LA=[0,-2.7,100],f=w,cx=w/2,cy=h/2,fw=nrm(sub(LA,C)),rt=nrm([fw[2],0,-fw[0]]),up=crs(fw,rt);
    const P=p=>{const D=sub(p,C),z=dot(D,fw);return[cx+f*dot(D,rt)/z,cy-f*dot(D,up)/z]},RY=(sx,sy)=>{const a=(sx-cx)/f,b=-(sy-cy)/f;return nrm([fw[0]+rt[0]*a+up[0]*b,fw[1]+rt[1]*a+up[1]*b,fw[2]+rt[2]*a+up[2]*b])};
    // the sun, a little left of centre, half under the horizon
    const DG=Math.PI/180,SAZ=-7,SE=1.1,SD=[Math.sin(SAZ*DG)*Math.cos(SE*DG),Math.sin(SE*DG),Math.cos(SAZ*DG)*Math.cos(SE*DG)],SRD=2.1;
-   // the water's edge runs across in front, then curves out to sea on the left into a point with palms on it
-   const shore=X=>8.6+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1)+Math.max(0,-X-1)**1.6*.35;
+   // land, as distance inland from the water's edge (negative out at sea): the beach across the front, and on the left a
+   // spit that runs out into the bay and tapers to a point
+   const SPT=[[-8.6,5,5],[-10.6,14,5],[-12,24,4.4],[-13.4,36,3.3],[-15,50,2],[-16.6,62,.4]];
+   const spit=(X,Z)=>{let m=-1e9;for(let i=0;i<5;i++){const[ax,az,ar]=SPT[i],[bx,bz,br]=SPT[i+1],ux=bx-ax,uz=bz-az,q=cl(((X-ax)*ux+(Z-az)*uz)/(ux*ux+uz*uz)),v=ar+(br-ar)*q-Math.hypot(X-ax-ux*q,Z-az-uz*q);if(v>m)m=v}return m+.3*Math.sin(Z*.47+1)+.07*Math.sin(Z*1.35+X)};
+   const land=(X,Z)=>{const a=8.6+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1)-Z,b=spit(X,Z);return .5*(a+b+Math.sqrt((a-b)*(a-b)+3))};
+   // the spit has height: a sloping beach, a dune, then low scrub on top, on a quarter-metre grid
+   const X0=-27,Z0=5,GS=.25,NX=108,NZ=244,HG=new Float32Array(NX*NZ),VG=new Float32Array(NX*NZ);
+   for(let j=0;j<NZ;j++){if(j%6===0)yield;for(let i=0;i<NX;i++){const X=X0+i*GS,Z=Z0+j*GS,s=spit(X,Z);if(s<=0)continue;
+    const v=sm(1.15,2.1,s+(fbm(X*.6+3,Z*.45,2)-.5)*2)*sm(9,15,Z),o=j*NX+i;
+    HG[o]=.2*Math.min(s,1.6)+.75*sm(.9,3,s)*(.6+.7*fbm(X*.21,Z*.15,2))+v*(.35+1.5*fbm(X*.5+7,Z*.42,3)+.55*vn(X*1.9,Z*1.7));VG[o]=v}}
+   const smp=(A,X,Z)=>{const u=(X-X0)/GS,v=(Z-Z0)/GS;if(u<0||v<0||u>=NX-1||v>=NZ-1)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,o=j*NX+i;return(A[o]*(1-a)+A[o+1]*a)*(1-b)+(A[o+NX]*(1-a)+A[o+NX+1]*a)*b};
+   // the first piece of the spit a ray from the eye meets, or 0
+   const hitS=(d,tm)=>{if(d[0]/d[2]>-.05||d[1]>.3)return 0;let t=5,p=5;while(t<tm&&t<76){const y=C[1]+d[1]*t;if(y>5&&d[1]>0)return 0;const H=smp(HG,d[0]*t,d[2]*t);
+     if(H>0&&y<H){let a=p,b=t;for(let q=0;q<5;q++){const m=(a+b)/2;if(C[1]+d[1]*m<smp(HG,d[0]*m,d[2]*m))b=m;else a=m}return b}p=t;t+=.1+.005*t}return 0};
    const SKS=[[-3,[255,206,120]],[0,[255,212,124]],[1.6,[255,184,100]],[4,[252,146,92]],[7.5,[244,104,104]],[11,[226,70,120]],[15,[194,50,140]],[20,[150,46,158]],[27,[100,48,166]],[36,[60,40,136]],[60,[34,28,96]]];
    const skc=el=>{let i=0;while(i<SKS.length-2&&el>SKS[i+1][0])i++;const[e0,c0]=SKS[i],[e1,c1]=SKS[i+1],q=cl((el-e0)/(e1-e0));return[mix(c0[0],c1[0],q),mix(c0[1],c1[1],q),mix(c0[2],c1[2],q)]};
-   // an island on the horizon to the right (height in degrees by azimuth)
-   const isl=az=>{const m=sm(8,13,az)*sm(46,34,az);return m*(.6+1.7*Math.exp(-(((az-19)/4.6)**2))+.7*Math.exp(-(((az-28)/3.2)**2))+.4*(fbm(az*.32+k,2.5,3)-.5))};
-   // what is seen in direction d: [r,g,b,kind] kind 0 sky, 1 island, 2 sun
-   const sky=d=>{const el=Math.asin(Math.max(-1,Math.min(1,d[1])))/DG,az=Math.atan2(d[0],d[2])/DG,an=Math.acos(Math.min(1,dot(d,SD)))/DG;
-    let[R,G,B]=skc(el),ty=0;const gl=Math.exp(-an/4.5)*.85+Math.exp(-an/16)*.45+Math.exp(-an/48)*.16;R+=120*gl;G+=84*gl;B+=34*gl;
+   // an island on the horizon to the right (height in degrees by azimuth): a long ridge with a second, nearer one in front
+   const isl=az=>az<11||az>48?0:sm(11,13.5,az)*(1.5+1.9*Math.exp(-(((az-21.5)/4.4)**2))+1.1*Math.exp(-(((az-29)/3.6)**2))+.8*(fbm(az*.55+k,2.5,4)-.5)),
+    isl2=az=>az<16||az>48?0:sm(16,18,az)*(.55+.75*Math.exp(-(((az-25.5)/3)**2))+.5*(fbm(az*1.1+k+9,4.5,3)-.5));
+   // what is seen in direction d: [r,g,b,kind] kind 0 sky, 1 island, 2 sun; bare: the sky alone, without either
+   const sky=(d,bare)=>{const el=Math.asin(Math.max(-1,Math.min(1,d[1])))/DG,az=Math.atan2(d[0],d[2])/DG,an=Math.acos(Math.min(1,dot(d,SD)))/DG;
+    let[R,G,B]=skc(el),ty=0;const gl=Math.exp(-an/4.5)*.85+Math.exp(-an/16)*.45+Math.exp(-an/48)*.16;R+=120*gl;G+=58*gl;B+=40*gl;
     const aw=sm(12,70,Math.abs(az-SAZ));G-=20*aw;B+=16*aw;
     // long thin clouds, lit from underneath, golden near the sun and pink away from it
     const band=sm(2.6,5,el)*sm(30,18,el);if(band>0){const n=fbm(az*.05+k*7,el*.42,4),c0=sm(.55,.63,n)*band;if(c0>0){const n2=fbm(az*.05+k*7,(el-.9)*.42,4),lit=cl((n-n2)*7+.2),lt=Math.exp(-an/24);
      const m=cl(lit*.9+gl*.3),sr=mix(R,118,.55),sg=mix(G,42,.55),sb=mix(B,118,.55),lr=255,lgc=mix(112,212,lt),lb=mix(150,142,lt);R=mix(R,mix(sr,lr,m),c0);G=mix(G,mix(sg,lgc,m),c0);B=mix(B,mix(sb,lb,m),c0)}}
+    if(bare)return[R,G,B,0];
     if(an<SRD){const q=an/SRD,e=sm(1,.82,q),ld=1-.2*q*q;R=mix(R,255,e);G=mix(G,248*ld,e);B=mix(B,220*ld,e);ty=2}
-    const ih=isl(az);if(el<ih&&el>-1){const rim=sm(ih-.3,ih,el)*cl((isl(az+.4)-isl(az-.4))*2.5);R=mix(R,96,.62)+150*rim;G=mix(G,34,.62)+70*rim;B=mix(B,100,.62)+30*rim;ty=1}
+    const ih=isl(az);if(ih>0&&el<ih&&el>-1){const i2=isl2(az),fr=el<i2,top=fr?i2:ih,fn=fr?isl2:isl,rim=sm(top-.32,top,el)*cl((fn(az+.35)-fn(az-.35))*1.6),gu=fr?.72+.5*fbm(az*2.3,el*1.7,3):.8+.4*fbm(az*1.5+4,el*1.2-az*.5,3);
+     // darkest where it meets the sea, so it sits on the water
+     const dk=.74+.26*sm(0,1.3,el),b0=fr?[64,24,70]:[106,40,92];R=b0[0]*gu*dk+130*rim;G=b0[1]*gu*dk+58*rim;B=b0[2]*gu*dk+34*rim;ty=1}
     return[R,G,B,ty]};
    const glint=(d,n,sg)=>{const hv=nrm([SD[0]-d[0],SD[1]-d[1],SD[2]-d[2]]),c=Math.max(1e-3,dot(hv,n)),t2=(1-c*c)/(c*c);return Math.exp(-t2/(2*sg*sg))};
    // footprints from the bottom of the picture down to the water
    const PR=[];{let X=-.8,Z=3.05;for(let i=0;i<9;i++){PR.push([X+(i%2?.085:-.085),Z,Math.atan2(.2,.62)]);X+=.2;Z+=.62}}
-   const WV=[[.07,.08,.62,0],[.05,-.22,.95,1.3],[.03,.5,1.75,2.1],[.018,-.9,3.2,.7],[.01,1.6,5.5,4]];
-   const N=w*h,BASE=new Float32Array(N*3),SKM=new Uint8Array(N),GI=[],GW=[],FI=[],FD=[],FN=[],FX=[],WI=[],WD=[],WN=[],WC=[];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,d=RY(c+.5,r+.5),vg=1-.42*sm(.5,1.1,Math.hypot((c/w-.5)*1.1,(r/h-.5)*1.15)*1.3);let R,G,B;
-    if(d[1]>-.0006){const s=sky(d);R=s[0];G=s[1];B=s[2];if(s[3]!==1)SKM[i]=1}
-    else{const t=-C[1]/d[1],X=C[0]+d[0]*t,Z=C[2]+d[2]*t,dz=Z-shore(X),hzc=sky([d[0],.0006,d[2]]),hz=1-Math.exp(-t/420);
-     if(dz>0){// sea: waves (smoothed with distance), the sky in them, a glitter path under the sun
-      const fz=t*t/(f*C[1]);let sx=0,sz=0;for(const[a,kx,kz,ph]of WV){const lod=Math.exp(-((kz*fz/2.4)**2)),q=Math.cos(kx*X+kz*Z+ph)*a*lod;sx+=q*kx;sz+=q*kz}
-      const n=nrm([-sx,1,-sz]),dn=dot(d,n),rf=[d[0]-2*dn*n[0],Math.max(.0008,d[1]-2*dn*n[1]),d[2]-2*dn*n[2]],F=.02+.98*(1+dn)**5,s=sky(nrm(rf)),sh=sm(0,5,dz),bd=[mix(70,24,sh),mix(40,18,sh),mix(84,54,sh)];
-      R=s[0]*F+bd[0]*(1-F);G=s[1]*F+bd[1]*(1-F);B=s[2]*F+bd[2]*(1-F);const gw=glint(d,n,.085);R+=gw*230;G+=gw*190;B+=gw*130;
-      R=mix(R,hzc[0],hz*.7);G=mix(G,hzc[1],hz*.7);B=mix(B,hzc[2],hz*.7);
-      const gs=glint(d,n,.12);if(gs>.06){GI.push(i);GW.push(gs)}
-      if(dz<16){FI.push(i);FD.push(dz);FN.push(fbm(X*1.25+k,dz*.8,3));FX.push(.9*Math.sin(X*.37+k)+.5*Math.sin(X*.91+2)+.3*Math.sin(X*2.1+1))}}
+   // the palms stand on the spit: [x, z, height, lean, ground]
+   const PLM=[[-10.5,26,6.2,1.5],[-14.9,33,6.4,.5],[-12.8,42,6.9,1.8]].map(([X,Z,H,l])=>[X,Z,H-smp(HG,X,Z),l,smp(HG,X,Z)]);
+   // the sky the water mirrors, as a table by direction (across: x/z; up: the root of the height, finest at the horizon)
+   const LUW=224,LUH=112,LU=new Float32Array(LUW*LUH*3);
+   for(let r=0;r<LUH;r++){if(r%2===0)yield;const y=((r+.5)/LUH)**2;for(let c=0;c<LUW;c++){const a=(c+.5)/LUW*2.4-1.2,l=Math.sqrt(Math.max(0,1-y*y)/(1+a*a)),s=sky([a*l,y,l],y>.02&&Math.abs(a*l-SD[0])<.08&&y<.08),o=(r*LUW+c)*3;const sun=s[3]===2?sky([a*l,y,l],1):s;LU[o]=sun[0];LU[o+1]=sun[1];LU[o+2]=sun[2]}}
+   // waves: amplitude, wavenumber across and out, speed, phase
+   const WV=[[.062,.06,.6,1.3,0],[.044,-.24,.92,1.65,1.3],[.026,.6,1.64,2.2,2.1],[.0135,-1.5,2.8,3,.7],[.0072,3.6,4.1,3.9,4],[.0042,-6.6,6,4.9,2.6]],NWV=WV.length;
+   const N=w*h,BASE=new Float32Array(N*3),SKM=new Uint8Array(N),SI=[],SF=[],FI=[],FD=[],FN=[],FX=[],FE=[],WI=[],WD=[],WN=[],WC=[];
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,d=RY(c+.5,r+.5),vg=1-.42*sm(.5,1.1,Math.hypot((c/w-.5)*1.1,(r/h-.5)*1.15)*1.3),down=d[1]<=-.0006,t=down?-C[1]/d[1]:1e9;let R,G,B;
+    const th=hitS(d,t);
+    if(th){// the spit: sand at its edge, scrub on top, dark against the light with the sun catching the edges that face it
+     const X=d[0]*th,Z=d[2]*th,e=.55,nx=smp(HG,X-e,Z)-smp(HG,X+e,Z),nz=smp(HG,X,Z-e)-smp(HG,X,Z+e),n=nrm([nx,2*e,nz]),nl=Math.max(0,dot(n,SD)),v=sm(.3,.6,smp(VG,X,Z)),s=spit(X,Z),hzc=sky([d[0],.0006,d[2]],1),hz=1-Math.exp(-th/520);
+     const gr=.9+.2*fbm(X*.9,Z*.7,2),up=.5+.5*n[1],wet=sm(1,.15,s),lf=vn(X*4.6,Z*3.1+smp(HG,X,Z)*4.3);
+     const sr=(116*up+30)*gr*(1-.34*wet)+130*nl,sg=(66*up+16)*gr*(1-.4*wet)+72*nl,sb=(74*up+24)*gr*(1-.28*wet)+46*nl;
+     const vr=22+38*lf*up+200*nl*nl*(.4+lf),vgn=10+20*lf*up+92*nl*nl*(.4+lf),vb=30+34*lf*up+52*nl*nl*(.4+lf);
+     R=mix(mix(sr,vr,v),hzc[0],hz);G=mix(mix(sg,vgn,v),hzc[1],hz);B=mix(mix(sb,vb,v),hzc[2],hz)}
+    else if(!down){const s=sky(d);R=s[0];G=s[1];B=s[2];if(s[3]!==1)SKM[i]=1}
+    else{const X=C[0]+d[0]*t,Z=C[2]+d[2]*t,ds=land(X,Z),dz=-ds,hzc=sky([d[0],.0006,d[2]],1),hz=1-Math.exp(-t/420);
+     if(dz>0){// sea: what each cell needs to mirror the sky every frame
+      const fz=t*t/(f*C[1]),fx=t/f,o=SF.length;SI.push(i);let gone=0;const am=[];for(const[a,kx,kz]of WV){const lod=Math.exp(-((kz*fz/2.5)**2)-((kx*fx/2.5)**2)),kk=a*Math.hypot(kx,kz);am.push(a*lod*sm(-.3,2.5,dz));gone+=kk*kk*(1-lod*lod)/2}
+      // the tilt that would throw the sun straight at the eye, and how rough the unseen ripples leave the surface
+      const hv=nrm([SD[0]-d[0],SD[1]-d[1],SD[2]-d[2]]),sg=Math.sqrt(.0011+gone*.75);
+      // how high the spit stands, seen from this bit of water in the mirrored direction
+      let se=0;if(X<4){const l=Math.hypot(d[0],d[2]),ux=d[0]/l,uz=d[2]/l;for(let q=.25;q<46;q+=.22+q*.03){const H=smp(HG,X+ux*q,Z+uz*q);if(H>se*q)se=H/q}}
+      const sh=sm(0,6,dz);SF.push(X,Z,d[0],d[1],d[2],-hv[0]/hv[1],-hv[2]/hv[1],sg,se,vg,hz*.42,hzc[0],hzc[1],hzc[2],mix(92,30,sh),mix(46,16,sh),mix(92,60,sh),sg*.55,1-am[1]/WV[1][0]);for(const a of am)SF.push(a);
+      R=G=B=0;
+      if(dz<16){FI.push(i);FD.push(dz);FN.push(fbm(X*1.25+k,dz*.8,3));FX.push(.9*Math.sin(X*.37+k)+.5*Math.sin(X*.91+2)+.3*Math.sin(X*2.1+1));FE.push(sm(24,12,t))}}
      else{// sand: ripples that catch the low sun, footprints, wet and mirror-like near the water
-      const ds=-dz,rp=.5+.5*Math.sin(Z*15+X*2.4+fbm(X*.8+k,Z*.8,3)*7),lg=fbm(X*.25+3,Z*.25,3),cr=sm(.5,1,rp)*.55+.45*fbm(X*3.1,Z*3.1,2);let al=.8+.24*lg;
+      const rp=.5+.5*Math.sin(Z*15+X*2.4+fbm(X*.8+k,Z*.8,3)*7),lg=fbm(X*.25+3,Z*.25,3),cr=sm(.5,1,rp)*.55+.45*fbm(X*3.1,Z*3.1,2);let al=.8+.24*lg;
       for(const[px,pz,an]of PR){const du=X-px,dv=Z-pz,u=du*Math.cos(an)-dv*Math.sin(an),v=du*Math.sin(an)+dv*Math.cos(an);if(Math.abs(u)>.08||Math.abs(v)>.2)continue;
        const hb=1-(u/.042)**2-((v+.08)/.05)**2,bb=1-(u/.05)**2-((v-.045)/.075)**2,in2=Math.max(hb,bb);if(in2>0){const vc=hb>bb?-.08:.045;al*=(v>vc?.66:1.14)*(1-.06*in2)*sm(.9,2.2,ds)+(1-sm(.9,2.2,ds))}}
       R=204*al*(.8+.2*cr);G=126*al*(.78+.22*cr);B=114*al*(.82+.18*cr);
       R=mix(R,hzc[0],hz);G=mix(G,hzc[1],hz);B=mix(B,hzc[2],hz);
-      if(ds<3.4){const wt=sm(3.4,1.1,ds),rf=[d[0],-d[1],d[2]],F=.02+.98*(1+d[1])**5,s=sky(rf),gw=glint(d,[0,1,0],.045);
-       R=R*(1-.42*wt)+wt*(s[0]*F*.95+gw*200);G=G*(1-.45*wt)+wt*(s[1]*F*.95+gw*160);B=B*(1-.35*wt)+wt*(s[2]*F*.95+gw*110);
-       const gf=glint(d,[0,1,0],.03),Ff=Math.min(1,F+.22);WI.push(i);WD.push(ds+.45*Math.sin(X*.6+1)+.25*Math.sin(X*1.7+k));WN.push(fbm(X*.9+5,Z*.9,3));WC.push((s[0]*Ff+44*(1-Ff)+gf*240)*vg,(s[1]*Ff+26*(1-Ff)+gf*200)*vg,(s[2]*Ff+60*(1-Ff)+gf*150)*vg)}}}
+      if(ds<3.6){const wt=sm(3.6,.9,ds),rf=[d[0],-d[1],d[2]],F=.1+.9*(1+d[1])**5,s=sky(rf,1),gw=glint(d,[0,1,0],.05);
+       R=R*(1-.6*wt)+wt*(s[0]*F*1.05+gw*230);G=G*(1-.62*wt)+wt*(s[1]*F*1.05+gw*190);B=B*(1-.5*wt)+wt*(s[2]*F*1.05+gw*130);
+       const gf=glint(d,[0,1,0],.034),Ff=Math.min(1,F+.24);WI.push(i);WD.push(ds+.45*Math.sin(X*.6+1)+.25*Math.sin(X*1.7+k));WN.push(fbm(X*.9+5,Z*.9,3));WC.push((s[0]*Ff+44*(1-Ff)+gf*250)*vg,(s[1]*Ff+26*(1-Ff)+gf*215)*vg,(s[2]*Ff+60*(1-Ff)+gf*160)*vg)}}}
     BASE[i*3]=R*vg;BASE[i*3+1]=G*vg;BASE[i*3+2]=B*vg}
-   const hsh=i=>[2+4*hash(i,11),hash(i,13)*TAU];const GR=new Float32Array(GI.length),GP=new Float32Array(GI.length);GI.forEach((_,j)=>{const[a,b]=hsh(j);GR[j]=a;GP[j]=b});
-   return{P,RY,sky,C,f,SD,SAZ,DG,shore,isl,BASE,SKM,GI:Int32Array.from(GI),GW:Float32Array.from(GW),GR,GP,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
+   const NF=19+NWV,S=Float32Array.from(SF),SIx=Int32Array.from(SI);
+   // the sea at time t, written straight into the picture; I: cells to draw, D: its data, A: light the sun's bloom adds
+   const TB=new Float32Array(4096);for(let i=0;i<4096;i++)TB[i]=Math.cos(i/4096*TAU);const CS=4096/TAU;
+   const sea=(D,st,t,L,A)=>{for(let q=0;q<L.length;q++){const j=L[q],o=j*NF,X=S[o],Z=S[o+1],dx=S[o+2],dy=S[o+3],dz=S[o+4],i=SIx[j],rr=(i/w)|0;let sx=0,sz=0;
+     for(let m=0;m<NWV;m++){const a=S[o+19+m];if(a<1e-4)continue;const W=WV[m],v=a*TB[((W[1]*X+W[2]*Z+W[3]*t+W[4]+80)*CS|0)&4095];sx+=v*W[1];sz+=v*W[2]}
+     // far out the ripples are finer than a cell: long slow glints stand in for them
+     const fa=S[o+18];if(fa>.02){const e=(vn((i%w)*(26/w)+t*.22+rr*7.3,rr*.83+t*.13)-.5)*fa*.2;sz+=e;sx+=e*.35}
+     sz+=S[o+17];
+     const nl=1/Math.sqrt(sx*sx+1+sz*sz),nx=-sx*nl,nz=-sz*nl,dn=Math.min(-.002,dx*nx+dy*nl+dz*nz),ry=Math.abs(dy-2*dn*nl),rx=dx-2*dn*nx,rz=dz-2*dn*nz,rh=Math.sqrt(rx*rx+rz*rz),c5=1+dn,F=.12+.88*c5*c5*c5*c5*c5;
+     let R,G,B;if(ry<S[o+8]*rh){R=40+24*c5;G=15+12*c5;B=48+16*c5}
+     else{let u=((rx/rz+1.2)*(LUW/2.4))|0;u=u<0?0:u>=LUW?LUW-1:u;const v=Math.min(LUH-1,(Math.sqrt(ry)*LUH)|0),l=(v*LUW+u)*3;R=LU[l];G=LU[l+1];B=LU[l+2]}
+     R=R*F+S[o+14]*(1-F);G=G*F+S[o+15]*(1-F);B=B*F+S[o+16]*(1-F);
+     const hz=S[o+10];R+=(S[o+11]-R)*hz;G+=(S[o+12]-G)*hz;B+=(S[o+13]-B)*hz;
+     const gx=(sx-S[o+5])*.5+(vn(rr*.9+3,t*.55)-.5)*.022,gz=sz-S[o+6],sg=S[o+7],e=Math.exp(-(gx*gx+gz*gz)/(2*sg*sg))*(.5+.022/sg);if(e>.01&&ry>=S[o+8]*rh){R+=330*e;G+=285*e;B+=205*e}
+     const vg=S[o+9],p=i*st;D[p]=R*vg;D[p+1]=G*vg;D[p+2]=B*vg;if(A){D[p]+=A[j*3];D[p+1]+=A[j*3+1];D[p+2]+=A[j*3+2]}}};
+   const SL=Int32Array.from(SI,(_,j)=>j);sea(BASE,3,0,SL,null);
+   return{P,RY,sky,shore:X=>8.6+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1),C,f,SD,SAZ,DG,BASE,SKM,PLM,sea,SL,SI:SIx,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),FE:Float32Array.from(FE),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
   *bg(x,w,h,k,g){const{P,SD,DG}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
    const ob=document.createElement('canvas');ob.width=w;ob.height=h;const o=ob.getContext('2d',{willReadFrequently:true}),pl=(c,...p)=>{o.fillStyle=c;poly(o,...p)};
    const pc=p=>{const a=P(p),b=P([p[0]+.01,p[1],p[2]]);return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
@@ -2909,46 +2941,80 @@ const SC={
    // nothing stands in front of the sky there: birds only cross the open sky
    const od=o.getImageData(0,0,w,h).data,free=i=>od[i*4+3]<=8;for(let i=0;i<w*h;i++)if(!free(i))g.SKM[i]=0;
    // the sea's foam, wash and glitter are painted every frame: keep them off the camera and tripod
-   {const keep=(I,...A)=>{const ix=[];I.forEach((v,j)=>{if(free(v))ix.push(j)});return[Int32Array.from(ix.map(j=>I[j])),...A.map(a=>{const n=a.length/I.length,b=new Float32Array(ix.length*n);ix.forEach((j,q)=>{for(let m=0;m<n;m++)b[q*n+m]=a[j*n+m]});return b})]};
-    [g.GI,g.GW,g.GR,g.GP]=keep(g.GI,g.GW,g.GR,g.GP);[g.FI,g.FD,g.FN,g.FX]=keep(g.FI,g.FD,g.FN,g.FX);[g.WI,g.WD,g.WN,g.WC]=keep(g.WI,g.WD,g.WN,g.WC)}
-   const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mq=mc.getContext('2d'),md=mq.createImageData(w,h);for(let i=0;i<w*h;i++)if(g.SKM[i])md.data[i*4+3]=255;mq.putImageData(md,0,0);g.mask=mc;
+   {g.SL=g.SL.filter(j=>free(g.SI[j]));const keep=(I,...A)=>{const ix=[];I.forEach((v,j)=>{if(free(v))ix.push(j)});return[Int32Array.from(ix.map(j=>I[j])),...A.map(a=>{const n=a.length/I.length,b=new Float32Array(ix.length*n);ix.forEach((j,q)=>{for(let m=0;m<n;m++)b[q*n+m]=a[j*n+m]});return b})]};
+    [g.FI,g.FD,g.FN,g.FX,g.FE]=keep(g.FI,g.FD,g.FN,g.FX,g.FE);[g.WI,g.WD,g.WN,g.WC]=keep(g.WI,g.WD,g.WN,g.WC)}
    // the sun blooms and a soft streak runs through it, in the sky behind the camera and tripod
    const SP=P([g.C[0]+SD[0]*1e4,g.C[1]+SD[1]*1e4,g.C[2]+SD[2]*1e4]);g.SP=SP;x.save();x.globalCompositeOperation='lighter';
    glowS(x,[255,170,100],SP[0],SP[1],h*.5,.26);glowS(x,[255,226,170],SP[0],SP[1],h*.12,.5);glowS(x,[255,180,120],SP[0],SP[1],w*.42,.2,.05);x.restore();
+   // the bloom's share of each cell of sea, added back every time the sea is redrawn
+   {const q=x.getImageData(0,0,w,h).data;g.SA=new Float32Array(g.SI.length*3);g.SI.forEach((i,j)=>{for(let m=0;m<3;m++)g.SA[j*3+m]=Math.max(0,q[i*4+m]-Math.min(255,g.BASE[i*3+m]))})}
    x.drawImage(ob,0,0);g.ob=ob;
    // the camera's screen glows a little
    x.save();x.globalCompositeOperation='lighter';{const lp=QP(-.012,0,-bd),s=pc(Q(0,0,-bd));glowS(x,[255,170,140],lp[0],lp[1],s*.07,.2)}x.restore()},
-  fr(x,w,h,t,k,g){const{GI,GW,GR,GP,FI,FD,FN,FX,WI,WD,WN,WC,P}=g,im=x.getImageData(0,0,w,h),d=im.data;
-   // sun glitter twinkling on the water
-   for(let j=0,n=GI.length;j<n;j++){const v=Math.sin(t*GR[j]+GP[j]);if(v<.55)continue;const s=GW[j]*((v-.55)/.45)**3,p=GI[j]*4;d[p]+=255*s;d[p+1]+=230*s;d[p+2]+=190*s}
+  fr(x,w,h,t,k,g){const{FI,FD,FN,FX,FE,WI,WD,WN,WC,P,SKM}=g,im=x.getImageData(0,0,w,h),d=im.data;
+   // the sea, a moving mirror of the sky with the sun broken up across it
+   // half its cells are worked out afresh each frame, turn and turn about; the rest keep their last colour
+   {const D=g.SD8||(g.SD8=new Uint8ClampedArray(d.length)),jump=!(Math.abs(t-g.st)<.2);if(!g.SH){g.SH=[[],[]];for(const j of g.SL)g.SH[((g.SI[j]/w|0)+g.SI[j]%w)&1].push(j);g.SH=g.SH.map(a=>Int32Array.from(a))}
+    if(jump||(g.hf^=1)===0)g.sea(D,4,t,g.SH[0],g.SA);if(jump||g.hf)g.sea(D,4,t,g.SH[1],g.SA);if(jump)g.hf=0;g.st=t;
+    for(const j of g.SL){const p=g.SI[j]*4;d[p]=D[p];d[p+1]=D[p+1];d[p+2]=D[p+2]}}
    // waves rolling in and breaking, the dark face of the swell before they do, a fringe of foam at the edge
    const FRt=[0,1].map(j=>15-((t*1.7+j*7.5)%15));
-   for(let j=0,n=FI.length;j<n;j++){const dz=FD[j],dzr=dz-FX[j];let fo=sm(.55,0,dz)*(.15+.75*FN[j]),dk=0;for(const F0 of FRt){const b=sm(11.5,6.5,F0)*sm(0,1.2,F0);fo+=b*(Math.exp(-(((dzr-F0)/.55)**2))+(dzr>F0?.6*Math.exp(-(dzr-F0)/2.2):0));dk+=sm(16,11.5,F0)*sm(5.5,8.5,F0)*Math.exp(-(((dzr-F0+.5)/.38)**2))}
-    const p=FI[j]*4,m=.82*sm(.3,.75,fo*(FN[j]-.36)*3.2);if(dk>.01){d[p]*=1-.3*dk;d[p+1]*=1-.32*dk;d[p+2]*=1-.2*dk}if(m>0){d[p]=mix(d[p],255,m);d[p+1]=mix(d[p+1],214,m);d[p+2]=mix(d[p+2],206,m)}}
+   for(let j=0,n=FI.length;j<n;j++){const dz=FD[j],dzr=dz-FX[j];let fo=sm(.55,0,dz)*(.15+.75*FN[j]),dk=0,li=0;for(const F0 of FRt){const b=sm(11.5,6.5,F0)*sm(0,1.2,F0)*FE[j],sw=sm(16,11.5,F0)*sm(3.5,7,F0)*FE[j];fo+=b*(Math.exp(-(((dzr-F0)/.55)**2))+(dzr>F0?.6*Math.exp(-(dzr-F0)/2.2):0));dk+=sw*Math.exp(-(((dzr-F0+.55)/.42)**2));li+=sw*Math.exp(-(((dzr-F0-.35)/.3)**2))}
+    const p=FI[j]*4,m=.86*sm(.3,.75,fo*(FN[j]-.36)*3.2);if(dk>.01){d[p]*=1-.42*dk;d[p+1]*=1-.5*dk;d[p+2]*=1-.24*dk}if(li>.02){d[p]+=60*li;d[p+1]+=44*li;d[p+2]+=30*li}if(m>0){d[p]=mix(d[p],255,m);d[p+1]=mix(d[p+1],220,m);d[p+2]=mix(d[p+2],210,m)}}
    // the swash: water runs up the sand fast, slides back slowly, leaving the sky in a sheet of water
    {const ph=(t/7)%1,adv=ph<.3,S=adv?2.9*sm(0,.3,ph):2.9*(1-sm(.3,1,ph));
     for(let j=0,n=WI.length;j<n;j++){const e=S-.55*WN[j],dd=WD[j];if(dd>e+.3)continue;const p=WI[j]*4,fl=sm(e+.06,e-.18,dd),fe=Math.exp(-(((dd-e)/.16)**2))*(adv?.5:.22)*(.45+.55*WN[j]);
      if(fl>0){d[p]=mix(d[p],WC[j*3],fl);d[p+1]=mix(d[p+1],WC[j*3+1],fl);d[p+2]=mix(d[p+2],WC[j*3+2],fl)}if(fe>.05){d[p]=mix(d[p],255,fe);d[p+1]=mix(d[p+1],216,fe);d[p+2]=mix(d[p+2],210,fe)}}}
+   // gulls: jointed at the shoulder and the wrist, they flap about twice a second for a spell, then glide on bowed wings.
+   // each is turned in space, seen from below, and painted cell by cell, only over open sky
+   {const SX=g.SP[0],SY=g.SP[1],sc=Math.max(.6,w/233);
+    for(const[sz0,per,off,y0,dir,hd,rate]of g.GU||(g.GU=[[23,54,.405,.19,1,57,1.85],[14,54,.535,.095,1,62,2.1],[12,54,.605,.175,1,58,2.2],[8,84,.3,.285,-1,66,2.35],[7.5,84,.235,.255,-1,62,2.45]])){
+     if(w<160&&dir<0)continue;const S=Math.max(4.6,sz0*sc),u=((t-3.2)/per+off+4)%1,bx=w*(-.12+1.24*u)*dir+(dir<0?w:0),ev=.5+.5*Math.sin((t+off*70)*.62),fl=sm(.4,.68,ev),ph=TAU*rate*t+off*40,
+      by=h*(y0+.035*Math.sin(u*TAU*1.7+off*9))+Math.sin(t*.7+off*20)*1.2-Math.sin(ph-.6)*fl*S*.035;
+     if(bx<-S*1.6||bx>w+S*1.6)continue;
+     const a1=mix(.46+.05*Math.sin(t*1.3+off*30),.16+.5*Math.sin(ph),fl),a2=mix(-.24+.06*Math.sin(t*1.1+off*17),a1*.45+.52*Math.sin(ph-1.05)-.12,fl),bank=.16*Math.sin(u*TAU*1.7+off*9+1.2)*(1-.5*fl),
+      cy=Math.cos(hd*g.DG),sy=Math.sin(hd*g.DG),cb=Math.cos(bank),sb=Math.sin(bank),pr=(X,Y,Z)=>{const A=X*cb-Y*sb,B=X*sb+Y*cb+Z*.2;return[bx+dir*(Z*cy+A*sy)*S,by-(B*.94-(Z*sy-A*cy)*.33)*S]};
+     const sh=[],wing=(q,W1,W2,inn,out,edge)=>{const c1=Math.cos(a1),s1=Math.sin(a1),c2=Math.cos(a2),s2=Math.sin(a2),wx=.04+.27*c1,wy=.03+.27*s1,tx=wx+.45*c2,ty=wy+.45*s2,m=.5,mx=wx+(tx-wx)*m,my=wy+(ty-wy)*m;
+       const A=pr(q*.03,.03,.1),Bw=pr(q*wx,wy,.17),M=pr(q*mx,my,.115),T=pr(q*tx,ty,-.07),a=pr(q*.03,.02,-.1),b=pr(q*wx,wy-.01,-.03),mm=pr(q*mx,my,-.045),a5=pr(q*.03,.02,-.035),b5=pr(q*wx,wy,.035),m5=pr(q*mx,my,.01);
+       // the arm itself: a tapered line along the wing's bones, so it never breaks up when it is seen edge-on
+       const arm=[],q0=pr(q*.03,.025,.05),q1=pr(q*wx,wy,.1),q3=pr(q*tx,ty,-.05);for(let i=0;i<=30;i++){const e=i/15,f=e<1?e:e-1,U=e<1?q0:q1,V=e<1?q1:q3;arm.push([mix(U[0],V[0],f),mix(U[1],V[1],f)-Math.sin(f*Math.PI)*S*(e<1?.012:.02),Math.max(e>1.75?.5:.62,S*mix(.045,.012,e/2))])}
+       sh.push([[a5,b5,b,a],edge],[[b5,m5,mm,b],edge],[[A,Bw,b5,a5],inn],[[Bw,M,m5,b5],inn],[[M,T,mm],out],[arm,out,1])};
+     // the far wing, the body from tail to bill, then the near wing, which the light behind comes through
+     wing(1,0,0,'#3a1840','#1c0a24','#6b2c50');
+     const bd=[[-.33,.045,.012],[-.27,.036,.01],[-.2,.034,.006],[-.12,.055,0],[-.03,.072,-.004],[.06,.076,-.004],[.14,.066,0],[.21,.05,.008],[.27,.052,.014],[.32,.036,.012],[.375,.014,.004]].map(([z,r,y])=>[...pr(0,y,z),Math.max(.45,r*S*.74)]);
+     sh.push([bd,'#241032',1]);wing(-1,0,0,'#4c2148','#200c28','#96465c');
+     // nine samples a cell: enough of them inside and the cell is painted, in the colour of the part on top.
+     let x0=1e9,x1=-1e9,y2=1e9,y3=-1e9;for(const[pt,,rd]of sh)for(const p of pt){const r=rd?p[2]:0;x0=Math.min(x0,p[0]-r);x1=Math.max(x1,p[0]+r);y2=Math.min(y2,p[1]-r);y3=Math.max(y3,p[1]+r)}
+     x0=Math.max(0,Math.floor(x0));x1=Math.min(w-1,Math.ceil(x1));y2=Math.max(0,Math.floor(y2));y3=Math.min(h-1,Math.ceil(y3));const bw=x1-x0+1;if(bw<=0||y3<y2)continue;const on=new Array(bw*(y3-y2+1)).fill(null),need=4;
+     // painted in order, back to front, on a grid three times as fine
+     const gw=bw*3,gh=(y3-y2+1)*3,M=new Uint8Array(gw*gh);sh.forEach(([pt,,rd],si)=>{const v=si+1;
+      if(rd){for(const[px,py,pr2]of pt){const X=(px-x0)*3-.5,Y=(py-y2)*3-.5,q=pr2*3;for(let r=Math.max(0,Math.ceil(Y-q));r<gh&&r<Y+q;r++){const e=q*q-(r-Y)*(r-Y);if(e<=0)continue;const s=Math.sqrt(e);for(let c=Math.max(0,Math.floor(X-s)+1);c<gw&&c<X+s;c++)M[r*gw+c]=v}}return}
+      let lo=1e9,hi=-1e9;for(const p of pt){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}
+      for(let r=Math.max(0,Math.floor((lo-y2)*3)-1),re=Math.min(gh-1,Math.ceil((hi-y2)*3));r<=re;r++){const Y=y2+(r+.5)/3,xs=[];for(let a=0,b=pt.length-1;a<pt.length;b=a++){const p=pt[a],q=pt[b];if((p[1]>Y)!==(q[1]>Y))xs.push((q[0]-p[0])*(Y-p[1])/(q[1]-p[1])+p[0])}
+       xs.sort((a,b)=>a-b);for(let a=0;a+1<xs.length;a+=2)for(let c=Math.max(0,Math.ceil((xs[a]-x0)*3-.5)),ce=(xs[a+1]-x0)*3-.5;c<gw&&c<ce;c++)M[r*gw+c]=v}});
+     for(let r=y2;r<=y3;r++)for(let c=x0;c<=x1;c++){if(!SKM[r*w+c])continue;let n=0,top=0;const o=(r-y2)*3*gw+(c-x0)*3;for(let e=0;e<3;e++)for(let f=0;f<3;f++){const v=M[o+e*gw+f];if(v){n++;if(v>top)top=v}}
+      if(n>=need)on[(r-y2)*bw+c-x0]=sh[top-1][1]}
+     // the low sun warms the edge that faces it on the nearer birds
+     const lx=Math.sign(SX-bx),rim=S>9;for(let r=y2;r<=y3;r++)for(let c=x0;c<=x1;c++){const q=(r-y2)*bw+c-x0,col=on[q];if(!col)continue;const below=r===y3||!on[q+bw],side=c+lx<x0||c+lx>x1||!on[q+lx];let C2=col;if(rim&&below&&side)C2=S>14?'#e07a62':'#a04c58';
+      const v=parseInt(C2.slice(1),16),p=(r*w+c)*4;d[p]=v>>16;d[p+1]=(v>>8)&255;d[p+2]=v&255}}}
    x.putImageData(im,0,0);
-   // gulls gliding across, only over open sky
-   {const oc=g.oc||(g.oc=document.createElement('canvas'));if(oc.width!==w||oc.height!==h){oc.width=w;oc.height=h}const o2=oc.getContext('2d');o2.globalCompositeOperation='source-over';o2.clearRect(0,0,w,h);o2.fillStyle='#2a1030';
-    const big=w>160;for(let b=0;b<5;b++){const u=(t*.022+hash(b,3))%1,bx=R0(-w*.1+u*w*1.2),by=R0(h*(.12+.2*hash(b,5))+Math.sin(t*.5+b*2)*2),fl=Math.sin(t*(2.5+hash(b,7))+b)>.2,sz=big&&b%2?2:1;
-     o2.fillRect(bx,by,1,1);for(let q=1;q<=sz+1;q++){const yy=fl?by-(q<=sz?1:0):by+(q>sz?1:0)-(q===1?0:0);o2.fillRect(bx-q,yy,1,1);o2.fillRect(bx+q,yy,1,1)}}
-    o2.globalCompositeOperation='destination-in';o2.drawImage(g.mask,0,0);x.drawImage(oc,0,0)}
-   // a sailboat far out, drifting
-   {const az=(-17+Math.sin(t*.05)*1.2)*g.DG,p0=P([Math.sin(az)*600,0,Math.cos(az)*600]),s=Math.max(1,R0(w/110));x.fillStyle='#3a1846';x.fillRect(R0(p0[0])-s,R0(p0[1])-1,s*2+1,1);for(let q=0;q<s*2+1;q++)x.fillRect(R0(p0[0]),R0(p0[1])-2-q,Math.max(1,R0((s*2+1-q)*.6)),1)}
-   // palms on the point, fronds stirring; their sun-side edges catch the light
-   {const PL=[[-16.6,40,8.2,1.4],[-10.4,21.5,7.2,1.9],[-13.2,29,6.4,-.6]];
-    PL.forEach(([X,Z,H,lean],pi)=>{const s=g.f/Z,b0=P([X,0,Z]),c1=P([X+lean*.15,H*.6,Z]),tp=P([X+lean,H,Z]),wb=.36*s,wt=.2*s,L=[],R2=[];
-     for(let i=0;i<=12;i++){const q=i/12,bx=(1-q)*(1-q)*b0[0]+2*(1-q)*q*c1[0]+q*q*tp[0],by=(1-q)*(1-q)*b0[1]+2*(1-q)*q*c1[1]+q*q*tp[1],tx=2*(1-q)*(c1[0]-b0[0])+2*q*(tp[0]-c1[0]),ty=2*(1-q)*(c1[1]-b0[1])+2*q*(tp[1]-c1[1]),tl=Math.hypot(tx,ty)||1,hw=mix(wb,wt,q)/2;L.push([bx-ty/tl*hw,by+tx/tl*hw]);R2.unshift([bx+ty/tl*hw,by-tx/tl*hw])}
-     x.fillStyle='#22092c';poly(x,...L,...R2);x.strokeStyle='rgba(255,140,110,.75)';x.lineWidth=1;x.beginPath();R2.slice().reverse().forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
-     x.fillStyle='#16061e';for(let i=1;i<11;i+=2){const p=L[i],q2=R2[12-i];x.fillRect(R0(Math.min(p[0],q2[0])),R0((p[1]+q2[1])/2),Math.max(1,R0(Math.abs(q2[0]-p[0]))),1)}
-     const FA=[-168,-142,-118,-96,-72,-48,-22,4,28,-188,198];FA.forEach((a0,j)=>{const a=(a0+Math.sin(t*.9+j*.8+pi*2)*4)*g.DG,Lf=2.5*s*(.8+.3*hash(j,pi+3)),dr=Lf*(.25+.25*Math.abs(Math.cos(a))),ex=tp[0]+Math.cos(a)*Lf,ey=tp[1]+Math.sin(a)*Lf*.8+dr,mx2=tp[0]+Math.cos(a)*Lf*.55,my2=tp[1]+Math.sin(a)*Lf*.45-Lf*.08;
-      x.strokeStyle='#1e0828';x.lineWidth=Math.max(1,s*.06);x.beginPath();const sp=[];for(let i=0;i<=10;i++){const q=i/10,px=(1-q)*(1-q)*tp[0]+2*(1-q)*q*mx2+q*q*ex,py=(1-q)*(1-q)*tp[1]+2*(1-q)*q*my2+q*q*ey;sp.push([px,py]);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-      x.lineWidth=1;x.beginPath();for(let i=1;i<=10;i++){const q=i/10,[px,py]=sp[i],[qx,qy]=sp[i-1],tx=px-qx,ty=py-qy,tl=Math.hypot(tx,ty)||1,hw=Lf*.2*Math.sin(Math.PI*Math.min(1,q*1.1))**.7;
-       [-1,1].forEach(sd=>{const nx=-ty/tl*sd,ny=tx/tl*sd,dn=ny>0?1.25:.8;x.moveTo(px,py);x.lineTo(px+nx*hw*dn+tx/tl*hw*.5,py+ny*hw*dn+ty/tl*hw*.5+hw*.35)})}x.stroke();
-      if(Math.cos(a)>-.2){x.strokeStyle='rgba(255,150,110,.6)';x.beginPath();sp.slice(1,8).forEach((p,i)=>i?x.lineTo(p[0],p[1]-1):x.moveTo(p[0],p[1]-1));x.stroke()}});
-     circ(x,tp[0]+s*.1,tp[1]+s*.18,Math.max(1,s*.12),'#16061e');circ(x,tp[0]-s*.12,tp[1]+s*.22,Math.max(1,s*.11),'#16061e')})}
+   // a sloop far out, sails to the light, its reflection broken below it
+   {const az=(4.6+Math.sin(t*.05)*.8)*g.DG,p0=P([Math.sin(az)*600,0,Math.cos(az)*600]),q=Math.max(.62,w/233),bx=R0(p0[0]),by=R0(p0[1]+Math.sin(t*.9)*.3),H=R0(12*q),L=R0(4*q);
+    for(let i=0;i<H;i++){const u=i/H,a=R0(L*.95*(1-u)**.85),b=R0(L*.8*(1-u*1.12));x.fillStyle='#5c2550';if(a>0)x.fillRect(bx+1,by-2-i,a,1);x.fillStyle='#8c3d5a';if(b>0&&u<.86)x.fillRect(bx-b,by-2-i,b,1);if(b>1&&u<.8){x.fillStyle='#f0936c';x.fillRect(bx-b,by-2-i,1,1)}}
+    x.fillStyle='#1c0a24';x.fillRect(bx,by-2-H,1,H+1);x.fillRect(bx-L,by-1,L*2+1,1);if(q>.8)x.fillRect(bx-L+1,by,L*2-1,1);
+    x.fillStyle='rgba(52,18,60,.62)';for(let i=0;i<R0(7*q);i++){const ww=R0(L*(1.5-i*.16*(1/q))+Math.sin(t*2.1+i*1.9)*1.1);if(ww>0&&(i%3!==2||i<2))x.fillRect(bx-R0(ww/2)+R0(Math.sin(t*1.5+i*2.3)*.8),by+(q>.8?1:0)+i,ww,1)}}
+   // palms on the spit, rooted in the scrub, fronds stirring; their sun-side edges catch the light
+   {g.PLM.slice().sort((a,b)=>b[1]-a[1]).forEach(([X,Z,H,lean,g0],pi)=>{const s=g.f/Z,b0=P([X,g0*.55,Z]),c1=P([X+lean*.1,g0+H*.55,Z]),tp=P([X+lean,g0+H,Z]),wb=.34*s,wt=.19*s,L=[],R2=[];
+     for(let i=0;i<=12;i++){const q=i/12,bx=(1-q)*(1-q)*b0[0]+2*(1-q)*q*c1[0]+q*q*tp[0],by=(1-q)*(1-q)*b0[1]+2*(1-q)*q*c1[1]+q*q*tp[1],tx=2*(1-q)*(c1[0]-b0[0])+2*q*(tp[0]-c1[0]),ty=2*(1-q)*(c1[1]-b0[1])+2*q*(tp[1]-c1[1]),tl=Math.hypot(tx,ty)||1,hw=Math.max(.75,mix(wb,wt,q)/2);L.push([bx-ty/tl*hw,by+tx/tl*hw]);R2.unshift([bx+ty/tl*hw,by-tx/tl*hw])}
+     x.fillStyle='#22092c';poly(x,...L,...R2);x.strokeStyle='rgba(255,140,110,.6)';x.lineWidth=.8;x.beginPath();L.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s>6)x.stroke();
+     // each frond: a bowed rib with leaflets hanging from it, longest in the middle, filled as one soft-toothed blade
+     const FA=[-172,-146,-118,-92,-64,-36,-10,-198,14],LN=2.5*s;FA.forEach((a0,j)=>{const a=(a0+Math.sin(t*.9+j*.8+pi*2)*3.5)*g.DG,Lf=LN*(.8+.28*hash(j,pi+3)),ca=Math.cos(a),sa=Math.sin(a),ex=tp[0]+ca*Lf,ey=tp[1]+sa*Lf*.5+Lf*(.16+.36*Math.abs(ca)),mx2=tp[0]+ca*Lf*.62,my2=tp[1]+sa*Lf*.8-Lf*.16,sp=[];
+      for(let i=0;i<=12;i++){const q=i/12;sp.push([(1-q)*(1-q)*tp[0]+2*(1-q)*q*mx2+q*q*ex,(1-q)*(1-q)*tp[1]+2*(1-q)*q*my2+q*q*ey])}
+      x.strokeStyle=j%3===0?'#2c0f38':'#1a0722';x.lineCap='butt';x.lineWidth=Math.max(1,s*.1);x.beginPath();sp.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+      x.lineWidth=Math.max(.7,s*.055);x.beginPath();const nl=Math.max(6,R0(Lf/2));for(let i=1;i<=nl;i++){const q=i/nl*12,i0=Math.min(11,q|0),f=q-i0,px=mix(sp[i0][0],sp[i0+1][0],f),py=mix(sp[i0][1],sp[i0+1][1],f),tx=sp[i0+1][0]-sp[i0][0],ty=sp[i0+1][1]-sp[i0][1],tl=Math.hypot(tx,ty)||1,hw=Lf*(s<6?.14:.2)*Math.sin(Math.PI*Math.min(1,.14+.82*i/nl))**.8;
+       [-1,1].forEach(sd=>{const nx=-ty/tl*sd,ny=tx/tl*sd;x.moveTo(px,py);x.lineTo(px+nx*hw*.5+tx/tl*hw*.8,py+ny*hw*.5+ty/tl*hw*.8+hw*.42)})}x.stroke();
+      if(ca>-.1&&s>6){x.strokeStyle='rgba(255,150,110,.55)';x.lineWidth=.8;x.beginPath();sp.slice(2,9).forEach((p,i)=>i?x.lineTo(p[0],p[1]-.6):x.moveTo(p[0],p[1]-.6));x.stroke()}});
+     circ(x,tp[0]+s*.12,tp[1]+s*.2,Math.max(.8,s*.13),'#16061e');circ(x,tp[0]-s*.14,tp[1]+s*.24,Math.max(.8,s*.12),'#16061e')})}
    // the camera fires every few seconds: the screen blinks black, then shows the new shot bright
    {const ph=t%5.4;if(ph<.5){x.save();x.setTransform(...g.LT);x.fillStyle=ph<.045?'rgba(0,0,0,.6)':`rgba(255,255,255,${.55*(1-(ph-.045)/.455)})`;x.fillRect(0,0,g.LW,g.LH);x.restore()}}
   }
