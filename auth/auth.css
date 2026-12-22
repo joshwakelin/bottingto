@@ -7,14 +7,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{position:relative;isolation:isolate;margin:0;min-height:100vh;min-height:100svh;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .2s}
 a:hover{text-decoration-color:currentColor}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* the column starts at a fixed height, so nothing jumps when a step changes */
-main{flex:1;width:min(400px,100% - 40px);margin:0 auto;padding:clamp(28px,9vh,104px) 0 48px;text-align:center}
+main{width:min(400px,100% - 40px);margin:0 auto;padding:clamp(24px,8vh,104px) 0 204px;text-align:center}
 .brand{display:grid;justify-items:center;gap:18px;margin-bottom:26px}
 .mark{display:block;width:112px;height:112px;border-radius:27px;image-rendering:pixelated;box-shadow:0 0 0 1px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1)),0 1px 2px rgba(0,0,0,.14),0 10px 28px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.5))}
 @supports (corner-shape:squircle){.mark{border-radius:44px;corner-shape:squircle}}
@@ -70,8 +70,9 @@ form{margin-top:24px;display:grid;gap:12px;text-align:left}
 .legal{margin:14px auto 0;max-width:34ch;font-size:14px;line-height:1.5;color:var(--ter);text-wrap:balance}
 .legal a{color:var(--sub)}
 
-/* the meadow he stands in, along the foot of the page */
-.grass{flex:none;display:block;width:100%;height:84px;image-rendering:pixelated;image-rendering:crisp-edges}
-@media (max-width:600px){.grass{height:66px}main{padding-top:clamp(24px,6vh,64px);padding-bottom:32px}.word{font-size:40px}}
+/* a cove along the foot of the page: high at the sides, low under the form */
+.cove{position:absolute;left:50%;bottom:0;z-index:-1;translate:-50% 0;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;opacity:0;transition:opacity .5s}
+.cove.on{opacity:1}
+@media (max-width:700px){main{padding-top:clamp(24px,6vh,64px);padding-bottom:196px}.word{font-size:40px}}
 @media (max-height:640px){.brand{gap:12px;margin-bottom:18px}.mark{width:84px;height:84px;border-radius:20px;image-rendering:auto}}
-@media (prefers-reduced-motion:reduce){.step{animation:none}.btn,.inp{transition:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}.btn,.inp,.cove{transition:none}}

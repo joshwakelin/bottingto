@@ -136,26 +136,45 @@ const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_
   if (err) alertBox(FROM[err] || 'That didn’t work. Try again.');
 })();
 
-// ---- the meadow: blades of pixel grass in 3px cells, leaning in a slow wind
+// ---- the cove along the foot of the page: a painted scene in 3px cells, with the water moving over it.
+// cove-*-map.png says how far out each cell of water is: 1 is the top of the beach, 255 is 14 m offshore.
 (() => {
-  const cv = $('.grass'); if (!cv) return; const x = cv.getContext('2d'), CELL = 3, still = matchMedia('(prefers-reduced-motion:reduce)'), dark = matchMedia('(prefers-color-scheme:dark)');
-  const DAY = [[190, 218, 122], [140, 188, 84], [98, 160, 62], [66, 131, 50], [40, 102, 42], [24, 74, 36], [14, 52, 30]], NIGHT = [[62, 128, 98], [40, 98, 74], [27, 74, 56], [18, 55, 43], [12, 40, 32], [8, 28, 24], [6, 19, 18]];
-  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  let w = 0, h = 0, im, B = [], last = 0, seen = true;
-  const rnd = (() => { let s = 7; return () => { s = Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223 | 0; return ((s ^ (s >>> 13)) >>> 0) / 4294967296; }; })();
-  function lay() { const W = Math.ceil(cv.clientWidth / CELL), H = Math.round(cv.clientHeight / CELL); if (W === w && H === h) return; cv.width = w = W; cv.height = h = H; im = x.createImageData(w, h); B = [];
-    for (let k = 0; k < 4; k++) { const n = Math.round(w * (k === 0 ? .62 : .8)); for (let i = 0; i < n; i++) { const c = (i + rnd()) / n * (w + 16) - 8, clump = .5 + .5 * Math.sin(c * .11 + k * 2.1) * Math.sin(c * .037 + k); B.push([c, h * (.60 - k * .17) * (.42 + .62 * rnd() * (.5 + clump)) + 3, h + 1 - (3 - k) * h * .13, (rnd() - .45) * 5, k, rnd()]); } } }
-  function draw(t) { const P = dark.matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? NIGHT : DAY, D = im.data; D.fill(0);
-    const top = new Float32Array(w).fill(h);
-    for (const [c, H, base, lean, k, r] of B) { const wind = Math.sin(c * .045 - t * .9 + k * .5) + .45 * Math.sin(c * .13 - t * 1.7), n = Math.ceil(H), bend = lean + wind * (.7 + H * .055);
-      for (let j = 0; j < n; j++) { const u = j / n, X = Math.round(c + bend * u * u), Y = Math.round(base - j); if (X < 0 || X >= w || Y < 0 || Y >= h) continue;
-        const s = 3.1 + (k - 1.5) * .75 - u * 2.9 + r * 1.3 - wind * u * .28 + (BY[(Y & 3) * 4 + (X & 3)] / 16 - .5) * .9, q = P[s < 0 ? 0 : s > 6 ? 6 : Math.round(s)], p = (Y * w + X) * 4; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255; if (Y < top[X]) top[X] = Y; if (u < .55 && X + 1 < w) { D[p + 4] = q[0]; D[p + 5] = q[1]; D[p + 6] = q[2]; D[p + 7] = 255; } } }
-    // no daylight between the roots
-    for (let c = 0; c < w; c++) for (let r = Math.round(h * .62); r < h; r++) { const p = (r * w + c) * 4; if (!D[p + 3]) { const q = P[5]; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255; } }
-    x.putImageData(im, 0, 0); }
-  const again = () => { lay(); draw(still.matches ? 0 : performance.now() / 1000); };
-  function frame(now) { if (!still.matches) requestAnimationFrame(frame); if (!seen || now - last < 110) return; last = now; draw(now / 1000); }
-  new ResizeObserver(again).observe(cv); dark.addEventListener('change', again); still.addEventListener('change', () => { again(); if (!still.matches) requestAnimationFrame(frame); });
-  new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv); again(); if (!still.matches) requestAnimationFrame(frame);
+  const cv = $('.cove'); if (!cv) return; const x = cv.getContext('2d'), HERE = $('script[src$="auth.js"]').src;
+  const still = matchMedia('(prefers-reduced-motion:reduce)'), sys = matchMedia('(prefers-color-scheme:dark)'), small = matchMedia('(max-width:700px)');
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16 - .5);
+  const load = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL('cove-' + n + '.png', HERE); });
+  let art, w = 0, h = 0, im, px, sea = [], last = 0, seen = true, turn = 0;
+  async function pick() {
+    const me = ++turn, night = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sys.matches, k = small.matches ? 'phone' : 'wide';
+    const [pic, map] = await Promise.all([load(k + (night ? '-night' : '-day')), load(k + '-map')]); if (me !== turn) return;
+    art = { pic, map, night, m: small.matches ? [.085, .29] : [.106, .41] }; lay(true); cv.classList.add('on');
+  }
+  function lay(force) {
+    if (!art) return; const cell = Math.max(3, Math.ceil(document.documentElement.clientWidth / art.pic.width)), W = Math.min(art.pic.width, Math.ceil(document.documentElement.clientWidth / cell)), H = art.pic.height;
+    if (!force && W === w && H === h) return; cv.width = w = W; cv.height = h = H; cv.style.width = W * cell + 'px'; cv.style.height = H * cell + 'px';
+    const sx = (art.pic.width - W) >> 1; sea = []; x.drawImage(art.map, -sx, 0); let map; try { map = x.getImageData(0, 0, W, H).data; } catch { map = null; }
+    x.clearRect(0, 0, W, H); x.drawImage(art.pic, -sx, 0); if (!map) return; im = x.getImageData(0, 0, W, H); px = new Uint32Array(im.data.buffer);
+    const N = art.night, mix = (p, c, t) => (255 << 24 | Math.round((p >> 16 & 255) * (1 - t) + c[2] * t) << 16 | Math.round((p >> 8 & 255) * (1 - t) + c[1] * t) << 8 | Math.round((p & 255) * (1 - t) + c[0] * t)) >>> 0;
+    const LIT = N ? [150, 205, 222] : [240, 255, 244], DEEP = N ? [6, 26, 38] : [30, 140, 146], WET = N ? [52, 68, 80] : [196, 170, 138], FOAM = N ? [150, 184, 200] : [255, 255, 252], THIN = N ? [58, 92, 108] : [196, 232, 220];
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const i = r * W + c, v = map[i * 4]; if (!v || !(px[i] >>> 24)) continue; const s = (v - 1) / 254 * 15 - .95, p = px[i], t = N ? .6 : 1;
+      sea.push({ i, s, X: (c - W / 2) * art.m[0], Z: r * art.m[1], d: BY[(r & 3) * 4 + (c & 3)], n: c * 7 + r * 13, k: Math.min(1, Math.max(0, (s - .15) / 1.6)), up: s < 1.6, c: [mix(p, DEEP, .17 * t), p, mix(p, LIT, .20 * t), mix(p, LIT, .44 * t), mix(p, LIT, .72 * t)], wet: mix(p, WET, s > 0 ? .8 : .45), thin: mix(p, THIN, .55), foam: mix(p, FOAM, N ? .62 : .94) }); }
+    draw(still.matches ? 3 : performance.now() / 1000);
+  }
+  function draw(t) {
+    if (!sea.length) return; const S = Math.sin, B = Math.floor(t * 2.5);
+    for (const a of sea) { const { X, Z, s } = a;
+      if (a.up) { // a small wave runs up the sand, thins out and slides back
+        const e = .12 + .36 * S(t * .62 + X * .10) + .17 * S(t * .97 - X * .27) + .07 * S(X * 1.3 + t * .4) + a.d * .10, out = s + e;
+        if (out < 0) { px[a.i] = s > -.55 ? a.wet : a.c[1]; continue; } if (out < .20) { px[a.i] = a.foam; continue; } if (s < .25) { px[a.i] = out < .42 && a.d > .12 ? a.foam : a.thin; continue; } if (out > 1.02 && out < 1.20 && a.d > .05 + .3 * S(X * 2.1 + t)) { px[a.i] = a.c[4]; continue; } }
+      // sunlight bent into a net on the seabed
+      const u = X * 1.9 + .35 * S(Z * .9 + t * .3), v = Z * 1.55, n1 = S(u + 1.5 * S(v * .8 + t * .75) + t * .35), n2 = S(v * 1.15 + 1.5 * S(u * .72 - t * .62) - t * .28), n3 = S((u + v) * .62 + 1.2 * S(u * .5 - v * .4 + t * .5));
+      let q = 1 - Math.min(Math.abs(n1), Math.abs(n2), Math.abs(n3) + .12); q = q * q * q; q = q * q; const l = 1 + a.k * (q * 2.5 - .75) + a.d * .85;
+      px[a.i] = a.c[l < 0 ? 0 : l > 3 ? 3 : Math.round(l)];
+      if (q > .9 && Math.imul(a.n + B * 31, 2654435761) >>> 24 > 246) px[a.i] = a.c[4]; }
+    x.putImageData(im, 0, 0);
+  }
+  function frame(now) { if (still.matches) return; requestAnimationFrame(frame); if (!seen || now - last < 100) return; last = now; draw(now / 1000); }
+  new ResizeObserver(() => lay()).observe(document.documentElement); new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  const again = () => pick().catch(() => {}); sys.addEventListener('change', again); small.addEventListener('change', again); still.addEventListener('change', () => { draw(3); requestAnimationFrame(frame); }); again(); requestAnimationFrame(frame);
 })();
 })();
