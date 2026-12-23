@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-app>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Profile · bots.sc</title>
+<meta name="description" content="Your bots.sc account: picture, username, how you log in, the devices you're logged in on and the emails you get.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../blog/flags.css"><link rel="stylesheet" href="../account/menu.css"><link rel="stylesheet" href="settings.css">
+<script src="../account/menu.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the settings</a>
+<header class="site" id="site">
+ <div class="in bar">
+  <a class="word" href="../" aria-label="bots.sc home">bots<span>.sc</span></a>
+  <nav class="nav" aria-label="Main"><a href="../#platforms">Platforms</a><a href="../#captcha">Captcha</a><a href="../#api">Docs</a></nav>
+  <div class="acts">
+   <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+  </div>
+  <nav id="links" aria-label="Menu"><a href="../#platforms">Platforms</a><a href="../#captcha">Captcha</a><a href="../#api">Docs</a></nav>
+ </div>
+</header>
+<script>BotsAccount.header()</script>
+<noscript><p class="in" style="padding: 48px 0">The settings need JavaScript.</p></noscript>
+<template id="app">
+<div id="content" class="in set"><svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="sx-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6"></rect><path d="m3.8 7.4 6.9 5.3a2.1 2.1 0 0 0 2.6 0l6.9-5.3"></path></symbol><symbol id="sx-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></symbol><symbol id="sx-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"></rect><path d="M11 18h2"></path></symbol><symbol id="sx-tablet" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.4"></rect><path d="M11 18h2"></path></symbol><symbol id="sx-computer" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8"></rect><path d="M9 20h6M12 16v4"></path></symbol><symbol id="sx-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"></path></symbol><symbol id="sx-out" viewBox="0 0 24 24"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.5"></path></symbol><symbol id="sx-google" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></symbol><symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"></path></symbol></defs></svg>
+<div class="ebar" role="status" style="display: {{dlD}}"><span>{{dlT}}</span><button type="button" class="q" data-on-click="keep">Keep my account</button></div>
+<div class="ebar" role="alert" style="display: {{erD}}"><span>{{erT}}</span><button type="button" class="q" data-on-click="again">Try again</button></div>
+<h1 id="hse" tabindex="-1">Account settings</h1>
+<p class="vh" role="status">{{seSay}}</p>
+<div class="sgr">
+<nav class="smn" aria-label="Settings"><a href="#profile" aria-current="{{pr.se0}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-user"></use></svg>Profile</a><a href="#security" aria-current="{{pr.se1}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-lock"></use></svg>Login and security</a><a href="#emails" aria-current="{{pr.se2}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-mail"></use></svg>Emails</a></nav>
+<div class="scn">
+<div style="display: {{se0}}">
+<section class="card scd" aria-labelledby="hs1"><h2 id="hs1" class="h2c">Picture</h2>
+<div class="ppk" role="group" aria-label="Picture"><template data-for="pics" data-as="p"><button type="button" class="pkb" aria-label="{{p.n}}" aria-pressed="{{p.on}}" data-on-click="p.pick"><span aria-hidden="true" style="background-image: {{p.bg}}"></span></button></template></div></section>
+<section class="card scd" aria-labelledby="hs2"><h2 id="hs2" class="h2c">Username</h2>
+<form class="unf" data-on-submit="unGo"><label class="fld"><span class="vh">Username</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><use href="#sx-user"></use></svg><input id="un" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="unn" aria-invalid="{{unBad}}" value="{{unV}}" data-on-input="onUn"></label><button type="submit" class="btn black sm" aria-disabled="{{unDis}}">{{unB}}</button></form>
+<p class="ferr {{unC}}" id="unn" role="status">{{unN}}</p></section>
+<section class="card scd" aria-labelledby="hs3"><h2 id="hs3" class="h2c">Appearance</h2>
+<div class="gseg gtab" role="group" aria-label="Appearance" style="margin: 14px 0 14px"><button type="button" aria-pressed="{{pr.th0}}" data-on-click="pick.th0">Light</button><button type="button" aria-pressed="{{pr.th1}}" data-on-click="pick.th1">Dark</button><button type="button" aria-pressed="{{pr.th2}}" data-on-click="pick.th2">Match my device</button></div></section>
+<section class="card scd" aria-labelledby="hs4"><h2 id="hs4" class="h2c">Your data</h2>
+<div class="srow n" style="margin-top: 6px"><span class="srt"><b>Download a copy</b><small>Your orders, payments, accounts and logins in one file.</small></span><span class="sra"><a class="q sm" href="{{expU}}" download="bots-sc-data.zip">Download</a></span></div>
+<div class="srow"><span class="srt"><b>Account ID</b><small>{{idT}}</small></span><span class="sra"><button type="button" class="q sm" aria-label="Copy your account ID" data-on-click="idC">{{idB}}</button></span></div>
+<div class="srow"><span class="srt"><b>Delete account</b><small>Removes your account and everything in it.</small></span><span class="sra"><button type="button" class="q sm" data-on-click="sd.del" style="color: var(--bad)" aria-label="Delete account">Delete</button></span></div></section>
+</div>
+<div style="display: {{se1}}">
+<section class="card scd" aria-labelledby="hs5"><h2 id="hs5" class="h2c">How you log in</h2>
+<div role="status" style="display: {{seL}}"><span class="vh">Loading</span><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 70px"></i><i class="sk" style="width: 190px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 90px"></i><i class="sk" style="width: 130px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 64px"></i><i class="sk" style="width: 160px; margin-top: 9px; opacity: .6"></i></span></div></div><div style="display: {{seR}}; margin-top: 6px">
+<div class="srow n"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-mail"></use></svg></span><span class="srt"><b>Email</b><small>{{lg.mail}}</small></span><span class="sra"><button type="button" class="q sm" data-on-click="sd.mail" aria-label="{{lg.mailB}} your email">{{lg.mailB}}</button></span></div>
+<div class="srow "><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-lock"></use></svg></span><span class="srt"><b>Password</b><small>{{lg.pw}}</small></span><span class="sra"><button type="button" class="q sm" data-on-click="sd.pw" aria-label="{{lg.pwB}} password">{{lg.pwB}}</button></span></div>
+<template data-for="lg.via" data-as="v"><div class="srow "><span class="lic"><svg viewBox="{{v.vb}}" aria-hidden="true"><use href="{{v.ic}}"></use></svg></span><span class="srt"><b>{{v.t}}</b><small>{{v.s}}</small></span><span class="sra"><button type="button" class="q sm" data-on-click="v.go" aria-disabled="{{v.x}}" aria-label="{{v.b}} {{v.t}}">{{v.b}}</button></span></div></template></div></section>
+<section class="card scd" aria-labelledby="hs6"><h2 id="hs6" class="h2c">Two-step login</h2>
+<p class="hp">Your account holds a balance and login cookies. This asks for a code from your phone as well, every time you log in.</p>
+<div class="srow w"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-phone"></use></svg></span><span class="srt"><b>Authenticator app</b><small>{{two.s}}</small></span><span class="sra"><button type="button" class="q sm" style="display: {{two.onD}}" data-on-click="sd.codes">New recovery codes</button><button type="button" class="q sm" style="display: {{two.onD}}" data-on-click="sd.off">Turn off</button><button type="button" class="q sm" style="display: {{two.offD}}" data-on-click="sd.two">Turn on</button></span></div></section>
+<section class="card scd" aria-labelledby="hs7"><div class="sch"><div><h2 id="hs7" class="h2c">Where you&rsquo;re logged in</h2><p class="hp" style="margin-top: 4px">Don&rsquo;t recognize one? Log it out, then change your password.</p></div><button type="button" class="q sm" style="display: {{ses.allD}}; flex: none" aria-disabled="{{ses.x}}" data-on-click="ses.all">Log out all others</button></div>
+<div role="status" style="display: {{ses.ld}}"><span class="vh">Loading devices</span><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 140px"></i><i class="sk" style="width: 200px; margin-top: 9px; opacity: .6"></i></span></div></div>
+<template data-for="ses.list" data-as="x"><div class="srow {{x.c}}"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="{{x.ic}}"></use></svg></span><span class="srt"><b>{{x.t}}</b><small><i class="{{x.fl}}" aria-hidden="true"></i>{{x.pl}}<span class="co">{{x.co}}</span><span class="wh"><i> · </i>{{x.wh}}</span></small></span><span class="sra"><button type="button" class="q sm" aria-label="Log out {{x.t}}" aria-disabled="{{x.x}}" data-on-click="x.go">{{x.b}}</button></span></div></template></section>
+</div>
+<div style="display: {{se2}}">
+<section class="card scd" aria-labelledby="hs8"><h2 id="hs8" class="h2c">Emails we send you</h2>
+<p class="hp" style="display: {{seR}}">To {{lg.addr}}. <button type="button" class="lk" style="font-size: 15px" data-on-click="sd.mail">Change</button></p>
+<div role="status" style="display: {{seL}}"><span class="vh">Loading</span><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 70px"></i><i class="sk" style="width: 190px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 90px"></i><i class="sk" style="width: 130px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 64px"></i><i class="sk" style="width: 160px; margin-top: 9px; opacity: .6"></i></span></div></div><div style="display: {{seR}}; margin-top: 14px">
+<button type="button" class="srow" role="switch" aria-checked="{{em.orders}}" data-on-click="em.ordersT"><span class="srt"><b>Finished orders</b><small>When an order is delivered, finished or fails.</small></span><span class="svd" style="display: {{em.ordersS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
+<button type="button" class="srow" role="switch" aria-checked="{{em.waitlist}}" data-on-click="em.waitlistT"><span class="srt"><b>Waitlist</b><small>When a waitlisted order is filled or cancelled.</small></span><span class="svd" style="display: {{em.waitlistS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
+<button type="button" class="srow" role="switch" aria-checked="{{em.low_balance}}" data-on-click="em.low_balanceT"><span class="srt"><b>Low balance</b><small>When your balance drops below the amount you set.</small></span><span class="svd" style="display: {{em.low_balanceS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
+<div class="lbr" style="display: {{em.lbD}}"><label class="fld {{em.lbC}}"><span aria-hidden="true">$</span><input id="lb" inputmode="decimal" autocomplete="off" aria-label="Email me when my balance is below, in dollars" aria-describedby="lbn" aria-invalid="{{em.lbBad}}" value="{{em.lbV}}" data-on-input="em.lbOn" data-on-change="em.lbCh"></label><span class="ferr bad" id="lbn" role="status" style="margin: 0">{{em.lbE}}</span></div>
+<button type="button" class="srow" role="switch" aria-checked="{{em.news}}" data-on-click="em.newsT"><span class="srt"><b>News</b><small>When we add a platform or a big feature.</small></span><span class="svd" style="display: {{em.newsS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
+<p class="cem">Receipts and security alerts are always sent.</p></div></section>
+</div>
+</div>
+</div>
+</div>
+<div class="scrim" style="display: {{sdD}}" data-on-click="d.out"></div>
+<div class="mdl sdx" id="sdm" role="dialog" aria-modal="true" aria-labelledby="hsd" aria-describedby="psd" style="display: {{sdD}}">
+<form novalidate data-on-submit="d.go">
+<h2 id="hsd" tabindex="-1" style="margin: 0; outline: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em">{{d.h}}</h2>
+<p class="hp" id="psd" style="margin-top: 8px">{{d.p}}</p>
+<div class="tsq" style="display: {{d.qrD}}"><span class="qr"><svg viewBox="{{d.qv}}" role="img" aria-label="Code to scan with your authenticator app"><path fill="#000" d="{{d.qd}}"></path></svg></span><div><span class="lab">{{d.keyL}}</span><div class="cpy"><span class="mono">{{d.key}}</span><button type="button" class="q sm" aria-label="Copy the key" data-on-click="d.cpK">{{d.cpKL}}</button></div><div class="show-m" style="margin-top: 10px"><a class="q" href="{{d.uri}}" style="width: 100%; height: 44px">Open in your authenticator app</a></div></div></div>
+<dl style="display: {{d.lsD}}; margin: 18px 0 0; padding: 6px 16px; border-radius: 12px; background: var(--elev); border: 1px solid var(--line)"><template data-for="d.ls" data-as="l"><div class="sr"><dt>{{l.k}}</dt><dd>{{l.v}}</dd></div></template></dl>
+<p class="hp" style="display: {{d.dwD}}; margin-top: 12px; font-size: 14px"><a class="lk" href="{{d.exU}}" download="bots-sc-accounts.csv">Download your accounts first</a></p>
+<ul class="rcs mono" style="display: {{d.rcD}}"><template data-for="d.rc" data-as="c"><li>{{c}}</li></template></ul>
+<div style="display: {{d.rcD}}; margin-top: 12px"><span style="display: flex; gap: 8px"><button type="button" class="q sm" data-on-click="d.cpR">{{d.cpRL}}</button><button type="button" class="q sm" data-on-click="d.dlR">Download</button></span></div>
+<input class="vh" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" value="{{meN}}" style="border: 0; padding: 0">
+<div class="fg" style="display: {{d.emailD}}"><label class="lab" for="d-email">New email address</label><div class="fld "><input id="d-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="d-email-n" aria-invalid="{{d.emailB}}" value="{{d.emailV}}" data-on-input="d.emailOn"></div><p class="ferr {{d.emailC}}" id="d-email-n" role="status">{{d.emailN}}</p></div>
+<div class="fg" style="display: {{d.curD}}"><label class="lab" for="d-cur">{{d.curL}}</label><div class="fld "><input id="d-cur" type="{{d.pwT}}" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="128" aria-describedby="d-cur-n" aria-invalid="{{d.curB}}" value="{{d.curV}}" data-on-input="d.curOn"><button type="button" class="shw" aria-pressed="{{d.shA}}" aria-label="{{d.shT}} password" data-on-click="d.sh">{{d.shT}}</button></div><p class="ferr {{d.curC}}" id="d-cur-n" role="status">{{d.curN}}</p></div>
+<div class="fg" style="display: {{d.pwD}}"><label class="lab" for="d-pw">New password</label><div class="fld "><input id="d-pw" type="{{d.pwT}}" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="128" aria-describedby="d-pw-n" aria-invalid="{{d.pwB}}" value="{{d.pwV}}" data-on-input="d.pwOn"><button type="button" class="shw" aria-pressed="{{d.shA}}" aria-label="{{d.shT}} password" data-on-click="d.sh">{{d.shT}}</button></div><p class="ferr {{d.pwC}}" id="d-pw-n" role="status">{{d.pwN}}</p></div>
+<div class="fg" style="display: {{d.codeD}}"><label class="lab" for="d-code">{{d.codeL}}</label><div class="fld cdi"><input id="d-code" type="text" inputmode="{{d.codeM}}" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="{{d.codeX}}" placeholder="000000" aria-describedby="d-code-n" aria-invalid="{{d.codeB}}" value="{{d.codeV}}" data-on-input="d.codeOn"></div><p class="ferr {{d.codeC}}" id="d-code-n" role="status">{{d.codeN}}</p></div>
+<div class="fg" style="display: {{d.delD}}"><label class="lab" for="d-del">{{d.delL}}</label><div class="fld "><input id="d-del" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="d-del-n" aria-invalid="{{d.delB}}" value="{{d.delV}}" data-on-input="d.delOn"></div><p class="ferr {{d.delC}}" id="d-del-n" role="status">{{d.delN}}</p></div>
+<button type="button" class="lk" style="display: {{d.reD}}; margin-top: 4px" data-on-click="d.re">{{d.reT}}</button>
+<div class="sdb"><button type="button" class="q" style="display: {{d.noD}}" data-on-click="d.x">Cancel</button><button type="submit" class="btn black sm" aria-disabled="{{d.dis}}">{{d.b}}</button></div>
+</form>
+</div>
+<div class="fbar" role="status" style="display: {{tsD}}"><span>{{tsT}}</span><button type="button" aria-label="Dismiss" data-on-click="tsX"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button></div>
+</template>
+<main id="main"></main>
+<script src="../panel/core.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

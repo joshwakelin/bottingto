@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,9 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap">
+<script src="../account/menu.js"></script>
 <style>
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body{margin:0}
 .app{--bg:light-dark(#fafafa,#08090d);--panel:light-dark(#fff,#111319);--elev:light-dark(#f4f4f5,#0c0e13);--rec:light-dark(#ececef,#07080b);--ink:light-dark(#141416,#eef0f4);--sub:light-dark(#52525b,#a8aebb);--ter:light-dark(#6b6b73,#868c9b);--line:light-dark(#e4e4e7,#1f222b);--line2:light-dark(#d4d4d8,#2c303b);--mint:light-dark(#06754a,#7dffc0);--bad:light-dark(#c2410c,#ff8a5c);--focus:light-dark(#141416,#9dffd0);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .2s}a:hover{color:var(--ink);text-decoration-color:currentColor}
@@ -81,50 +83,15 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 @media (max-width:760px){.pyb{padding:22px 20px 24px}.pyb h1{font-size:26px}.pya{height:168px}.fbar[role=status]{left:16px;right:16px;transform:none;max-width:none;white-space:normal;line-height:1.35;animation:none}.fbar[role=status]>span{flex:1;min-width:0}.cry{grid-template-columns:minmax(0,1fr);gap:4px}.cry .qr{order:2;width:172px;margin:0 auto}.pyg>.btn{flex:1 1 100%}.pml{display:none}}
 @media (min-width:761px) and (max-width:1120px){.g2{grid-template-columns:minmax(0,1fr)}.sum{display:none}.mbar{display:flex;margin:24px -40px -44px;padding:14px 40px}}
 .sr .tv{margin-right:-6px}.mbar .tv{margin-left:-6px;width:max-content}
-/* account settings: tabs, rows of settings, and the passport */
-.av{background-position:center;background-size:36px;image-rendering:pixelated}
+/* your picture, and the menu it opens */
+.av{border-radius:9px!important;background-position:center;background-size:36px;image-rendering:pixelated}.nv{text-decoration:none}
 .aml{position:relative}.aml .pdm{top:auto;bottom:calc(100% + 8px);width:100%;padding:6px}.aml .pdm hr,.bsh hr{height:1px;margin:6px 8px;border:0;background:var(--line)}.acct[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 6%,transparent)}.acct>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
-.setb{width:max-content;max-width:100%;box-sizing:border-box;margin-top:22px}
-.scd{padding:20px 24px 8px}.scd+.scd{margin-top:20px}.scd>.hp{margin-top:4px}.sch{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
-.srow{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:15px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}.srow.n{border-top:0}.scd>.hp+.srow{margin-top:14px}
-.srt{flex:1;min-width:0;line-height:1.4}.srt b{display:block;font-size:15px;font-weight:500}.srt small{display:block;margin-top:1px;font-size:14px;color:var(--sub);overflow-wrap:anywhere}.srt .bub{width:15px;height:15px;margin-right:7px;vertical-align:-2px}.sra{display:flex;flex-wrap:wrap;flex:none;justify-content:flex-end;gap:8px}.q[aria-disabled=true]{opacity:.45;cursor:default}.q.del{color:var(--bad)}
-.srow .lic svg{width:18px;height:18px}.srow.out b,.srow.out small,.srow.out .lic{opacity:.45}
-button.srow{cursor:pointer}.sws{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:light-dark(#8c8c95,#4a4f5d);box-shadow:inset 0 1.5px 2.5px rgba(0,0,0,.22);transition:background-color .15s}.sws::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#fff,#fafafa 48%,#e6e6e6);box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.05);transition:transform .2s cubic-bezier(.3,1.35,.5,1)}
-[aria-checked=true]>.sws{background:linear-gradient(180deg,light-dark(#444,#fff) 0%,light-dark(#1c1c1c,#fafafa) 48%,light-dark(#050505,#e0e0e0) 100%);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.3),#fff),0 0 0 1px light-dark(#000,#d9d9d9)}[aria-checked=true]>.sws::before{transform:translateX(18px);background:linear-gradient(180deg,light-dark(#fff,#3c3c3c),light-dark(#fafafa,#1c1c1c) 48%,light-dark(#e6e6e6,#0c0c0c))}
-.svd{flex:none;font-size:14px;color:var(--ter);animation:sin .15s}.lbr{display:flex;align-items:center;gap:10px;padding:0 0 16px}.lbr .fld{width:120px}
-.ppk{display:grid;grid-template-columns:repeat(8,minmax(0,72px));justify-content:space-between;gap:10px;margin:16px 0 14px}.pkb{display:block;position:relative;min-width:0;padding:0;border:0;border-radius:9px;background:none;aspect-ratio:1;cursor:pointer;outline-offset:4px;box-shadow:0 0 0 1px light-dark(rgba(20,20,22,.18),rgba(255,255,255,.16));transition:transform .16s cubic-bezier(.2,.8,.25,1),box-shadow .16s}
-.pkb>span{position:absolute;inset:0;border-radius:inherit;background-position:center;background-size:72px;image-rendering:pixelated}.pkb>span::after,.phx::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:linear-gradient(90deg,rgba(2,3,10,.3) 1px,transparent 1px),linear-gradient(rgba(2,3,10,.3) 1px,transparent 1px);background-size:3px 3px}.pkb>span::after{background-position:calc(50% - 1px) calc(50% - 1px)}
-.pkb[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px light-dark(#141416,#e6e6e6)}@media (hover:hover){.pkb:hover{transform:translateY(-3px)}}
-.unf{display:flex;gap:8px;margin-top:14px}.unf .fld{flex:1}.unf .btn{flex:none}.ferr.ok{color:var(--mint)}
-.btn[aria-disabled=true]{opacity:.45;cursor:default}
-.ppa{position:sticky;top:24px;min-width:0}.ppb{display:flex;flex-direction:column;padding:7px;border-radius:17px;background:linear-gradient(165deg,#24497f,#12294d 55%,#0c1d39);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px light-dark(#0a1a33,#2a4a78),0 2px 3px rgba(10,20,45,.2),0 16px 30px -12px light-dark(rgba(10,20,45,.45),#000)}
-.ppg{position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;min-height:252px;padding:15px 17px 12px;overflow:hidden;background:light-dark(#fcfbf7,#1b1e27)}.ppg.vs{border-radius:11px 11px 0 0}.ppg.id{display:flex;flex-direction:column;border-radius:0 0 11px 11px}
-.ppg::after{content:"";position:absolute;left:0;right:0;height:30px;pointer-events:none;background:linear-gradient(light-dark(rgba(30,34,60,.13),rgba(0,0,0,.4)),transparent)}.ppg.id::after{top:0}.ppg.vs::after{bottom:0;transform:scaleY(-1);border-top:1px dashed light-dark(rgba(30,34,60,.3),rgba(255,255,255,.2))}
-.ppw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ppg.vs .ppw{opacity:.34}.ppg.id .ppw{opacity:.2}
-.pph{position:relative;display:flex;align-items:baseline;justify-content:space-between;margin-bottom:11px;font-size:14px;color:var(--ter)}.pph .wm{padding:0;font-size:19px}
-.ppi{position:relative;display:flex;gap:16px;min-width:0}.phf{flex:none;position:relative;width:144px;height:144px;padding:4px;background:#fff;box-shadow:0 0 0 1px rgba(20,20,22,.16),0 1px 3px rgba(20,20,22,.22)}
-.phx{display:block;position:relative;width:144px;height:144px;background-size:144px 12960px;image-rendering:pixelated;animation:phm 6s steps(90) infinite}.phx::after{background-image:linear-gradient(90deg,rgba(2,3,10,.34) 1px,transparent 1px),linear-gradient(rgba(2,3,10,.34) 1px,transparent 1px)}@keyframes phm{to{background-position:0 -12960px}}
-.phf i{position:absolute;inset:4px;background:#fff;opacity:0;pointer-events:none}.phf.b0 i{animation:phA .5s ease-out}.phf.b1 i{animation:phB .5s ease-out}@keyframes phA{0%,14%{opacity:1}}@keyframes phB{0%,14%{opacity:1}}
-.ppi dl{flex:1;min-width:0;margin:0}.ppi dt{font-size:14px;line-height:1.3;color:var(--ter)}.ppi dd{margin:0 0 9px;font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
-.mrz{position:relative;margin:auto 0 0;padding-top:9px;overflow:hidden;font-size:14px;line-height:19px;letter-spacing:.55px;white-space:nowrap;color:var(--sub)}
-.vst{position:absolute;width:144px;height:86px;color:var(--k);transform:rotate(var(--r));animation:slam .42s calc(var(--i)*.11s + .12s) both}.vst svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .3s}.vst text{fill:currentColor;font-weight:600;text-anchor:middle}.vst g{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.vst.k0{--k:light-dark(#1f4f9e,#8db8ff)}.vst.k1{--k:light-dark(#0c6b4c,#6fdcae)}.vst.k2{--k:light-dark(#b23a2a,#ff9a86)}.vst.k3{--k:light-dark(#6a3d98,#c9a3f2)}
-.vst .vso{display:none;color:light-dark(#b3261e,#ff8f80);animation:slam .42s both}.vst.out .vso{display:block}.vst.out>svg:first-child{opacity:.3}
-.sdx .fld{margin-top:0}.sdx .fg{margin-top:16px}.sdx .ferr{margin-top:6px}.shw{height:32px;margin-right:-6px;padding:0 9px;border:0;border-radius:7px;background:none;color:var(--sub);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}.shw:hover{color:var(--ink)}
-.cdi input{font:500 21px/1 Inter,system-ui,sans-serif!important;letter-spacing:.28em;font-variant-numeric:tabular-nums}.cdi input::placeholder{opacity:.4}.sdx .ferr:empty{display:none}.scd .hp .lk{padding:9px 4px;margin:-9px -4px}
-.tsq{display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:center;margin-top:18px}.tsq .qr{padding:9px}.tsq .cpy{margin:0;padding-left:12px}.tsq .cpy>span{font-size:14px;line-height:1.5}
-.rcs{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:18px 0 0;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--elev);list-style:none;font-size:15px;line-height:1.7}
-.sdb{display:flex;gap:8px;margin-top:22px}.sdb .btn{flex:1}.sdb .q{height:44px}
-@media (max-width:1120px){.ppa{position:static;container-type:inline-size}.ppa[data-t=""]{order:-1}.ppa[data-t=emails]{display:none}.ppb{display:block;max-width:480px}.ppg,.ppg.vs,.ppg.id{border-radius:11px}.ppg::after{display:none}.ppa[data-t=""] .vs,.ppa[data-t=security] .id{display:none}}
-@container (min-width:700px){.ppb{display:flex;flex-direction:row;max-width:740px}.ppa .ppg.vs{display:block!important;border-radius:11px 0 0 11px}.ppa .ppg.id{display:flex!important;border-radius:0 11px 11px 0}.ppa .ppg::after{display:block;top:0;bottom:0;height:auto;width:30px;background:linear-gradient(90deg,light-dark(rgba(30,34,60,.13),rgba(0,0,0,.4)),transparent)}.ppg.id::after{right:auto}.ppg.vs::after{left:auto;transform:scaleX(-1);border-top:0;border-left:1px dashed light-dark(rgba(30,34,60,.3),rgba(255,255,255,.2))}}
-@media (max-width:760px){.ppb{max-width:420px;margin:0 auto}.sch{flex-wrap:wrap;gap:12px}.sch>div{flex:1 1 100%}.bsh .nv{height:46px}.ppk{grid-template-columns:repeat(4,minmax(0,72px))}.setb{width:100%}.setb button{flex:1 1 auto}.scd{padding:18px 16px 6px}.scd+.scd{margin-top:16px}.srow{gap:12px}.srow.w{flex-wrap:wrap}.srow.w .sra{flex:1 1 100%;justify-content:flex-start;padding-left:44px}.bsh .av{background-size:48px}.fld input,.sdx input{font-size:16px!important}.tsq{grid-template-columns:minmax(0,1fr);gap:14px}.tsq .qr{display:none}.mdl.sdx{max-height:calc(100dvh - 24px);overflow:auto}}
-@media (prefers-reduced-motion:reduce){.phx,.phf i,.vst,.vst .vso,.svd{animation:none!important}.sws,.sws::before,.pkb,.vst svg{transition:none}.pkb:hover{transform:none}}
+@media (max-width:760px){.bsh .nv{height:46px}.bsh .av{background-size:48px}}
 </style>
-<script>try { const t = localStorage.getItem('bots.theme'); document.documentElement.style.colorScheme = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches) ? 'dark' : 'light'; } catch (e) {}</script>
 </head>
 <body>
 <template id="app">
-<div class="app shell" style="color-scheme: {{scheme}}"><svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="hx-uplus" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.5"></circle><path d="M3.5 19.5c.7-3.4 3.3-5.5 6.5-5.5 1.6 0 3 .5 4.1 1.4"></path><path d="M18 13v6M15 16h6"></path></symbol><symbol id="hx-ucheck" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.5"></circle><path d="M3.5 19.5c.7-3.4 3.3-5.5 6.5-5.5 1.3 0 2.5.3 3.5.9"></path><path d="m15 17 2 2 4-4"></path></symbol><symbol id="hx-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></symbol><symbol id="hx-brush" viewBox="0 0 24 24"><path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"></path><path d="m13 6 5 5"></path></symbol><symbol id="hx-thumb" viewBox="0 0 24 24"><path d="M7.5 10.5V20H4.5v-9.5z"></path><path d="M7.5 10.5 11 4c1.3 0 2.2 1 2.2 2.2V9.5h5a2 2 0 0 1 2 2.3l-1.1 6.3a2.3 2.3 0 0 1-2.3 1.9H7.5"></path></symbol><symbol id="sx-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.6"></rect><path d="m3.8 7.4 6.9 5.3a2.1 2.1 0 0 0 2.6 0l6.9-5.3"></path></symbol><symbol id="sx-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></symbol><symbol id="sx-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"></rect><path d="M11 18h2"></path></symbol><symbol id="sx-tablet" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.4"></rect><path d="M11 18h2"></path></symbol><symbol id="sx-computer" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8"></rect><path d="M9 20h6M12 16v4"></path></symbol><symbol id="sx-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"></path></symbol><symbol id="sx-out" viewBox="0 0 24 24"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.5"></path></symbol><symbol id="sx-google" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></symbol><linearGradient id="sx-flag" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1f5fc0"></stop><stop offset=".34" stop-color="#d9a911"></stop><stop offset=".6" stop-color="#d62828"></stop><stop offset="1" stop-color="#0b8a4a"></stop></linearGradient><symbol id="sx-rose" viewBox="0 0 348 252" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="url(#sx-flag)" stroke-width=".7"><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(0 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(12 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(24 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(36 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(48 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(60 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(72 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(84 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(96 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(108 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(120 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(132 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(144 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(156 174 126)"></ellipse><ellipse cx="174" cy="126" rx="150" ry="52" transform="rotate(168 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(0 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(12 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(24 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(36 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(48 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(60 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(72 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(84 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(96 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(108 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(120 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(132 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(144 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(156 174 126)"></ellipse><ellipse cx="174" cy="126" rx="96" ry="30" transform="rotate(168 174 126)"></ellipse></g></symbol><symbol id="sx-wave" viewBox="0 0 348 252" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="url(#sx-flag)" stroke-width=".7"><path d="M-20 6c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 6c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 18c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 18c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 30c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 30c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 42c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 42c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 54c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 54c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 66c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 66c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 78c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 78c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 90c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 90c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 102c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 102c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 114c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 114c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 126c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 126c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 138c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 138c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 150c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 150c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 162c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 162c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 174c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 174c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 186c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 186c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 198c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 198c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 210c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 210c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 222c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 222c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 234c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 234c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 246c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 246c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path><path d="M-20 258c29-14 58-14 87 0s58 14 87 0 58-14 87 0 58 14 87 0 58-14 87 0"></path><path d="M-20 258c29 14 58 14 87 0s58-14 87 0 58 14 87 0 58-14 87 0 58 14 87 0"></path></g></symbol><symbol id="sx-s0" viewBox="0 0 144 86"><rect x="1.5" y="1.5" width="141" height="83" rx="9" stroke-width="2.4"></rect><rect x="6" y="6" width="132" height="74" rx="5.5" stroke-width="1"></rect></symbol><symbol id="sx-s1" viewBox="0 0 144 86"><ellipse cx="72" cy="43" rx="70.5" ry="41.5" stroke-width="2.4"></ellipse><ellipse cx="72" cy="43" rx="65.5" ry="36.5" stroke-width="1"></ellipse></symbol><symbol id="sx-s2" viewBox="0 0 144 86"><path stroke-width="2.4" d="M18 1.5h108L142.500 18v50L126 84.500H18L1.500 68V18z"></path><path stroke-width="1" d="M20 6.500h104L137.500 20v46L124 79.500H20L6.500 66V20z"></path></symbol></defs></svg>
+<div class="app shell"><svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="hx-uplus" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.5"></circle><path d="M3.5 19.5c.7-3.4 3.3-5.5 6.5-5.5 1.6 0 3 .5 4.1 1.4"></path><path d="M18 13v6M15 16h6"></path></symbol><symbol id="hx-ucheck" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.5"></circle><path d="M3.5 19.5c.7-3.4 3.3-5.5 6.5-5.5 1.3 0 2.5.3 3.5.9"></path><path d="m15 17 2 2 4-4"></path></symbol><symbol id="hx-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></symbol><symbol id="hx-brush" viewBox="0 0 24 24"><path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"></path><path d="m13 6 5 5"></path></symbol><symbol id="hx-thumb" viewBox="0 0 24 24"><path d="M7.5 10.5V20H4.5v-9.5z"></path><path d="M7.5 10.5 11 4c1.3 0 2.2 1 2.2 2.2V9.5h5a2 2 0 0 1 2 2.3l-1.1 6.3a2.3 2.3 0 0 1-2.3 1.9H7.5"></path></symbol></defs></svg>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><symbol id="i-roblox" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"></path></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"></rect><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.1"></circle><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"></circle></symbol><symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"></path></symbol><symbol id="i-arrow" viewBox="0 0 14 14"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"></path></symbol><symbol id="pm-card" viewBox="0 0 46 30"><g fill="none" stroke="#3f3f46" stroke-width="1.6" stroke-linejoin="round"><rect x="13" y="8" width="20" height="14" rx="2.4"></rect><path d="M13 12.6h20M16.5 18h4"></path></g></symbol><symbol id="pm-apple_pay" viewBox="0 4.318 24 15.36"><path fill="#000" d="M2.15 4.318a42.16 42.16 0 0 0-.454.003c-.15.005-.303.013-.452.04a1.44 1.44 0 0 0-1.06.772c-.07.138-.114.278-.14.43-.028.148-.037.3-.04.45A10.2 10.2 0 0 0 0 6.222v11.557c0 .07.002.138.003.207.004.15.013.303.04.452.027.15.072.291.142.429a1.436 1.436 0 0 0 .63.63c.138.07.278.115.43.142.148.027.3.036.45.04l.208.003h20.194l.207-.003c.15-.004.303-.013.452-.04.15-.027.291-.071.428-.141a1.432 1.432 0 0 0 .631-.631c.07-.138.115-.278.141-.43.027-.148.036-.3.04-.45.002-.07.003-.138.003-.208l.001-.246V6.221c0-.07-.002-.138-.004-.207a2.995 2.995 0 0 0-.04-.452 1.446 1.446 0 0 0-1.2-1.201 3.022 3.022 0 0 0-.452-.04 10.448 10.448 0 0 0-.453-.003zm0 .512h19.942c.066 0 .131.002.197.003.115.004.25.01.375.032.109.02.2.05.287.094a.927.927 0 0 1 .407.407.997.997 0 0 1 .094.288c.022.123.028.258.031.374.002.065.003.13.003.197v11.552c0 .065 0 .13-.003.196-.003.115-.009.25-.032.375a.927.927 0 0 1-.5.693 1.002 1.002 0 0 1-.286.094 2.598 2.598 0 0 1-.373.032l-.2.003H1.906c-.066 0-.133-.002-.196-.003a2.61 2.61 0 0 1-.375-.032c-.109-.02-.2-.05-.288-.094a.918.918 0 0 1-.406-.407 1.006 1.006 0 0 1-.094-.288 2.531 2.531 0 0 1-.032-.373 9.588 9.588 0 0 1-.002-.197V6.224c0-.065 0-.131.002-.197.004-.114.01-.248.032-.375.02-.108.05-.199.094-.287a.925.925 0 0 1 .407-.406 1.03 1.03 0 0 1 .287-.094c.125-.022.26-.029.375-.032.065-.002.131-.002.196-.003zm4.71 3.7c-.3.016-.668.199-.88.456-.191.22-.36.58-.316.918.338.03.675-.169.888-.418.205-.258.345-.603.308-.955zm2.207.42v5.493h.852v-1.877h1.18c1.078 0 1.835-.739 1.835-1.812 0-1.07-.742-1.805-1.808-1.805zm.852.719h.982c.739 0 1.161.396 1.161 1.089 0 .692-.422 1.092-1.164 1.092h-.979zm-3.154.3c-.45.01-.83.28-1.05.28-.235 0-.593-.264-.981-.257a1.446 1.446 0 0 0-1.23.747c-.527.908-.139 2.255.374 2.995.249.366.549.769.944.754.373-.014.52-.242.973-.242.454 0 .586.242.98.235.41-.007.667-.366.915-.733.286-.417.403-.82.41-.841-.007-.008-.79-.308-.797-1.209-.008-.754.615-1.113.644-1.135-.352-.52-.9-.578-1.09-.593a1.123 1.123 0 0 0-.092-.002zm8.204.397c-.99 0-1.606.533-1.652 1.256h.777c.072-.358.369-.586.845-.586.502 0 .803.266.803.711v.309l-1.097.064c-.951.054-1.488.484-1.488 1.184 0 .72.548 1.207 1.332 1.207.526 0 1.032-.281 1.264-.727h.019v.659h.788v-2.76c0-.803-.62-1.317-1.591-1.317zm1.94.072l1.446 4.009c0 .003-.073.24-.073.247-.125.41-.33.571-.711.571-.069 0-.206 0-.267-.015v.666c.06.011.267.019.335.019.83 0 1.226-.312 1.568-1.283l1.5-4.214h-.868l-1.012 3.259h-.015l-1.013-3.26zm-1.167 2.189v.316c0 .521-.45.917-1.024.917-.442 0-.731-.228-.731-.579 0-.342.278-.56.769-.593z"></path></symbol><symbol id="pm-google_pay" viewBox="-3.5 1.4 31 20.2"><path fill="#3c4043" d="M3.963 7.235A3.963 3.963 0 00.422 9.419a3.963 3.963 0 000 3.559 3.963 3.963 0 003.541 2.184c1.07 0 1.97-.352 2.627-.957.748-.69 1.18-1.71 1.18-2.916a4.722 4.722 0 00-.07-.806H3.964v1.526h2.14a1.835 1.835 0 01-.79 1.205c-.356.241-.814.379-1.35.379-1.034 0-1.911-.697-2.225-1.636a2.375 2.375 0 010-1.517c.314-.94 1.191-1.636 2.225-1.636a2.152 2.152 0 011.52.594l1.132-1.13a3.808 3.808 0 00-2.652-1.033zm6.501.55v6.9h.886V11.89h1.465c.603 0 1.11-.196 1.522-.588a1.911 1.911 0 00.635-1.464 1.92 1.92 0 00-.635-1.456 2.125 2.125 0 00-1.522-.598zm2.427.85a1.156 1.156 0 01.823.365 1.176 1.176 0 010 1.686 1.171 1.171 0 01-.877.357H11.35V8.635h1.487a1.156 1.156 0 01.054 0zm4.124 1.175c-.842 0-1.477.308-1.907.925l.781.491c.288-.417.68-.626 1.175-.626a1.255 1.255 0 01.856.323 1.009 1.009 0 01.366.785v.202c-.34-.193-.774-.289-1.3-.289-.617 0-1.11.145-1.479.434-.37.288-.554.677-.554 1.165a1.476 1.476 0 00.525 1.156c.35.308.785.463 1.305.463.61 0 1.098-.27 1.465-.81h.038v.655h.848v-2.909c0-.61-.19-1.09-.568-1.44-.38-.35-.896-.525-1.551-.525zm2.263.154l1.946 4.422-1.098 2.38h.915L24 9.963h-.965l-1.368 3.391h-.02l-1.406-3.39zm-2.146 2.368c.494 0 .88.11 1.156.33 0 .372-.147.696-.44.973a1.413 1.413 0 01-.997.414 1.081 1.081 0 01-.69-.232.708.708 0 01-.293-.578c0-.257.12-.47.363-.647.24-.173.54-.26.9-.26Z"></path></symbol><symbol id="pm-paypal" viewBox="-9 -3 42 30"><path fill="#003087" d="M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z"></path></symbol><symbol id="pm-crypto" viewBox="-9.2 -3.6 42.4 31.2"><path fill="#f7931a" d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.75 2.084v.006z"></path></symbol><symbol id="pm-visa" viewBox="-5 1.5 34 21"><path fill="#1434cb" d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"></path></symbol><symbol id="pm-mastercard" viewBox="0 0 46 30"><circle cx="18.6" cy="15" r="8" fill="#eb001b"></circle><circle cx="27.4" cy="15" r="8" fill="#f79e1b"></circle><path d="M23 8.32a8 8 0 0 1 0 13.36 8 8 0 0 1 0-13.36z" fill="#ff5f00"></path></symbol><symbol id="pm-amex" viewBox="0 0 46 30"><rect width="46" height="30" fill="#2e77bc"></rect><text x="23" y="19.4" fill="#fff" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="-.3">AMEX</text></symbol><symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.4 3.1 3.1L13 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol></svg>
 <aside class="side">
 <a class="wm" href="./" aria-label="bots.sc dashboard">bots<span>.sc</span></a>
@@ -149,7 +116,7 @@ button.srow{cursor:pointer}.sws{position:relative;flex:none;width:44px;height:26
 </nav>
 <div class="side-b">
 <div class="sbal"><div style="line-height: 1.3"><div style="font-size: 14px; color: var(--ter)">Balance</div><div style="font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums">{{balT}}</div></div><button type="button" class="btn black" data-on-click="go.af" style="min-height: 38px; padding: 0 13px; font-size: 14px">Add funds</button></div>
-<div class="aml"><div class="pdm" id="amu" role="group" aria-label="Account" style="display: {{amD}}"><button type="button" class="nv" aria-current="{{seC.p}}" data-on-click="seGo.p"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-user"></use></svg>Account settings</button><button type="button" class="nv" aria-current="{{seC.s}}" data-on-click="seGo.s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-lock"></use></svg>Login and security</button><hr><button type="button" class="nv" data-on-click="logout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-out"></use></svg>{{loT}}</button></div><button type="button" class="acct" aria-label="Account menu, {{meN}}" aria-expanded="{{amA}}" aria-controls="amu" data-on-click="amT"><span class="av" aria-hidden="true" style="background-image: {{meP}}">{{meI}}</span><span>{{meN}}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-left: auto; color: var(--ter)"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"></path></svg></button></div>
+<div class="aml"><div class="pdm" id="amu" role="group" aria-label="Account" style="display: {{amD}}"><a class="nv" href="../settings/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"></path></svg>Account settings</a><hr><button type="button" class="nv" data-on-click="logout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.5"></path></svg>{{loT}}</button></div><button type="button" class="acct" aria-label="Account menu, {{meN}}" aria-expanded="{{amA}}" aria-controls="amu" data-on-click="amT"><span class="av" aria-hidden="true" style="background-image: {{meP}}">{{meI}}</span><span>{{meN}}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-left: auto; color: var(--ter)"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"></path></svg></button></div>
 </div>
 </aside>
 <main class="main">
@@ -425,55 +392,6 @@ button.srow{cursor:pointer}.sws{position:relative;flex:none;width:44px;height:26
 </section>
 <div class="mbar {{pyMb}}"><div style="flex: 1; min-width: 0; line-height: 1.3"><div class="tv {{afBm}}" style="font-size: 20px; font-weight: 500">{{afTot}}</div><div style="font-size: 14px; color: var(--ter); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{afMb}}</div></div><button type="button" class="btn white" aria-disabled="{{afDis}}" data-on-click="payGo">{{afMbB}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
 </section>
-<section class="vw" aria-labelledby="hse" style="display: {{vd.se}}">
-<div class="ph"><div><h1 id="hse" tabindex="-1" style="outline: 0">Account settings</h1></div></div>
-<div class="gseg gtab setb" role="group" aria-label="Settings"><button type="button" aria-pressed="{{pr.se0}}" data-on-click="seGo.p">Profile</button><button type="button" aria-pressed="{{pr.se1}}" data-on-click="seGo.s">Login and security</button><button type="button" aria-pressed="{{pr.se2}}" data-on-click="seGo.e">Emails</button></div>
-<p class="vh" role="status">{{seSay}}</p>
-<div class="g2">
-<div style="min-width: 0; display: {{se0}}">
-<section class="card scd" aria-labelledby="hs1"><h2 id="hs1" class="h2c">Picture</h2>
-<div class="ppk" role="group" aria-label="Picture"><template data-for="pics" data-as="p"><button type="button" class="pkb" aria-label="{{p.n}}" aria-pressed="{{p.on}}" data-on-click="p.pick"><span aria-hidden="true" style="background-image: {{p.bg}}"></span></button></template></div></section>
-<section class="card scd" aria-labelledby="hs2"><h2 id="hs2" class="h2c">Username</h2>
-<form class="unf" data-on-submit="unGo"><label class="fld"><span class="vh">Username</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><use href="#sx-user"></use></svg><input id="un" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="unn" aria-invalid="{{unBad}}" value="{{unV}}" data-on-input="onUn"></label><button type="submit" class="btn black" aria-disabled="{{unDis}}">{{unB}}</button></form>
-<p class="ferr {{unC}}" id="unn" role="status">{{unN}}</p></section>
-<section class="card scd" aria-labelledby="hs3"><h2 id="hs3" class="h2c">Appearance</h2>
-<div class="gseg gtab" role="group" aria-label="Appearance" style="margin: 14px 0 14px"><button type="button" aria-pressed="{{pr.th0}}" data-on-click="pick.th0">Light</button><button type="button" aria-pressed="{{pr.th1}}" data-on-click="pick.th1">Dark</button><button type="button" aria-pressed="{{pr.th2}}" data-on-click="pick.th2">Match my device</button></div></section>
-<section class="card scd" aria-labelledby="hs4"><h2 id="hs4" class="h2c">Your data</h2>
-<div class="srow n" style="margin-top: 6px"><span class="srt"><b>Download a copy</b><small>Your orders, payments, accounts and logins in one file.</small></span><span class="sra"><a class="q sm" href="{{expU}}" download="bots-sc-data.zip">Download</a></span></div>
-<div class="srow"><span class="srt"><b>Delete account</b><small>Removes your account and everything in it.</small></span><span class="sra"><button type="button" class="q sm" data-on-click="sd.del" style="color: var(--bad)" aria-label="Delete account">Delete</button></span></div></section>
-</div>
-<div style="min-width: 0; display: {{se1}}">
-<section class="card scd" aria-labelledby="hs5"><h2 id="hs5" class="h2c">How you log in</h2>
-<div role="status" style="display: {{seL}}"><span class="vh">Loading</span><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 70px"></i><i class="sk" style="width: 190px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 90px"></i><i class="sk" style="width: 130px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 64px"></i><i class="sk" style="width: 160px; margin-top: 9px; opacity: .6"></i></span></div></div><div style="display: {{seR}}; margin-top: 6px">
-<div class="srow n"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-mail"></use></svg></span><span class="srt"><b>Email</b><small>{{lg.mail}}</small></span><span class="sra"><button type="button" class="q sm" data-on-click="sd.mail" aria-label="{{lg.mailB}} your email">{{lg.mailB}}</button></span></div>
-<div class="srow "><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-lock"></use></svg></span><span class="srt"><b>Password</b><small>{{lg.pw}}</small></span><span class="sra"><button type="button" class="q sm" data-on-click="sd.pw" aria-label="{{lg.pwB}} password">{{lg.pwB}}</button></span></div>
-<template data-for="lg.via" data-as="v"><div class="srow "><span class="lic"><svg viewBox="{{v.vb}}" aria-hidden="true"><use href="{{v.ic}}"></use></svg></span><span class="srt"><b>{{v.t}}</b><small>{{v.s}}</small></span><span class="sra"><button type="button" class="q sm" data-on-click="v.go" aria-disabled="{{v.x}}" aria-label="{{v.b}} {{v.t}}">{{v.b}}</button></span></div></template></div></section>
-<section class="card scd" aria-labelledby="hs6"><h2 id="hs6" class="h2c">Two-step login</h2>
-<p class="hp">Your account holds a balance and login cookies. This asks for a code from your phone as well, every time you log in.</p>
-<div class="srow w"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-phone"></use></svg></span><span class="srt"><b>Authenticator app</b><small>{{two.s}}</small></span><span class="sra"><button type="button" class="q sm" style="display: {{two.onD}}" data-on-click="sd.codes">New recovery codes</button><button type="button" class="q sm" style="display: {{two.onD}}" data-on-click="sd.off">Turn off</button><button type="button" class="q sm" style="display: {{two.offD}}" data-on-click="sd.two">Turn on</button></span></div></section>
-<section class="card scd" aria-labelledby="hs7"><div class="sch"><div><h2 id="hs7" class="h2c">Where you&rsquo;re logged in</h2><p class="hp" style="margin-top: 4px">Don&rsquo;t recognize one? Log it out, then change your password.</p></div><button type="button" class="q sm" style="display: {{ses.allD}}; flex: none" aria-disabled="{{ses.x}}" data-on-click="ses.all">Log out all others</button></div>
-<div role="status" style="display: {{ses.ld}}"><span class="vh">Loading devices</span><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 140px"></i><i class="sk" style="width: 200px; margin-top: 9px; opacity: .6"></i></span></div></div>
-<template data-for="ses.list" data-as="x"><div class="srow {{x.c}}"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="{{x.ic}}"></use></svg></span><span class="srt"><b>{{x.t}}</b><small><i class="{{x.fl}}" aria-hidden="true"></i>{{x.s}}</small></span><span class="sra"><button type="button" class="q sm" aria-label="Log out {{x.t}}" aria-disabled="{{x.x}}" data-on-click="x.go">{{x.b}}</button></span></div></template></section>
-</div>
-<div style="min-width: 0; display: {{se2}}">
-<section class="card scd" aria-labelledby="hs8"><h2 id="hs8" class="h2c">Emails we send you</h2>
-<p class="hp" style="display: {{seR}}">To {{lg.addr}}. <button type="button" class="lk" style="font-size: 15px" data-on-click="sd.mail">Change</button></p>
-<div role="status" style="display: {{seL}}"><span class="vh">Loading</span><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 70px"></i><i class="sk" style="width: 190px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 90px"></i><i class="sk" style="width: 130px; margin-top: 9px; opacity: .6"></i></span></div><div class="srow" aria-hidden="true"><i class="sk" style="width: 38px; height: 38px; border-radius: 10px"></i><span class="srt"><i class="sk" style="width: 64px"></i><i class="sk" style="width: 160px; margin-top: 9px; opacity: .6"></i></span></div></div><div style="display: {{seR}}; margin-top: 14px">
-<button type="button" class="srow" role="switch" aria-checked="{{em.orders}}" data-on-click="em.ordersT"><span class="srt"><b>Finished orders</b><small>When an order is delivered, finished or fails.</small></span><span class="svd" style="display: {{em.ordersS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
-<button type="button" class="srow" role="switch" aria-checked="{{em.waitlist}}" data-on-click="em.waitlistT"><span class="srt"><b>Waitlist</b><small>When a waitlisted order is filled or cancelled.</small></span><span class="svd" style="display: {{em.waitlistS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
-<button type="button" class="srow" role="switch" aria-checked="{{em.low_balance}}" data-on-click="em.low_balanceT"><span class="srt"><b>Low balance</b><small>When your balance drops below the amount you set.</small></span><span class="svd" style="display: {{em.low_balanceS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
-<div class="lbr" style="display: {{em.lbD}}"><label class="fld {{em.lbC}}"><span aria-hidden="true">$</span><input id="lb" inputmode="decimal" autocomplete="off" aria-label="Email me when my balance is below, in dollars" aria-describedby="lbn" aria-invalid="{{em.lbBad}}" value="{{em.lbV}}" data-on-input="em.lbOn" data-on-change="em.lbCh"></label><span class="ferr bad" id="lbn" role="status" style="margin: 0">{{em.lbE}}</span></div>
-<button type="button" class="srow" role="switch" aria-checked="{{em.news}}" data-on-click="em.newsT"><span class="srt"><b>News</b><small>When we add a platform or a big feature.</small></span><span class="svd" style="display: {{em.newsS}}">Saved</span><span class="sws" aria-hidden="true"></span></button>
-<p class="cem">Receipts and security alerts are always sent.</p></div></section>
-</div>
-<aside class="ppa" data-t="{{seT}}" aria-label="Your bots.sc passport"><div class="ppb">
-<div class="ppg vs" aria-hidden="true"><svg class="ppw"><use href="#sx-rose"></use></svg><template data-for="vst" data-as="v"><span class="vst {{v.c}}" style="left: {{v.l}}; top: {{v.y}}; --r: {{v.r}}; --i: {{v.i}}"><svg viewBox="0 0 144 86"><g><use href="{{v.sh}}"></use></g><text x="72" y="28" font-size="14" letter-spacing=".4">{{v.ct}}</text><text x="72" y="51" font-size="20" letter-spacing=".2">{{v.dt}}</text><g stroke-width="1.5"><svg x="46" y="56" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><use href="{{v.ic}}"></use></svg><path d="M74 65h21M90 60.5l5 4.5-5 4.5"></path></g></svg><svg class="vso" viewBox="0 0 144 86"><g transform="rotate(-9 72 43)"><rect x="8" y="29" width="128" height="28" rx="5" stroke-width="2.4"></rect><text x="72" y="49" font-size="17" letter-spacing=".6">LOGGED OUT</text></g></svg></span></template></div>
-<div class="ppg id"><svg class="ppw" aria-hidden="true"><use href="#sx-wave"></use></svg><div class="pph"><span class="wm">bots<span>.sc</span></span><span>Passport</span></div>
-<div class="ppi"><span class="phf {{phB}}" aria-hidden="true"><span class="phx" style="background-image: {{phP}}"></span><i></i></span><dl><dt>Username</dt><dd>{{phN}}</dd><dt>Joined</dt><dd>{{phJ}}</dd><dt>Account ID</dt><dd style="margin: 0">{{phI}}</dd></dl></div>
-<p class="mrz mono" aria-hidden="true">{{mz1}}<br>{{mz2}}</p></div>
-</div></aside>
-</div>
-</section>
 </div>
 <div class="fbar" role="region" aria-label="Selected accounts" style="display: {{fbD}}"><span>{{selT}}</span><button type="button" style="display: {{saD}}; text-decoration: underline; text-underline-offset: 4px" data-on-click="saGo">Select all {{accT}}</button><button type="button" class="fw" data-on-click="rzO"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M4 7h3c2.2 0 3.3 1.2 4.6 3.6l.8 1.5C13.7 15.8 14.8 17 17 17h3M4 17h3c1.4 0 2.3-.5 3.1-1.4M13.9 8.4c.8-.9 1.7-1.4 3.1-1.4h3M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"></path></svg>Randomize<span class="lg">&nbsp;avatars</span></button><button type="button" data-on-click="czO"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"></path><path d="m13 6 5 5"></path></svg>Customize</button><button type="button" class="fx" data-on-click="exSel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>Export</button><button type="button" aria-label="Clear selection" data-on-click="selX"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button></div>
 <div class="fbar" role="status" style="display: {{tsD}}"><span>{{tsT}}</span><button type="button" class="fw" style="display: {{tsLD}}" data-on-click="tsGo">{{tsL}}</button><button type="button" aria-label="Dismiss" data-on-click="tsX"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button></div>
@@ -521,26 +439,6 @@ button.srow{cursor:pointer}.sws{position:relative;flex:none;width:44px;height:26
 </dl>
 <div style="display: flex; gap: 8px; margin-top: 20px"><button type="button" class="q" style="height: 44px" data-on-click="wlX">Not now</button><button type="button" class="btn black" style="flex: 1" aria-disabled="{{wlDis}}" data-on-click="wlGo">Join waitlist</button></div>
 </div>
-<div class="scrim" style="display: {{sdD}}; z-index: 40" data-on-click="d.out"></div>
-<div class="mdl sdx" id="sdm" role="dialog" aria-modal="true" aria-labelledby="hsd" aria-describedby="psd" style="display: {{sdD}}">
-<form novalidate data-on-submit="d.go">
-<h2 id="hsd" tabindex="-1" style="margin: 0; outline: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em">{{d.h}}</h2>
-<p class="hp" id="psd" style="margin-top: 8px">{{d.p}}</p>
-<div class="tsq" style="display: {{d.qrD}}"><span class="qr"><svg viewBox="{{d.qv}}" role="img" aria-label="Code to scan with your authenticator app"><path fill="#000" d="{{d.qd}}"></path></svg></span><div><span class="lab">{{d.keyL}}</span><div class="cpy"><span class="mono">{{d.key}}</span><button type="button" class="q sm" aria-label="Copy the key" data-on-click="d.cpK">{{d.cpKL}}</button></div><div class="show-m" style="margin-top: 10px"><a class="q" href="{{d.uri}}" style="width: 100%; height: 44px">Open in your authenticator app</a></div></div></div>
-<dl style="display: {{d.lsD}}; margin: 18px 0 0; padding: 6px 16px; border-radius: 12px; background: var(--elev); border: 1px solid var(--line)"><template data-for="d.ls" data-as="l"><div class="sr"><dt>{{l.k}}</dt><dd>{{l.v}}</dd></div></template></dl>
-<p class="hp" style="display: {{d.dwD}}; margin-top: 12px; font-size: 14px"><button type="button" class="lk" data-on-click="exAll">Download your accounts first</button></p>
-<ul class="rcs mono" style="display: {{d.rcD}}"><template data-for="d.rc" data-as="c"><li>{{c}}</li></template></ul>
-<div style="display: {{d.rcD}}; margin-top: 12px"><span style="display: flex; gap: 8px"><button type="button" class="q sm" data-on-click="d.cpR">{{d.cpRL}}</button><button type="button" class="q sm" data-on-click="d.dlR">Download</button></span></div>
-<input class="vh" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" value="{{meN}}" style="border: 0; padding: 0">
-<div class="fg" style="display: {{d.emailD}}"><label class="lab" for="d-email">New email address</label><div class="fld "><input id="d-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="d-email-n" aria-invalid="{{d.emailB}}" value="{{d.emailV}}" data-on-input="d.emailOn"></div><p class="ferr {{d.emailC}}" id="d-email-n" role="status">{{d.emailN}}</p></div>
-<div class="fg" style="display: {{d.curD}}"><label class="lab" for="d-cur">{{d.curL}}</label><div class="fld "><input id="d-cur" type="{{d.pwT}}" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="128" aria-describedby="d-cur-n" aria-invalid="{{d.curB}}" value="{{d.curV}}" data-on-input="d.curOn"><button type="button" class="shw" aria-pressed="{{d.shA}}" aria-label="{{d.shT}} password" data-on-click="d.sh">{{d.shT}}</button></div><p class="ferr {{d.curC}}" id="d-cur-n" role="status">{{d.curN}}</p></div>
-<div class="fg" style="display: {{d.pwD}}"><label class="lab" for="d-pw">New password</label><div class="fld "><input id="d-pw" type="{{d.pwT}}" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="128" aria-describedby="d-pw-n" aria-invalid="{{d.pwB}}" value="{{d.pwV}}" data-on-input="d.pwOn"><button type="button" class="shw" aria-pressed="{{d.shA}}" aria-label="{{d.shT}} password" data-on-click="d.sh">{{d.shT}}</button></div><p class="ferr {{d.pwC}}" id="d-pw-n" role="status">{{d.pwN}}</p></div>
-<div class="fg" style="display: {{d.codeD}}"><label class="lab" for="d-code">{{d.codeL}}</label><div class="fld cdi"><input id="d-code" type="text" inputmode="{{d.codeM}}" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="{{d.codeX}}" placeholder="000000" aria-describedby="d-code-n" aria-invalid="{{d.codeB}}" value="{{d.codeV}}" data-on-input="d.codeOn"></div><p class="ferr {{d.codeC}}" id="d-code-n" role="status">{{d.codeN}}</p></div>
-<div class="fg" style="display: {{d.delD}}"><label class="lab" for="d-del">{{d.delL}}</label><div class="fld "><input id="d-del" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="d-del-n" aria-invalid="{{d.delB}}" value="{{d.delV}}" data-on-input="d.delOn"></div><p class="ferr {{d.delC}}" id="d-del-n" role="status">{{d.delN}}</p></div>
-<button type="button" class="lk" style="display: {{d.reD}}; margin-top: 4px" data-on-click="d.re">{{d.reT}}</button>
-<div class="sdb"><button type="button" class="q" style="display: {{d.noD}}" data-on-click="d.x">Cancel</button><button type="submit" class="btn black" aria-disabled="{{d.dis}}">{{d.b}}</button></div>
-</form>
-</div>
 </main>
 <div class="bscrim" style="display: {{shD}}" data-on-click="shX"></div>
 <div class="bsh" role="dialog" aria-modal="true" aria-labelledby="hacts" style="display: {{asD}}">
@@ -553,7 +451,7 @@ button.srow{cursor:pointer}.sws{position:relative;flex:none;width:44px;height:26
 <div class="bsh-h"><div style="display: flex; align-items: center; gap: 12px"><span class="av" aria-hidden="true" style="width: 40px; height: 40px; background-image: {{meP}}">{{meI}}</span><h2 id="hacct" class="h2c">{{meN}}</h2></div><button type="button" class="q" aria-label="Close" data-on-click="shX" style="width: 40px; height: 40px; padding: 0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></button></div>
 <div class="sbal"><div style="line-height: 1.3"><div style="font-size: 14px; color: var(--ter)">Balance</div><div style="font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums">{{balT}}</div></div><button type="button" class="btn black" data-on-click="go.af" style="min-height: 38px; padding: 0 13px; font-size: 14px">Add funds</button></div>
 <hr>
-<button type="button" class="nv" aria-current="{{seC.p}}" data-on-click="seGo.p"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-user"></use></svg>Account settings</button><button type="button" class="nv" aria-current="{{seC.s}}" data-on-click="seGo.s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-lock"></use></svg>Login and security</button><hr><button type="button" class="nv" data-on-click="logout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#sx-out"></use></svg>{{loT}}</button>
+<a class="nv" href="../settings/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"></path></svg>Account settings</a><hr><button type="button" class="nv" data-on-click="logout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.5"></path></svg>{{loT}}</button>
 </div>
 <nav class="tabs" aria-label="Sections">
 <button type="button" class="tb" aria-current="{{tc.ov}}" data-on-click="go.ov"><span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="M4 10.5 12 4l8 6.5V20H4z"></path><path d="M10 20v-5h4v5"></path></svg></span>Home</button>
@@ -566,114 +464,11 @@ button.srow{cursor:pointer}.sws{position:relative;flex:none;width:44px;height:26
 
 </template>
 <noscript><p style="font: 16px/1.5 Inter, system-ui, sans-serif; padding: 24px">The dashboard needs JavaScript.</p></noscript>
+<script src="core.js"></script>
 <script>
-// A small renderer for the dashboard: it fills {{holes}} in the markup from
-// renderVals(), repeats <template data-for> lists, and wires data-on-* events.
-// The component itself (class Component below) is written React-style:
-// this.state, this.setState(patch) and renderVals().
-const HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
-
-class DCLogic {
-  constructor(props) { this.props = props || {}; this.state = {}; }
-  setState(patch) {
-    Object.assign(this.state, typeof patch === 'function' ? patch(this.state, this.props) : patch);
-    if (this._queue) this._queue();
-  }
-}
-
-function lookup(scope, path) {
-  const parts = path.split('.');
-  let v = parts[0] === scope.alias ? scope.item : scope.vals[parts[0]];
-  for (let i = 1; i < parts.length && v != null; i++) v = v[parts[i]];
-  return v;
-}
-
-function fill(tpl, scope) {
-  return tpl.replace(HOLE, (_, p) => { const v = lookup(scope, p); return v == null ? '' : String(v); });
-}
-
-function compile(root) {
-  const g = { attrs: [], texts: [], evs: [], loops: [] };
-  const walk = (node) => {
-    if (node.nodeType === 3) { if (node.data.includes('{{')) g.texts.push({ node, tpl: node.data }); return; }
-    if (node.nodeType === 1) {
-      if (node.tagName === 'TEMPLATE' && node.dataset.for) {
-        const end = document.createComment('/' + node.dataset.for);
-        node.after(end);
-        g.loops.push({ tpl: node, end, list: node.dataset.for, as: node.dataset.as, inst: [] });
-        return;
-      }
-      let ev = false;
-      for (const a of Array.from(node.attributes)) {
-        if (a.name.startsWith('data-on-')) {
-          const type = a.name.slice(8), expr = a.value, el = node;
-          el.addEventListener(type, (e) => {
-            if (type === 'change') el._commit = true;
-            const fn = el._sc && lookup(el._sc, expr);
-            if (typeof fn === 'function') fn(e);
-          });
-          ev = true;
-        } else if (a.value.includes('{{')) {
-          g.attrs.push({ el: node, name: a.name, tpl: a.value });
-          if (a.name === 'value') node.removeAttribute('value');
-        }
-      }
-      if (ev) g.evs.push(node);
-    } else if (node.nodeType !== 11) return;
-    for (const c of Array.from(node.childNodes)) walk(c);
-  };
-  walk(root);
-  return g;
-}
-
-function update(g, scope) {
-  for (const b of g.texts) { const s = fill(b.tpl, scope); if (b.node.data !== s) b.node.data = s; }
-  for (const b of g.attrs) {
-    const s = fill(b.tpl, scope), el = b.el;
-    if (b.name === 'value' && 'value' in el) {
-      // Leave a field alone while someone is typing in it, unless they just committed it.
-      if (el.value !== s && (document.activeElement !== el || el._commit)) el.value = s;
-      el._commit = false;
-    } else if (el.getAttribute(b.name) !== s) el.setAttribute(b.name, s);
-  }
-  for (const el of g.evs) el._sc = scope;
-  for (const L of g.loops) {
-    const list = lookup(scope, L.list) || [];
-    while (L.inst.length > list.length) L.inst.pop().nodes.forEach((n) => n.remove());
-    list.forEach((item, i) => {
-      const sc = { vals: scope.vals, alias: L.as, item };
-      if (i < L.inst.length) { update(L.inst[i].sub, sc); return; }
-      // Fill a new row before it joins the page, so no unfilled {{hole}} is ever fetched or shown.
-      const frag = L.tpl.content.cloneNode(true), sub = compile(frag), nodes = Array.from(frag.childNodes);
-      update(sub, sc);
-      L.end.before(frag);
-      L.inst.push({ sub, nodes });
-    });
-  }
-}
-
-function mount(Comp, tplEl, host, props) {
-  const c = new Comp(props);
-  const frag = tplEl.content.cloneNode(true), g = compile(frag);
-  let queued = false, mounted = false;
-  const render = () => {
-    queued = false;
-    update(g, { vals: c.renderVals(), alias: null, item: null });
-    if (mounted && c.componentDidUpdate) c.componentDidUpdate();
-    if (c._after) c._after();
-  };
-  c._queue = () => { if (!queued) { queued = true; queueMicrotask(render); } };
-  render();
-  host.appendChild(frag);
-  mounted = true;
-  if (c.componentDidMount) c.componentDidMount();
-  return c;
-}
-
 // Each view has its own address (#accounts, #orders, #account/acc_8f2k, ...), so the back button and reloads work.
-const SLUG = { ov: '', buy: 'buy', ac: 'accounts', acct: 'account', fo: 'followers', fr: 'friend-requests', gl: 'game-likes', or: 'orders', af: 'add-funds', se: 'settings' };
-const TITLE = { ov: 'Overview', buy: 'Buy accounts', ac: 'My accounts', acct: 'Account', fo: 'Followers', fr: 'Friend requests', gl: 'Game likes', or: 'Orders', af: 'Add funds', se: 'Account settings' };
-const TABS = ['', 'security', 'emails'];
+const SLUG = { ov: '', buy: 'buy', ac: 'accounts', acct: 'account', fo: 'followers', fr: 'friend-requests', gl: 'game-likes', or: 'orders', af: 'add-funds' };
+const TITLE = { ov: 'Overview', buy: 'Buy accounts', ac: 'My accounts', acct: 'Account', fo: 'Followers', fr: 'Friend requests', gl: 'Game likes', or: 'Orders', af: 'Add funds' };
 function viewFromHash() {
   const p = location.hash.slice(1).split('/');
   if (p[0] === 'account') return p[1] ? 'acct' : 'ac';
@@ -689,38 +484,12 @@ function payFromHash() {
   const p = location.hash.slice(1).split('/');
   return p[0] === SLUG.af && p[1] ? decodeURIComponent(p[1]) : '';
 }
-// the settings have a menu of their own: #settings, #settings/security and #settings/emails
-function tabFromHash() { const p = location.hash.slice(1).split('/'); return p[0] === SLUG.se && TABS.indexOf(p[1]) > 0 ? p[1] : ''; }
-function hashOf(s) { return s.vw === 'se' && s.st ? '#settings/' + s.st : s.vw === 'acct' ? '#account/' + encodeURIComponent(s.ai) : s.vw === 'af' && s.pid ? '#add-funds/' + encodeURIComponent(s.pid) : SLUG[s.vw] ? '#' + SLUG[s.vw] : ''; }
-const INIT = { vw: viewFromHash(), ai: idFromHash(), pid: payFromHash(), st: tabFromHash() };
+function hashOf(s) { return s.vw === 'acct' ? '#account/' + encodeURIComponent(s.ai) : s.vw === 'af' && s.pid ? '#add-funds/' + encodeURIComponent(s.pid) : SLUG[s.vw] ? '#' + SLUG[s.vw] : ''; }
+const INIT = { vw: viewFromHash(), ai: idFromHash(), pid: payFromHash() };
 
 // The dashboard holds no data of its own: everything below comes from the bots.sc API
 // (see API.md next to this page). Until it answers, lists show loading rows.
-const CONFIG = Object.assign({ api: '/api/v1', signIn: '/login/' }, window.BOTS_CONFIG || {});
-
-class ApiError extends Error {
-  constructor(status, code, message, method) { super(message || ''); this.status = status; this.code = code || ''; this.method = method || ''; }
-}
-
-// Where requests go: the API, or a stand-in that a preview of this page plugs in as window.BOTS_MOCK.
-const NET = window.BOTS_MOCK || {
-  request(method, path, body) {
-    const init = { method, credentials: 'include', headers: { Accept: 'application/json' } };
-    if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
-    return fetch(CONFIG.api + path, init).then((r) => {
-      if (r.status === 401) { location.href = CONFIG.signIn; throw new ApiError(401, 'signed_out', ''); }
-      return r.json().catch(() => null).then((j) => {
-        if (!r.ok) { const e = (j && j.error) || {}; throw new ApiError(r.status, e.code, e.message, e.method); }
-        return j;
-      });
-    });
-  },
-  file(path) { return CONFIG.api + path; },
-  opened() {}
-};
-const api = (method, path, body) => NET.request(method, path, body);
-
-const VIEWS = ['ov', 'buy', 'ac', 'acct', 'fo', 'fr', 'gl', 'or', 'af', 'se'];
+const VIEWS = ['ov', 'buy', 'ac', 'acct', 'fo', 'fr', 'gl', 'or', 'af'];
 const GR = {
   fo: { type: 'followers', unit: 'followers', game: false },
   fr: { type: 'friend_requests', unit: 'friend requests', game: false },
@@ -729,33 +498,11 @@ const GR = {
 const LIM0 = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000] };
 const SPREAD = ['1d', '3d', '7d', '30d'], DL = ['Over 1 day', 'Over 3 days', 'Over 7 days', 'Over 30 days'];
 const FT = [null, 'accounts', 'followers', 'friend_requests', 'game_likes', 'customize'];
-const FLAGS = ['au', 'br', 'ca', 'de', 'es', 'fr', 'gb', 'in', 'jp', 'kr', 'mx', 'nl', 'pl', 'us'];
 const OIC = { accounts: 'bag', followers: 'uplus', friend_requests: 'ucheck', game_likes: 'thumb', customize: 'brush' };
 const ST = { queued: 'Queued', sending: 'Sending', delivered: 'Delivered', sent: 'Sent', done: 'Done', failed: 'Failed', waitlist: 'Waitlist', cancelled: 'Cancelled' };
 const ACTIVE = ['queued', 'sending', 'waitlist'];
-const PER = 8, OFFLINE = "Couldn't reach bots.sc. Check your connection, then try again.";
+const PER = 8;
 
-const f = (n) => Number(n || 0).toLocaleString('en-US');
-const money = (c) => c == null || isNaN(c) ? '—' : '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const per100 = (rate, n) => rate == null ? null : Math.round(rate * n / 100);
-const flag = (code, sm) => code && FLAGS.indexOf(code) >= 0 ? 'bub ' + (sm ? 'sm ' : '') + 'f-' + code : 'gdot';
-const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const day = (iso) => {
-  const d = new Date(iso), now = new Date(), y = new Date(now.getTime() - 864e5);
-  if (sameDay(d, now)) return 'Today';
-  if (sameDay(d, y)) return 'Yesterday';
-  return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
-};
-const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
-const clock = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const ago = (iso) => {
-  const mi = Math.floor((Date.now() - new Date(iso).getTime()) / 6e4);
-  return mi < 1 ? 'just now' : mi < 60 ? mi + ' min ago' : mi < 1440 ? Math.floor(mi / 60) + ' hr ago' : 'on ' + date(iso);
-};
-const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : l.country;
-// what someone typed as dollars, in cents: "1,000", "12.50" and "12,50" all work
-const cents = (t) => { const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
-const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);
 // payments: the ones still under way, what each state is called, and the marks we have
 const OPEN = ['waiting', 'confirming'], PST = { waiting: 'Not paid yet', confirming: 'Confirming', paid: 'Paid', failed: 'Declined', expired: 'Expired', refunded: 'Refunded', cancelled: 'Cancelled' };
 const MARKS = ['card', 'apple_pay', 'google_pay', 'paypal', 'crypto', 'visa', 'mastercard', 'amex'], mark = (i) => '#pm-' + (MARKS.indexOf(i) >= 0 ? i : 'card');
@@ -764,55 +511,6 @@ const applePay = (() => { try { return !!(window.ApplePaySession && ApplePaySess
 const BAG = 'bots.funds', KEEP = ['pend', 'back', 'g', 'qa', 'co', 'ci', 'pf', 'amt', 'amtS', 'how', 'coin'];
 const bag = { put(s) { try { const o = {}; KEEP.forEach((k) => { o[k] = s[k]; }); sessionStorage.setItem(BAG, JSON.stringify(o)); } catch (e) {} }, get() { try { return JSON.parse(sessionStorage.getItem(BAG)) || {}; } catch (e) { return {}; } }, drop() { try { sessionStorage.removeItem(BAG); } catch (e) {} } };
 const pct = (p) => p && p.total ? Math.min(100, p.done / p.total * 100).toFixed(1) + '%' : '0%';
-
-// account settings: the pictures to pick from, the rules a name and a password follow, and light or dark, which stays on this device
-const PICS = ['tortoise', 'sailboat', 'palm', 'lighthouse', 'balloon', 'tent', 'windmill', 'iceberg'], NAME = /^[A-Za-z0-9_]{3,20}$/, MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, MINPW = 10;
-const THEME = 'bots.theme', THEMES = ['light', 'dark', 'auto'], theme = (() => { try { const t = localStorage.getItem(THEME); return THEMES.indexOf(t) >= 0 ? t : 'light'; } catch (e) { return 'light'; } })();
-const full = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), cap = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
-const plural = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's');
-
-// A QR code as one SVG path, made on this page so nothing about a payment is sent to another site. Bytes, level M, up to 213 of them.
-const QR = {};
-function qr(text) {
-  if (QR.text === text) return QR.out;
-  const B = new TextEncoder().encode(text), SIZE = [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216], FIX = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], PARTS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
-  let v = 1; while (v <= 10 && B.length + (v < 10 ? 2 : 3) > SIZE[v]) v++;
-  if (v > 10) return null;
-  // the text as bits, padded to fill the code
-  const bits = [], put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >> i & 1); }, room = SIZE[v] * 8, D = [];
-  put(4, 4); put(B.length, v < 10 ? 8 : 16); B.forEach((b) => put(b, 8)); put(0, Math.min(4, room - bits.length)); while (bits.length % 8) bits.push(0);
-  for (let i = 0; i < bits.length; i += 8) D.push(parseInt(bits.slice(i, i + 8).join(''), 2));
-  for (let p = 0xec; D.length < SIZE[v]; p ^= 0xfd) D.push(p);
-  // error correction, over the field QR codes use
-  const E = [], L = []; for (let i = 0, x = 1; i < 255; i++) { E[i] = x; L[x] = i; x <<= 1; if (x > 255) x ^= 0x11d; }
-  const mul = (a, b) => a && b ? E[(L[a] + L[b]) % 255] : 0, ec = FIX[v], parts = PARTS[v];
-  let G = [1]; for (let i = 0; i < ec; i++) { const g = G.concat(0); G.forEach((c, k) => { g[k + 1] ^= mul(c, E[i]); }); G = g; }
-  const fix = (d) => { const r = d.concat(new Array(ec).fill(0)); for (let i = 0; i < d.length; i++) { const c = r[i]; if (c) G.forEach((q, k) => { r[i + k] ^= mul(q, c); }); } return r.slice(d.length); };
-  const few = Math.floor(SIZE[v] / parts), more = SIZE[v] % parts, DP = [], EP = []; let at = 0;
-  for (let i = 0; i < parts; i++) { const n = few + (i >= parts - more ? 1 : 0), d = D.slice(at, at + n); at += n; DP.push(d); EP.push(fix(d)); }
-  const out = []; for (let i = 0; i <= few; i++) DP.forEach((d) => { if (i < d.length) out.push(d[i]); }); for (let i = 0; i < ec; i++) EP.forEach((d) => out.push(d[i]));
-  // the fixed patterns
-  const n = 17 + 4 * v, M = Array.from({ length: n }, () => new Array(n).fill(null)), set = (x, y, k) => { if (x >= 0 && y >= 0 && x < n && y < n) M[y][x] = k ? 3 : 2; };
-  [[3, 3], [n - 4, 3], [3, n - 4]].forEach(([cx, cy]) => { for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const r = Math.max(Math.abs(x), Math.abs(y)); set(cx + x, cy + y, r !== 2 && r !== 4); } });
-  const last = n - 7, mid = v < 2 ? [] : v < 7 ? [6, last] : [6, (6 + last) / 2, last];
-  mid.forEach((cy) => mid.forEach((cx) => { if ((cx === 6 && cy === 6) || (cx === 6 && cy === last) || (cx === last && cy === 6)) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(cx + x, cy + y, Math.max(Math.abs(x), Math.abs(y)) !== 1); }));
-  for (let i = 8; i < n - 8; i++) { if (M[6][i] == null) set(i, 6, i % 2 === 0); if (M[i][6] == null) set(6, i, i % 2 === 0); }
-  const code = (x, g, w) => { let r = x << w; const len = (q) => 32 - Math.clz32(q); while (len(r) >= len(g)) r ^= g << (len(r) - len(g)); return x << w | r; };
-  const info = (T, mask) => { const c = code(mask, 0x537, 10) ^ 0x5412, b = (i) => c >> i & 1, w = (x, y, k) => { T[y][x] = k ? 3 : 2; }; for (let i = 0; i < 15; i++) { if (i < 6) w(8, i, b(i)); else if (i < 8) w(8, i + 1, b(i)); else if (i === 8) w(7, 8, b(i)); else w(14 - i, 8, b(i)); if (i < 8) w(n - 1 - i, 8, b(i)); else w(8, n - 15 + i, b(i)); } w(8, n - 8, 1); };
-  info(M, 0); if (v > 6) { const c = code(v, 0x1f25, 12); for (let i = 0; i < 18; i++) { const a = Math.floor(i / 3), b = n - 11 + i % 3; set(b, a, c >> i & 1); set(a, b, c >> i & 1); } }
-  // the data, zigzagging up and down, then the mask that reads best
-  let k = 0; for (let x = n - 1, up = true; x > 0; x -= 2, up = !up) { if (x === 6) x--; for (let i = 0; i < n; i++) { const y = up ? n - 1 - i : i; for (const X of [x, x - 1]) if (M[y][X] == null) { M[y][X] = (out[k >> 3] || 0) >> (7 - (k & 7)) & 1; k++; } } }
-  const MASK = [(x, y) => (x + y) % 2, (x, y) => y % 2, (x) => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
-  let best = null, low = Infinity;
-  MASK.forEach((m, id) => {
-    const T = M.map((r, y) => r.map((c, x) => c > 1 ? c : c ^ (m(x, y) === 0 ? 1 : 0))); info(T, id); const A = T.map((r) => r.map((c) => c & 1)); let bad = 0, dark = 0;
-    for (const get of [(a, b) => A[a][b], (a, b) => A[b][a]]) for (let a = 0; a < n; a++) { let run = 0, line = ''; for (let b = 0; b < n; b++) { const c = get(a, b); line += c; run = b && c === get(a, b - 1) ? run + 1 : 1; if (run === 5) bad += 3; else if (run > 5) bad++; } for (const q of ['10111010000', '00001011101']) for (let i = line.indexOf(q); i >= 0; i = line.indexOf(q, i + 1)) bad += 40; }
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { dark += A[y][x]; if (x && y && A[y][x] === A[y - 1][x] && A[y][x] === A[y][x - 1] && A[y][x] === A[y - 1][x - 1]) bad += 3; }
-    bad += Math.floor(Math.abs(dark * 20 / n / n - 10)) * 10; if (bad < low) { low = bad; best = A; }
-  });
-  let d = ''; best.forEach((r, y) => { for (let x = 0; x < n; x++) if (r[x]) { let w = 1; while (r[x + w]) w++; d += 'M' + x + ' ' + y + 'h' + w + 'v1h-' + w + 'z'; x += w; } });
-  QR.text = text; return (QR.out = { d, v: '0 0 ' + n + ' ' + n });
-}
 
 class Component extends DCLogic {
   constructor(p) {
@@ -829,9 +527,7 @@ class Component extends DCLogic {
       cz: false, czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false, rz: false, rzA: false, of: 0,
       // from the API; null until loaded
       me: null, cat: null, accs: null, acc: null, logs: null, ord: null, act: null, newest: null, pv: null,
-      rec: { fo: null, fr: null, gl: null }, opts: null, pays: null, pay: null,
-      // account settings: st the tab, un a username being typed and unR what we know about it, em the switch just saved, lb the low balance being typed, sd the open dialog
-      st: '', am: false, th: theme, set: null, ses: null, un: null, unR: null, phb: 0, em: '', lb: null, lbE: '', say: '', sd: null
+      rec: { fo: null, fr: null, gl: null }, opts: null, pays: null, pay: null, am: false
     }, INIT, INIT.vw === 'af' ? bag.get() : {});
     if (this.state.vw === 'acct' && !this.state.ai) this.state.vw = 'ac';
     this.seq = {}; this.keys = {}; this.known = {};
@@ -843,11 +539,9 @@ class Component extends DCLogic {
       if (this.state.am && !inside('.aml')) this.setState({ am: false });
     };
     this.ok = (e) => {
-      const s = this.state;
-      if (e.key === 'Tab' && s.sd) return this.trap(e);
       if (e.key !== 'Escape') return;
-      if (s.sd) { if (s.sd.k !== 'codes') this.shut(); }
-      else if (s.am) { this.setState({ am: false }); const b = document.querySelector('.acct'); if (b) b.focus(); }
+      const s = this.state;
+      if (s.am) { this.setState({ am: false }); const b = document.querySelector('.acct'); if (b) b.focus(); }
       else if (s.pm) this.setState({ pm: false });
       else if (s.wl) this.setState({ wl: false });
       else if (s.rz) this.setState({ rz: false });
@@ -867,15 +561,9 @@ class Component extends DCLogic {
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.addEventListener('pointermove', this.tilt, { passive: true });
     this.pt = setInterval(() => this.poll(), 5000);
     this.boot();
-    // back from Discord or Google after connecting one
-    const q = new URLSearchParams(location.search), why = q.get('error');
-    if (why) {
-      history.replaceState(history.state, '', location.pathname + location.hash);
-      this.toast({ access_denied: 'That was cancelled. Nothing changed.', already_linked: 'That login already belongs to another bots.sc account.' }[why] || "That didn't connect. Try again.", {}, true);
-    }
   }
   componentWillUnmount() {
-    clearInterval(this.pt); clearInterval(this.sec); clearInterval(this.rs); clearTimeout(this.ut); clearTimeout(this.et); clearTimeout(this.ct); window.removeEventListener('pageshow', this.op); document.removeEventListener('pointermove', this.tilt); clearTimeout(this.tt); clearTimeout(this.ft); clearTimeout(this.ht);
+    clearInterval(this.pt); clearInterval(this.sec); clearTimeout(this.ct); window.removeEventListener('pageshow', this.op); document.removeEventListener('pointermove', this.tilt); clearTimeout(this.tt); clearTimeout(this.ft); clearTimeout(this.ht);
     Object.keys(this.keys).forEach((k) => clearTimeout(this['w_' + k]));
     document.removeEventListener('click', this.oc); document.removeEventListener('keydown', this.ok);
   }
@@ -895,7 +583,6 @@ class Component extends DCLogic {
     if (s.vw === 'acct' && s.ai) want('acc', s.ai, () => { this.loadAcc(); this.loadLogs(); });
     if (GR[s.vw]) want('rec', s.vw, () => this.loadRec(s.vw));
     if (s.vw === 'or') want('ord', s.of, () => this.loadOrd());
-    if (s.vw === 'se') { want('set', 1, () => this.loadSet()); want('ses', 1, () => this.loadSes()); }
     if (s.vw === 'af') {
       want('opts', 1, () => this.loadOpts()); want('pays', s.perP, () => this.loadPays());
       if (s.pid) want('pay', s.pid, () => this.loadPay());
@@ -946,7 +633,7 @@ class Component extends DCLogic {
     this.setState({ err: e && e.status && e.message ? e.message : OFFLINE });
   }
   remember(list) { (list || []).forEach((a) => { this.known[a.id] = a; }); return list; }
-  loadMe() { return this.get('me', '/me'); }
+  loadMe() { return this.get('me', '/me', (m) => { BotsAccount.remember(m); return m; }); }
   loadCat() { return this.get('cat', '/roblox/catalog'); }
   loadAct() { return this.get('act', '/orders?status=active&per_page=3', (j) => j.orders); }
   loadNewest() { return this.get('newest', '/roblox/accounts?page=1&per_page=4&sort=newest', (j) => this.remember(j.accounts)); }
@@ -960,8 +647,6 @@ class Component extends DCLogic {
   loadRec(t) { return this.get('rec.' + t, '/orders?type=' + GR[t].type + '&page=1&per_page=3', (j) => j.orders); }
   loadOrd() { const t = FT[this.state.of]; return this.get('ord', '/orders?type=' + (t || '') + '&page=1&per_page=50', (j) => ({ of: this.state.of, orders: j.orders })); }
   loadOpts() { return this.get('opts', '/billing/options'); }
-  loadSet() { return this.get('set', '/me/settings'); }
-  loadSes() { return this.get('ses', '/me/sessions', (j) => j.sessions || []); }
   loadPays() { return this.get('pays', '/billing/payments?page=1&per_page=' + this.state.perP); }
   loadPay() { const id = this.state.pid; return this.get('pay', '/billing/payments/' + encodeURIComponent(id)).then(() => this.settle()); }
   // A payment was made or looked at again. Once it's paid, the balance is new; if it was declined, go back to the
@@ -1003,117 +688,9 @@ class Component extends DCLogic {
         this.toast(e && e.status && e.message ? e.message : e && e.status ? "That didn't go through. Try again." : OFFLINE, { wl: false }, e && e.code === 'insufficient_balance' ? 'funds' : true);
       });
   }
-  // ---- account settings
-  // Send a change. When the API wants to know it's really you first, it answers confirm_first: ask in the dialog, then send it again.
-  // `why` finishes the sentence "To ..., enter your password."; `no` gets first look at an error.
-  act(key, method, path, body, why, done, no) {
-    if (this.state.busy) return;
-    this.setState({ busy: key });
-    api(method, path, body).then((r) => { this.setState({ busy: '' }); done(r); }).catch((e) => {
-      this.setState({ busy: '' });
-      if (e && e.status === 401) return;
-      if (e && e.code === 'confirm_first') {
-        const back = this.state.sd;
-        this.open('conf', { how: e.method || 'password', why, back, then: () => { this.setState({ sd: back }); this.act(key, method, path, body, why, done, no); } });
-        if (e.method === 'email') this.mailCode('/me/confirm/code');
-        return;
-      }
-      if (no && no(e)) return;
-      this.toast(e && e.status ? e.message || "That didn't go through. Try again." : OFFLINE, {}, true);
-    });
-  }
-  // the dialog: k is what it's asking, v what has been typed, bad the field that needs another look
-  open(k, more) {
-    if (!this.state.sd) this.from = document.activeElement;
-    clearInterval(this.rs);
-    this.setState({ toast: '', nav: false, sd: Object.assign({ k, v: { email: '', cur: '', pw: '', code: '', del: '' }, bad: '', msg: '', sh: false, wait: 0 }, more) });
-    setTimeout(() => {
-      const m = document.getElementById('sdm'); if (!m) return;
-      const i = Array.from(m.querySelectorAll('.fg input')).find((x) => x.offsetParent), t = matchMedia('(pointer: fine)').matches && i ? i : document.getElementById('hsd');
-      if (t) t.focus({ preventScroll: true });
-    }, 40);
-  }
-  shut() { clearInterval(this.rs); this.setState({ sd: null }); const b = this.from; this.from = null; setTimeout(() => { if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); }, 30); }
-  trap(e) {
-    const m = document.getElementById('sdm'), all = m ? Array.from(m.querySelectorAll('button, input, a[href]')).filter((x) => x.offsetParent && x.tabIndex >= 0) : [];
-    if (!all.length) return;
-    const a = document.activeElement, first = all[0], last = all[all.length - 1];
-    if (!m.contains(a)) { e.preventDefault(); first.focus(); }
-    else if (e.shiftKey && (a === first || a.id === 'hsd')) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
-  }
-  sdSet(patch) { if (this.state.sd) this.setState({ sd: Object.assign({}, this.state.sd, patch) }); }
-  wrong(field, msg) {
-    const el = document.getElementById('d-' + field);
-    if (field === 'code' && el) { el.value = ''; this.sdSet({ v: Object.assign({}, this.state.sd.v, { code: '' }) }); }
-    this.sdSet({ bad: field, msg }); if (el) el.focus();
-    return true;
-  }
-  // a code by email, and the wait before another one can be sent
-  mailCode(path, body) {
-    api('POST', path, body).then((r) => this.waitFor(r && r.resend_in)).catch((e) => { if (!(e && e.status === 401)) this.sdSet({ bad: 'code', msg: e && e.status && e.message ? e.message : OFFLINE }); });
-  }
-  waitFor(n) {
-    clearInterval(this.rs); this.sdSet({ wait: n || 30 });
-    this.rs = setInterval(() => { const d = this.state.sd; if (!d || d.wait <= 1) clearInterval(this.rs); if (d) this.sdSet({ wait: Math.max(0, d.wait - 1) }); }, 1000);
-  }
-  // what the dialog's button does
-  sdGo() {
-    const s = this.state, d = s.sd, v = d && d.v; if (!d || s.busy) return;
-    const saved = (t) => (r) => { this.shut(); if (r && r.id) this.setState({ set: r }); else this.loadSet(); this.toast(t, {}, true); };
-    const at = (field) => (e) => e.status && e.status < 500 && e.status !== 429 ? this.wrong(field, e.message || 'Check that and try again.') : false;
-    if (d.k === 'conf') {
-      const code = d.how !== 'password', field = code ? 'code' : 'cur', val = v[field].trim();
-      if (!val) return this.wrong(field, code ? 'Enter the code.' : 'Enter your password.');
-      return this.act('sd', 'POST', '/me/confirm', code ? { code: val } : { password: v.cur }, '', () => { clearInterval(this.rs); const t = d.then; if (!d.back) { const b = this.from; this.setState({ sd: null }); setTimeout(() => { if (!this.state.sd && b && b.isConnected) b.focus({ preventScroll: true }); }, 60); } t(); }, at(field));
-    }
-    if (d.k === 'mail') {
-      const m = v.email.trim();
-      if (!MAIL.test(m)) return this.wrong('email', m ? "That doesn't look like an email address." : 'Enter your new email address.');
-      if (s.set && m.toLowerCase() === String(s.set.email || '').toLowerCase()) return this.wrong('email', "That's the email you have now.");
-      return this.act('sd', 'POST', '/me/email', { email: m }, 'change your email', (r) => { this.open('mailc', { to: m }); this.waitFor(r && r.resend_in); this.loadSet(); }, at('email'));
-    }
-    if (d.k === 'mailc') {
-      if (v.code.trim().length < 6) return this.wrong('code', 'Enter the 6 numbers from the email.');
-      return this.act('sd', 'POST', '/me/email/verify', { code: v.code.trim() }, '', saved('Your email is now ' + d.to + '.'), at('code'));
-    }
-    if (d.k === 'pw') {
-      const has = s.set && s.set.has_password;
-      if (has && !v.cur) return this.wrong('cur', 'Enter the password you use now.');
-      if (v.pw.length < MINPW) return this.wrong('pw', v.pw ? plural(MINPW - v.pw.length, 'more character') + ' needed.' : 'Choose a new password.');
-      return this.act('sd', 'POST', '/me/password', has ? { current: v.cur, password: v.pw } : { password: v.pw }, has ? 'change your password' : 'add a password',
-        (r) => { saved(has ? 'Password changed. Your other devices are logged out.' : 'Password added.')(r); this.loadSes(); }, (e) => e.code === 'wrong_password' ? this.wrong('cur', e.message || "That isn't your current password.") : at('pw')(e));
-    }
-    if (d.k === 'two') {
-      if (v.code.trim().length < 6) return this.wrong('code', 'Enter the 6 numbers from the app.');
-      return this.act('sd', 'POST', '/me/two-step/verify', { code: v.code.trim() }, '', (r) => { this.open('codes', { codes: r.codes || [], fresh: true }); this.loadSet(); }, at('code'));
-    }
-    if (d.k === 'codes') { this.shut(); if (d.fresh) this.toast('Two-step login is on.', {}, true); return; }
-    if (d.k === 'del') {
-      if (v.del.trim().toLowerCase() !== String((s.me || {}).username).toLowerCase()) return this.wrong('del', 'Type your username to delete your account.');
-      return this.act('sd', 'POST', '/me/deletion', { username: v.del.trim() }, 'delete your account', () => { this.shut(); this.loadMe(); this.top('hse'); }, at('del'));
-    }
-  }
-  // Settings that save as you change them. The page shows the change at once and puts it back if it didn't save.
-  save(body, next, done) {
-    const was = this.state.set, wasMe = this.state.me;
-    this.setState(next);
-    return api('PATCH', '/me/settings', body).then((r) => { this.setState({ set: r }); if (done) done(r); })
-      .catch((e) => { if (e && e.status === 401) return; this.setState({ set: was, me: wasMe }); this.toast(e && e.status ? e.message || "That didn't save. Try again." : OFFLINE, {}, true); });
-  }
-  // is this username free? asked a moment after typing stops
-  checkName(v) {
-    clearTimeout(this.ut); const n = this.unq = (this.unq || 0) + 1, mine = String((this.state.me || {}).username || '').toLowerCase();
-    const say = (t, c, ok) => this.setState({ unR: t ? { t, c: c || '', ok: !!ok, v } : null });
-    if (!v || v === (this.state.me || {}).username) return say('');
-    if (/[^A-Za-z0-9_]/.test(v)) return say('Only letters, numbers and underscores.', 'bad');
-    if (v.length < 3) return say('');
-    if (v.toLowerCase() === mine) return say(v + ' is available', 'ok', true);
-    say('Checking\u2026');
-    this.ut = setTimeout(() => api('GET', '/auth/username?name=' + encodeURIComponent(v)).then((r) => { if (n === this.unq) say(r.available ? v + ' is available' : r.reason || v + ' is taken', r.available ? 'ok' : 'bad', r.available); })
-      .catch(() => { if (n === this.unq) say("Couldn't check that name.", '', true); }), 280);
-  }
-  leave() { this.act('out', 'POST', '/auth/logout', undefined, '', () => { bag.drop(); location.href = CONFIG.signIn; }); }
+  // the account itself: logging out, and changing your mind about deleting it
+  leave() { if (this.state.busy) return; this.setState({ busy: 'out' }); BotsAccount.leave().then(() => { location.href = CONFIG.signIn; }, () => { this.setState({ busy: '' }); this.toast("That didn't go through. Try again.", {}, true); }); }
+  stay() { if (this.state.busy) return; this.setState({ busy: 'keep' }); api('POST', '/me/deletion/cancel').then(() => { this.setState({ busy: '' }); this.loadMe(); this.toast("Your account won't be deleted.", {}, true); }, (e) => { this.setState({ busy: '' }); if (!(e && e.status === 401)) this.toast(e && e.status ? e.message || "That didn't go through. Try again." : OFFLINE, {}, true); }); }
   download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name || ''; document.body.appendChild(a); a.click(); a.remove(); }
   clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(n) || lo)); }
   num(e) { return parseInt(String(e.target.value).replace(/[^0-9]/g, ''), 10); }
@@ -1143,12 +720,12 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state, me = s.me, cat = s.cat;
-    const o = { scheme: s.th === 'auto' ? 'light dark' : s.th };
+    const o = {};
     const pr = {}, pick = {}, nc = {}, go = {}, vd = {};
     const busy = (k) => s.busy === k;
     // navigation
     const show = (v, patch, e) => {
-      this.setState(Object.assign({ vw: v, rz: false, am: false, sd: null, nav: false, as: false, pm: false, cz: false, wl: false }, patch));
+      this.setState(Object.assign({ vw: v, rz: false, am: false, nav: false, as: false, pm: false, cz: false, wl: false }, patch));
       const sc = e && e.currentTarget && e.currentTarget.closest && e.currentTarget.closest('.app');
       const el = sc && sc.querySelector('.scroll'); if (el) el.scrollTop = 0;
       if (sc && window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
@@ -1161,15 +738,11 @@ class Component extends DCLogic {
     const nAcc = plat('roblox') ? plat('roblox').accounts : 0, cnt = (p) => !me ? '' : p && p.accounts ? f(p.accounts) + ' account' + (p.accounts === 1 ? '' : 's') : 'No accounts yet';
     const bal = me ? me.balance_cents : null;
     o.balT = money(bal);
-    const S = s.set, picOf = (n) => PICS.indexOf(n) >= 0 ? n : '', my = picOf(me && me.picture);
-    o.meN = me ? me.username : ''; o.meI = !my && me && me.username ? me.username.charAt(0).toUpperCase() : ''; o.meP = my ? 'url(assets/photo-' + my + '-s.png)' : 'none';
+    o.meN = me ? me.username : ''; o.meP = BotsAccount.picture(me && me.picture); o.meI = o.meP === 'none' && me && me.username ? me.username.charAt(0).toUpperCase() : '';
     o.amA = String(s.am); o.amD = s.am ? 'block' : 'none'; o.amT = () => this.setState({ am: !s.am, pm: false });
     o.logout = () => this.leave(); o.loT = busy('out') ? 'Logging out\u2026' : 'Log out';
-    o.seC = { p: s.vw === 'se' && s.st !== 'security' ? 'page' : 'false', s: s.vw === 'se' && s.st === 'security' ? 'page' : 'false' };
-    o.seGo = {}; ['p', 's', 'e'].forEach((k, i) => { o.seGo[k] = (e) => { if (s.vw !== 'se') this.setState({ un: null, unR: null, lb: null, lbE: '' }); show('se', { st: TABS[i] }, e); }; });
     // leaving: a line at the top of every page until the day comes
-    o.dlD = me && me.deletes_at ? 'flex' : 'none'; o.dlT = me && me.deletes_at ? 'Your account will be deleted on ' + full(me.deletes_at) + '.' : '';
-    o.keep = () => this.act('keep', 'POST', '/me/deletion/cancel', undefined, '', () => { this.loadMe(); this.toast("Your account won't be deleted.", {}, true); });
+    o.dlD = me && me.deletes_at ? 'flex' : 'none'; o.dlT = me && me.deletes_at ? 'Your account will be deleted on ' + new Date(me.deletes_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : ''; o.keep = () => this.stay();
     o.accS = cnt(plat('roblox')); o.dcS = cnt(plat('discord')); o.igS = cnt(plat('instagram'));
     o.accN = nAcc ? f(nAcc) : ''; o.accT = f(nAcc);
     o.erD = s.err ? 'flex' : 'none'; o.erT = s.err; o.erGo = () => this.boot();
@@ -1542,113 +1115,13 @@ class Component extends DCLogic {
     o.o0B = !s.of || s.of === 1 ? 'inline-flex' : 'none';
     o.exOrd = () => { const u = NET.file('/orders/export?format=csv'); NET.opened(u); this.download(u, 'orders.csv'); };
     o.pr = pr; o.pick = pick;
-    if (s.vw === 'se' || s.sd) this.seVals(o, pr, pick, busy, picOf); else this.seNone(o);
     return o;
-  }
-  // nothing of the settings page is open: leave its holes empty
-  seNone(o) { o.sdD = 'none'; o.d = { qv: '0 0 1 1', uri: '#' }; o.sd = {}; o.lg = {}; o.em = {}; o.two = {}; o.ses = {}; }
-  seVals(o, pr, pick, busy, picOf) {
-    const s = this.state, me = s.me, S = s.set, st = TABS.indexOf(s.st);
-    o.seT = s.st; o.seSay = s.say; [0, 1, 2].forEach((i) => { o['se' + i] = st === i ? 'block' : 'none'; pr['se' + i] = String(st === i); });
-    o.seL = S ? 'none' : 'block'; o.seR = S ? 'block' : 'none';
-    // profile
-    const pic = picOf(me && me.picture);
-    o.pics = PICS.map((n) => ({ n: cap(n), on: String(n === pic), bg: 'url(assets/photo-' + n + '-s.png)', pick: () => {
-      if (n === pic || !me) return;
-      this.save({ picture: n }, { me: Object.assign({}, me, { picture: n }), set: S && Object.assign({}, S, { picture: n }), phb: s.phb + 1 }, () => { this.setState({ say: cap(n) + ' picture saved' }); });
-    } }));
-    const typed = s.un == null ? (me ? me.username : '') : s.un.trim(), R = s.unR && s.unR.v === typed ? s.unR : null, okN = !!(R && R.ok);
-    o.unV = s.un == null ? (me ? me.username : '') : s.un; o.unN = R ? R.t : ''; o.unC = R ? R.c : ''; o.unBad = R && R.c === 'bad' ? 'true' : 'false';
-    o.unDis = okN && !s.busy ? 'false' : 'true'; o.unB = busy('un') ? 'Saving\u2026' : 'Save';
-    o.onUn = (e) => { const v = e.target.value; this.setState({ un: v }); this.checkName(v.trim()); };
-    o.unGo = (e) => {
-      e.preventDefault(); if (!okN) return;
-      this.act('un', 'PATCH', '/me/settings', { username: typed }, 'change your username', (r) => { this.setState({ set: r, me: Object.assign({}, this.state.me, { username: r.username }), un: null, unR: null }); this.toast('Your username is now ' + r.username + '.', {}, true); },
-        (x) => x.status && x.status < 500 && x.status !== 429 ? (this.setState({ unR: { v: typed, c: 'bad', t: x.message || typed + ' is taken' } }), true) : false);
-    };
-    THEMES.forEach((t, i) => { pr['th' + i] = String(s.th === t); pick['th' + i] = () => { this.setState({ th: t }); try { localStorage.setItem(THEME, t); } catch (e) {} document.documentElement.style.colorScheme = t === 'auto' ? 'light dark' : t; }; });
-    o.expU = NET.file('/me/export');
-    // the passport: it shows what you pick and type before you save it
-    const nm = NAME.test(typed) ? typed : me ? me.username : '', id = S ? S.id : '', line = (t) => (t.toUpperCase().replace(/[^A-Z0-9]/g, '<').replace(/0/g, 'O') + '<'.repeat(40)).slice(0, 34);
-    o.phP = pic ? 'url(assets/photo-' + pic + '.png)' : 'none'; o.phB = s.phb ? 'b' + s.phb % 2 : ''; o.phN = nm; o.phJ = S ? full(S.created_at) : ''; o.phI = id;
-    const jd = S ? new Date(S.created_at).toISOString().slice(2, 10).replace(/-/g, '') : '';
-    o.mz1 = line('BOTS SC  ' + nm); o.mz2 = line((id.split('_')[1] || id) + '  ' + jd);
-    const SPOT = [['18px', '16px', '-7deg'], ['176px', '34px', '5deg'], ['30px', '122px', '4deg'], ['182px', '138px', '-6deg']];
-    o.vst = (s.ses || []).slice(0, 4).map((x, i) => { const d = new Date(x.created_at), k = ['computer', 'phone', 'tablet'].indexOf(x.kind); return { c: 'k' + i + (x.gone ? ' out' : ''), i, l: SPOT[i][0], y: SPOT[i][1], r: SPOT[i][2],
-      sh: '#sx-s' + (k < 0 ? 0 : k), ic: '#sx-' + (k < 0 ? 'computer' : x.kind), ct: (x.location ? x.location.city || x.location.country : '').toUpperCase().slice(0, 14), dt: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase() }; });
-    // login and security
-    const via = (S && S.logins) || [], has = (i) => via.find((x) => x.id === i), ways = (S && S.has_password ? 1 : 0) + via.length, lg = o.lg = {};
-    lg.addr = S ? S.email || '' : '';
-    lg.mail = !S ? '' : S.pending_email ? (S.email ? S.email + '. ' : '') + 'Waiting for the code sent to ' + S.pending_email + '.' : S.email || 'Not set'; lg.mailB = S && S.email ? 'Change' : 'Add';
-    lg.pw = !S ? '' : S.has_password ? (S.password_changed_at ? 'Last changed ' + full(S.password_changed_at) : 'Set') : 'Not set'; lg.pwB = S && S.has_password ? 'Change' : 'Add';
-    lg.via = [['discord', 'Discord', '#i-discord', '0 0 24 24'], ['google', 'Google', '#sx-google', '0 0 48 48']].map(([i, t, ic, vb]) => {
-      const c = has(i), only = !!c && ways < 2;
-      return { t, ic, vb, s: c ? c.name || 'Connected' : 'Not connected', b: c ? 'Disconnect' : 'Connect', x: String(only || busy(i)), go: () => {
-        if (only) return this.toast('Add a password first. ' + t + ' is the only way into your account.', {}, true);
-        if (c) return this.act(i, 'POST', '/me/logins/' + i + '/disconnect', undefined, 'disconnect ' + t, (r) => { this.setState({ set: r }); this.toast(t + ' disconnected.', {}, true); });
-        this.act(i, 'POST', '/me/logins/' + i + '/connect', { next: '/panel/#settings/security' }, 'connect ' + t, (r) => { if (r && r.url) location.href = r.url; else { this.loadSet(); this.toast(t + ' connected.', {}, true); } });
-      } };
-    });
-    const T = (S && S.two_step) || {}; o.two = { onD: T.on ? 'inline-flex' : 'none', offD: S && !T.on ? 'inline-flex' : 'none', s: !S ? '' : T.on ? 'On. ' + plural(T.codes_left || 0, 'recovery code') + ' left.' : 'Off' };
-    // devices: one you log out stays in the list, faded, until you come back to the page
-    const all = s.ses || [], others = all.filter((x) => !x.current && !x.gone), gone = (ids) => this.setState({ ses: (this.state.ses || []).map((x) => ids.indexOf(x.id) >= 0 ? Object.assign({}, x, { gone: true }) : x) });
-    o.ses = { ld: s.ses ? 'none' : 'block', allD: others.length > 1 ? 'inline-flex' : 'none', x: String(busy('all')),
-      all: () => this.act('all', 'POST', '/me/sessions/end-others', undefined, 'log out your other devices', () => { gone(others.map((x) => x.id)); this.toast('Logged out on ' + plural(others.length, 'other device') + '.', {}, true); }),
-      list: all.map((x) => ({ c: x.gone ? 'out' : '', ic: '#sx-' + (['phone', 'tablet'].indexOf(x.kind) >= 0 ? x.kind : 'computer'), t: x.browser + ' on ' + x.os, fl: x.location ? flag(x.location.country_code) : '',
-        s: (x.location ? place(x.location) : 'Unknown place') + ' \u00b7 ' + (x.current ? 'This device' : x.gone ? 'Logged out' : 'Active ' + ago(x.last_active_at)), b: x.gone ? 'Logged out' : busy(x.id) ? 'Logging out\u2026' : 'Log out', x: String(!!x.gone),
-        go: () => x.gone ? null : x.current ? this.leave() : this.act(x.id, 'POST', '/me/sessions/' + encodeURIComponent(x.id) + '/end', undefined, 'log out that device', () => { gone([x.id]); this.setState({ say: x.browser + ' on ' + x.os + ' logged out' }); }) })) };
-    // emails
-    const E = (S && S.emails) || {}, em = o.em = {}, flash = (k) => { this.setState({ em: k, say: 'Saved' }); clearTimeout(this.et); this.et = setTimeout(() => this.setState({ em: '', say: '' }), 1800); };
-    ['orders', 'waitlist', 'low_balance', 'news'].forEach((k) => { em[k] = String(!!E[k]); em[k + 'S'] = s.em === k ? 'inline' : 'none'; em[k + 'T'] = () => { if (S) this.save({ emails: { [k]: !E[k] } }, { set: Object.assign({}, S, { emails: Object.assign({}, E, { [k]: !E[k] }) }) }, () => flash(k)); }; });
-    const lb = E.low_balance_cents;
-    em.lbD = E.low_balance ? 'flex' : 'none'; em.lbV = s.lb == null ? (lb == null ? '' : lb % 100 ? (lb / 100).toFixed(2) : String(lb / 100)) : s.lb; em.lbE = s.lbE; em.lbC = s.lbE ? 'bad' : ''; em.lbBad = String(!!s.lbE);
-    em.lbOn = (e) => this.setState({ lb: e.target.value, lbE: '' });
-    em.lbCh = (e) => { const c = cents(e.target.value); if (c < 100 || c > 1000000) return this.setState({ lb: e.target.value, lbE: 'Between $1 and $10,000.' }); if (c === lb) return this.setState({ lb: null }); this.save({ emails: { low_balance_cents: c } }, { lb: null, lbE: '', set: Object.assign({}, S, { emails: Object.assign({}, E, { low_balance_cents: c }) }) }, () => flash('low_balance')); };
-    // the dialog
-    o.sd = {
-      mail: () => S && this.open('mail'), pw: () => S && this.open('pw'),
-      two: () => this.act('two', 'POST', '/me/two-step', undefined, 'turn on two-step login', (r) => this.open('two', { key: r.key, uri: r.uri })),
-      codes: () => this.act('two', 'POST', '/me/two-step/codes', undefined, 'get new recovery codes', (r) => { this.open('codes', { codes: r.codes || [] }); this.loadSet(); }),
-      off: () => this.act('two', 'POST', '/me/two-step/off', undefined, 'turn off two-step login', (r) => { if (r && r.id) this.setState({ set: r }); else this.loadSet(); this.toast('Two-step login is off.', {}, true); }),
-      del: () => this.act('del', 'GET', '/me/deletion', undefined, '', (r) => this.open('del', { info: r }))
-    };
-    const D = s.sd, d = o.d = {}; o.sdD = D ? 'flex' : 'none';
-    if (!D) { d.qv = '0 0 1 1'; d.uri = '#'; return; }
-    const ph = window.matchMedia('(max-width: 760px)').matches, k = D.k, conf = k === 'conf', wait = busy('sd'), I = D.info || {}, was = !!(S && S.has_password), mail = k === 'mailc' || (conf && D.how === 'email');
-    d.h = { conf: "Confirm it's you", mail: S && S.email ? 'Change your email' : 'Add an email', mailc: 'Check your email', pw: was ? 'Change your password' : 'Add a password', two: 'Set up two-step login', codes: 'Save your recovery codes', del: 'Delete your account?' }[k];
-    d.p = conf ? 'To ' + (D.why || 'go on') + ', ' + (D.how === 'app' ? 'enter the code from your authenticator app, or a recovery code.' : D.how === 'email' ? 'enter the 6-digit code we sent to ' + lg.addr + '.' : 'enter your password.')
-      : { mail: "We'll send a code to the new address to check it's yours.", mailc: 'We sent a 6-digit code to ' + D.to + '. Your email changes once you enter it.', pw: was ? 'This logs you out everywhere else.' : "Then you can log in with your email too.", two: (ph ? 'Add this key to an authenticator app' : 'Scan this with an authenticator app') + ', such as Google Authenticator or 1Password. Then enter the code it shows.',
-        codes: 'Each one gets you in once if you lose your phone. Keep them somewhere safe: we only show them now.', del: 'You have ' + plural(I.grace_days || 0, 'day') + ' to change your mind. After that, all of this is gone for good.' }[k];
-    const say = { email: '', cur: '', pw: k === 'pw' ? 'At least ' + MINPW + ' characters' : '', code: '', del: '' }, on = { email: k === 'mail', cur: (conf && D.how === 'password') || (k === 'pw' && was), pw: k === 'pw', code: mail || k === 'two' || (conf && D.how === 'app'), del: k === 'del' };
-    Object.keys(on).forEach((n) => {
-      const bad = D.bad === n; d[n + 'D'] = on[n] ? 'block' : 'none'; d[n + 'V'] = D.v[n]; d[n + 'C'] = bad ? 'bad' : ''; d[n + 'B'] = String(bad); d[n + 'N'] = bad ? D.msg : say[n];
-      d[n + 'On'] = (e) => {
-        let v = e.target.value; const digits = n === 'code' && !(conf && D.how === 'app');
-        if (digits) { v = v.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; }
-        this.sdSet({ v: Object.assign({}, this.state.sd.v, { [n]: v }), bad: '', msg: '' });
-        if (n === 'code' && /^\d{6}$/.test(v)) setTimeout(() => this.sdGo(), 0);
-      };
-    });
-    d.curL = conf ? 'Password' : 'Current password'; d.pwT = D.sh ? 'text' : 'password'; d.shA = String(D.sh); d.shT = D.sh ? 'Hide' : 'Show'; d.sh = () => this.sdSet({ sh: !D.sh });
-    const app = conf && D.how === 'app'; d.codeL = app ? 'Code' : '6-digit code'; d.codeM = app ? 'text' : 'numeric'; d.codeX = app ? '11' : '7';
-    d.delL = 'Type “' + (me ? me.username : '') + '” to confirm';
-    d.reD = mail ? 'inline-block' : 'none'; d.reT = D.wait > 0 ? 'Resend code in ' + D.wait + 's' : 'Resend code'; d.re = () => { if (D.wait > 0) return; this.sdSet({ wait: 30, bad: '', msg: '' }); if (conf) this.mailCode('/me/confirm/code'); else this.mailCode('/me/email', { email: D.to }); };
-    d.qrD = k === 'two' ? 'grid' : 'none'; const Q = k === 'two' && D.uri ? qr(D.uri) : null; d.qv = Q ? Q.v : '0 0 1 1'; d.qd = Q ? Q.d : ''; d.uri = D.uri || '#'; d.keyL = ph ? 'Key' : 'Or type this key'; d.key = (D.key || '').replace(/(.{4})(?=.)/g, '$1 ');
-    d.cpK = () => this.copyText('key', D.key); d.cpKL = s.cp === 'key' ? 'Copied' : 'Copy';
-    d.lsD = k === 'del' ? 'block' : 'none'; d.dwD = k === 'del' && I.accounts ? 'block' : 'none';
-    d.ls = k !== 'del' ? [] : [['Balance', money(I.balance_cents)], ['Accounts', f(I.accounts)], ['Orders in progress', f(I.active_orders)]].map(([a, b]) => ({ k: a, v: b }));
-    d.rcD = k === 'codes' ? 'grid' : 'none'; d.rc = D.codes || []; d.cpR = () => this.copyText('codes', d.rc.join('\n')); d.cpRL = s.cp === 'codes' ? 'Copied' : 'Copy all';
-    d.dlR = () => { const u = URL.createObjectURL(new Blob(['bots.sc recovery codes for ' + (me ? me.username : '') + '\nEach one works once.\n\n' + d.rc.join('\n') + '\n'], { type: 'text/plain' })); this.download(u, 'bots-sc-recovery-codes.txt'); setTimeout(() => URL.revokeObjectURL(u), 4000); };
-    d.noD = k === 'codes' ? 'none' : 'inline-flex'; d.x = () => this.shut(); d.out = () => { if (k !== 'codes') this.shut(); };
-    const sure = k !== 'del' || D.v.del.trim().toLowerCase() === String(me && me.username).toLowerCase();
-    d.dis = String(wait || !sure); d.b = wait ? 'One moment\u2026' : { conf: 'Continue', mail: 'Send code', mailc: 'Confirm email', pw: 'Save password', two: 'Turn on', codes: "I've saved them", del: 'Delete account' }[k];
-    d.go = (e) => { e.preventDefault(); this.sdGo(); };
   }
 }
 
 // Start
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
-const app = mount(Component, document.getElementById('app'), document.body, { dark: false });
+const app = mount(Component, document.getElementById('app'), document.body);
 let shown = hashOf(app.state), popping = false;
 document.title = TITLE[app.state.vw] + ' · bots.sc';
 if (shown !== location.hash) history.replaceState(null, '', shown || location.pathname + location.search);
@@ -1661,10 +1134,12 @@ app._after = () => {
   }
   popping = false; app.swap = false;
 };
+// back from the settings, which may have changed the name or the picture
+window.addEventListener('pageshow', (e) => { if (e.persisted) app.refresh(); });
 window.addEventListener('popstate', () => {
   popping = true;
   const v = viewFromHash();
-  app.setState({ vw: v, ai: idFromHash() || app.state.ai, pid: payFromHash(), st: tabFromHash(), fail: null, sd: null, am: false, rz: false, nav: false, as: false, pm: false, cz: false, wl: false });
+  app.setState({ vw: v, ai: idFromHash() || app.state.ai, pid: payFromHash(), fail: null, am: false, rz: false, nav: false, as: false, pm: false, cz: false, wl: false });
 });
 </script>
 </body>

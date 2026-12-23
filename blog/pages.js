@@ -27,7 +27,8 @@ const shell = (o, h, body) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${o.root}blog/blog.css"><link rel="stylesheet" href="${o.root}blog/flags.css">${h.extra || ''}
+<link rel="stylesheet" href="${o.root}blog/blog.css"><link rel="stylesheet" href="${o.root}blog/flags.css">
+<link rel="stylesheet" href="${o.root}account/menu.css"><script src="${o.root}account/menu.js"></script>${h.extra || ''}
 </head>
 <body>
 ${body}
@@ -47,7 +48,8 @@ export const header = (o, over) => { const nav = [['Platforms', '/index.html#pla
   </div>
   <nav id="links" aria-label="Menu">${nav}<hr><a href="${o.link('/login/')}">Log in</a><a href="${o.link('/signup/')}">Sign up</a></nav>
  </div>
-</header>`; };
+</header>
+<script>BotsAccount.header()</script>`; };
 export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}</a>`; return `<div class="end"><i class="fade ink"></i></div>
 <footer class="night foot">
  <div class="in fg">

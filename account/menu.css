@@ -1,0 +1,23 @@
+/* The account menu in the site's header (menu.js). It takes light or dark from the header it sits in. */
+.am{position:relative;flex:none}
+.am[hidden],.am-d[hidden],.am-m[hidden]{display:none}
+.me .acts .signin,.me .acts .signup,.me #links a[href*="login"],.me #links a[href*="signup"],.me #links hr{display:none}
+.am-b{display:block;width:44px;height:44px;padding:2px;border:0;border-radius:11px;background:none;cursor:pointer}
+.am-b:hover,.am-b[aria-expanded=true]{background:color-mix(in srgb,currentColor 16%,transparent)}
+.am-b:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 24 cells a side: two screen pixels each in the header, so the grid stays even */
+.am-p{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:9px;background:light-dark(#e4e4e7,#22252e) center/48px;color:light-dark(#141416,#eef0f4);font:500 16px/1 Inter,system-ui,sans-serif;text-shadow:none;image-rendering:pixelated;box-shadow:0 0 0 1px light-dark(rgba(20,20,22,.18),rgba(255,255,255,.28))}
+.am-m{position:absolute;z-index:6;top:calc(100% + 10px);right:0;width:264px;padding:8px;border-radius:16px;border:1px solid light-dark(#e4e4e7,#262a34);background:light-dark(#fff,#111319);color:light-dark(#141416,#eef0f4);text-shadow:none;box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 44px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.55));animation:am .16s ease-out}
+@keyframes am{from{opacity:0;transform:translateY(-4px)}}
+.am-h{display:flex;align-items:center;gap:12px;padding:6px 8px 12px}
+.am-h>span:last-child{min-width:0}
+.am-h b{display:block;overflow:hidden;text-overflow:ellipsis;font:500 16px/1.3 Inter,system-ui,sans-serif}
+.am-h small{display:block;font-size:14px;line-height:1.4;color:light-dark(#52525b,#a8aebb);font-variant-numeric:tabular-nums}
+.am-m>a,.am-m>button{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:42px;padding:0 10px;border:0;border-radius:9px;background:none;color:light-dark(#3f3f46,#c3c8d3);font:500 15px/1 Inter,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s,color .12s}
+.am-m>a:hover,.am-m>button:hover,.am-m>[aria-current]{color:light-dark(#141416,#eef0f4);background:color-mix(in srgb,currentColor 7%,transparent)}
+.am-m>:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.am-m svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.am-m hr{height:1px;margin:8px;border:0;background:light-dark(#e4e4e7,#262a34)}
+@media (max-width:900px){.am-m>a,.am-m>button{height:46px}}
+@media (max-width:600px){.acts .btn.am-d{display:none}.am-m{width:min(288px,100vw - 40px)}.acts:has(#menu) .am-m{right:-52px}}
+@media (prefers-reduced-motion:reduce){.am-m{animation:none}.am-m>a,.am-m>button{transition:none}}

@@ -1,0 +1,195 @@
+// Shared by the dashboard and the settings page. First, a small renderer: it fills {{holes}} in the markup from
+// renderVals(), repeats <template data-for> lists, and wires data-on-* events.
+// The page itself (class Component) is written React-style:
+// this.state, this.setState(patch) and renderVals().
+const HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) {
+    Object.assign(this.state, typeof patch === 'function' ? patch(this.state, this.props) : patch);
+    if (this._queue) this._queue();
+  }
+}
+
+function lookup(scope, path) {
+  const parts = path.split('.');
+  let v = parts[0] === scope.alias ? scope.item : scope.vals[parts[0]];
+  for (let i = 1; i < parts.length && v != null; i++) v = v[parts[i]];
+  return v;
+}
+
+function fill(tpl, scope) {
+  return tpl.replace(HOLE, (_, p) => { const v = lookup(scope, p); return v == null ? '' : String(v); });
+}
+
+function compile(root) {
+  const g = { attrs: [], texts: [], evs: [], loops: [] };
+  const walk = (node) => {
+    if (node.nodeType === 3) { if (node.data.includes('{{')) g.texts.push({ node, tpl: node.data }); return; }
+    if (node.nodeType === 1) {
+      if (node.tagName === 'TEMPLATE' && node.dataset.for) {
+        const end = document.createComment('/' + node.dataset.for);
+        node.after(end);
+        g.loops.push({ tpl: node, end, list: node.dataset.for, as: node.dataset.as, inst: [] });
+        return;
+      }
+      let ev = false;
+      for (const a of Array.from(node.attributes)) {
+        if (a.name.startsWith('data-on-')) {
+          const type = a.name.slice(8), expr = a.value, el = node;
+          el.addEventListener(type, (e) => {
+            if (type === 'change') el._commit = true;
+            const fn = el._sc && lookup(el._sc, expr);
+            if (typeof fn === 'function') fn(e);
+          });
+          ev = true;
+        } else if (a.value.includes('{{')) {
+          g.attrs.push({ el: node, name: a.name, tpl: a.value });
+          if (a.name === 'value') node.removeAttribute('value');
+        }
+      }
+      if (ev) g.evs.push(node);
+    } else if (node.nodeType !== 11) return;
+    for (const c of Array.from(node.childNodes)) walk(c);
+  };
+  walk(root);
+  return g;
+}
+
+function update(g, scope) {
+  for (const b of g.texts) { const s = fill(b.tpl, scope); if (b.node.data !== s) b.node.data = s; }
+  for (const b of g.attrs) {
+    const s = fill(b.tpl, scope), el = b.el;
+    if (b.name === 'value' && 'value' in el) {
+      // Leave a field alone while someone is typing in it, unless they just committed it.
+      if (el.value !== s && (document.activeElement !== el || el._commit)) el.value = s;
+      el._commit = false;
+    } else if (el.getAttribute(b.name) !== s) el.setAttribute(b.name, s);
+  }
+  for (const el of g.evs) el._sc = scope;
+  for (const L of g.loops) {
+    const list = lookup(scope, L.list) || [];
+    while (L.inst.length > list.length) L.inst.pop().nodes.forEach((n) => n.remove());
+    list.forEach((item, i) => {
+      const sc = { vals: scope.vals, alias: L.as, item };
+      if (i < L.inst.length) { update(L.inst[i].sub, sc); return; }
+      // Fill a new row before it joins the page, so no unfilled {{hole}} is ever fetched or shown.
+      const frag = L.tpl.content.cloneNode(true), sub = compile(frag), nodes = Array.from(frag.childNodes);
+      update(sub, sc);
+      L.end.before(frag);
+      L.inst.push({ sub, nodes });
+    });
+  }
+}
+
+function mount(Comp, tplEl, host, props) {
+  const c = new Comp(props);
+  const frag = tplEl.content.cloneNode(true), g = compile(frag);
+  let queued = false, mounted = false;
+  const render = () => {
+    queued = false;
+    update(g, { vals: c.renderVals(), alias: null, item: null });
+    if (mounted && c.componentDidUpdate) c.componentDidUpdate();
+    if (c._after) c._after();
+  };
+  c._queue = () => { if (!queued) { queued = true; queueMicrotask(render); } };
+  render();
+  host.appendChild(frag);
+  mounted = true;
+  if (c.componentDidMount) c.componentDidMount();
+  return c;
+}
+
+// Next, the API (see API.md). Pages hold no data of their own.
+const CONFIG = Object.assign({ api: '/api/v1', signIn: '/login/' }, window.BOTS_CONFIG || {});
+
+class ApiError extends Error {
+  constructor(status, code, message, method) { super(message || ''); this.status = status; this.code = code || ''; this.method = method || ''; }
+}
+
+// Where requests go: the API, or a stand-in that a preview of this page plugs in as window.BOTS_MOCK.
+const NET = window.BOTS_MOCK || {
+  request(method, path, body) {
+    const init = { method, credentials: 'include', headers: { Accept: 'application/json' } };
+    if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
+    return fetch(CONFIG.api + path, init).then((r) => {
+      if (r.status === 401) { location.href = CONFIG.signIn + '?next=' + encodeURIComponent(location.pathname + location.hash); throw new ApiError(401, 'signed_out', ''); }
+      return r.json().catch(() => null).then((j) => {
+        if (!r.ok) { const e = (j && j.error) || {}; throw new ApiError(r.status, e.code, e.message, e.method); }
+        return j;
+      });
+    });
+  },
+  file(path) { return CONFIG.api + path; },
+  opened() {}
+};
+const api = (method, path, body) => NET.request(method, path, body);
+
+// A QR code as one SVG path, made on this page so nothing about a payment is sent to another site. Bytes, level M, up to 213 of them.
+const QR = {};
+function qr(text) {
+  if (QR.text === text) return QR.out;
+  const B = new TextEncoder().encode(text), SIZE = [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216], FIX = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], PARTS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  let v = 1; while (v <= 10 && B.length + (v < 10 ? 2 : 3) > SIZE[v]) v++;
+  if (v > 10) return null;
+  // the text as bits, padded to fill the code
+  const bits = [], put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >> i & 1); }, room = SIZE[v] * 8, D = [];
+  put(4, 4); put(B.length, v < 10 ? 8 : 16); B.forEach((b) => put(b, 8)); put(0, Math.min(4, room - bits.length)); while (bits.length % 8) bits.push(0);
+  for (let i = 0; i < bits.length; i += 8) D.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0xec; D.length < SIZE[v]; p ^= 0xfd) D.push(p);
+  // error correction, over the field QR codes use
+  const E = [], L = []; for (let i = 0, x = 1; i < 255; i++) { E[i] = x; L[x] = i; x <<= 1; if (x > 255) x ^= 0x11d; }
+  const mul = (a, b) => a && b ? E[(L[a] + L[b]) % 255] : 0, ec = FIX[v], parts = PARTS[v];
+  let G = [1]; for (let i = 0; i < ec; i++) { const g = G.concat(0); G.forEach((c, k) => { g[k + 1] ^= mul(c, E[i]); }); G = g; }
+  const fix = (d) => { const r = d.concat(new Array(ec).fill(0)); for (let i = 0; i < d.length; i++) { const c = r[i]; if (c) G.forEach((q, k) => { r[i + k] ^= mul(q, c); }); } return r.slice(d.length); };
+  const few = Math.floor(SIZE[v] / parts), more = SIZE[v] % parts, DP = [], EP = []; let at = 0;
+  for (let i = 0; i < parts; i++) { const n = few + (i >= parts - more ? 1 : 0), d = D.slice(at, at + n); at += n; DP.push(d); EP.push(fix(d)); }
+  const out = []; for (let i = 0; i <= few; i++) DP.forEach((d) => { if (i < d.length) out.push(d[i]); }); for (let i = 0; i < ec; i++) EP.forEach((d) => out.push(d[i]));
+  // the fixed patterns
+  const n = 17 + 4 * v, M = Array.from({ length: n }, () => new Array(n).fill(null)), set = (x, y, k) => { if (x >= 0 && y >= 0 && x < n && y < n) M[y][x] = k ? 3 : 2; };
+  [[3, 3], [n - 4, 3], [3, n - 4]].forEach(([cx, cy]) => { for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const r = Math.max(Math.abs(x), Math.abs(y)); set(cx + x, cy + y, r !== 2 && r !== 4); } });
+  const last = n - 7, mid = v < 2 ? [] : v < 7 ? [6, last] : [6, (6 + last) / 2, last];
+  mid.forEach((cy) => mid.forEach((cx) => { if ((cx === 6 && cy === 6) || (cx === 6 && cy === last) || (cx === last && cy === 6)) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(cx + x, cy + y, Math.max(Math.abs(x), Math.abs(y)) !== 1); }));
+  for (let i = 8; i < n - 8; i++) { if (M[6][i] == null) set(i, 6, i % 2 === 0); if (M[i][6] == null) set(6, i, i % 2 === 0); }
+  const code = (x, g, w) => { let r = x << w; const len = (q) => 32 - Math.clz32(q); while (len(r) >= len(g)) r ^= g << (len(r) - len(g)); return x << w | r; };
+  const info = (T, mask) => { const c = code(mask, 0x537, 10) ^ 0x5412, b = (i) => c >> i & 1, w = (x, y, k) => { T[y][x] = k ? 3 : 2; }; for (let i = 0; i < 15; i++) { if (i < 6) w(8, i, b(i)); else if (i < 8) w(8, i + 1, b(i)); else if (i === 8) w(7, 8, b(i)); else w(14 - i, 8, b(i)); if (i < 8) w(n - 1 - i, 8, b(i)); else w(8, n - 15 + i, b(i)); } w(8, n - 8, 1); };
+  info(M, 0); if (v > 6) { const c = code(v, 0x1f25, 12); for (let i = 0; i < 18; i++) { const a = Math.floor(i / 3), b = n - 11 + i % 3; set(b, a, c >> i & 1); set(a, b, c >> i & 1); } }
+  // the data, zigzagging up and down, then the mask that reads best
+  let k = 0; for (let x = n - 1, up = true; x > 0; x -= 2, up = !up) { if (x === 6) x--; for (let i = 0; i < n; i++) { const y = up ? n - 1 - i : i; for (const X of [x, x - 1]) if (M[y][X] == null) { M[y][X] = (out[k >> 3] || 0) >> (7 - (k & 7)) & 1; k++; } } }
+  const MASK = [(x, y) => (x + y) % 2, (x, y) => y % 2, (x) => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  let best = null, low = Infinity;
+  MASK.forEach((m, id) => {
+    const T = M.map((r, y) => r.map((c, x) => c > 1 ? c : c ^ (m(x, y) === 0 ? 1 : 0))); info(T, id); const A = T.map((r) => r.map((c) => c & 1)); let bad = 0, dark = 0;
+    for (const get of [(a, b) => A[a][b], (a, b) => A[b][a]]) for (let a = 0; a < n; a++) { let run = 0, line = ''; for (let b = 0; b < n; b++) { const c = get(a, b); line += c; run = b && c === get(a, b - 1) ? run + 1 : 1; if (run === 5) bad += 3; else if (run > 5) bad++; } for (const q of ['10111010000', '00001011101']) for (let i = line.indexOf(q); i >= 0; i = line.indexOf(q, i + 1)) bad += 40; }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { dark += A[y][x]; if (x && y && A[y][x] === A[y - 1][x] && A[y][x] === A[y][x - 1] && A[y][x] === A[y - 1][x - 1]) bad += 3; }
+    bad += Math.floor(Math.abs(dark * 20 / n / n - 10)) * 10; if (bad < low) { low = bad; best = A; }
+  });
+  let d = ''; best.forEach((r, y) => { for (let x = 0; x < n; x++) if (r[x]) { let w = 1; while (r[x + w]) w++; d += 'M' + x + ' ' + y + 'h' + w + 'v1h-' + w + 'z'; x += w; } });
+  QR.text = text; return (QR.out = { d, v: '0 0 ' + n + ' ' + n });
+}
+
+// Numbers, money, dates and places, the way every page writes them.
+const OFFLINE = "Couldn't reach bots.sc. Check your connection, then try again.";
+const FLAGS = ['au', 'br', 'ca', 'de', 'es', 'fr', 'gb', 'in', 'jp', 'kr', 'mx', 'nl', 'pl', 'us'];
+const f = (n) => Number(n || 0).toLocaleString('en-US');
+const money = (c) => c == null || isNaN(c) ? '—' : '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const per100 = (rate, n) => rate == null ? null : Math.round(rate * n / 100);
+const flag = (code, sm) => code && FLAGS.indexOf(code) >= 0 ? 'bub ' + (sm ? 'sm ' : '') + 'f-' + code : 'gdot';
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const day = (iso) => {
+  const d = new Date(iso), now = new Date(), y = new Date(now.getTime() - 864e5);
+  if (sameDay(d, now)) return 'Today';
+  if (sameDay(d, y)) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
+const clock = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const ago = (iso) => {
+  const mi = Math.floor((Date.now() - new Date(iso).getTime()) / 6e4);
+  return mi < 1 ? 'just now' : mi < 60 ? mi + ' min ago' : mi < 1440 ? Math.floor(mi / 60) + ' hr ago' : 'on ' + date(iso);
+};
+const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : l.country;
+// what someone typed as dollars, in cents: "1,000", "12.50" and "12,50" all work
+const cents = (t) => { const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
+const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);

@@ -1,10 +1,10 @@
-// Draws the pictures people can have on their account (the photo in the passport on Account settings, and the small round one in
-// the menu) with the blog's pixel art engine:   node panel/art/photos.mjs [tortoise|sailboat|...] [still]
-// -> panel/assets/photo-tortoise.png and photo-tortoise-s.png, and so on.
-// The large one is a film like the postage stamps in boats.mjs: 48 x 48 cells, six seconds at 15 frames a second, one frame under
-// the other. The small one is a single 24 x 24 picture with its own, closer framing. One pixel is one cell, shown at 3 screen pixels.
+// Draws the pictures people can have on their account, with the blog's pixel art engine:
+//   node account/photos.mjs [tortoise|sailboat|...] [films]
+// -> account/photos/tortoise.png and so on: 24 x 24 cells, one pixel a cell, shown at two or three screen pixels.
+// With "films", the moving 48 x 48 ones for the saved passport design instead (design/passport/films/): six seconds at 15 frames a
+// second, one frame under the other, like the postage stamps in panel/art/boats.mjs.
 import { writeFileSync } from 'node:fs'; import { deflateSync } from 'node:zlib'; import { fileURLToPath } from 'node:url';
-import { prepare, view } from '../../blog/art/engine.js'; import { buffers, trace, develop, hash } from '../../blog/art/painter.js'; import { build } from '../../blog/art/things.js'; import { reel, FPS, TURN } from '../../blog/art/motion.js'; import { png } from '../../blog/art/png.js'; import { stage, seeded } from '../../blog/art/compose.js';
+import { prepare, view } from '../blog/art/engine.js'; import { buffers, trace, develop, hash } from '../blog/art/painter.js'; import { build } from '../blog/art/things.js'; import { reel, FPS, TURN } from '../blog/art/motion.js'; import { png } from '../blog/art/png.js'; import { stage, seeded } from '../blog/art/compose.js';
 // place, light, how tall the subject is, where the camera looks, and what stands there. x is to the right, z towards us.
 export const PHOTOS = {
   tortoise: { place: 'beach', mood: 'morning', h: 1.3, frame: { unit: 0.92, y: 0.68, x: 0.36 }, small: { unit: 0.88, y: 0.68, x: 0.35 }, things: [{ kind: 'tortoise', at: [0, 0, 0], turn: -62, size: 1 }] },
@@ -18,18 +18,17 @@ export const PHOTOS = {
 };
 const scene = (k) => { const P = PHOTOS[k]; const s = stage(seeded('photo|' + k + '|' + (P.seed || 1)), { name: k, place: P.place, mood: P.mood, say: k, make: () => P.things, h: P.h }); if (P.cam) Object.assign(s.camera, P.cam); if (P.light) Object.assign(s.light, P.light); if (P.sky) Object.assign(s.sky, P.sky); s.things = s.things.filter((t, i) => i < P.things.length || !((t.fine ?? 0) > 0.5) && !(EDGE.includes(t.kind) && Math.hypot(...t.at) < 9)); return s; };
 const EDGE = ['rock', 'palm', 'tree', 'pine', 'cactus', 'iceberg', 'birch', 'poplar'];
-const SIZES = { '': 48, '-s': 24 };
-const dir = process.env.OUT || fileURLToPath(new URL('../assets/', import.meta.url)), zip = (raw) => deflateSync(raw, { level: 9 }), args = process.argv.slice(2), still = args.includes('still'), only = args.filter((a) => PHOTOS[a]);
+const args = process.argv.slice(2), films = args.includes('films'), n = films ? 48 : 24, dir = process.env.OUT || fileURLToPath(new URL(films ? '../design/passport/films/' : 'photos/', import.meta.url)), zip = (raw) => deflateSync(raw, { level: 9 }), only = args.filter((a) => PHOTOS[a]);
 for (const k of Object.keys(PHOTOS)) {
   if (only.length && !only.includes(k)) continue;
-  for (const [name, n] of Object.entries(SIZES)) {
-    const F = { x: 0.5, y: 0.6, unit: 1, ...(PHOTOS[k].frame || {}), ...(name ? PHOTOS[k].small || {} : {}) }, W = prepare(scene(k), build), V = view(W, n, n, { ...F, unit: F.unit * n }), B = buffers(V); trace(W, V, B, 0, n);
+  {
+    const F = { x: 0.5, y: 0.6, unit: 1, ...(PHOTOS[k].frame || {}), ...(films ? {} : PHOTOS[k].small) }, W = prepare(scene(k), build), V = view(W, n, n, { ...F, unit: F.unit * n }), B = buffers(V); trace(W, V, B, 0, n);
     const live = Object.fromEntries(Object.entries(B).map(([q, a]) => [q, a.slice()])), P = develop(W, V, B);
-    if (name || still) { writeFileSync(`${dir}photo-${k}${name}.png`, await png(P, zip)); continue; }
+    if (!films) { writeFileSync(`${dir}${k}.png`, await png(P, zip)); continue; }
     // as in boats.mjs: the end of the film runs on under the start of it, which comes through a cell at a time
     const R = reel(W, V, live, P.palette, build), all = FPS * TURN, over = FPS, film = []; for (let f = 0; f < all + over; f++) film.push(Uint8Array.from(R.draw(f / FPS)));
     for (let f = 0; f < over; f++) for (let c = 0; c < n * n; c++) if (hash(c % n, (c / n) | 0) > (f + 1) / (over + 1)) film[f][c] = film[all + f][c];
     const strip = new Uint8Array(n * n * all); film.slice(0, all).forEach((p, f) => strip.set(p, f * n * n));
-    writeFileSync(`${dir}photo-${k}.png`, await png({ w: n, h: n * all, palette: P.palette, index: strip }, zip));
+    writeFileSync(`${dir}${k}.png`, await png({ w: n, h: n * all, palette: P.palette, index: strip }, zip));
   }
 }

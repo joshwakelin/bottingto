@@ -10,7 +10,8 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
   it before the dashboard script runs:
   `<script>window.BOTS_CONFIG = { api: 'https://api.bots.sc/v1', signIn: '/login/' }</script>`.
 - **Auth:** a session cookie. Requests are sent with `credentials: 'include'`.
-  Any `401` sends the browser to `signIn` (default `/login/`).
+  Any `401` sends the browser to `signIn` (default `/login/`) with
+  `?next=` set to where they were.
 - **Format:** JSON in and out, `Content-Type: application/json`.
 - **Money:** whole US cents (`124050` is $1,240.50).
 - **Times:** ISO 8601 in UTC (`2026-12-12T18:05:00Z`). The page shows them in the
@@ -136,7 +137,7 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `picture` is one of the names under Account settings; without one the page shows the first letter. `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `picture` is one of the names under Account settings; without one the page shows the first letter. `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
 | `GET /roblox/accounts/{id}` | `Account` | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
@@ -311,8 +312,19 @@ payment company can sit behind it.
 
 ## Account settings
 
-At `/panel/#settings`, `#settings/security` and `#settings/emails`. The account menu (bottom left,
-or the picture at the top on phones) opens it and logs out.
+A page of its own, `/settings/`, because the account is the same on every part of the site: `/settings/`,
+`/settings/#security` and `/settings/#emails`. Every account menu links to it.
+
+### The account menu
+
+`/account/menu.js` puts the menu (picture, balance, Dashboard, Add funds, Account settings, Log out) in the
+header of any page, in place of Log in and Sign up. The homepage, the blog and the settings have it; a new page
+needs the three lines at the top of that file. The dashboard has the same links at the foot of its sidebar.
+
+- It uses `GET /me` and `POST /auth/logout`. Here a `401` from `/me` only means nobody is logged in.
+- Visitors who never logged in cause no request. The dashboard and the settings leave a note in the browser
+  (`bots.me`: username and picture) that tells other pages to show the menu and check `/me`. Logging out
+  removes it, in every open tab.
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
@@ -321,18 +333,18 @@ or the picture at the top on phones) opens it and logs out.
 | `POST /me/email` `{ email }` | `{ resend_in: 30 }` | Emails a 6-digit code to the new address. Until it's entered, the old address stays and the new one is `pending_email`. Answer the same when the address belongs to someone else |
 | `POST /me/email/verify` `{ code }` | `Settings` | The new address takes over. Tell the old one |
 | `POST /me/password` `{ current, password }` | `Settings` | Change a password. `current` is left out by accounts that have none yet. `400 wrong_password` or `weak_password`. Ends every other session |
-| `POST /me/logins/{discord or google}/connect` `{ next }` | `{ url }` | The page goes to `url`, the provider's own page. Come back to `next`; when it fails, with `?error=access_denied` or `already_linked` before the `#` |
+| `POST /me/logins/{discord or google}/connect` `{ next }` | `{ url }` | The page goes to `url`, the provider's own page. Come back to `next` (`/settings/#security`); when it fails, with `?error=access_denied` or `already_linked` before the `#` |
 | `POST /me/logins/{discord or google}/disconnect` | `Settings` | Refuse with `409` when it's the only way in |
 | `POST /me/two-step` | `{ key, uri }` | Starts set-up: the secret, and its `otpauth://` address. The page draws the QR code itself. Nothing is on yet |
 | `POST /me/two-step/verify` `{ code }` | `{ codes: [8 strings] }` | Turns it on. The recovery codes, shown this once |
 | `POST /me/two-step/codes` | `{ codes }` | New recovery codes; the old ones stop working |
 | `POST /me/two-step/off` | `Settings` | Turns it off |
-| `GET /me/sessions` | `{ sessions: [Session] }`, this one first, then the last used | Where you're logged in. The latest four are the stamps in the passport |
+| `GET /me/sessions` | `{ sessions: [Session] }`, this one first, then the last used | Where you're logged in. Each can be logged out |
 | `POST /me/sessions/{id}/end` | `204` | Log one out |
 | `POST /me/sessions/end-others` | `204` | Log out all but this one |
 | `GET /me/export` | A zip, with `Content-Disposition: attachment` | Download a copy: orders, payments, accounts, logs and logins |
 | `GET /me/deletion` | `{ balance_cents, accounts, active_orders, grace_days }` | What goes, shown before asking |
-| `POST /me/deletion` `{ username }` | `{ deletes_at }` | Deletes the account at the end of `grace_days`. Until then the page shows the day on every view |
+| `POST /me/deletion` `{ username }` | `{ deletes_at }` | Deletes the account at the end of `grace_days`. Until then the dashboard and the settings show the day |
 | `POST /me/deletion/cancel` | `204` | Keep my account |
 
 ### Settings
@@ -354,7 +366,7 @@ or the picture at the top on phones) opens it and logs out.
 ```
 
 `picture` is `tortoise`, `sailboat`, `palm`, `lighthouse`, `balloon`, `tent`, `windmill` or
-`iceberg` (drawn by `panel/art/photos.mjs`). Pick one at random at sign-up. `id` is for support: make
+`iceberg` (in `/account/photos/`, drawn by `account/photos.mjs`). Pick one at random at sign-up. `id` is for support: make
 it short and keep it for good, since the username can change. `email` is `null` for someone who came
 with Discord and gave none.
 
@@ -404,7 +416,8 @@ answer `403` and say how to do it; the page asks, then sends the same request ag
 - **Recovery codes** work once each. Store them hashed, and leave out `0`, `o`, `1`, `l` and `i`.
 - **Deleting:** what happens to the balance is a decision for your terms, and may be set by law where
   the person lives. The page only shows the number you send.
-- **Light or dark** is kept in the browser (`bots.theme`), not on the server.
+- **Light or dark** is kept in the browser (`bots.theme`), not on the server, and holds on every page. Until
+  someone chooses, the dashboard and the settings are light and the rest of the site follows the device.
 
 ## Testing without the API
 
@@ -423,6 +436,8 @@ window.BOTS_MOCK = {
 rejected promise should carry `status`, `code` and `message` like an API error (and `method` with
 `confirm_first`). The live
 page never sets this.
+
+The settings page and the account menu use the same stand-in, so load it before `/account/menu.js`.
 
 ## Not wired yet
 
