@@ -130,7 +130,7 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, balance_cents, add_funds_url, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, balance_cents, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
 | `GET /roblox/accounts/{id}` | `Account` | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
@@ -215,6 +215,94 @@ reloads `/me` (balance), the orders lists and whatever view is open.
   `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.
   Charge the prices in `customize_cents_per_account`, and log each change on each account.
 
+## Adding funds
+
+The Add funds page, at `/panel/#add-funds`. The page never sees a card number: it asks the
+API to start a payment, then shows an address to pay, or sends the person to the payment
+company's own page. Amounts, ways to pay, fees and extras all come from the API, so any
+payment company can sit behind it.
+
+| Method and path | Returns | Used for |
+| --- | --- | --- |
+| `GET /billing/options` | See below | The amounts, ways to pay and fees |
+| `POST /billing/payments` `{ amount_cents, method, coin }` | `201` with the new `Payment` | Pay. `method` is an `id` from the options. `coin` is the chosen coin's `id`, or `null` |
+| `GET /billing/payments?page=1&per_page=10` | `{ total, payments: [Payment] }`, newest first | The Payments list. Show more asks for a larger `per_page` |
+| `GET /billing/payments/{id}` | `Payment` | One payment, at `/panel/#add-funds/{id}`. A `404` goes back to Add funds |
+| `GET /billing/payments/{id}/receipt` | A file, with `Content-Disposition: attachment` | Receipt, for `paid` and `refunded` payments |
+
+### Options
+
+```json
+{
+  "min_cents": 500,
+  "max_cents": 200000,
+  "default_cents": 2500,
+  "presets": [{ "amount_cents": 2500, "bonus_cents": 0 }],
+  "methods": [
+    { "id": "card", "kind": "redirect", "name": "New card", "note": "Credit or debit", "icon": "card",
+      "brands": ["visa", "mastercard", "amex"], "provider": "Name of the payment company",
+      "fee_percent": 0, "fee_cents": 0 },
+    { "id": "crypto", "kind": "crypto", "name": "Crypto", "note": null, "icon": "crypto",
+      "coins": [{ "id": "btc", "name": "Bitcoin", "network": "Bitcoin" }] }
+  ]
+}
+```
+
+- **`presets`:** each one is a stamp. Four fit best: there are four boats, smallest to largest.
+- **`default_cents`:** picked when the page opens, unless an order is waiting for money. Then the
+  page suggests what that order still needs, or `min_cents` if that is more.
+- **`bonus_cents`:** extra balance you give at that amount. It shows on the stamp and in the
+  summary. Leave it at `0` for none. The API decides the real extra when it takes the payment.
+- **`methods`:** shown in this order, and the first is picked. Put the fastest one first. With
+  more than five, the rest sit behind More ways to pay.
+- **`kind`:** `saved` charges a card on file, `redirect` goes to `url`, `crypto` shows an address.
+- **`icon`:** `card`, `apple_pay`, `google_pay`, `paypal`, `crypto`, `visa`, `mastercard` or `amex`.
+  Anything else gets the plain card. Apple Pay is only shown on devices that have it.
+- **Fees:** paid on top of the amount, and always shown before paying. Work out the real fee on
+  the server as `round(amount_cents * fee_percent / 100) + fee_cents`, so the two always agree.
+
+### Payment
+
+```json
+{
+  "id": "pay_1",
+  "amount_cents": 2500,
+  "fee_cents": 0,
+  "bonus_cents": 0,
+  "method": { "id": "crypto", "name": "Bitcoin", "icon": "crypto" },
+  "status": "waiting",
+  "message": null,
+  "url": null,
+  "crypto": {
+    "coin": "BTC", "network": "Bitcoin", "amount": "0.000258", "received": "0",
+    "address": "...", "uri": "bitcoin:...?amount=0.000258", "expires_at": "2026-12-23T18:20:00Z"
+  },
+  "balance_after_cents": null,
+  "created_at": "2026-12-23T18:00:00Z"
+}
+```
+
+| `status` | Means | The page |
+| --- | --- | --- |
+| `waiting` | Not paid yet | Goes to `url`, or shows the address, a code to scan and the time left |
+| `confirming` | Paid, not certain yet | Says so, and looks again by itself |
+| `paid` | On the balance | Shows the new balance, and the waiting order as one button |
+| `failed` | Declined | Goes back to the form with the amount kept and `message` shown |
+| `expired`, `cancelled` | Nothing was paid | Says so, with Add funds again |
+| `refunded` | Sent back | Says so, with the receipt |
+
+- **`message`:** a plain sentence for the person, such as why a card was declined. Optional.
+- **`amount` and `received`** are strings, in the coin. Part paid shows how much is still missing.
+  Leave the payment `waiting` for a while after `expires_at`: transfers can arrive late.
+- **Coming back:** have the payment company return to `/panel/#add-funds/{id}`, whether or not the
+  payment worked. The page reads the status from the API, never from the address.
+- **When to add the money:** only when the payment company's signed webhook says it is paid, once
+  per payment, however often the webhook repeats. Never because the browser came back.
+- **An order that is waiting** stays in the browser, not on the server. Nothing is bought until the
+  person presses the button after paying.
+- **How often it looks:** every 5 s while a payment is open, and every 1.5 s while a card is being
+  checked.
+
 ## Testing without the API
 
 The page sends every request through one small object. A script that runs before the
@@ -234,7 +322,5 @@ page never sets this.
 
 ## Not wired yet
 
-- **Add funds** links to `add_funds_url` from `/me`. If it is `null`, the buttons stay
-  on the page but do nothing.
 - **Discord and Instagram** appear in the platform menu with their counts from `/me`;
   their dashboards are not built yet.
