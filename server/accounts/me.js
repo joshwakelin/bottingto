@@ -273,7 +273,7 @@ export function meRoutes(app) {
     else if (how === 'app') { const used = await app.secondStep(db.q, c, u, b.code); ok = !!used; if (used === 'recovery') await app.recoveryUsed(db.q, c, u); }
     else { const found = await app.tryCode(c, 'confirm:' + c.session.id, c.session.id, b.code); ok = !!(found && (await app.takeCode(db.q, found))); }
     if (!ok) { await missed(c, 'confirm_failed', { how }); throw new Refused(400, how === 'password' ? 'wrong_password' : 'wrong_code', how === 'password' ? "That isn't your password." : how === 'app' ? "That code isn't right, or it was used already. Wait for the next one and try again." : "That code isn't right, or it has run out. Check it, or ask for a new one."); }
-    await giveBack(tries);
+    await app.forget(tries);
     await db.tx(async (q) => {
       await q('UPDATE sessions SET confirmed_at = $2, confirm_once_until = $3, confirm_misses = 0 WHERE id = $1', [c.session.id, c.now, new Date(+c.now + TIMES.confirmOnce)]);
       await rotate(q, c); // re-authenticating gives the session a new cookie

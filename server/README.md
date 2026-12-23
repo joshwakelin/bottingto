@@ -64,7 +64,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 The server refuses to start, and says which name is wrong, when one is missing, shorter than 32 bytes, plainly not
-random, or the same as another.
+random, or the same as another. About one value in 1,500 from that command has no digit in it and is refused as well,
+because words run together look the same: run the command again.
 
 For Discord and Google, register exactly these return addresses (your `ORIGIN` in place of localhost):
 
@@ -172,10 +173,13 @@ const response = await api(request, { ip: clientIp(request.headers, socket.remot
 setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 days are up, and expired sessions and codes
 ```
 
-- **Email.** There is no email sender in this repo, deliberately: every Node mail library we looked at had open
-  advisories (`SECURITY.md`). Pass `mail`, a function that sends one plain-text email. Without it the API refuses to start
+- **Email.** There is no email sender in this repo, deliberately: the usual Node mail library had a run of
+  advisories when this was written, and which sender to use is a choice for where it runs (`SECURITY.md`). Pass `mail`, a function that sends one plain-text email. Without it the API refuses to start
   on anything but localhost, because the stand-in prints codes to the log. It must not log what it sends.
 - **The pages and the API must share one origin.** Cookies are `__Host-` cookies and every write checks `Origin`.
+- **The database connection.** Each connection sends two settings of its own as start-up options (`search_path` and
+  `default_transaction_read_only`), so that nothing stored on the role can change them. If you put a connection pooler
+  in between, check that it passes start-up options through: some refuse them.
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.
 - **`TRUST_PROXY`** must be the real number of proxies, and the outermost one must overwrite `X-Forwarded-For`.

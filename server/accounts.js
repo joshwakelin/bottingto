@@ -34,12 +34,12 @@ export const TIMES = {
 export const RULES = {
   address: [300, 60, 30, 600],       // every request from one address
   codeAddress: [10, 600, 60, 3600],  // emails asked for, by address
-  codeEmail: [5, 3600, 300, 3600],   // emails asked for, to one email address
+  codeEmail: [5, 3600, 300, 14400],   // emails asked for, to one email address
   verifyAddress: [30, 600, 60, 3600],
   loginAddress: [30, 600, 60, 3600],
   codeMisses: [10, 86400, 600, 86400], // wrong codes typed for one email address, whichever code they were for
-  loginAccount: [10, 3600, 30, 3600], // wrong passwords for one email or username from browsers its account has never logged in on
-  loginDevice: [10, 3600, 30, 3600],  // and from one browser it has
+  loginAccount: [10, 86400, 30, 86400], // wrong passwords for one email or username from browsers its account has never logged in on
+  loginDevice: [10, 86400, 30, 86400], // and from one browser it has: a count of its own, with the same allowance
   twoStepAccount: [10, 86400, 300, 86400], // a wrong second step means the first was right: ten a day, then long waits
   twoStepDevice: [10, 86400, 300, 86400],
   nameAddress: [60, 60, 30, 600],
@@ -48,10 +48,10 @@ export const RULES = {
   confirm: [5, 600, 30, 3600],        // wrong passwords and codes inside one session. 20 in all end the session (me.js)
   confirmMail: [15, 3600, 300, 3600], // "confirm it's you" codes emailed to one account, across all its sessions
   setup: [10, 600, 30, 3600],         // codes tried while setting two-step login up, inside one session
-  emailChange: [10, 3600, 300, 3600],
+  emailChange: [5, 3600, 300, 86400],
   exportAccount: [5, 3600, 300, 3600],
 };
-const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.`;
+const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : seconds < 5400 ? `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 3600)} hours, then try again.`;
 
 export async function accounts({ config, mail, providers, leaked, now = () => new Date(), geo = async () => null, log = console, db: givenDb } = {}) {
   const cfg = config || readConfig();
@@ -81,6 +81,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
     throw new Refused(429, 'slow_down', slowDown(Math.abs(r.wait)), { retry: Math.abs(r.wait) });
   }
   const giveBack = (key) => db.q('UPDATE limits SET used = greatest(used - 1, 0) WHERE key = $1', [key]);
+  // After the real password or code, the count kept against that name, account or browser starts again (NIST §3.2.2).
+  const forget = (key) => db.q('DELETE FROM limits WHERE key = $1', [key]);
 
   // Has this browser logged in to this account before? (A long-lived cookie says so; see devices in the migration.)
   const deviceHash = (c) => { const d = c.cookie('device'); return d && /^[\w-]{20,64}$/.test(d) ? hash('device', d) : null; };
@@ -159,7 +161,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // on('POST /me/email', { body, auth }, fn). auth: 'session' (the default), 'maybe' or 'none'. body: the fields it takes.
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null }); };
-  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, giveBack, known, deviceHash, logIn, still, rotate, needConfirm, methodFor, on, idps, log, TIMES, ID };
+  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, giveBack, forget, known, deviceHash, logIn, still, rotate, needConfirm, methodFor, on, idps, log, TIMES, ID };
   shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 

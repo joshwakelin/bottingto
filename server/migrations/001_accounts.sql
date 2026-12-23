@@ -167,7 +167,8 @@ CREATE TABLE limits (
 -- each `per`. Going over blocks the key for `wait`, and each time that happens the block doubles, up to `longest`.
 -- A block does not hand the tries back: when it ends there is one more try, and the next block if that one is
 -- wasted too, until the `per` that was running (or the block, if it is longer) is over. So the most that ever gets
--- through is `most` in each `per`, plus one after each wait. A day without use forgives the doubling.
+-- through is `most` in each `per`, plus one after each wait. A day without use, counted from the end of the last
+-- block, forgives the doubling: a block that lasts a day does not forgive itself.
 -- The row is locked while this runs, so tries made at the same moment are counted one after another and none slips past.
 CREATE FUNCTION take_limit(k bytea, most integer, per interval, wait interval, longest interval, at timestamptz)
 RETURNS integer LANGUAGE plpgsql AS $$
@@ -180,7 +181,7 @@ BEGIN
   IF l.blocked_until IS NOT NULL AND l.blocked_until > at THEN
     RETURN -greatest(1, ceil(extract(epoch FROM l.blocked_until - at)));
   END IF;
-  IF l.touched_at <= at - interval '1 day' THEN l.strikes := 0; END IF;
+  IF greatest(l.touched_at, coalesce(l.blocked_until, l.touched_at)) <= at - interval '1 day' THEN l.strikes := 0; END IF;
   IF l.resets_at <= at THEN l.used := 0; l.resets_at := at + per; END IF;
   IF l.used >= most THEN
     l.strikes := l.strikes + 1;

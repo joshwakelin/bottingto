@@ -53,7 +53,7 @@ export function authRoutes(app) {
     }
     const found = byLink ? null : await app.tryCode(c, b.intent + ':' + emailKey(b.email), c.cookie('code'), b.code);
     if (!byLink && !found) { await audit(db.q, c, 'code_failed', { intent: b.intent, to: maskEmail(b.email) }); throw badCode(); }
-    if (misses) await giveBack(misses);
+    if (misses) await app.forget(misses);
     return db.tx(async (q) => {
       const row = byLink ? await q.one("DELETE FROM email_codes WHERE token_hash = $1 AND token_until > $2 AND purpose IN ('signup', 'login', 'reset') RETURNING *", [hash('link', b.token), c.now]) : await app.takeCode(q, found);
       if (!row) throw badCode();
@@ -133,7 +133,7 @@ export function authRoutes(app) {
     const mine = await known(c, user && user.id), tries = await take(c, mine ? 'loginDevice' : 'loginAccount', mine ? user.id + ' ' + app.deviceHash(c).toString('hex') : 'typed ' + key, user && user.id);
     const { ok, stale } = await pw.check(c.body.password, user && { hash: user.password_hash, pepper: user.password_pepper });
     if (!ok) { await audit(db.q, c, 'login_failed', { user: user && user.id, known_device: mine }); throw new Refused(401, 'wrong_login', "That email or username and password don't match."); }
-    await giveBack(tries);
+    await app.forget(tries);
     if (stale) { const made = await pw.hash(c.body.password); if (await db.q.one('UPDATE users SET password_hash = $2, password_pepper = $3 WHERE id = $1 AND password_hash = $4 RETURNING id', [user.id, made.hash, made.pepper, user.password_hash])) Object.assign(user, { password_hash: made.hash, password_pepper: made.pepper }); }
     return db.tx((q) => app.enter(q, c, user, 'password'));
   });
@@ -155,7 +155,7 @@ export function authRoutes(app) {
       if (p.tries >= TIMES.tries) send(user.email, letter.twoStepMissed());
       throw new Refused(400, 'wrong_code', "That code isn't right. Check it and try again.");
     }
-    await giveBack(tries);
+    await app.forget(tries);
     return db.tx(async (q) => {
       const row = await q.one('DELETE FROM pending_logins WHERE token_hash = $1 RETURNING *', [th]); if (!row) throw over();
       await app.still(q, user);

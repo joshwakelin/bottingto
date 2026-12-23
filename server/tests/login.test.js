@@ -283,15 +283,26 @@ test('limits: ten wrong passwords for one account, then 429 with growing waits',
   const log = await t.events(who.id); assert.equal(log.filter((e) => e.event === 'login_failed').length, 12); assert.equal(log.filter((e) => e.event === 'limit_reached').length, 3, 'one line each time the limit is reached, not one per refusal');
 });
 
-test('limits: guessing as fast as the waits allow gets sixteen tries in the first hour and ten an hour after, not seventy', async () => {
-  const who = await t.signup(); let judged = 0; const perHour = [];
-  for (let hour = 0; hour < 4; hour++) {
+test('limits: guessing as fast as the waits allow gets about twenty tries on the first day and ten a day after', async () => {
+  const who = await t.signup(); let judged = 0; const perDay = [];
+  for (let day = 0; day < 3; day++) {
     const before = judged;
-    for (let s = 0; s < 3600; s += 15) { if ((await t.browser().post('/auth/login', { login: who.username, password: 'guess ' + hour + ' ' + s })).status === 401) judged++; t.tick(15_000); }
-    perHour.push(judged - before);
+    for (let s = 0; s < 86400; s += 120) { if ((await t.browser().post('/auth/login', { login: who.username, password: 'guess ' + day + ' ' + s })).status === 401) judged++; t.tick(120_000); }
+    perDay.push(judged - before);
   }
-  assert.ok(perHour[0] <= 17, 'first hour: ' + perHour[0]); assert.ok(perHour.slice(1).every((n) => n <= 11), 'later hours: ' + perHour.join(', '));
-  assert.ok(perHour.reduce((a, b) => a + b) <= 48, perHour.join(', '));
+  assert.ok(perDay[0] >= 10 && perDay[0] <= 22, 'first day: ' + perDay[0]); assert.ok(perDay.slice(1).every((n) => n <= 11), 'later days: ' + perDay.join(', '));
+  // the first hour used to let seventy through, because each wait handed the ten back
+  const again = await t.signup(); let hour = 0;
+  for (let s = 0; s < 3600; s += 15) { if ((await t.browser().post('/auth/login', { login: again.username, password: 'guess ' + s })).status === 401) hour++; t.tick(15_000); }
+  assert.ok(hour <= 17, 'first hour: ' + hour);
+});
+
+test('limits: the real password starts the count again, for that name and no other', async () => {
+  const who = await t.signup(), other = await t.signup();
+  for (const p of [who, other]) for (let i = 0; i < 9; i++) await t.browser().post('/auth/login', { login: p.username, password: 'guess-number-' + i });
+  must(await t.browser().post('/auth/login', { login: who.username, password: PASSWORD }), 200);
+  for (let i = 0; i < 10; i++) assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'after-' + i })).status, 401, 'ten more for the name that was proved');
+  assert.equal((await t.browser().post('/auth/login', { login: other.username, password: 'one' })).status, 401); assert.equal((await t.browser().post('/auth/login', { login: other.username, password: 'two' })).status, 429, 'the other name had nine and gets one');
 });
 
 test('limits: the count is kept for what was typed, so a full one for a username says nothing about an email', async () => {
