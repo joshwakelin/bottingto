@@ -30,9 +30,9 @@
 
   const ic = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const ROWS = [
-    ['panel', 'Dashboard', '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>'],
-    ['add-funds', 'Add funds', '<rect x="3.5" y="6" width="17" height="13" rx="2.6"/><path d="M3.5 10h17M15.5 14.8h1.5"/>'],
-    ['settings', 'Account settings', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"/>']
+    ['panel', 'Dashboard', '<path d="M3 6.5c0-.93 0-1.396.122-1.773a2.5 2.5 0 0 1 1.605-1.605C5.104 3 5.57 3 6.5 3s1.396 0 1.773.122a2.5 2.5 0 0 1 1.605 1.605C10 5.104 10 5.57 10 6.5s0 1.396-.122 1.773a2.5 2.5 0 0 1-1.605 1.605C7.896 10 7.43 10 6.5 10s-1.396 0-1.773-.122a2.5 2.5 0 0 1-1.605-1.605C3 7.896 3 7.43 3 6.5Zm11 0c0-.93 0-1.396.122-1.773a2.5 2.5 0 0 1 1.605-1.605C16.104 3 16.57 3 17.5 3s1.396 0 1.773.122a2.5 2.5 0 0 1 1.605 1.605C21 5.104 21 5.57 21 6.5s0 1.396-.122 1.773a2.5 2.5 0 0 1-1.605 1.605C18.896 10 18.43 10 17.5 10s-1.396 0-1.773-.122a2.5 2.5 0 0 1-1.605-1.605C14 7.896 14 7.43 14 6.5Zm-11 11c0-.93 0-1.396.122-1.773a2.5 2.5 0 0 1 1.605-1.605C5.104 14 5.57 14 6.5 14s1.396 0 1.773.122a2.5 2.5 0 0 1 1.605 1.605c.122.377.122.842.122 1.773s0 1.396-.122 1.773a2.5 2.5 0 0 1-1.605 1.605C7.896 21 7.43 21 6.5 21s-1.396 0-1.773-.122a2.5 2.5 0 0 1-1.605-1.605C3 18.896 3 18.43 3 17.5Zm11 0c0-.93 0-1.396.122-1.773a2.5 2.5 0 0 1 1.605-1.605C16.104 14 16.57 14 17.5 14s1.396 0 1.773.122a2.5 2.5 0 0 1 1.605 1.605c.122.377.122.842.122 1.773s0 1.396-.122 1.773a2.5 2.5 0 0 1-1.605 1.605C18.896 21 18.43 21 17.5 21s-1.396 0-1.773-.122a2.5 2.5 0 0 1-1.605-1.605C14 18.896 14 18.43 14 17.5Z"/>'],
+    ['add-funds', 'Add funds', '<path d="M10 4h4c3.771 0 5.657 0 6.828 1.172S22 8.229 22 12s0 5.657-1.172 6.828S17.771 20 14 20h-4c-3.771 0-5.657 0-6.828-1.172S2 15.771 2 12s0-5.657 1.172-6.828S6.229 4 10 4M2.5 9h19M14 15h4"/>'],
+    ['settings', 'Account settings', '<path d="M20 21a7.53 7.53 0 0 0-7.005-6.934L12 14q-.531.015-1 .038c-3.7.181-6.716 3.268-7 6.962"/><circle cx="12" cy="7" r="4"/>']
   ];
   const money = (c) => typeof c === 'number' ? '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 
@@ -62,7 +62,7 @@
     box.innerHTML = '<button type="button" class="am-b" aria-expanded="false" aria-controls="am-m"><span class="am-p" aria-hidden="true"></span></button><div class="am-m" id="am-m" role="group" aria-label="Account" hidden>'
       + '<div class="am-h"><span class="am-p" aria-hidden="true"></span><span><b></b><small></small></span></div>'
       + ROWS.map(([k, t, d]) => '<a href="' + to(k) + '"' + (to(k) === here ? ' aria-current="page"' : '') + '>' + ic(d) + t + '</a>').join('')
-      + '<hr><button type="button" class="am-o">' + ic('<path d="M10 4.5H6.500a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.500"/>'.replace(/\.500/g, '.5')) + '<span>Log out</span></button></div>';
+      + '<hr><button type="button" class="am-o">' + ic('<path d="M15.5 8.04c-.041-1.16-.178-1.885-.636-2.453c-.653-.812-1.77-1.066-4.004-1.576l-1-.228c-3.395-.774-5.092-1.161-6.226-.27C2.5 4.405 2.5 6.126 2.5 9.568v4.864c0 3.442 0 5.164 1.134 6.055s2.83.504 6.225-.27l1.002-.228c2.233-.51 3.35-.764 4.003-1.576c.458-.567.595-1.293.636-2.453m3-6.948s3 2.21 3 3s-3 3-3 3m2.5-3H8.5"/>') + '<span>Log out</span></button></div>';
     const menu = site.querySelector('#menu'); acts.insertBefore(dash, menu); acts.insertBefore(box, menu);
     ui = { site, box, dash, b: box.querySelector('.am-b'), m: box.querySelector('.am-m') };
     draw();
