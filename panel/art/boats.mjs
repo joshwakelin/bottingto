@@ -1,6 +1,6 @@
 // Draws the pictures on the four postage stamps on the Add funds page, smallest amount to largest, with the blog's pixel art
 // engine: a rowing boat, a sailing boat, a small cargo ship and a container ship, all on the same sea.
-//   node panel/art/boats.mjs   -> panel/assets/boat-1.png to boat-4.png, and boat-1-wide.png and so on for the receipt
+//   node panel/art/boats.mjs [one|two|three|four] [stamp|wide]   -> panel/assets/boat-1.png to boat-4.png, and boat-1-wide.png and so on for the receipt
 // Each file is a film: six seconds at 15 frames a second, one frame under the other. The page shows the first one, and plays the
 // rest by sliding the picture up while a stamp is pointed at or picked.
 // One pixel in a file is one cell. The page shows each at 3 screen pixels, with the lines between the cells on top, as everywhere else.
@@ -34,8 +34,8 @@ const SHIPS = {
   two: { cam: { from: [0.2, 2.1, 10.2], fov: 33 }, more: [{ kind: 'sailboat', at: [0, 0, 0], turn: 14, sail: '#f2ead8', trim: '#234a72', lean: 6, size: 1.1 }], build() {} },
   three: { cam: { from: [0.3, 2.7, 17], fov: 33 }, more: [], build(b) { b.group({ at: [0, 0, 0], turn: -26 }, () => ride(b, 0.05, 0.7, () => { const S = hull(b, { L: 9.6, B: 2.3, H: 1.0, color: '#b9402c', boot: '#2a2d35' }); house(b, { at: [-3.35, 0.95, 0], w: 1.5, d: 1.8, tiers: 3, th: 0.72, funnel: '#1f4e8c' }); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) build(b, { things: [{ kind: 'container', at: [-1.15 + i * 2.52, 0.92 + k * 1.0, (j - 0.5) * 1.03], color: ['#2f6fb3', '#ece8de', '#2f7d5b', '#e0a52c'][(i + k * 2 + j) % 4] }] }); flagAt(b, [-4.6, 1.0, 0], 1.0); })); } },
   // five bays of boxes, big enough that each one is a clean block of colour, and a sailing boat alongside to show the size of it
-  four: { cam: { from: [0, 2.4, 29], fov: 33 }, more: [], build(b) { b.group({ at: [-9.6, 0, -29], turn: -30 }, () => ride(b, 0.1, 0.35, () => {
-    const L = 46, B = 7.4, H = 3.7, top = H * 0.99, bay = L * 0.72 / 5, tall = 1.95, C = ['#c23b2e', '#2f6fb3', '#ece8de', '#e0a52c', '#2f7d5b']; hull(b, { L, B, H, color: '#5fa3cc', flare: 0.75 }); house(b, { at: [-L * 0.36, top - 0.1, 0], w: L * 0.055, d: B * 0.82, tiers: 7, th: 1.05, funnel: '#d62828' });
+  four: { cam: { from: [0, 2.4, 29], fov: 33 }, more: [], build(b, { at = [-9.6, 0, -29], size = 1, color = '#22344f' } = {}) { b.group({ at, size, turn: -30 }, () => ride(b, 0.1, 0.35, () => {
+    const L = 46, B = 7.4, H = 3.7, top = H * 0.99, bay = L * 0.72 / 5, tall = 1.95, C = ['#c23b2e', '#2f6fb3', '#ece8de', '#e0a52c', '#2f7d5b']; hull(b, { L, B, H, color, flare: 0.75 }); house(b, { at: [-L * 0.36, top - 0.1, 0], w: L * 0.055, d: B * 0.82, tiers: 7, th: 1.05, funnel: '#d62828' });
     for (let i = 0; i < 5; i++) { const n = i > 3 ? 2 : 3, d = B * 0.92 / 3; for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) b.box([bay * 0.94, tall * 0.97, d * 0.97], b.mat({ color: C[(i * 2 + k * 3 + (i * k) % 2 + j) % 5], rough: 0.55 }), { at: [-L * 0.29 + (i + 0.5) * bay, top + (k + 0.5) * tall, (j - (n - 1) / 2) * d], round: 0, seg: 0 }); }
   })); } },
 };
@@ -48,13 +48,22 @@ const BACK = {
   three: [floor(2.8), land({ seed: 88, near: 34 }), rock(-9.6, -16, 4.6, 2.5, 31, 80), palm(-9.2, -16.6, 4.6, 12, 0.5, 1.6), palm(-10.4, -16.4, 4.0, 5, -0.4, 1.6)],
   four: [floor(5), land({ seed: 19, near: 60 }), { kind: 'sailboat', at: [6.35, 0, 8], turn: 160, size: 0.8, sail: '#f2ead8', trim: '#a8382c' }],
 };
-function scene(k) { const S = SHIPS[k], c = S.cam; return { time: 'day', sky: { seed: 47 + k.length, clouds: 0.75 }, light: { azimuth: -52, elevation: 26 }, ground: SEA, camera: { from: c.from, to: [c.from[0] * 0.2, c.from[1] - Math.hypot(c.from[0] * 0.8, c.from[2]) * Math.tan((c.pitch ?? 6) * Math.PI / 180), 0], fov: c.fov }, things: [...S.more, ...BACK[k]], lamps: [] }; }
-const SHAPES = { '': { w: 80, h: 40, frame: { x: 0.5, y: 0.62, unit: 33 } }, '-wide': { w: 220, h: 64, frame: { x: 0.5, y: 0.62, unit: 62 } } };
-const dir = fileURLToPath(new URL('../assets/', import.meta.url)), zip = (raw) => deflateSync(raw, { level: 9 }), only = process.argv[2];
+// The stamps are small, so each picture gets its own framing: the ship whole and to the left, and open sky on the right, which is
+// where the postmark lands.
+const STAMP = {
+  one: { cam: { from: [0.25, 1.35, 7.6], fov: 33 }, back: [floor(1.5), land({ seed: 547, near: 24, height: 0.5 }), rock(3.6, -1.6, 1.2, 0.42, 23, 220), rock(2.75, -1.3, 0.6, 0.24, 7, 40), palm(-3.6, -5.2, 3.1, 26, 0.5, 0.2), palm(-4.4, -5.4, 2.7, 6, -0.3, 0.2), rock(-4.1, -5.2, 2.2, 0.8, 31, 80)] },
+  two: { cam: { from: [0.2, 1.9, 13.4], fov: 33 }, back: [floor(2.0), land({ seed: 312, near: 30, height: 0.7 }), rock(6.4, -3.4, 2.1, 0.75, 14, 20), rock(4.9, -3.0, 1.0, 0.42, 7, 60)] },
+  three: { cam: { from: [0.3, 2.5, 21], fov: 33 }, back: [floor(2.8), land({ seed: 88, near: 40, height: 0.6 }), rock(-11.6, -18, 5.0, 2.3, 31, 80), palm(-11.0, -18.6, 5.2, 12, 0.5, 1.4), palm(-12.6, -18.4, 4.4, 5, -0.4, 1.4)] },
+  four: { cam: { from: [0, 2.7, 37], fov: 33 }, ship: { at: [-1.9, 0, 0], size: 0.5 }, back: [floor(5), land({ seed: 19, near: 60, height: 0.6 }), { kind: 'sailboat', at: [6.6, 0, 14], turn: 160, size: 0.8, sail: '#f2ead8', trim: '#a8382c' }] },
+};
+function scene(k, stamp) { const S = SHIPS[k], c = stamp ? STAMP[k].cam : S.cam, back = stamp ? STAMP[k].back : BACK[k]; return { time: 'day', sky: { seed: 47 + k.length, clouds: stamp ? 0 : 0.75 }, light: { azimuth: -52, elevation: 26 }, ground: SEA, camera: { from: c.from, to: [c.from[0] * 0.2, c.from[1] - Math.hypot(c.from[0] * 0.8, c.from[2]) * Math.tan((c.pitch ?? 6) * Math.PI / 180), 0], fov: c.fov }, things: [...S.more, ...back], lamps: [] }; }
+const SHAPES = { '': { w: 80, h: 24, frame: { x: 0.4, y: 0.66, unit: 30 } }, '-wide': { w: 220, h: 64, frame: { x: 0.5, y: 0.62, unit: 62 } } };
+const dir = fileURLToPath(new URL('../assets/', import.meta.url)), zip = (raw) => deflateSync(raw, { level: 9 }), [only, shape] = process.argv.slice(2);
 for (const [i, k] of Object.keys(SHIPS).entries()) {
   if (only && only !== k) continue;
-  let mine = 0; const all = (b, s) => { build(b, s); if (b.mode === 2) b.parts = mine; else mine = b.parts; SHIPS[k].build(b); }, W = prepare(scene(k), all);
   for (const [name, { w, h, frame }] of Object.entries(SHAPES)) {
+    if (shape && (shape === 'wide') !== (name === '-wide')) continue;
+    let mine = 0; const all = (b, s) => { build(b, s); if (b.mode === 2) b.parts = mine; else mine = b.parts; SHIPS[k].build(b, name ? undefined : STAMP[k].ship); };    const W = prepare(scene(k, !name), all);
     const V = view(W, w, h, frame), B = buffers(V); trace(W, V, B, 0, h); const live = Object.fromEntries(Object.entries(B).map(([n, a]) => [n, a.slice()])), { palette } = develop(W, V, B);
     // The boats and flags come round every six seconds; the water never does. So the end of the film runs on for a second under
     // the start of it, and the start comes through a cell at a time, which nobody can tell from the light on the water.
