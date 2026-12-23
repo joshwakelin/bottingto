@@ -1,7 +1,7 @@
 // What Claude is asked when it designs a cover, and how its answer becomes a scene. The server and the editor share this.
 // Claude chooses what is in the picture; compose.js puts it in its place, so the light, the camera and the room for the
 // title are ours every time. Its answer is treated as untrusted: only known things, sane numbers and plain colours pass.
-import { stage, seeded, grounded, moodsOf, PLACE_NAMES, MOOD_NAMES } from './compose.js';
+import { flagless, stage, seeded, grounded, moodsOf, PLACE_NAMES, MOOD_NAMES } from './compose.js';
 import { KINDS } from './things.js';
 
 // thing: how tall it is at size 1, what it is, and the options worth setting
@@ -81,5 +81,5 @@ export function fromIdea(a, { title = '', seed = 1 } = {}) {
   if (!a || typeof a !== 'object' || !PLACE_NAMES.includes(a.place) || !Array.isArray(a.things)) return null;
   const things = a.things.slice(0, 24).filter((t) => t && ALLOWED.includes(t.kind)).map((t) => { const o = {}; for (const q of Array.isArray(t.options) ? t.options.slice(0, 12) : []) { const k = String((q && q.name) || ''); if (!/^[a-z][a-z0-9_]{1,14}$/.test(k) || ['kind', 'at', 'size', 'texture'].includes(k)) continue; const v = value(k, q.value); if (v !== undefined) o[k] = v; } if (o.glow > 0) o.glow = Math.min(o.glow, { tent: 1.2, campfire: 1.2, lamppost: 4, jetty: 4 }[t.kind] || 3); return { ...o, kind: t.kind, at: [fin(t.x, 0, -40, 40), fin(t.y, 0, -3, 30), fin(t.z, 0, -70, 6)], turn: fin(t.turn, 0, -360, 360), size: fin(t.size, 1, 0.05, 12) }; });
   if (!things.length) return null; const moods = moodsOf(a.place), mood = moods.includes(a.mood) ? a.mood : moods[0], name = (/^[a-z]{2,20}$/.exec(a.name) || [things[0].kind])[0], idea = line(a.idea, 120);
-  return { ...stage(seeded(title + '|c' + seed), { name, place: a.place, mood, say: name, make: () => grounded(things, a.place), h: fin(a.height, 3, 1.2, 7.5), high: a.from_above === true ? 1 : 0, idea: idea || undefined, alt: line(a.alt, 200) || (idea ? `Pixel art of ${idea[0].toLowerCase()}${idea.slice(1)}` : undefined) }), by: 'claude' };
+  return { ...flagless(stage(seeded(title + '|c' + seed), { name, place: a.place, mood, say: name, make: () => grounded(things, a.place), h: fin(a.height, 3, 1.2, 7.5), high: a.from_above === true ? 1 : 0, idea: idea || undefined, alt: line(a.alt, 200) || (idea ? `Pixel art of ${idea[0].toLowerCase()}${idea.slice(1)}` : undefined) })), by: 'claude' };
 }
