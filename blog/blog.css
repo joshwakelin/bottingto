@@ -95,7 +95,9 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 .led>.btn.hold{right:18px;top:18px}
 @media(max-width:720px){.led>.btn.hold{top:auto;bottom:18px}}
 /* the title stands on open sky. Where a sky is too bright for white letters, this is the dark they need, measured from the picture */
-.veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgb(5 7 16/var(--shade,0)) 38%,transparent 66%)}
+.veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgb(5 7 16/var(--shade,0)) 38%,transparent 66%);-webkit-mask-image:linear-gradient(#000 54%,transparent 78%);mask-image:linear-gradient(#000 54%,transparent 78%)}
+/* over a post there is only the large title, which reads at 3 to 1 */
+@media(min-width:721px){.ph .cells[data-scene]~.veil{background:linear-gradient(100deg,rgb(5 7 16/max(0,1 - (1 - var(--shade,0))*1.25)) 38%,transparent 66%)}}
 .cover.sm{--W:600px;--H:315px;--X:420px;--s:.68}
 @media(min-width:1921px){.cover.big{--c:4px;--W:2560px;--H:880px;--X:1632px}}
 @media(min-width:2561px){.cover.big{--c:5px;--W:3200px;--H:1100px;--X:2040px}}
