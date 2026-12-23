@@ -56,17 +56,18 @@ are avoided, so no two look alike. No cover has a logo in it. The eleven scenes 
 
 ### Covers move
 
-`art/motion.js` turns the same scene into a loop of 72 frames, 12 a second, six seconds in all (18 when a train crosses). Water, flags,
-sails, flames, wings, palms, grass, stars and the northern lights go at the homepage hero's own speeds, and everything comes round a whole number of
-times, so the end runs into the start. The first frame is the still picture. Only the cells that change are drawn again and saved, so the
-wide one is usually 60 to 600 KB: `hero-moving.png`, `tall-moving.png` and `card-moving.png`, animated PNGs that any `<img>` plays.
+A cover plays live, the way the homepage's hero does. It is never a loop and there is no animated file: the page carries the scene itself
+(about 1 KB, in `data-scene` on `.cells`) and `art/play.js` draws it again fifteen times a second over the still picture. `art/motion.js`
+works out what moves: water and the waves on the sand, clouds, stars, the northern lights, every leaf and blade of grass, flames, flags,
+sails, wheels and lamps. Its first picture is the still, but for a few cells at the edge of what moves, so nothing jumps when it starts.
 
-- A post is published at once with its still cover. The loops take some seconds to a minute more; when they are ready the
-  server adds them and writes the page again (`cover.moves` in `post.json`). A loop that fails leaves the still.
-- `page.js` lays the loop over the still once the page has loaded. The big cover moves by itself. The small ones move when pointed
-  at, or while in view on a touch screen. A button pauses them all, and every page remembers it.
-- Nothing moves, and no loop is fetched, for readers who ask their device for less motion or less data.
+- The drawing is done in `art/worker.js`, off the page's own thread, so scrolling never waits for it. A big cover takes a few seconds to
+  get ready and the still is there meanwhile. If anything fails, the still stays.
+- `page.js` plays the big cover while it is in view, and the small ones when pointed at, or while in view on a touch screen. Out of view,
+  or in a hidden tab, nothing is drawn. A button pauses them all, and every page remembers it.
+- Nothing plays, and none of this is fetched, for readers who ask their device for less motion or less data.
 - Covers picked from the homepage stay still, and so do scenes inside a post, where movement would pull at the reader's eye.
+- `/blog/art/*.js` has to be served next to the posts, as JavaScript, from the same site.
 
 ## A post
 
@@ -91,7 +92,7 @@ show at the end of the post. A post with no author shows none, and search engine
 when a post was published again on a later day than it came out.
 
 `rev` goes up by one on each save, and a save with an old `rev` is refused, so two windows cannot overwrite each other.
-`cover.moves` is the server's to set: the page never sends it. `changed` is true when a published post has edits that readers cannot see yet. `cover.by` is `title` when the picture follows the
+`changed` is true when a published post has edits that readers cannot see yet. `cover.by` is `title` when the picture follows the
 title and `hand` when somebody chose it.
 
 ## Addresses

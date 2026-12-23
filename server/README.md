@@ -1,8 +1,7 @@
 # The blog's server
 
 Keeps drafts, draws the pictures and publishes posts as plain files under `/blog/`. Readers never need it: once a post is
-published it is ordinary HTML and PNG. The cover goes up still and starts to move a little later, once the server has drawn its
-loop on a spare core.
+published it is ordinary HTML and PNG. The cover is played live by the reader's own browser, from the scripts in `/blog/art/`.
 
 ## Start it
 
@@ -56,9 +55,6 @@ const handle = blog({
   idea: hasKey() ? claude() : null,
 });
 ```
-
-Call `handle.animate()` once when your server starts: it finishes any cover loop that a restart cut short. `moves: false` keeps
-covers still.
 
 Nobody can edit until `isEditor` says so. The author comes from `who` and never from the page, so nobody can sign a post as
 somebody else. `index.js` is for your own computer: do not put it on the internet.

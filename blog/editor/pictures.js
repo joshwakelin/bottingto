@@ -1,18 +1,14 @@
 // Pictures in the editor: drawing them one after another, keeping them, bringing a new cover in cell by cell, and the
 // picture that goes with a link when the post is shared.
-import { draw, loop } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js'; import { trim, pieces } from '../title.js';
-const VERSION = 2, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
+import { draw } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js'; import { trim, pieces } from '../title.js';
+const VERSION = 3, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
 const hash = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (Math.imul(a, 33) ^ c) >>> 0; b = (Math.imul(b, 31) ^ c) >>> 0; } return a.toString(36) + b.toString(36); };
 const gone = () => new DOMException('Stopped', 'AbortError');
 
-// one drawing at a time: the cover goes in front of the scenes inside the post, and anything still in front of anything moving
+// one drawing at a time: the cover goes in front of the scenes inside the post
 const queue = []; let now = null;
-const slow = [];
-const next = () => { if (now || !(queue.length || slow.length)) return; const j = (now = queue.shift() || slow.shift()), end = () => { now = null; next(); }; if (!j.loop) return void draw(j.scene, j.names, { signal: j.signal, onProgress: j.onProgress }).then(j.ok, j.no).finally(end); j.cut = new AbortController(); loop(j.scene, j.loop, { signal: j.cut.signal }).then(j.ok, (e) => { if (j.cut.signal.aborted && !j.signal.aborted) slow.unshift(j); else j.no(e); }).finally(end); };
-const drawn = (scene, names, { signal, onProgress, first } = {}) => new Promise((ok, no) => { if (signal && signal.aborted) return no(gone()); const j = { scene, names, signal, onProgress, ok, no }; if (signal) signal.addEventListener('abort', () => { const i = queue.indexOf(j); if (i >= 0) { queue.splice(i, 1); no(gone()); } }, { once: true }); first ? queue.unshift(j) : queue.push(j); if (now && now.loop) now.cut.abort(); next(); });
-// a cover moving, as the address of a file. It is drawn when nothing else is, and starts over if something else needs drawing
-const looped = (scene, name, signal) => new Promise((ok, no) => { if (signal.aborted) return no(gone()); const j = { scene, loop: name, signal, ok, no }; signal.addEventListener('abort', () => { const i = slow.indexOf(j); if (i >= 0) { slow.splice(i, 1); no(gone()); } else if (now === j) j.cut.abort(); }, { once: true }); slow.push(j); next(); });
-export async function loopOf(scene, name, { signal }) { const key = `${VERSION}:loop:${name}:${hash(JSON.stringify(scene))}`; let b = await pics.get(key).catch(() => null); if (!b) { b = await looped(scene, name, signal); pics.put(key, b).catch(() => {}); } if (signal.aborted) throw gone(); return URL.createObjectURL(new Blob([b], { type: 'image/png' })); }
+const next = () => { if (now || !queue.length) return; const j = (now = queue.shift()); draw(j.scene, j.names, { signal: j.signal, onProgress: j.onProgress }).then(j.ok, j.no).finally(() => { now = null; next(); }); };
+const drawn = (scene, names, { signal, onProgress, first } = {}) => new Promise((ok, no) => { if (signal && signal.aborted) return no(gone()); const j = { scene, names, signal, onProgress, ok, no }; if (signal) signal.addEventListener('abort', () => { const i = queue.indexOf(j); if (i >= 0) { queue.splice(i, 1); no(gone()); } }, { once: true }); first ? queue.unshift(j) : queue.push(j); next(); });
 async function kept(scene, names, o) {
   const key = VERSION + ':' + names.join() + ':' + hash(JSON.stringify(scene)); let r = here.get(key) || await pics.get(key).catch(() => null); if (!r) { r = await drawn(scene, names, o); pics.put(key, r).catch(() => {}); } here.set(key, r); if (here.size > 24) here.delete(here.keys().next().value); return r;
 }
@@ -40,15 +36,15 @@ export function reveal(canvas, img, ms = 700) {
 
 // 1200 by 630: the art, its grid, and the title with its colours. Nothing else.
 const TINT = { green: '#7dffc0', blue: '#a6ceff', gold: '#ffd65a', pink: '#ffb0d6' }, FLAG = [['#fff', [6, 0], [6, 2]], ['#d62828', [6, 0], [6, 1]], ['#fcd856', [4, 0]], ['#003f87', [2, 0]]]; // bands from the bottom left corner, on a flag 6 by 3
-export async function shareImage(name, img, shade = 0.2, fills = []) {
+export async function shareImage(name, img, shade = 0, fills = []) {
   const W = 1200, H = 630, { title, fills: F } = trim(name || 'Untitled', fills), c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), a = document.createElement('canvas'); a.width = img.width; a.height = img.height; a.getContext('2d').putImageData(img, 0, 0);
   x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, W, H); x.fillStyle = 'rgba(2,3,10,.38)'; for (let i = 0; i < W; i += 3) x.fillRect(i, 0, 1, H); for (let i = 0; i < H; i += 3) x.fillRect(0, i, W, 1);
-  const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, `rgba(5,7,16,${shade + 0.16})`); g.addColorStop(0.36, `rgba(5,7,16,${shade + 0.1})`); g.addColorStop(0.68, 'rgba(5,7,16,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0.4, `rgba(5,7,16,${shade})`); g.addColorStop(0.68, 'rgba(5,7,16,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const font = (q, z) => { q.font = `400 ${z}px Inter, system-ui, sans-serif`; q.letterSpacing = `${-0.03 * z}px`; q.textBaseline = 'alphabetic'; }; await document.fonts.load('400 80px Inter', title).catch(() => {}); let size = 92, lines;
-  for (; size > 40; size -= 4) { font(x, size); lines = ['']; for (const w of title.split(' ')) { const t = lines.at(-1) ? lines.at(-1) + ' ' + w : w; if (x.measureText(t).width > 650 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; } if (lines.length * size * 1.08 <= 500 && lines.every((l) => x.measureText(l).width <= 660)) break; }
+  for (; size > 40; size -= 4) { font(x, size); lines = ['']; for (const w of title.split(' ')) { const t = lines.at(-1) ? lines.at(-1) + ' ' + w : w; if (x.measureText(t).width > 650 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; } if (lines.length * size * 1.08 <= 380 && lines.every((l) => x.measureText(l).width <= 660)) break; }
   const shadow = () => { x.shadowColor = 'rgba(4,8,24,.5)'; x.shadowBlur = 24; }, lh = size * 1.08; let at = 0;
   lines.forEach((l, i) => {
-    const y = H - 68 - (lines.length - 1 - i) * lh, mine = F.map(([p, q, n]) => [Math.max(0, p - at), Math.min(l.length, q - at), n]).filter(([p, q]) => q > p); at += l.length + 1;
+    const y = 62 + size * 0.76 + i * lh, mine = F.map(([p, q, n]) => [Math.max(0, p - at), Math.min(l.length, q - at), n]).filter(([p, q]) => q > p); at += l.length + 1;
     for (const [words, n, from] of pieces(l, mine).reduce((o, [t, k]) => { o.list.push([t, k, o.n]); o.n += t.length; return o; }, { list: [], n: 0 }).list) {
       const X = 62 + x.measureText(l.slice(0, from)).width; shadow(); if (n !== 'seychelles') { x.fillStyle = TINT[n] || '#fff'; x.fillText(words, X, y); continue; }
       // the flag, stretched to the words and cut to their shape, inside a fine white edge

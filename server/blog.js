@@ -2,9 +2,9 @@
 // web Request and answers with a Response, or null when the address is not its own, so it fits any Node framework.
 // Published posts are plain files under /blog/, so readers never need this server.
 import fs from 'node:fs/promises'; import { existsSync } from 'node:fs'; import path from 'node:path'; import { randomBytes } from 'node:crypto';
-import { homePage, postPage, feed, sitemap } from '../blog/pages.js'; import { slug as slugOf, split } from '../blog/markdown.js'; import { trim } from '../blog/title.js'; import { compose } from '../blog/art/compose.js'; import { SCENES } from '../blog/art/scenes.js'; import { pictures, enlarge, loops } from '../blog/art/node.mjs';
+import { homePage, postPage, feed, sitemap } from '../blog/pages.js'; import { slug as slugOf, split } from '../blog/markdown.js'; import { trim } from '../blog/title.js'; import { compose } from '../blog/art/compose.js'; import { SCENES } from '../blog/art/scenes.js'; import { pictures, enlarge } from '../blog/art/node.mjs';
 
-const AT = '/api/v1/blog', ID = /^[a-z0-9]{6,32}$/, SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, FILE = /^[a-z0-9][a-z0-9-]{0,60}\.(png|jpe?g|webp|gif|avif|mp4|webm)$/, OWN = new Set(['art', 'editor', 'index', 'feed', 'page', 'pages', 'people', 'title']), COVER = ['hero', 'tall', 'card', 'share'], MOVING = ['hero', 'tall', 'card'], TAKEN = /^((hero|tall|card)(-moving)?|share|scene-\d+)\.png$/;
+const AT = '/api/v1/blog', ID = /^[a-z0-9]{6,32}$/, SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, FILE = /^[a-z0-9][a-z0-9-]{0,60}\.(png|jpe?g|webp|gif|avif|mp4|webm)$/, OWN = new Set(['art', 'editor', 'index', 'feed', 'page', 'pages', 'people', 'title']), COVER = ['hero', 'tall', 'card', 'share'], TAKEN = /^(hero|tall|card|share|scene-\d+)\.png$/;
 class Refused extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
 const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n);
@@ -26,7 +26,7 @@ function clean(p) {
 // who a post is by: only what a page shows, and only pictures a page may load
 const person = (a) => { const username = text(a && a.username, 40).trim(), line = (v, n) => text(v, n).replace(/\s+/g, ' ').trim(); return username ? { username, picture: /^(https:\/\/|\/(?!\/))[^\s"'<>\\]+$/.test(a.picture || '') ? String(a.picture).slice(0, 400) : null, role: line(a.role, 60), bio: line(a.bio, 240) } : null; };
 
-export function blog({ site, data, isEditor = async () => false, who = async () => null, idea = null, origin = null, moves = true }) {
+export function blog({ site, data, isEditor = async () => false, who = async () => null, idea = null, origin = null }) {
   const LIVE = path.join(site, 'blog'), draftAt = (id) => path.join(data, 'posts', id + '.json'), filesAt = (id) => path.join(data, 'files', id);
   // changes happen one after another
   let last = Promise.resolve(); const alone = (f) => { const p = last.then(f, f); last = p.catch(() => {}); return p; }; let asking = 0;
@@ -38,12 +38,6 @@ export function blog({ site, data, isEditor = async () => false, who = async () 
   const takeDown = async (id) => { for (const p of await live()) if (p.id === id) await fs.rm(path.join(LIVE, p.slug), { recursive: true }); };
   const shared = (s) => { if (s == null) return null; const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(s), b = m && Buffer.from(m[1], 'base64'); if (!b || b.length > 6e6 || sniff(b) !== 'image/png' || b.readUInt32BE(16) !== 1200 || b.readUInt32BE(20) !== 630) throw new Refused(400, 'bad_picture', 'The share picture has to be a PNG of 1200 by 630'); return b; };
 
-  // A post goes up with its cover still. The moving one takes some seconds to draw, so it follows: once its files are there the page
-  // is written again to use them. What a restart cut short is made the next time somebody publishes, or animate() is called
-  let making = null, more = false; const tried = new Set();
-  const animate = () => { if (!moves) return Promise.resolve(); if (making) { more = true; return making; } return (making = (async () => { do { more = false; for (const p of await live()) { const c = p.cover, key = p.made && p.made.cover, mark = p.id + key; if (!c || !c.scene || c.moves || tried.has(mark)) continue; tried.add(mark); let F; try { F = await Promise.all(MOVING.map((n) => loops(c.scene, n))); } catch (e) { console.error(`The cover of ${p.slug} stays still:`, e.message); continue; }
-    await alone(async () => { const f = path.join(LIVE, p.slug, 'post.json'), now = await read(f); if (!now || now.id !== p.id || now.made.cover !== key) return; for (const [i, n] of MOVING.entries()) await write(path.join(LIVE, p.slug, `${n}-moving.png`), F[i]); now.cover.moves = true; await write(f, JSON.stringify(now)); await render(); }); tried.delete(mark); } } while (more); })().catch((e) => console.error(e)).finally(() => { making = null; })); };
-
   async function publish(id, share) {
     const p = await draft(id), pic = shared(share); if (!p.title || !p.markdown.trim()) throw new Refused(422, 'not_ready', 'A post needs a title and some words first'); if (!p.slug || OWN.has(p.slug)) throw new Refused(422, 'bad_address', 'Choose another address for this post');
     const dir = path.join(LIVE, p.slug), was = await read(path.join(dir, 'post.json')); if (existsSync(dir) && (!was || was.id !== id)) throw new Refused(409, 'address_taken', 'Another post has that address');
@@ -52,9 +46,8 @@ export function blog({ site, data, isEditor = async () => false, who = async () 
     if (cover.ready) for (const n of COVER) { const b = await fs.readFile(path.join(LIVE, 'art/ready', `${cover.ready}-${n}.png`)); out[n + '.png'] = n === 'share' ? await enlarge(b) : b; } else if (old.cover !== key || !COVER.every((n) => have(n + '.png'))) jobs.push(pictures(cover.scene, COVER).then((r) => { for (const n of COVER) out[n + '.png'] = r.files[n]; cover.tone = r.tone; }, (e) => { throw new Refused(422, 'bad_scene', 'That picture could not be drawn. Pick another one'); }));
     wants.forEach((d, i) => { const f = `scene-${i + 1}.png`; if ((old.scenes || [])[i] !== d || !have(f)) jobs.push(pictures(compose(d, { seed: 3 }), ['inline']).then((r) => { out[f] = r.files.inline; })); }); await Promise.all(jobs); if (pic) out['share.png'] = pic;
     for (const b of split(p.markdown)) for (const m of b.src.matchAll(/\]\(([a-z0-9][a-z0-9-]*\.[a-z0-9]+)[\s)]/g)) if (FILE.test(m[1]) && !TAKEN.test(m[1])) { const f = path.join(filesAt(id), m[1]); if (existsSync(f)) out[m[1]] = await fs.readFile(f); }
-    const moved = !!(cover.scene && was && was.cover && was.cover.moves && old.cover === key && MOVING.every((n) => have(n + '-moving.png'))); if (!moved) for (const n of MOVING) await fs.rm(path.join(dir, `${n}-moving.png`), { force: true });
-    const now = new Date().toISOString(), { ownSlug, rev, status, changed, updated, details, ...rest } = p, post = { ...rest, cover: { ready: cover.ready, scene: cover.scene, alt: cover.alt, tone: cover.tone, moves: moved }, status: 'published', first: (was && was.first) || now, updated: now, made: { cover: key, scenes: wants } };
-    for (const f in out) await write(path.join(dir, f), out[f]); await write(path.join(dir, 'post.json'), JSON.stringify(post)); await render(); const q = { ...p, cover: { ...p.cover, ...cover }, status: 'published', changed: false }; await write(draftAt(id), JSON.stringify(q)); if (!moved) setImmediate(animate); return { post: q, url: `/blog/${p.slug}/` };
+    const now = new Date().toISOString(), { ownSlug, rev, status, changed, updated, details, ...rest } = p, post = { ...rest, cover: { ready: cover.ready, scene: cover.scene, alt: cover.alt, tone: cover.tone }, status: 'published', first: (was && was.first) || now, updated: now, made: { cover: key, scenes: wants } };
+    for (const f in out) await write(path.join(dir, f), out[f]); await write(path.join(dir, 'post.json'), JSON.stringify(post)); await render(); const q = { ...p, cover: { ...p.cover, ...cover }, status: 'published', changed: false }; await write(draftAt(id), JSON.stringify(q)); return { post: q, url: `/blog/${p.slug}/` };
   }
 
   const body = async (req, most) => { if (+(req.headers.get('content-length') || 0) > most) throw new Refused(413, 'too_big', 'That is too large'); const R = req.body && req.body.getReader(), C = []; let n = 0; if (R) for (;;) { const { done, value } = await R.read(); if (done) break; n += value.length; if (n > most) { R.cancel().catch(() => {}); throw new Refused(413, 'too_big', 'That is too large'); } C.push(value); } return Buffer.concat(C); };
@@ -78,5 +71,5 @@ export function blog({ site, data, isEditor = async () => false, who = async () 
     throw new Refused(404, 'not_found', 'There is nothing here');
   }
   const handle = async (req) => { const url = new URL(req.url); if (url.pathname !== AT && !url.pathname.startsWith(AT + '/')) return null; try { const r = await answer(req, url); return r instanceof Response ? r : json(r); } catch (e) { if (e instanceof Refused) return json({ error: { code: e.code, message: e.message } }, e.status); if (e instanceof URIError) return json({ error: { code: 'bad_address', message: 'That is not an address' } }, 400); console.error(e); return json({ error: { code: 'broken', message: 'Something went wrong on the server' } }, 500); } };
-  handle.render = () => alone(render); handle.animate = animate; return handle;
+  handle.render = () => alone(render); return handle;
 }
