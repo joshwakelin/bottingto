@@ -1,7 +1,7 @@
 // Makes up a new scene for a title. Nothing here is a finished picture: it picks a subject the title is about, then a
 // place, a time of day, a sky, a layout and a camera angle, and never the same mix twice. `avoid` holds the marks of the
 // covers already on the blog, so a new one stays clear of what recent posts show. Claude writes scenes in the same words.
-import { rng } from './engine.js';
+import { rng } from './engine.js'; import { read, tint } from './ask.js';
 
 // ---------- the time of day and what the sky is doing ----------
 const pick = (R, a) => a[Math.floor(R() * a.length)], between = (R, a, b) => a + R() * (b - a), front = (R) => (R() < 0.7 ? between(R, -68, -28) : between(R, 32, 62)), back = (R) => between(R, 138, 164);
@@ -102,8 +102,82 @@ const asked = (table, w) => Object.keys(table).filter((k) => table[k].split(' ')
 export function rank(title) { const w = words(title); return Object.entries(SUBJECTS).map(([k, s]) => { const set = s.set || (s.set = new Set(s.words.split(' '))); let n = 0; w.forEach((x, i) => { if (set.has(x)) n += (COMMON.has(x) ? 0.4 : 1) + 0.05 * Math.max(0, 6 - i); if (SEEN[k] && SEEN[k].split(' ').includes(x)) n += 3; }); return [k, n]; }).sort((a, b) => b[1] - a[1]); }
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
+// puts down what would hang in the air or stand on open water. `beside` is what is already there
+const WET = ['isles', 'lake', 'ocean', 'ice'], FREE = ['balloon', 'parachute', 'birds', 'lanterns', 'satellite', 'rocket', 'bolt', 'planet', 'cloud', 'box', 'ball', 'cylinder', 'ring', 'pipe', 'spin', 'cutout'], AFLOAT = ['sailboat', 'boat', 'buoy', 'iceberg', 'jetty', 'islet', 'rock', 'volcano', 'basalt', 'arch', 'viaduct'];
+export function grounded(things, place, beside = []) {
+  if (place === 'orbit') return things; const wet = WET.includes(place), extra = []; const reach = (o) => (o.kind === 'islet' ? (+o.radius || 2.2) * o.size : 1.6 * Math.max(1, o.size));
+  beside = beside.filter((t) => t.at);
+  for (const t of things) {
+    if (FREE.includes(t.kind) || !t.at) continue; const [x, y, z] = t.at; if (AFLOAT.includes(t.kind)) { if (wet && (y > 0.4 || y < -1)) t.at = [x, t.kind === 'boat' ? -0.08 : 0, z]; else if (!wet && ![...beside, ...things].some((o) => o !== t && o.at[1] < y && Math.hypot(o.at[0] - x, o.at[2] - z) < reach(o)) && y > 0.4) t.at = [x, 0, z]; continue; }
+    const under = [...beside, ...things, ...extra].filter((o) => o !== t && o.at && !['birds', 'cloud', 'lanterns', 'balloon', 'parachute'].includes(o.kind) && o.at[1] <= y + 0.01 && Math.hypot(o.at[0] - x, o.at[2] - z) < reach(o)), isle = under.find((o) => o.kind === 'islet');
+    if (isle) { if (y < 0.36) t.at = [x, 0.36, z]; continue; } if (under.length && y > 0.1) continue; if (!wet) { t.at = [x, Math.abs(y) > 0.45 ? 0 : y, z]; continue; } if (under.length) continue;
+    extra.push({ kind: 'islet', at: [x, 0, z], turn: 0, size: 1, radius: Math.min(4, Math.max(1.3 + 0.9 * (+t.size || 1), (t.round || 0) + 0.9)) }); t.at = [x, 0.36, z];
+  }
+  return [...extra, ...things];
+}
+
+// ---------- what the writer asked for ----------
+// extras go to the right of the subject or behind it, small ones close and big ones further back, so the title stays clear
+const tally = (n, what) => (n === 1 ? (/[^u]s$/.test(what) ? what : (/^[aeiou]/.test(what) ? 'an ' : 'a ') + what) : ['', '', 'two', 'three', 'four', 'five', 'six'][n] + ' ' + (what.includes(' of ') ? what.replace(' of ', 's of ') : what === 'cactus' ? 'cacti' : what + 's'));
+const joined = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
+const only1 = (R, t) => { const more = { ...(t.more || {}) }; return { kind: t.kind, ...(t.kind === 'scatter' ? {} : { at: [0, 0, 0], turn: t.kind === 'train' ? 90 : between(R, -30, 24) }), seed: 1 + Math.floor(R() * 40), ...more, ...tint(t, t.color) }; };
+const ACROSS = { container: 2.7, tent: 2.2, boat: 2.6, sailboat: 3.2, cabin: 3.2, castle: 3.8, tortoise: 2.4, flag: 1.8, gear: 1.8, dish: 2.2, hut: 1.5, balloon: 3.2, parachute: 3, tree: 2.6, palm: 2, train: 6, iceberg: 3, volcano: 5, columns: 4, windmill: 3, camera: 1.2, log_seat: 1.6, lamppost: 0.8, crate: 1.3, telescope: 1.5 };
+// Everything is placed as the camera sees it. Small things stand in a row beside the subject; big ones further back and to
+// the right, far ones further still, each far enough away to fit under the top of the picture.
+function extras(R, list, { place, h, dark, view, half }) {
+  const on = PLACES[place].on, { from, to } = view, D = Math.hypot(from[0], from[2]), f = [-from[0] / D, -from[2] / D], out = [], n = { mid: 0, far: 0 }, at = (d, lat, y = 0) => [from[0] + f[0] * d - f[1] * lat, y, from[2] + f[1] * d + f[0] * lat], room = (d) => from[1] + ((to[1] - from[1]) / D + 0.27) * d;
+  const X = [half, half * 0.6, half * 0.6, half]; let x = half, row = 0, deep = 0, ahead = half * 0.75; const back = (t) => !!(t.far || t.big || t.at === 'air' || (t.h || 1) * (typeof (t.more || {}).size === 'number' ? t.more.size : 1) > 1.3 * h);
+  for (const t of [...list].sort((p, q) => back(p) - back(q))) {
+    if (t.at === 'space' ? on !== 'space' && place !== 'moon' && !dark : on === 'space' && !['balloon', 'rocket'].includes(t.kind)) continue; if (t.at === 'sea' && on !== 'sea' && !(place === 'beach' && t.kind === 'boat')) continue; if (t.kind === 'scatter') { if (on === 'land') out.push(only1(R, t)); continue; }
+    for (let i = 0; i < t.count; i++) {
+      const o = only1(R, t), big = typeof o.size === 'number' ? o.size : 1, H = (t.h || 1) * big, w = (ACROSS[t.kind] || 1.3) * big, up = t.at === 'air', j = between(R, 0.94, 1.06);
+      if (t.kind === 'birds') { const d = D + 2; o.at = at(d, 0.2 * d * j, Math.min(room(d) - 0.7, Math.max(2, h * 0.9))); } else if (t.kind === 'lanterns') o.at = at(D + 3, 0.24 * (D + 3), 0.3); else if (t.kind === 'planet') { o.at = at(60, [17, 27, 6][i % 3] * j, [15, 11, 19][i % 3]); o.size = [4, 2.4, 1.6][i % 3]; }
+      else if (back(t)) {
+        const k = n[t.far ? 'far' : 'mid']++, last = (row ? half + 0.5 * D : x) / D; let lat = (t.far ? [0.31, 0.43, -0.3, 0.37, 0.24] : [0.33, 0.45, -0.32, 0.39, 0.27])[k % 5] * j; if (place === 'beach') lat = Math.abs(lat); let d = (t.far ? D + 13 + 5 * k : D + 1.1 * h + 2.5 + 4 * k); while (room(d) < H * 1.06 + (up ? 0.5 : 0) && d < 60) d += 1; if (lat > 0 && last + 0.04 < 0.42) lat = Math.max(lat, last + 0.04 + w / 2 / d + (k ? 0.11 : 0)); o.at = at(d, lat * d, up ? 0.5 + (room(d) - H * 1.06 - 0.5) * between(R, 0.35, 0.85) : 0); if (!up) deep = Math.max(deep, d - D);
+      } else { // beside the subject while there is room; then small things in front of it and the rest behind
+        const q = [0, 1, 2].find((k) => X[k] + w + 0.3 <= half + 0.6 * D); if (q !== 0 && H < 1.2 && w < 2) { ahead += w / 2; o.at = at(D - 1.6, ahead); ahead += w / 2 + 0.3; } else { const k = q === undefined ? 3 : q; o.at = at(D + k * 2.4 + (out.length % 2 ? 0.75 : -0.15) * j, X[k] + w / 2 + 0.3); X[k] += w + 0.3; row = Math.max(row, k); if (!k) x = X[0]; if (k) deep = Math.max(deep, k * 2.4 + 1); } }
+      if (t.kind === 'gear') { o.size = big * [0.72, 0.9, 0.55][i % 3]; o.at[1] = o.size; } if (t.kind === 'sailboat' || t.kind === 'boat') o.turn = pick(R, [1, -1]) * between(R, 10, 40);
+      if (dark && ['cabin', 'castle', 'windmill', 'hut', 'observatory', 'clocktower'].includes(t.kind)) o.glow = 2.2; if (t.kind === 'balloon') { o.glow = dark ? 2 : 0; if (!o.colors) o.colors = pick(R, COLS); } if (t.kind === 'container' && !t.color) o.color = ['#2f5f9e', '#d9772f', '#3f7a52', '#b8352b'][i % 4]; if (t.kind === 'gear' && !t.color) o.color = ['#b98a4a', '#8a5a3a', '#9aa1ab'][i % 3]; if ((t.kind === 'pine' || t.kind === 'cabin') && (place === 'alps' || place === 'lake')) o.snow = 0.8; o.round = w / 2; out.push(o);
+    }
+  }
+  return { out, deep };
+}
+// how far the subject reaches to the right, as the camera sees it
+const span = (own, { from }, least) => { const D = Math.hypot(from[0], from[2]); return Math.min(0.42 * D, Math.max(least, ...own.filter((t) => t.at && t.kind !== 'islet' && t.kind !== 'rock' && Math.hypot(t.at[0], t.at[2]) < 0.45 * D).map((t) => (t.at[0] * from[2] - t.at[2] * from[0]) / D + (ACROSS[t.kind] || 1) * 0.42))); };
+// what can be told apart in `details`: what it cannot draw yet, for the editor to say
+export const missing = (details) => { const a = read(details); return { words: a.missed, any: !!(a.things.length || a.places.length || a.moods.length || a.clouds !== null || a.fog) }; };
+function requested(title, details, { seed, avoid }) {
+  const a = read(details), T = title ? words(title) : [], R = rng(hash(title + '|' + details + '|' + seed)); for (let i = 0; i < 5; i++) R(); const any = (l) => l[Math.floor(R() * l.length)];
+  const lead = a.things.find((t) => !t.soft && !t.extra && !t.far) || a.things.find((t) => !t.soft && !t.extra) || a.things.find((t) => !t.extra && t.at !== 'air'); let rest = a.things.filter((t) => t !== lead && !t.main);
+  let name, S; if (lead && lead.as) { name = lead.as; S = SUBJECTS[name]; } else if (lead) {
+    const o = lead.more || {}, z = lead.h < 1.2 && typeof o.size !== 'object' ? Math.max(o.size || 1, 1.5) : o.size; name = lead.kind; S = { h: Math.max(1.5, lead.h * (typeof z === 'number' ? z : 1)), in: lead.at === 'sea' ? WATER : lead.at === 'space' ? ['orbit'] : { palm: ['beach', 'isles'], cactus: ['mesa', 'dunes'], pine: ['alps', 'forest'], tree: ['hills', 'savanna', 'autumn'] }[lead.kind] || LANDS, say: tally(1, lead.say), make: (R) => [{ ...only1(R, lead), ...(z ? { size: z } : {}), ...(lead.kind === 'gear' ? { at: [0, z, 0], turn: between(R, -18, 18) } : {}) }] };
+  } else { const s0 = compose(title || 'Hello', { seed, avoid }); name = s0.mark.split('/')[0]; S = SUBJECTS[name]; }
+  const more = lead && lead.count > 1 && lead.h ? [{ ...lead, count: lead.count - 1, big: lead.big || name === 'camp' ? lead.big : 0 }] : []; rest = [...more, ...rest];
+  // where: what was asked for, if the subject can be there at all; land things in the sea get an island of their own
+  const P0 = a.places, has = (p) => P0.includes(p), sea = S.in.every((p) => WATER.includes(p)), sky = S.in.length === 1 && S.in[0] === 'orbit', wet = rest.some((t) => t.at === 'sea'); let where = P0;
+  if (sky) where = ['orbit']; else if (has('lake')) where = ['lake']; else if (has('beach')) where = [sea ? 'isles' : 'beach']; else if (has('isles')) where = ['isles']; else if (has('ice')) where = ['ice']; else if (has('ocean')) where = sea || S.in.includes('ocean') ? ['ocean', 'isles'] : ['isles', 'beach']; else if (has('alps') && !sea) where = ['alps']; else if (has('orbit')) where = [S.in.includes('orbit') ? 'orbit' : 'moon'];
+  else if (sea && P0.length) where = has('alps') || has('forest') ? ['lake'] : ['isles', 'lake']; if (S.high) where = where.filter((p) => S.in.includes(p));
+  const other = a.moods.filter((m) => m !== 'space'), from = asked(WHERE, T).filter((p) => S.in.includes(p)); if (!where.length) { where = wet && !sea ? (S.in.some((p) => WATER.includes(p)) ? S.in.filter((p) => WATER.includes(p)) : ['isles', 'beach']) : from.length ? from : S.in; const lit = where.filter((p) => other.some((m) => PLACES[p].moods.includes(m))); if (lit.length) where = lit; if (rest.some((t) => t.kind === 'palm') && where.includes('beach')) where = ['beach']; if (rest.some((t) => t.kind === 'cactus') && where.includes('mesa')) where = ['mesa']; }
+  const late = avoid.map((m) => String(m).split('/')), calm = (l, i) => { const n = l.filter((v) => !late.slice(0, 3).some((m) => m[i] === v)); return any(n.length ? n : l); }, place = calm(where, 1), P = PLACES[place], still = P.moods.length === 1 && P.moods[0] === 'space';
+  const fit = P.moods.filter((m) => (S.dark ? DARK.includes(m) : S.light ? !DARK.includes(m) : true) && !(S.high && !['day', 'morning'].includes(m))), told = asked(SKY, T).filter((m) => fit.includes(m)), mood = still ? 'space' : S.mood && !other.length ? S.mood : other.length ? any(other) : told.length ? any(told) : calm(fit.length ? fit : P.moods, 2), dark = DARK.includes(mood);
+  const gone = (l) => l.filter((t) => !a.without.has(t.kind)); rest = S.high ? [] : gone(rest); const close = rest.reduce((n, t) => n + (t.far || t.big || !t.h || t.h > 1.3 * S.h ? 0 : t.count * (ACROSS[t.kind] || 1.3)), 0), wide = (S.wide || 1) * (1 + Math.min(0.6, (0.22 * close) / S.h)); let mine = 0;
+  const put = (R, c) => { let own = gone(S.make(R, c)); if (lead && lead.color) { const first = own.find((t) => t.kind === lead.kind) || own.find((t) => t.kind !== 'islet' && t.kind !== 'rock'), o = tint(lead, lead.color); if (first && (first.kind === lead.kind || lead.hue === 'train_color')) Object.assign(first, o); else if (first && first.kind === 'sailboat') first.sail = HUES(lead); }
+    // a land thing asked for at sea: everything near it shares one island
+    if (!S.in.includes(place)) { if (P.on === 'sea') { const r = (t) => Math.hypot(t.at[0], t.at[2]), most = Math.min(3.6, S.h * 1.05 * wide); own = own.filter((t) => t.at && r(t) < most); own = [{ kind: 'islet', at: [0, 0, 0], seed: c.s % 30, radius: Math.min(most, Math.max(1.6, ...own.map((t) => r(t) + 1.2))) }, ...own.map((t) => ({ ...t, at: [t.at[0], t.at[1] + 0.36, t.at[2]] }))]; } else own = grounded(own, place); } mine = own.length; return own; };
+  const shown = rest.filter((t) => t.say && !more.includes(t) && (t.at !== 'sea' || P.on === 'sea' || place === 'beach')), said = [...new Set(shown.map((t) => tally(t.count, (t.color ? t.color + ' ' : '') + t.say) + (t.far ? ' far off' : '')))], main = more.length ? tally(lead.count, (lead.color ? lead.color + ' ' : '') + lead.say) : S.say;
+  const s = stage(R, { name, place, mood, say: main + (said.length ? (/ with /.test(main) ? ' and ' : main.includes(',') ? ', with ' : ' with ') + joined(said) : ''), make: put, h: S.h, wide, high: S.high, lamps: S.lamps }), own = s.things.slice(0, mine); let base = s.things.slice(mine);
+  if (rest.length) {
+    const e = extras(R, rest, { place, h: S.h, dark, view: s.camera, half: span(own, s.camera, lead && lead.kind === name ? (ACROSS[name] || 1.3) * 0.5 : 0.36 * S.h) }), more = grounded(e.out, place, own), spots = e.out.filter((t) => t.at && t.at[1] < 1), land = base.find((t) => t.kind === 'land'); for (const t of more) delete t.round;
+    if (land && e.deep) land.near = Math.max(land.near, Math.round(e.deep + 3)); base = base.filter((t) => !(t.kind === 'palm' && rest.some((q) => q.kind === 'palm' || (ACROSS[q.kind] || 0) > 2.5))).filter((t) => !['rock', 'palm', 'pine', 'cactus', 'acacia', 'tree'].includes(t.kind) || !spots.some((q) => Math.hypot(q.at[0] - t.at[0], q.at[2] - t.at[2]) < 1.9)); const cut = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) ? v.map(cut) : v); s.things = [...own, ...more.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, cut(v)]))), ...base];
+  }
+  if (a.without.size) s.things = gone(s.things); if (a.clouds !== null && s.sky.clouds !== undefined) s.sky.clouds = a.clouds; if (a.fog) s.sky.haze = 26; return s;
+}
+const HUES = (t) => tint({ hue: 'c' }, t.color).c;
+
 // title: what the post is called · seed: any number, a new one gives a new picture · avoid: marks of covers in use, newest first
-export function compose(title, { seed = 1, avoid = [] } = {}) {
+// details: what the writer wants to see, in their own words. It wins over the title, and over keeping clear of other covers
+export function compose(title, { seed = 1, avoid = [], details = '' } = {}) {
+  if (String(details).trim()) return requested(String(title || ''), String(details).trim(), { seed, avoid });
   const R = rng(hash(title + '|' + seed)); for (let i = 0; i < 5; i++) R(); const used = avoid.map((m) => String(m).split('/')), late = used.slice(0, 5), since = (i, v) => { const n = used.findIndex((m) => m[i] === v); return n < 0 ? 99 : n; };
   const all = rank(title), top = all[0][1], near = top > 0 ? all.filter(([, n]) => n >= Math.max(0.35, top * 0.45)) : all, seen = ([k]) => used.slice(0, 12).some((m) => m[0] === k);
   // when everything that fits has been on a recent cover, look wider before repeating one

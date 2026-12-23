@@ -43,6 +43,10 @@ The title is turned into a scene, and the scene into pixels.
    words in the title. With a key, Claude makes it instead (`art/brief.js` holds what it is asked and checks the answer).
    It is given the same pixel art research the homepage's hero was painted from: depth by colour, planes, true sizes, no dead
    greys or blacks, a reason for every light. Anything it leaves hanging in the air or standing on open water is set down.
+   **Scene details** are what the writer types to steer it: "A red tent by a lake at night, two boats far away". They outrank the
+   title. Claude gets them as a request; without a key, `art/ask.js` reads them (things and how many, colours, near or far, the
+   place, the time of day, clouds and fog, "no palm trees") and the editor says which words it cannot draw. A cover made from
+   details stays put when the title changes. They are kept with the draft as `details` and never go out with the post.
 2. **The picture** is drawn by `art/painter.js`, which is the homepage hero's own code: the same 3-pixel cells, light,
    dithering and colours. The colours are limited to the ones the homepage uses (`art/ink.js`).
 
@@ -92,4 +96,4 @@ the message can be shown as it is.
 | `POST /posts/:id/unpublish` | `{}` | `{ post }` |
 | `POST /posts/:id/files/:name` | the picture or video itself, up to 12 MB | `{ name }` |
 | `GET /posts/:id/files/:name` | | the file |
-| `POST /cover` | `{ title, description, avoid }` | `{ scene }`, or `{ "scene": null }` to have the page make its own |
+| `POST /cover` | `{ title, description, details, avoid }` | `{ scene }`, or `{ "scene": null }` to have the page make its own |
