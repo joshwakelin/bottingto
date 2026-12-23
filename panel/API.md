@@ -99,9 +99,20 @@ images from your own servers or CDN: the page never calls Roblox itself.
   "created_at": "2026-12-21T10:40:00Z",
   "downloadable": false,
   "cancellable": false,
-  "target": "obbyqueen_44"
+  "target": "obbyqueen_44",
+  "quantity": 500,
+  "spread": "3d",
+  "finishes_at": "2026-12-24T10:40:00Z",
+  "finished_at": null,
+  "fill_by": null,
+  "includes": null,
+  "total_cents": 210,
+  "refunded_cents": null,
+  "message": null
 }
 ```
+
+The same object everywhere: in the lists, on the order's own page, and in the answer to a new order.
 
 | Field | Notes |
 | --- | --- |
@@ -113,7 +124,16 @@ images from your own servers or CDN: the page never calls Roblox itself.
 | `progress` | `{ done, total }` while `queued` or `sending`, otherwise `null` |
 | `downloadable` | `true` shows CSV and TXT buttons (delivered accounts orders) |
 | `cancellable` | `true` shows Cancel (waitlist orders) |
-| `target` | Username or place ID for followers, friend requests and game likes; used by Try again on failed orders |
+| `target` | Username or place ID for followers, friend requests and game likes; used by Send again and Try again |
+| `quantity` | How many were ordered. Fills in the form for Order again, Send again and Try again |
+| `spread` | `1d`, `3d`, `7d` or `30d` for followers, friend requests and game likes, otherwise `null`. The bar on the order's page is cut into that many days |
+| `finishes_at` | When you expect it to be done, while `queued` or `sending`. Move it if things run late |
+| `finished_at` | When it was delivered, sent, done, failed or cancelled |
+| `fill_by` | Waitlist orders: 48 hours after `created_at` |
+| `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
+| `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
+| `refunded_cents` | What went back to the balance, or `null` |
+| `message` | On the order's page, for `failed` and `cancelled`: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
 
 The page treats `queued`, `sending` and `waitlist` as active, and refreshes every
 5 seconds while any order is active.
@@ -144,6 +164,8 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 | `GET /roblox/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
 | `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
 | `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
+| `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
+| `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
 | `GET /roblox/profile-preview?avatar=1&display_name=1&bio=0&country_code=us&city=Los%20Angeles&n=0` | `{ display_name, username, bio, avatar_url }` | The example account on Buy accounts. `n` changes with each Another click |
 
 ### Catalog

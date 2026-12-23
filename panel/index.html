@@ -50,6 +50,16 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 .aph .btn .ic{color:inherit}
 @media (max-width:760px){.acr{order:0}.lgc{padding:18px 16px 6px}}
 .hs{position:relative}
+.odh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.odh h1{margin:0;font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.15;outline:0;overflow-wrap:anywhere}.odh p{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:15px;color:var(--sub)}.odh>div:first-child{flex:1 1 300px;min-width:0}.oda{display:flex;flex-wrap:wrap;gap:8px}.oda .q{height:44px}
+.odc{margin-top:24px;overflow:hidden}.ods{padding:22px 24px 24px;border-bottom:1px solid var(--line)}.odl{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}.odl b,.odl h2{font-weight:500;color:var(--ink)}.ods h2.fail{color:var(--bad)}.ods .hp{max-width:64ch;margin-top:6px}
+.lag{position:relative;height:24px;margin:16px 0 12px;border-radius:6px;overflow:hidden;background:var(--rec)}.lag>b{position:absolute;inset:0 auto 0 0;width:var(--w);width:round(var(--w),3px);background:url(assets/lagoon.png) 0 0/540px 1440px;image-rendering:pixelated}.lag>b::before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(2,3,10,.3) 1px,transparent 1px),linear-gradient(rgba(2,3,10,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(0,50,125,.5),rgba(0,50,125,0) 70%);background-size:3px 3px,3px 3px,100% 100%}.lag>b>i{display:none;position:absolute;left:100%;top:0;width:21px;height:24px;background:url(assets/lagoon-edge.png) 0 0/21px 1440px;image-rendering:pixelated}.lag[data-on=true]>b,.lag[data-on=true]>b>i{animation:lag 6s steps(60) infinite}.lag[data-on=true]>b>i{display:block}.lag>s{position:absolute;top:0;bottom:0;left:var(--x);left:round(var(--x),3px);width:3px;background:var(--panel)}@keyframes lag{to{background-position-y:-1440px}}
+.odd{display:flex;flex-wrap:wrap;gap:18px 24px;margin:0;padding:20px 24px 22px}.odd>div{flex:1 1 150px;min-width:0}.odd dt{font-size:14px;color:var(--ter)}.odd dd{margin:4px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.odd dd .lk{margin-left:10px}
+.oal{border-top:1px solid var(--line)}.oar{display:flex;align-items:center;gap:16px;padding:11px 20px 11px 24px;border-top:1px solid var(--line)}.oar:first-of-type{border-top:0}.oar .anm{flex:1.3;min-width:0}.oar .anm>span:last-child{min-width:0}.oar .anm b,.oar .anm small{overflow:hidden;text-overflow:ellipsis}.oar .oloc{flex:1;font-size:15px;color:var(--sub)}.oar .q{min-width:106px}
+.oop{padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer}.oop::after{content:"";position:absolute;inset:0}.oop:focus-visible{outline:0}.oop:focus-visible::after{outline:2px solid var(--focus);outline-offset:-3px;border-radius:12px}.orow,.prow{position:relative}.orow:not(.hd):has(.oop):hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.prow:hover .oop{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.orow .oact{position:relative;z-index:1;pointer-events:none}.orow .oact>*{pointer-events:auto}
+@media (max-width:760px){.odh h1{font-size:26px}.odh>div:first-child{flex-basis:100%}.oda{width:100%}.oda>*{flex:1 1 auto}.odc{margin-top:20px}.ods{padding:18px 16px 18px}.odd{display:block;padding:8px 16px}.odd>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0}.odd dt{flex:none;font-size:15px;color:var(--sub)}.odd dd{margin:0;text-align:right}.oar{gap:12px;padding:11px 16px}.oar .oloc{display:none!important}.oar .q{height:40px}}
+@media (max-width:350px){.oda>*{padding:0 10px;gap:6px}.oar .q{min-width:0;padding:0 9px}}
+@media (min-width:761px) and (max-width:920px){.oar .anm{flex:0 0 190px}}
+@media (prefers-reduced-motion:reduce){.lag>b,.lag>b>i{animation:none!important}}
 .hs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ebar{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:calc(100% - 80px);max-width:1040px;margin:30px auto -12px;padding:8px 8px 8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--elev);font-size:15px;line-height:1.45;color:var(--ink)}
 @media (max-width:760px){.ebar{width:calc(100% - 32px);margin:16px auto -6px}}
@@ -146,7 +156,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 </div>
 </section>
 <div class="g2o" style="display: {{ovFullD}}">
-<section class="card" style="padding: 20px 22px 8px" aria-labelledby="ovp"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 id="ovp" class="h2c">In progress</h2><button type="button" class="lk" data-on-click="go.or">All orders</button></div><template data-for="act" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><div style="font-weight: 500">{{o.t}}</div><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{actL}}"><span class="vh">Loading orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 56%"></i><i class="sk" style="width: 38%"></i></span></div></div><p class="cem" style="display: {{actE}}">Nothing is sending right now. Orders in progress show up here.</p></section>
+<section class="card" style="padding: 20px 22px 8px" aria-labelledby="ovp"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 id="ovp" class="h2c">In progress</h2><button type="button" class="lk" data-on-click="go.or">All orders</button></div><template data-for="act" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><button type="button" class="oop" style="font-weight: 500" data-on-click="o.op">{{o.t}}</button><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{actL}}"><span class="vh">Loading orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 56%"></i><i class="sk" style="width: 38%"></i></span></div></div><p class="cem" style="display: {{actE}}">Nothing is sending right now. Orders in progress show up here.</p></section>
 <section class="card" style="padding: 20px 10px 10px" aria-labelledby="ovn"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 12px 8px"><h2 id="ovn" class="h2c">Newest accounts</h2><button type="button" class="lk" data-on-click="go.ac">All {{accT}}</button></div><template data-for="newest" data-as="a"><button type="button" class="lrow" data-on-click="a.op"><span class="hs" aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="17" r="7.5"></circle><path d="M6 41c1-8.5 6.8-13.5 14-13.5S33 32.5 34 41z"></path></svg><img src="{{a.av}}" alt="" style="display: {{a.avD}}"></span><span style="min-width: 0"><b>{{a.dn}}</b><small>@{{a.un}}</small></span><span class="nrl"><i class="{{a.fls}}" aria-hidden="true"></i>{{a.city}}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m9.5 6 6 6-6 6"></path></svg></button></template><div role="status" style="display: {{newL}}"><span class="vh">Loading accounts</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 56%"></i><i class="sk" style="width: 38%"></i></span></div></div><p class="cem" style="display: {{newE}}">Accounts you buy show up here.</p></section>
 </div>
 <section class="card" style="display: {{ovNewD}}; margin-top: 20px; padding: 22px 24px 8px" aria-labelledby="hgs"><h2 id="hgs" class="h2c" style="font-size: 20px; letter-spacing: -.02em">Get started</h2><p class="hp" style="margin-top: 6px">You don't have any Roblox accounts yet. Three steps and they arrive here as cookies, ready to sign in.</p><ol class="gsl"><li><span class="sn">1</span><span><b>Add funds</b><small>Orders are paid from your balance.</small></span><button type="button" class="btn black" data-on-click="go.af">Add funds</button></li><li><span class="sn">2</span><span><b>Buy accounts</b><small>Pick an amount and the places they should live.</small></span><button type="button" class="btn white" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></li><li><span class="sn">3</span><span><b>Grow them</b><small>Send followers, friend requests or game likes.</small></span><button type="button" class="q" style="height: 44px" data-on-click="go.fo">Followers</button></li></ol></section>
@@ -218,7 +228,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 </div>
 </section>
 <section class="vw" aria-labelledby="hone" style="display: {{vd.acct}}">
-<button type="button" class="bk" data-on-click="go.ac"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M14.5 6 8.5 12l6 6"></path></svg>My accounts</button>
+<button type="button" class="bk" data-on-click="ac.bk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M14.5 6 8.5 12l6 6"></path></svg>{{ac.bkL}}</button>
 <div class="aph"><span class="hs" aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="17" r="7.5"></circle><path d="M6 41c1-8.5 6.8-13.5 14-13.5S33 32.5 34 41z"></path></svg><img src="{{ac.av}}" alt="" style="display: {{ac.avD}}"></span><div style="flex: 1; min-width: 0"><h1 id="hone" style="margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -.03em; line-height: 1.15">{{ac.dn}}</h1><p class="aps"><b style="font-weight: 400">@{{ac.un}}</b></p></div>
 <button type="button" class="btn black" data-on-click="ac.cz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Customize</button></div>
 <div class="g2 acg">
@@ -254,7 +264,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="gseg gtab" role="group" aria-label="Delivery"><button type="button" aria-pressed="{{pr.fod0}}" data-on-click="pick.fod0">1 day</button><button type="button" aria-pressed="{{pr.fod1}}" data-on-click="pick.fod1">3 days</button><button type="button" aria-pressed="{{pr.fod2}}" data-on-click="pick.fod2">7 days</button><button type="button" aria-pressed="{{pr.fod3}}" data-on-click="pick.fod3">30 days</button></div>
 <p class="hp" style="margin-top: 12px; font-size: 14px; color: var(--ter)">Everything arrives gradually, so the count grows at a natural pace.</p></div>
 </div>
-<section class="card" style="padding: 20px 22px 8px" aria-labelledby="rfo"><h2 id="rfo" class="h2c" style="margin-bottom: 6px">Recent</h2><template data-for="rec.fo" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><div style="font-weight: 500">{{o.t}}</div><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{recL.fo}}"><span class="vh">Loading recent orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div></div><p class="cem" style="display: {{recE.fo}}">No followers orders yet.</p></section>
+<section class="card" style="padding: 20px 22px 8px" aria-labelledby="rfo"><h2 id="rfo" class="h2c" style="margin-bottom: 6px">Recent</h2><template data-for="rec.fo" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><button type="button" class="oop" style="font-weight: 500" data-on-click="o.op">{{o.t}}</button><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{recL.fo}}"><span class="vh">Loading recent orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div></div><p class="cem" style="display: {{recE.fo}}">No followers orders yet.</p></section>
 </div>
 <aside class="card sum" aria-labelledby="sfo">
 <h2 id="sfo" class="h2c">Order summary</h2>
@@ -285,7 +295,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="gseg gtab" role="group" aria-label="Delivery"><button type="button" aria-pressed="{{pr.frd0}}" data-on-click="pick.frd0">1 day</button><button type="button" aria-pressed="{{pr.frd1}}" data-on-click="pick.frd1">3 days</button><button type="button" aria-pressed="{{pr.frd2}}" data-on-click="pick.frd2">7 days</button><button type="button" aria-pressed="{{pr.frd3}}" data-on-click="pick.frd3">30 days</button></div>
 <p class="hp" style="margin-top: 12px; font-size: 14px; color: var(--ter)">Everything arrives gradually, so the count grows at a natural pace.</p></div>
 </div>
-<section class="card" style="padding: 20px 22px 8px" aria-labelledby="rfr"><h2 id="rfr" class="h2c" style="margin-bottom: 6px">Recent</h2><template data-for="rec.fr" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><div style="font-weight: 500">{{o.t}}</div><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{recL.fr}}"><span class="vh">Loading recent orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div></div><p class="cem" style="display: {{recE.fr}}">No friend requests orders yet.</p></section>
+<section class="card" style="padding: 20px 22px 8px" aria-labelledby="rfr"><h2 id="rfr" class="h2c" style="margin-bottom: 6px">Recent</h2><template data-for="rec.fr" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><button type="button" class="oop" style="font-weight: 500" data-on-click="o.op">{{o.t}}</button><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{recL.fr}}"><span class="vh">Loading recent orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div></div><p class="cem" style="display: {{recE.fr}}">No friend requests orders yet.</p></section>
 </div>
 <aside class="card sum" aria-labelledby="sfr">
 <h2 id="sfr" class="h2c">Order summary</h2>
@@ -316,7 +326,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="gseg gtab" role="group" aria-label="Delivery"><button type="button" aria-pressed="{{pr.gld0}}" data-on-click="pick.gld0">1 day</button><button type="button" aria-pressed="{{pr.gld1}}" data-on-click="pick.gld1">3 days</button><button type="button" aria-pressed="{{pr.gld2}}" data-on-click="pick.gld2">7 days</button><button type="button" aria-pressed="{{pr.gld3}}" data-on-click="pick.gld3">30 days</button></div>
 <p class="hp" style="margin-top: 12px; font-size: 14px; color: var(--ter)">Everything arrives gradually, so the count grows at a natural pace.</p></div>
 </div>
-<section class="card" style="padding: 20px 22px 8px" aria-labelledby="rgl"><h2 id="rgl" class="h2c" style="margin-bottom: 6px">Recent</h2><template data-for="rec.gl" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><div style="font-weight: 500">{{o.t}}</div><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{recL.gl}}"><span class="vh">Loading recent orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div></div><p class="cem" style="display: {{recE.gl}}">No game likes orders yet.</p></section>
+<section class="card" style="padding: 20px 22px 8px" aria-labelledby="rgl"><h2 id="rgl" class="h2c" style="margin-bottom: 6px">Recent</h2><template data-for="rec.gl" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><button type="button" class="oop" style="font-weight: 500" data-on-click="o.op">{{o.t}}</button><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="width: {{o.w}}"></span></div></div></template><div role="status" style="display: {{recL.gl}}"><span class="vh">Loading recent orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div></div><p class="cem" style="display: {{recE.gl}}">No game likes orders yet.</p></section>
 </div>
 <aside class="card sum" aria-labelledby="sgl">
 <h2 id="sgl" class="h2c">Order summary</h2>
@@ -337,7 +347,22 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="ph"><div><h1 id="hor">Orders</h1><p>Accounts arrive instantly as cookies. Download any accounts order as CSV or TXT.</p></div><div><button type="button" class="q" style="height: 44px" data-on-click="exOrd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>Export</button></div></div>
 <div style="margin-top: 22px; overflow-x: auto"><div class="gseg" role="group" aria-label="Show" style="width: max-content"><button type="button" aria-pressed="{{pr.f0}}" data-on-click="pick.f0">All</button><button type="button" aria-pressed="{{pr.f1}}" data-on-click="pick.f1">Accounts</button><button type="button" aria-pressed="{{pr.f2}}" data-on-click="pick.f2">Followers</button><button type="button" aria-pressed="{{pr.f3}}" data-on-click="pick.f3">Friend requests</button><button type="button" aria-pressed="{{pr.f4}}" data-on-click="pick.f4">Game likes</button><button type="button" aria-pressed="{{pr.f5}}" data-on-click="pick.f5">Customize</button></div></div>
 <div class="tw"><div class="orow hd" aria-hidden="true" style="display: {{ohD}}"><span>Order</span><span>Status</span><span>Date</span><span></span></div>
-<template data-for="ord" data-as="o"><div class="orow" style="display: grid"><div class="ot"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><use href="{{o.ic}}"></use></svg></span><span class="ott"><span>{{o.t}}</span><small style="display: {{o.subD}}"><i class="{{o.fl}}" aria-hidden="true" style="display: {{o.flD}}"></i>{{o.sub}}</small></span></div><div class="ost"><span class="{{o.stC}}" style="display: {{o.fD}}">{{o.st}}</span><div style="display: {{o.rD}}"><div class="osr"><span>{{o.st}}</span><span class="osn" style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</span></div><div class="pbar"><span style="width: {{o.w}}"></span></div></div></div><span class="odt">{{o.dt}}</span><span class="oact"><a class="q sm" href="{{o.csv}}" download style="display: {{o.dlD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>CSV</a><a class="q sm" href="{{o.txt}}" download style="display: {{o.dlD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>TXT</a><button type="button" class="lk" style="display: {{o.cxD}}" data-on-click="o.cx">Cancel</button><button type="button" class="q sm" style="display: {{o.rtD}}" data-on-click="o.rt">Try again</button></span></div></template><div role="status" style="display: {{ordL}}"><span class="vh">Loading orders</span><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 190px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 150px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 210px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 170px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div></div><div class="emp" style="display: {{o0D}}"><span class="lic" style="width: 44px; height: 44px; border-radius: 12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"></path><path d="M9 8.5h6M9 12h6"></path></svg></span><h2 class="h2c" style="margin-top: 14px">{{o0T}}</h2><p class="hp">{{o0P}}</p><button type="button" class="btn white" style="margin-top: 18px; display: {{o0B}}" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div></div>
+<template data-for="ord" data-as="o"><div class="orow" style="display: grid"><div class="ot"><span class="lic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><use href="{{o.ic}}"></use></svg></span><span class="ott"><button type="button" class="oop" data-on-click="o.op">{{o.t}}</button><small style="display: {{o.subD}}"><i class="{{o.fl}}" aria-hidden="true" style="display: {{o.flD}}"></i>{{o.sub}}</small></span></div><div class="ost"><span class="{{o.stC}}" style="display: {{o.fD}}">{{o.st}}</span><div style="display: {{o.rD}}"><div class="osr"><span>{{o.st}}</span><span class="osn" style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</span></div><div class="pbar"><span style="width: {{o.w}}"></span></div></div></div><span class="odt">{{o.dt}}</span><span class="oact"><a class="q sm" href="{{o.csv}}" download style="display: {{o.dlD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>CSV</a><a class="q sm" href="{{o.txt}}" download style="display: {{o.dlD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>TXT</a><button type="button" class="lk" style="display: {{o.cxD}}" data-on-click="o.cx">Cancel</button><button type="button" class="q sm" style="display: {{o.rtD}}" data-on-click="o.rt">Try again</button></span></div></template><div role="status" style="display: {{ordL}}"><span class="vh">Loading orders</span><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 190px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 150px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 210px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><i class="sk" style="width: 170px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div></div><div class="emp" style="display: {{o0D}}"><span class="lic" style="width: 44px; height: 44px; border-radius: 12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"></path><path d="M9 8.5h6M9 12h6"></path></svg></span><h2 class="h2c" style="margin-top: 14px">{{o0T}}</h2><p class="hp">{{o0P}}</p><button type="button" class="btn white" style="margin-top: 18px; display: {{o0B}}" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div></div>
+</section>
+<section class="vw" aria-labelledby="hod" style="display: {{vd.ord}}">
+<button type="button" class="bk" data-on-click="go.or"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M14.5 6 8.5 12l6 6"></path></svg>Orders</button>
+<div class="odh"><div><h1 id="hod" tabindex="-1">{{od.t}}</h1><p style="display: {{od.lcD}}"><i class="{{od.fl}}" aria-hidden="true"></i>{{od.lc}}</p></div>
+<div class="oda" style="display: {{od.aD}}"><a class="btn black" href="{{od.csv}}" download style="display: {{od.dlD}}" aria-label="Download as CSV" data-on-click="od.dlC"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; color: inherit"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>CSV</a><a class="btn white" href="{{od.txt}}" download style="display: {{od.dlD}}" aria-label="Download as TXT" data-on-click="od.dlT"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; color: inherit"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg>TXT</a><button type="button" class="btn black" style="display: {{od.rtD}}" data-on-click="od.re">Try again</button><button type="button" class="q" style="display: {{od.reD}}" data-on-click="od.re">{{od.reL}}</button><button type="button" class="q" style="display: {{od.cxD}}" aria-disabled="{{od.cxX}}" data-on-click="od.cx">{{od.cxL}}</button></div></div>
+<div class="card odc" style="display: {{od.D}}">
+<div class="ods" style="display: {{od.sD}}"><div class="odl"><h2 class="h2c {{od.stC}}">{{od.st}}</h2><span style="display: {{od.nD}}"><b>{{od.n}}</b> of {{od.of}}</span><span style="display: {{od.enD}}">{{od.en}}</span></div>
+<p class="hp" style="display: {{od.msgD}}">{{od.msg}}</p>
+<div style="display: {{od.barD}}"><div class="lag" data-on="{{od.on}}" role="progressbar" aria-labelledby="hod" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{od.now}}" style="--w: {{od.w}}"><b><i></i></b><template data-for="odDays" data-as="d"><s style="--x: {{d.x}}"></s></template></div><div class="odl" style="font-size: 14px"><span>{{od.from}}</span><span>{{od.to}}</span></div></div></div>
+<dl class="odd"><template data-for="odRows" data-as="r"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></template><div><dt>Order ID</dt><dd>{{od.id}}<button type="button" class="lk" aria-label="Copy the order ID" data-on-click="od.cp">{{od.cpL}}</button></dd></div></dl>
+<div class="oal" style="display: {{od.acD}}"><template data-for="odAcc" data-as="a"><div class="oar"><button type="button" class="anm" data-on-click="a.op"><span class="hs" aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="17" r="7.5"></circle><path d="M6 41c1-8.5 6.8-13.5 14-13.5S33 32.5 34 41z"></path></svg><img src="{{a.av}}" alt="" style="display: {{a.avD}}"></span><span><b>{{a.dn}}</b><small>@{{a.un}}</small></span></button><span class="oloc" style="display: {{a.lcD}}"><i class="{{a.fls}}" aria-hidden="true"></i>{{a.lc}}</span><button type="button" class="q sm" aria-label="{{a.cl}} for {{a.dn}}" data-on-click="a.cp">{{a.cl}}</button></div></template>
+<div role="status" style="display: {{od.acL}}"><span class="vh">Loading accounts</span><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div></div>
+<div class="pgr" style="display: {{od.pgD}}"><span>{{od.pgT}}</span><div style="display: flex; gap: 8px"><button class="q" type="button" style="height: 36px" aria-disabled="{{od.pgPX}}" data-on-click="od.pgP">Previous</button><button class="q" type="button" style="height: 36px" aria-disabled="{{od.pgNX}}" data-on-click="od.pgN">Next</button></div></div></div>
+</div>
+<div class="card odc" role="status" style="display: {{od.L}}"><span class="vh">Loading order</span><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div></div>
 </section>
 <section class="vw" aria-labelledby="{{pyHd}}" style="display: {{vd.af}}">
 <div style="display: {{pyF}}">
@@ -466,30 +491,28 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <noscript><p style="font: 16px/1.5 Inter, system-ui, sans-serif; padding: 24px">The dashboard needs JavaScript.</p></noscript>
 <script src="core.js"></script>
 <script>
-// Each view has its own address (#accounts, #orders, #account/acc_8f2k, ...), so the back button and reloads work.
-const SLUG = { ov: '', buy: 'buy', ac: 'accounts', acct: 'account', fo: 'followers', fr: 'friend-requests', gl: 'game-likes', or: 'orders', af: 'add-funds' };
-const TITLE = { ov: 'Overview', buy: 'Buy accounts', ac: 'My accounts', acct: 'Account', fo: 'Followers', fr: 'Friend requests', gl: 'Game likes', or: 'Orders', af: 'Add funds' };
+// Each view has its own address (#accounts, #orders, #order/ord_7Kc2, #account/acc_8f2k, ...), so the back button and reloads work.
+const SLUG = { ov: '', buy: 'buy', ac: 'accounts', acct: 'account', fo: 'followers', fr: 'friend-requests', gl: 'game-likes', or: 'orders', ord: 'order', af: 'add-funds' };
+const TITLE = { ov: 'Overview', buy: 'Buy accounts', ac: 'My accounts', acct: 'Account', fo: 'Followers', fr: 'Friend requests', gl: 'Game likes', or: 'Orders', ord: 'Order', af: 'Add funds' };
 function viewFromHash() {
   const p = location.hash.slice(1).split('/');
   if (p[0] === 'account') return p[1] ? 'acct' : 'ac';
+  if (p[0] === 'order') return p[1] ? 'ord' : 'or';
   for (const k in SLUG) if (SLUG[k] && SLUG[k] === p[0]) return k;
   return 'ov';
 }
-function idFromHash() {
+function idFromHash(kind) {
   const p = location.hash.slice(1).split('/');
-  return p[0] === 'account' && p[1] ? decodeURIComponent(p[1]) : '';
+  return p[0] === kind && p[1] ? decodeURIComponent(p[1]) : '';
 }
 // a payment has an address of its own, #add-funds/pay_9Qw1, which is where people come back to after paying somewhere else
-function payFromHash() {
-  const p = location.hash.slice(1).split('/');
-  return p[0] === SLUG.af && p[1] ? decodeURIComponent(p[1]) : '';
-}
-function hashOf(s) { return s.vw === 'acct' ? '#account/' + encodeURIComponent(s.ai) : s.vw === 'af' && s.pid ? '#add-funds/' + encodeURIComponent(s.pid) : SLUG[s.vw] ? '#' + SLUG[s.vw] : ''; }
-const INIT = { vw: viewFromHash(), ai: idFromHash(), pid: payFromHash() };
+const payFromHash = () => idFromHash(SLUG.af);
+function hashOf(s) { return s.vw === 'acct' ? '#account/' + encodeURIComponent(s.ai) : s.vw === 'ord' ? '#order/' + encodeURIComponent(s.oi) : s.vw === 'af' && s.pid ? '#add-funds/' + encodeURIComponent(s.pid) : SLUG[s.vw] ? '#' + SLUG[s.vw] : ''; }
+const INIT = { vw: viewFromHash(), ai: idFromHash('account'), oi: idFromHash('order'), pid: payFromHash() };
 
 // The dashboard holds no data of its own: everything below comes from the bots.sc API
 // (see API.md next to this page). Until it answers, lists show loading rows.
-const VIEWS = ['ov', 'buy', 'ac', 'acct', 'fo', 'fr', 'gl', 'or', 'af'];
+const VIEWS = ['ov', 'buy', 'ac', 'acct', 'fo', 'fr', 'gl', 'or', 'ord', 'af'];
 const GR = {
   fo: { type: 'followers', unit: 'followers', game: false },
   fr: { type: 'friend_requests', unit: 'friend requests', game: false },
@@ -502,6 +525,13 @@ const OIC = { accounts: 'bag', followers: 'uplus', friend_requests: 'ucheck', ga
 const ST = { queued: 'Queued', sending: 'Sending', delivered: 'Delivered', sent: 'Sent', done: 'Done', failed: 'Failed', waitlist: 'Waitlist', cancelled: 'Cancelled' };
 const ACTIVE = ['queued', 'sending', 'waitlist'];
 const PER = 8;
+// orders that list accounts: the ones delivered, and the ones customized
+const hasAcc = (x) => !!x && (x.type === 'accounts' ? x.downloadable : x.type === 'customize' && x.status !== 'cancelled');
+// what an accounts order put on each account, or a customize order changed
+const PART = { avatar: 'avatar', display_name: 'name', bio: 'bio', rotate: 'rotation' };
+const hm = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), at = (iso) => day(iso) + ', ' + hm(iso);
+// a day that hasn't come yet
+const soon = (iso) => { const d = new Date(iso), n = new Date(); return sameDay(d, n) ? 'today' : sameDay(d, new Date(n.getTime() + 864e5)) ? 'tomorrow' : date(iso); };
 
 // payments: the ones still under way, what each state is called, and the marks we have
 const OPEN = ['waiting', 'confirming'], PST = { waiting: 'Not paid yet', confirming: 'Confirming', paid: 'Paid', failed: 'Declined', expired: 'Expired', refunded: 'Refunded', cancelled: 'Cancelled' };
@@ -527,10 +557,12 @@ class Component extends DCLogic {
       cz: false, czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false, rz: false, rzA: false, of: 0,
       // from the API; null until loaded
       me: null, cat: null, accs: null, acc: null, logs: null, ord: null, act: null, newest: null, pv: null,
-      rec: { fo: null, fr: null, gl: null }, opts: null, pays: null, pay: null, am: false
+      rec: { fo: null, fr: null, gl: null }, opts: null, pays: null, pay: null, am: false,
+      // one order, and a page of the accounts in it; bo: the order an account was opened from
+      one: null, oacc: null, opg: 1, bo: ''
     }, INIT, INIT.vw === 'af' ? bag.get() : {});
     if (this.state.vw === 'acct' && !this.state.ai) this.state.vw = 'ac';
-    this.seq = {}; this.keys = {}; this.known = {};
+    this.seq = {}; this.keys = {}; this.known = {}; this.orders = {};
   }
   componentDidMount() {
     this.oc = (e) => {
@@ -583,10 +615,17 @@ class Component extends DCLogic {
     if (s.vw === 'acct' && s.ai) want('acc', s.ai, () => { this.loadAcc(); this.loadLogs(); });
     if (GR[s.vw]) want('rec', s.vw, () => this.loadRec(s.vw));
     if (s.vw === 'or') want('ord', s.of, () => this.loadOrd());
+    if (s.vw === 'ord' && s.oi) {
+      want('one', s.oi, () => this.loadOne());
+      const x = s.one && s.one.id === s.oi ? s.one : null;
+      if (hasAcc(x)) want('oacc', [s.oi, s.opg, x.status].join('|'), () => this.loadOacc());
+    }
     if (s.vw === 'af') {
       want('opts', 1, () => this.loadOpts()); want('pays', s.perP, () => this.loadPays());
       if (s.pid) want('pay', s.pid, () => this.loadPay());
     }
+    // one order: start at its top
+    const od = s.vw === 'ord' ? s.oi : ''; if (od !== this.lastOi) { this.lastOi = od; if (od) this.top('hod'); }
     // one payment on its own: start at its top, and keep up with it while it waits
     const one = s.vw === 'af' ? s.pid : '', p = one && s.pay && s.pay.id === one ? s.pay : null;
     if (one !== this.lastPid) { this.lastPid = one; if (one) this.top('hpy'); }
@@ -610,6 +649,7 @@ class Component extends DCLogic {
     const s = this.state;
     if (document.hidden || s.err) return;
     if (s.vw === 'af' && s.pid && s.pay && s.pay.id === s.pid && OPEN.indexOf(s.pay.status) >= 0) this.loadPay();
+    if (s.vw === 'ord' && s.one && s.one.id === s.oi && ACTIVE.indexOf(s.one.status) >= 0) this.loadOne();
     if (!(s.act && s.act.length)) return;
     this.loadMe(); this.loadAct();
     if (s.vw === 'or') this.loadOrd();
@@ -629,13 +669,15 @@ class Component extends DCLogic {
   fail(e, key) {
     if (e && e.status === 401) return;
     if (key === 'pay' && e && e.status === 404) { this.swap = true; this.toast("That payment wasn't found.", { pid: '', pay: null }, true); return; }
+    if (key === 'one' && e && e.status === 404) { this.swap = true; this.toast("That order wasn't found.", { vw: 'or', oi: '', one: null }, true); return; }
     if (key === 'acc' && e && e.status === 404) { this.toast("That account wasn't found.", { vw: 'ac', ai: '' }, true); return; }
     this.setState({ err: e && e.status && e.message ? e.message : OFFLINE });
   }
   remember(list) { (list || []).forEach((a) => { this.known[a.id] = a; }); return list; }
   loadMe() { return this.get('me', '/me', (m) => { BotsAccount.remember(m); return m; }); }
   loadCat() { return this.get('cat', '/roblox/catalog'); }
-  loadAct() { return this.get('act', '/orders?status=active&per_page=3', (j) => j.orders); }
+  keep(list) { (list || []).forEach((x) => { this.orders[x.id] = x; }); return list; }
+  loadAct() { return this.get('act', '/orders?status=active&per_page=3', (j) => this.keep(j.orders)); }
   loadNewest() { return this.get('newest', '/roblox/accounts?page=1&per_page=4&sort=newest', (j) => this.remember(j.accounts)); }
   loadAccs() {
     const s = this.state, q = s.aq.trim().replace(/^@/, '');
@@ -644,8 +686,10 @@ class Component extends DCLogic {
   }
   loadAcc() { const id = this.state.ai; return this.get('acc', '/roblox/accounts/' + encodeURIComponent(id), (j) => { this.known[j.id] = j; return j; }); }
   loadLogs() { const id = this.state.ai; return this.get('logs', '/roblox/accounts/' + encodeURIComponent(id) + '/logs', (j) => ({ id, logs: j.logs || [] })); }
-  loadRec(t) { return this.get('rec.' + t, '/orders?type=' + GR[t].type + '&page=1&per_page=3', (j) => j.orders); }
-  loadOrd() { const t = FT[this.state.of]; return this.get('ord', '/orders?type=' + (t || '') + '&page=1&per_page=50', (j) => ({ of: this.state.of, orders: j.orders })); }
+  loadRec(t) { return this.get('rec.' + t, '/orders?type=' + GR[t].type + '&page=1&per_page=3', (j) => this.keep(j.orders)); }
+  loadOrd() { const t = FT[this.state.of]; return this.get('ord', '/orders?type=' + (t || '') + '&page=1&per_page=50', (j) => ({ of: this.state.of, orders: this.keep(j.orders) })); }
+  loadOne() { return this.get('one', '/orders/' + encodeURIComponent(this.state.oi), (j) => { this.orders[j.id] = j; return j; }); }
+  loadOacc() { const id = this.state.oi, pg = this.state.opg; return this.get('oacc', '/orders/' + encodeURIComponent(id) + '/accounts?page=' + pg + '&per_page=' + PER, (j) => { this.remember(j.accounts); return Object.assign({ id }, j, { page: pg }); }); }
   loadOpts() { return this.get('opts', '/billing/options'); }
   loadPays() { return this.get('pays', '/billing/payments?page=1&per_page=' + this.state.perP); }
   loadPay() { const id = this.state.pid; return this.get('pay', '/billing/payments/' + encodeURIComponent(id)).then(() => this.settle()); }
@@ -732,6 +776,9 @@ class Component extends DCLogic {
     };
     VIEWS.forEach((v) => { nc[v] = s.vw === v ? 'page' : 'false'; vd[v] = s.vw === v ? 'block' : 'none'; go[v] = (e) => show(v, {}, e); });
     if (s.vw === 'acct') nc.ac = 'page';
+    if (s.vw === 'ord') nc.or = 'page';
+    // an order opens on what the list already knows about it, then on the whole thing
+    const openOrd = (x) => (e) => show('ord', { oi: x.id, one: this.orders[x.id] || x, oacc: null, opg: 1, toast: '' }, e);
     Object.assign(o, { nc, go, vd });
     // you, your balance and your accounts
     const plat = (id) => me && (me.platforms || []).find((p) => p.id === id);
@@ -756,13 +803,13 @@ class Component extends DCLogic {
     // a progress row (overview and the Recent lists)
     const prow = (x) => {
       const live = ACTIVE.indexOf(x.status) >= 0, p = x.progress;
-      return { t: x.title, sub: x.status === 'waitlist' ? 'Filling within 48 hours' : live ? 'Started ' + ago(x.created_at) : day(x.created_at),
+      return { op: openOrd(x), t: x.title, sub: x.status === 'waitlist' ? 'Filling within 48 hours' : live ? 'Started ' + ago(x.created_at) : day(x.created_at),
         st: ST[x.status] || x.status, cD: p ? 'block' : 'none', n: p ? f(p.done) : '', of: p ? f(p.total) : '', bc: live ? '' : 'done', w: live ? pct(p) : '0%' };
     };
     // overview
     o.act = (s.act || []).map(prow); o.actL = s.act ? 'none' : 'block'; o.actE = s.act && !s.act.length ? 'block' : 'none';
     const av = (a) => ({ av: (a && a.avatar_url) || '', avD: a && a.avatar_url ? 'block' : 'none' });
-    const openAcc = (a) => (e) => { this.known[a.id] = a; show('acct', { ai: a.id, acc: s.acc && s.acc.id === a.id ? s.acc : null, logs: s.logs && s.logs.id === a.id ? s.logs : null }, e); };
+    const openAcc = (a, from) => (e) => { this.known[a.id] = a; show('acct', { ai: a.id, bo: from || '', acc: s.acc && s.acc.id === a.id ? s.acc : null, logs: s.logs && s.logs.id === a.id ? s.logs : null }, e); };
     o.newest = (s.newest || []).map((a) => Object.assign(av(a), { dn: a.display_name, un: a.username, fls: flag(a.location && a.location.country_code, true), city: a.location ? a.location.city || a.location.country : '', op: openAcc(a) }));
     o.newL = s.newest ? 'none' : 'block'; o.newE = s.newest && !s.newest.length ? 'block' : 'none';
     o.ovNewD = me && !nAcc ? 'block' : 'none'; o.ovFullD = !me || nAcc || (s.act && s.act.length) ? 'grid' : 'none';
@@ -829,7 +876,7 @@ class Component extends DCLogic {
       if (lowBal) { go.af(e); return; }
       this.send('buy', '/roblox/orders/accounts', { quantity: s.qa, location: locBody(), profile: pfBody(), waitlist: false }, (r) => {
         bag.drop();
-        this.toast(r && r.status === 'delivered' ? f(s.qa) + ' accounts delivered. Their cookies are in Orders.' : 'Order placed for ' + f(s.qa) + ' accounts.', s.vw === 'af' ? { vw: 'or', pid: '', pend: false } : { pend: false }, s.vw === 'af');
+        this.toast(r && r.status === 'delivered' ? f(s.qa) + ' accounts delivered.' : 'Order placed for ' + f(s.qa) + ' accounts.', s.vw === 'af' ? r && r.id ? { vw: 'ord', oi: r.id, one: r, oacc: null, opg: 1, pid: '', pend: false } : { vw: 'or', pid: '', pend: false } : { pend: false }, s.vw === 'af' || r);
       });
     };
     // add funds. Opened from Buy accounts with too little in the balance, it keeps that order in view and starts from what it needs.
@@ -923,8 +970,8 @@ class Component extends DCLogic {
     o.wlP = (stock ? 'Only ' + f(stock) + ' accounts are' : 'No accounts are') + ' ready ' + inW + ' right now.';
     o.wlLoc = tier === 2 ? K.name + ', ' + C.name : C ? C.name : 'Any location';
     o.wlDis = String(!!s.busy);
-    o.wlGo = () => this.send('wl', '/roblox/orders/accounts', { quantity: s.qa, location: locBody(), profile: pfBody(), waitlist: true }, () =>
-      this.toast("You're on the waitlist for " + where + '.', { wl: false }));
+    o.wlGo = () => this.send('wl', '/roblox/orders/accounts', { quantity: s.qa, location: locBody(), profile: pfBody(), waitlist: true }, (r) =>
+      this.toast("You're on the waitlist for " + where + '.', { wl: false }, r));
     o.mbS = f(s.qa) + ' accounts' + (tier ? ', ' + (tier === 1 ? 'country ' : 'city ') + o.geoP : ', any location');
     // buy accounts: profile options and the example account
     const ck = {}, tg = {}, PN = { av: 'randomized avatar', dn: 'display name', bio: 'bio', rot: 'rotating' };
@@ -964,7 +1011,7 @@ class Component extends DCLogic {
       o[t + 'Go'] = () => {
         if (!v) { this.toast(G.game ? 'Add a game link or place ID first.' : 'Add a username or profile link first.', {}, true); return; }
         const body = G.game ? { place: v, quantity: st.n, spread: SPREAD[st.d] } : { target: un, quantity: st.n, spread: SPREAD[st.d] };
-        this.send(t, '/roblox/orders/' + G.type, body, () => this.toast('Sending ' + f(st.n) + ' ' + G.unit + ' to ' + (G.game ? 'place ' + v : '@' + un) + '.'));
+        this.send(t, '/roblox/orders/' + G.type, body, (r) => this.toast('Sending ' + f(st.n) + ' ' + G.unit + ' to ' + (G.game ? 'place ' + v : '@' + un) + '.', {}, r));
       };
       const rl = s.rec[t];
       o.rec[t] = (rl || []).map(prow); o.recL[t] = rl ? 'none' : 'block'; o.recE[t] = rl && !rl.length ? 'block' : 'none';
@@ -1060,16 +1107,18 @@ class Component extends DCLogic {
         account_ids: s.allP ? [] : selIds, all: s.allP, avatar: s.czAv ? 'randomize' : 'keep',
         display_name: { mode: ['keep', 'randomize', 'set'][s.czDn === 2 && !nm ? 0 : s.czDn], value: s.czDn === 2 && nm ? nm : null },
         bio: s.czBio.trim() || null, rotate: !!s.czRot
-      }, () => this.toast(solo ? 'Updating ' + solo.display_name + '.' : 'Customizing ' + f(nSel) + ' account' + pl2 + '.', { cz: false, sel: {}, allP: false }));
+      }, (r) => this.toast(solo ? 'Updating ' + solo.display_name + '.' : 'Customizing ' + f(nSel) + ' account' + pl2 + '.', { cz: false, sel: {}, allP: false }, r));
     };
     // toast
-    o.tsD = s.toast ? 'flex' : 'none'; o.tsT = s.toast; o.tsLD = s.tsNL === true ? 'none' : 'inline-flex'; o.tsL = s.tsNL === 'funds' ? 'Add funds' : 'View orders'; o.tsX = () => this.setState({ toast: '' });
-    o.tsGo = (e) => { this.setState({ toast: '' }); go[s.tsNL === 'funds' ? 'af' : 'or'](e); };
+    o.tsD = s.toast ? 'flex' : 'none'; o.tsT = s.toast; o.tsLD = s.tsNL === true ? 'none' : 'inline-flex'; o.tsL = s.tsNL === 'funds' ? 'Add funds' : s.tsNL && s.tsNL.id ? 'View order' : 'View orders'; o.tsX = () => this.setState({ toast: '' });
+    o.tsGo = (e) => { this.setState({ toast: '' }); if (s.tsNL && s.tsNL.id) openOrd(s.tsNL)(e); else go[s.tsNL === 'funds' ? 'af' : 'or'](e); };
     // one account
     const Ac = (s.acc && s.acc.id === s.ai ? s.acc : this.known[s.ai]) || null, cookie = (fmt) => Ac ? NET.file('/roblox/accounts/' + encodeURIComponent(Ac.id) + '/cookie?format=' + fmt) : '#';
     const got = (fmt) => () => { if (Ac) { NET.opened(cookie(fmt)); clearTimeout(this.ht); this.ht = setTimeout(() => this.loadLogs(), 1200); } };
     const loc = Ac && Ac.location;
+    const via = s.bo && this.orders[s.bo];
     o.ac = Object.assign(av(Ac), {
+      bkL: via ? via.title : 'My accounts', bk: (e) => via ? show('ord', { oi: via.id, one: via, opg: s.opg }, e) : show('ac', {}, e),
       dn: Ac ? Ac.display_name : '', un: Ac ? Ac.username : '', fol: Ac ? f(Ac.followers) : '',
       cr: Ac ? date(Ac.created_at) : '', dv: Ac && Ac.delivered_at ? date(Ac.delivered_at) : '—',
       bio: Ac ? Ac.bio || 'None' : '', bioC: Ac && Ac.bio ? '' : 'mu',
@@ -1088,23 +1137,30 @@ class Component extends DCLogic {
     o.logs = groups; o.lgL = LG ? 'none' : 'block'; o.lgE = LG && !LG.length ? 'block' : 'none';
     // orders
     for (let i = 0; i < 6; i++) { pr['f' + i] = String(s.of === i); pick['f' + i] = () => this.setState({ of: i }); }
+    // the same order once more: its form, filled in
+    const again = (x) => (e) => {
+      const T = { followers: 'fo', friend_requests: 'fr', game_likes: 'gl' }[x.type], l = x.location, has = (k) => (x.includes || []).indexOf(k) >= 0;
+      if (T) return show(T, { g: Object.assign({}, s.g, { [T]: { v: x.target || '', n: x.quantity || s.g[T].n, d: Math.max(0, SPREAD.indexOf(x.spread)) } }) }, e);
+      if (x.type === 'accounts') return show('buy', { co: l ? l.country_code : '', ci: l && l.city ? l.city : '', gq: '', qa: x.quantity || s.qa, pf: x.includes ? { av: has('avatar'), dn: has('display_name'), bio: has('bio'), rot: has('rotate') } : s.pf }, e);
+      show('ac', {}, e);
+    };
+    const cancel = (x) => () => this.send('cx', '/orders/' + encodeURIComponent(x.id) + '/cancel', undefined, () => this.toast('Order cancelled.', {}, true));
+    const fileOf = (x, fmt) => x && x.downloadable ? NET.file('/orders/' + encodeURIComponent(x.id) + '/cookies?format=' + fmt) : '#';
     const OD = s.ord && s.ord.of === s.of ? s.ord.orders : null;
     o.ord = (OD || []).map((x) => {
       const live = ACTIVE.indexOf(x.status) >= 0, p = x.progress, isAcc = x.type === 'accounts', l = x.location;
-      const T = { followers: 'fo', friend_requests: 'fr', game_likes: 'gl' }[x.type];
       return {
-        ic: '#hx-' + (OIC[x.type] || 'bag'), t: x.title,
+        op: openOrd(x), ic: '#hx-' + (OIC[x.type] || 'bag'), t: x.title,
         subD: isAcc || x.note ? 'flex' : 'none', flD: isAcc ? 'inline-block' : 'none', fl: l ? flag(l.country_code, true) : 'gdot', sub: isAcc ? place(l) : x.note || '',
         stC: x.status === 'failed' ? 'fail' : 'osd', st: ST[x.status] || x.status, fD: live ? 'none' : 'inline', rD: live ? 'block' : 'none',
         cD: p ? 'inline' : 'none', n: p ? f(p.done) : '', of: p ? f(p.total) : '', w: pct(p),
         dt: x.status === 'waitlist' ? 'Within 48 hrs' : (Date.now() - new Date(x.created_at).getTime() < 6e4 ? 'Just now' : day(x.created_at)),
-        csv: x.downloadable ? NET.file('/orders/' + encodeURIComponent(x.id) + '/cookies?format=csv') : '#',
-        txt: x.downloadable ? NET.file('/orders/' + encodeURIComponent(x.id) + '/cookies?format=txt') : '#',
+        csv: fileOf(x, 'csv'), txt: fileOf(x, 'txt'),
         dlD: x.downloadable ? 'inline-flex' : 'none',
         cxD: x.cancellable ? 'inline' : 'none',
-        cx: () => this.send('cx', '/orders/' + encodeURIComponent(x.id) + '/cancel', undefined, () => this.toast('Order cancelled.', {}, true)),
+        cx: cancel(x),
         rtD: x.status === 'failed' ? 'inline-flex' : 'none',
-        rt: (e) => T ? show(T, { g: Object.assign({}, s.g, { [T]: Object.assign({}, s.g[T], { v: x.target || '' }) }) }, e) : show(isAcc ? 'buy' : 'ac', {}, e)
+        rt: again(x)
       };
     });
     o.ordL = OD ? 'none' : 'block';
@@ -1114,6 +1170,42 @@ class Component extends DCLogic {
     o.o0P = 'Orders for accounts, followers, friend requests and game likes show up here.';
     o.o0B = !s.of || s.of === 1 ? 'inline-flex' : 'none';
     o.exOrd = () => { const u = NET.file('/orders/export?format=csv'); NET.opened(u); this.download(u, 'orders.csv'); };
+    // one order
+    const X = s.one && s.one.id === s.oi ? s.one : null, st = X ? X.status : '', xp = X && X.progress, going = st === 'queued' || st === 'sending', ended = st === 'sent' || st === 'done';
+    const sends = X && !!X.target, bad = st === 'failed', XL = X && X.type === 'accounts' ? X.location : null, only = !!(XL && XL.city);
+    const span = X ? parseInt(X.spread, 10) || 0 : 0, list = (X && X.includes || []).map((k) => PART[k]).filter(Boolean);
+    const file = (fmt) => () => NET.opened(fileOf(X, fmt)), bar = going || (ended && sends);
+    const AL = X && s.oacc && s.oacc.id === X.id && s.oacc.page === s.opg ? s.oacc : null, aN = AL ? AL.total : 0;
+    // a bar over several days is cut into the days
+    o.odDays = bar && span > 1 ? Array.from({ length: span - 1 }, (_, i) => ({ x: ((i + 1) / span * 100).toFixed(3) + '%' })) : [];
+    o.odRows = !X ? [] : [
+      X.finished_at && !bar && !bad && st !== 'cancelled' ? [X.type === 'accounts' ? 'Delivered' : 'Finished', at(X.finished_at)] : ['Ordered', at(X.created_at)],
+      list.length ? [X.type === 'customize' ? 'Changed' : 'Profile', (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]).replace(/^./, (c) => c.toUpperCase())] : null,
+      X.total_cents != null && (st !== 'cancelled' || X.refunded_cents) ? [st === 'waitlist' ? 'Total if filled' : 'Total', money(X.total_cents)] : null,
+      X.refunded_cents ? ['Refunded to your balance', money(X.refunded_cents)] : null
+    ].filter(Boolean).map(([k, v]) => ({ k, v }));
+    o.odAcc = (AL ? AL.accounts : []).map((a) => Object.assign(av(a), { dn: a.display_name, un: a.username, op: openAcc(a, X.id), cl: cl(a), cp: () => this.copy(a),
+      lcD: only ? 'none' : 'flex', fls: flag(a.location && a.location.country_code, true), lc: a.location ? place(a.location) : '' }));
+    o.od = {
+      D: X ? 'block' : 'none', L: X ? 'none' : 'block', t: X ? X.title : 'Order', id: X ? X.id : '',
+      lcD: X && X.type === 'accounts' ? 'flex' : 'none', fl: XL ? flag(XL.country_code, true) : 'gdot', lc: place(XL),
+      aD: X && (!going || X.cancellable) && !(X.type === 'customize' && !bad) ? 'flex' : 'none',
+      dlD: X && X.downloadable ? 'inline-flex' : 'none', csv: fileOf(X, 'csv'), txt: fileOf(X, 'txt'), dlC: file('csv'), dlT: file('txt'),
+      rtD: bad ? 'inline-flex' : 'none', re: X ? again(X) : null, reL: sends ? 'Send again' : 'Order again',
+      reD: X && X.type !== 'customize' && !going && st !== 'waitlist' && !bad ? 'inline-flex' : 'none',
+      cxD: X && X.cancellable ? 'inline-flex' : 'none', cx: X ? cancel(X) : null, cxX: String(busy('cx')), cxL: busy('cx') ? 'Cancelling' : 'Cancel order',
+      sD: X && (bar || bad || st === 'waitlist' || st === 'cancelled') ? 'block' : 'none', stC: bad ? 'fail' : '', st: st === 'waitlist' ? 'On the waitlist' : ST[st] || st,
+      nD: xp ? 'inline' : 'none', n: xp ? f(xp.done) : '', of: xp ? f(xp.total) : '',
+      enD: (bad || st === 'cancelled') && X.finished_at ? 'inline' : 'none', en: X && X.finished_at ? at(X.finished_at) : '',
+      msgD: !bar && X && (X.message || X.note || X.fill_by) ? 'block' : 'none',
+      msg: !X ? '' : X.message || (st === 'waitlist' && X.fill_by ? "We'll fill this by " + soon(X.fill_by) + ' at ' + hm(X.fill_by) + ", or cancel it. You only pay if it's filled." : X.note || ''),
+      barD: bar ? 'block' : 'none', on: String(st === 'sending'), w: bar && !going ? '100%' : pct(xp), now: bar && !going ? '100' : String(Math.floor(parseFloat(pct(xp)))),
+      from: X ? day(X.created_at) : '', to: !X ? '' : ended ? (X.finished_at ? 'Finished ' + day(X.finished_at).replace(/^[TY]/, (c) => c.toLowerCase()) : '') : X.finishes_at ? 'Finishes ' + soon(X.finishes_at) : '',
+      cpL: s.cp === 'oid' ? 'Copied' : 'Copy', cp: () => X && this.copyText('oid', X.id),
+      acD: hasAcc(X) ? 'block' : 'none', acL: hasAcc(X) && !AL ? 'block' : 'none', pgD: aN > PER ? 'flex' : 'none',
+      pgT: AL ? f((s.opg - 1) * PER + 1) + ' to ' + f(Math.min(aN, s.opg * PER)) + ' of ' + f(aN) : '', pgPX: String(s.opg <= 1), pgNX: String(s.opg * PER >= aN),
+      pgP: () => { if (s.opg > 1) this.setState({ opg: s.opg - 1 }); }, pgN: () => { if (s.opg * PER < aN) this.setState({ opg: s.opg + 1 }); }
+    };
     o.pr = pr; o.pick = pick;
     return o;
   }
@@ -1139,7 +1231,7 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) app.refresh(); });
 window.addEventListener('popstate', () => {
   popping = true;
   const v = viewFromHash();
-  app.setState({ vw: v, ai: idFromHash() || app.state.ai, pid: payFromHash(), fail: null, am: false, rz: false, nav: false, as: false, pm: false, cz: false, wl: false });
+  app.setState({ vw: v, ai: idFromHash('account') || app.state.ai, oi: idFromHash('order') || app.state.oi, pid: payFromHash(), fail: null, am: false, rz: false, nav: false, as: false, pm: false, cz: false, wl: false });
 });
 </script>
 </body>
