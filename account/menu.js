@@ -5,7 +5,7 @@
 // and this right after its header (the one with id="site"):
 //   <script>BotsAccount.header()</script>
 //
-// Visitors who never logged in cost nothing: no request is made for them. The dashboard and the settings page leave a small
+// Visitors who never logged in cost nothing: no request is made for them. The dashboard and the account's own pages leave a small
 // note in this browser (name and picture, nothing else), which is what tells other pages to show the menu. /me then confirms it.
 (function () {
   const HTML = document.documentElement, ROOT = new URL('../', document.currentScript.src).href, C = window.BOTS_CONFIG || {}, ME = 'bots.me', THEME = 'bots.theme';
@@ -30,9 +30,9 @@
 
   const ic = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const ROWS = [
-    ['panel', 'Dashboard', '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>', ''],
-    ['panel', 'Add funds', '<rect x="3.5" y="6" width="17" height="13" rx="2.6"/><path d="M3.5 10h17M15.5 14.8h1.5"/>', '#add-funds'],
-    ['settings', 'Account settings', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"/>', '']
+    ['panel', 'Dashboard', '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>'],
+    ['add-funds', 'Add funds', '<rect x="3.5" y="6" width="17" height="13" rx="2.6"/><path d="M3.5 10h17M15.5 14.8h1.5"/>'],
+    ['settings', 'Account settings', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.7-3.4 3.4-5.5 7-5.5s6.3 2.1 7 5.5"/>']
   ];
   const money = (c) => typeof c === 'number' ? '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 
@@ -61,7 +61,7 @@
     box.className = 'am';
     box.innerHTML = '<button type="button" class="am-b" aria-expanded="false" aria-controls="am-m"><span class="am-p" aria-hidden="true"></span></button><div class="am-m" id="am-m" role="group" aria-label="Account" hidden>'
       + '<div class="am-h"><span class="am-p" aria-hidden="true"></span><span><b></b><small></small></span></div>'
-      + ROWS.map(([k, t, d, h]) => '<a href="' + to(k) + h + '"' + (to(k) === here && !h ? ' aria-current="page"' : '') + '>' + ic(d) + t + '</a>').join('')
+      + ROWS.map(([k, t, d]) => '<a href="' + to(k) + '"' + (to(k) === here ? ' aria-current="page"' : '') + '>' + ic(d) + t + '</a>').join('')
       + '<hr><button type="button" class="am-o">' + ic('<path d="M10 4.5H6.500a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.500"/>'.replace(/\.500/g, '.5')) + '<span>Log out</span></button></div>';
     const menu = site.querySelector('#menu'); acts.insertBefore(dash, menu); acts.insertBefore(box, menu);
     ui = { site, box, dash, b: box.querySelector('.am-b'), m: box.querySelector('.am-m') };

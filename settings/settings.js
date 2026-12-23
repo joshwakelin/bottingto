@@ -275,12 +275,3 @@ app._after = () => { if (app.state.me !== seen) { seen = app.state.me; BotsAccou
 window.addEventListener('hashchange', () => { app.setState({ st: tabNow(), sd: null, un: null, unR: null, lb: null, lbE: '' }); title(); if (scrollY > 120) scrollTo(0, 0); });
 window.addEventListener('pageshow', (e) => { if (e.persisted) app.boot(); });
 document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); app.top(); });
-// the header's own menu on phones
-{
-  const site = document.getElementById('site'), menu = document.getElementById('menu'), links = document.getElementById('links');
-  const set = (on) => { menu.setAttribute('aria-expanded', on); menu.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); links.classList.toggle('open', on); }, isOpen = () => links.classList.contains('open');
-  menu.addEventListener('click', () => set(!isOpen()));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { set(false); menu.focus(); } });
-  document.addEventListener('pointerdown', (e) => { if (isOpen() && !menu.contains(e.target) && !links.contains(e.target)) set(false); });
-  site.querySelector('.am').addEventListener('click', () => set(false));
-}

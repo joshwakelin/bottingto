@@ -22,6 +22,18 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
   `{ "error": { "code": "insufficient_balance", "message": "Your balance is too low." } }`.
   The page shows `message` in a toast when it has one.
 
+## Who sees what
+
+Everything here belongs to one person. Every request answers for whoever the session cookie says is logged in, and for nobody else.
+
+- **Before a purchase, accounts are anonymous.** The only things anyone can learn about stock are its price and how many are ready in each
+  country and city (`GET /roblox/catalog`). Never send a username, ID, picture, log or anything else from an account that isn't sold.
+- **Once an account is delivered, its buyer sees all of it** (username, cookie, log, location), and nobody else does. An order that is still
+  `queued` or on the `waitlist` has no accounts to show yet.
+- **Someone else's account, order, payment or session answers `404`**, the same as one that doesn't exist. This holds for lists, downloads,
+  exports, and for every ID sent in a body, such as `account_ids`.
+- **The example on Buy accounts is made up.** `GET /roblox/profile-preview` must never show a real account from stock.
+
 ## Signing up and logging in
 
 The pages at `/signup/` and `/login/` share `auth/auth.js`. They use the same base URL,
@@ -71,8 +83,8 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
   "display_name": "Nova",
   "avatar_url": "https://cdn.bots.sc/avatars/acc_8f2k.png",
   "bio": "",
-  "followers": 1240,
   "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
+  "device": { "name": "Pixel 6" },
   "created_at": "2026-12-09T14:02:11Z",
   "delivered_at": "2026-12-12T18:05:42Z"
 }
@@ -81,6 +93,9 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
 Accounts are made ahead of time: `created_at` is when the account was made,
 `delivered_at` when it was delivered to this customer. My accounts shows and sorts by
 `delivered_at`.
+
+`device` is the device the account was made on, shown on the account page. Send its name
+only. It may be `null`, and then the row is left out.
 
 `avatar_url` may be `null`; the page then shows a plain silhouette. Serve avatar
 images from your own servers or CDN: the page never calls Roblox itself.
@@ -144,13 +159,13 @@ The page treats `queued`, `sending` and `waitlist` as active, and refreshes ever
 {
   "id": "log_31",
   "at": "2026-12-09T14:02:11Z",
-  "message": "Created on device fingerprint 9f3ac21e7b04d618 from Los Angeles, United States"
+  "message": "Account attributed to device Pixel 6 (9f3ac21e7b04d618) at Los Angeles, California, United States"
 }
 ```
 
 Each account has a log the backend writes; the page shows `message` as it is, with
-the time to the second, newest first, grouped by day. For example: `Created on device
-fingerprint … from …`, then `Delivered`, then `Cookie copied`, `Cookie downloaded as
+the time to the second in Eastern time, newest first, grouped by day. For example: `Account
+created` and `Account attributed to device … at …` with the same time, then `Delivered`, then `Cookie copied`, `Cookie downloaded as
 CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
 ## Reading
@@ -159,14 +174,14 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 | --- | --- | --- |
 | `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `picture` is one of the names under Account settings; without one the page shows the first letter. `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
-| `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
-| `GET /roblox/accounts/{id}` | `Account` | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
+| `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
+| `GET /roblox/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
 | `GET /roblox/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
 | `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
 | `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
 | `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
-| `GET /roblox/profile-preview?avatar=1&display_name=1&bio=0&country_code=us&city=Los%20Angeles&n=0` | `{ display_name, username, bio, avatar_url }` | The example account on Buy accounts. `n` changes with each Another click |
+| `GET /roblox/profile-preview?avatar=1&display_name=1&bio=0&country_code=us&city=Los%20Angeles&n=0` | `{ display_name, username, bio, avatar_url }` | The made-up example on Buy accounts, never a real account. `n` changes with each Another click |
 
 ### Catalog
 
@@ -246,7 +261,7 @@ reloads `/me` (balance), the orders lists and whatever view is open.
 
 ## Adding funds
 
-The Add funds page, at `/panel/#add-funds`. The page never sees a card number: it asks the
+The Add funds page, at `/add-funds/`. It is a page of its own, outside the dashboard. The page never sees a card number: it asks the
 API to start a payment, then shows an address to pay, or sends the person to the payment
 company's own page. Amounts, ways to pay, fees and extras all come from the API, so any
 payment company can sit behind it.
@@ -256,7 +271,7 @@ payment company can sit behind it.
 | `GET /billing/options` | See below | The amounts, ways to pay and fees |
 | `POST /billing/payments` `{ amount_cents, method, coin }` | `201` with the new `Payment` | Pay. `method` is an `id` from the options. `coin` is the chosen coin's `id`, or `null` |
 | `GET /billing/payments?page=1&per_page=10` | `{ total, payments: [Payment] }`, newest first | The Payments list. Show more asks for a larger `per_page` |
-| `GET /billing/payments/{id}` | `Payment` | One payment, at `/panel/#add-funds/{id}`. A `404` goes back to Add funds |
+| `GET /billing/payments/{id}` | `Payment` | One payment, at `/add-funds/#payment/{id}`. A `404` goes back to Add funds |
 | `GET /billing/payments/{id}/receipt` | A file, with `Content-Disposition: attachment` | Receipt, for `paid` and `refunded` payments |
 
 ### Options
@@ -268,9 +283,10 @@ payment company can sit behind it.
   "default_cents": 2500,
   "presets": [{ "amount_cents": 2500, "bonus_cents": 0 }],
   "methods": [
-    { "id": "card", "kind": "redirect", "name": "New card", "note": "Credit or debit", "icon": "card",
-      "brands": ["visa", "mastercard", "amex"], "provider": "Name of the payment company",
+    { "id": "card_1", "kind": "saved", "name": "Visa", "last4": "4715", "expires": "02/31", "icon": "visa",
       "fee_percent": 0, "fee_cents": 0 },
+    { "id": "card", "kind": "redirect", "name": "Add a card", "icon": "card",
+      "provider": "Name of the payment company", "fee_percent": 0, "fee_cents": 0 },
     { "id": "crypto", "kind": "crypto", "name": "Crypto", "note": null, "icon": "crypto",
       "coins": [{ "id": "btc", "name": "Bitcoin", "network": "Bitcoin" }] }
   ]
@@ -285,8 +301,12 @@ payment company can sit behind it.
 - **`methods`:** shown in this order, and the first is picked. Put the fastest one first. With
   more than five, the rest sit behind More ways to pay.
 - **`kind`:** `saved` charges a card on file, `redirect` goes to `url`, `crypto` shows an address.
-- **`icon`:** `card`, `apple_pay`, `google_pay`, `paypal`, `crypto`, `visa`, `mastercard` or `amex`.
-  Anything else gets the plain card. Apple Pay is only shown on devices that have it.
+- **`last4` and `expires`:** only on a saved card, as `"4715"` and `"02/31"`. Never send more of a card
+  than that. The page writes them as Visa •••• 4715, with Expires 02/31 under it.
+- **`note`:** an optional short second line, such as which coins you take.
+- **`icon`:** `visa`, `mastercard`, `amex`, `discover`, `diners`, `jcb`, `unionpay`, `apple_pay`,
+  `google_pay`, `paypal` or `crypto`. `card` is only for Add a card: the empty tile with a plus.
+  Apple Pay is only shown on devices that have it.
 - **Fees:** paid on top of the amount, and always shown before paying. Work out the real fee on
   the server as `round(amount_cents * fee_percent / 100) + fee_cents`, so the two always agree.
 
@@ -298,7 +318,7 @@ payment company can sit behind it.
   "amount_cents": 2500,
   "fee_cents": 0,
   "bonus_cents": 0,
-  "method": { "id": "crypto", "name": "Bitcoin", "icon": "crypto" },
+  "method": { "id": "crypto", "name": "Bitcoin", "last4": null, "icon": "crypto" },
   "status": "waiting",
   "message": null,
   "url": null,
@@ -320,10 +340,14 @@ payment company can sit behind it.
 | `expired`, `cancelled` | Nothing was paid | Says so, with Add funds again |
 | `refunded` | Sent back | Says so, with the receipt |
 
+- **`method`:** what was really used. A card payment carries that card's own brand and last four digits,
+  such as `{ "id": "card_2", "name": "Amex", "last4": "1009", "icon": "amex" }`, also when it was
+  declined. Never send a card as just "Card". Until someone has typed a card in, send
+  `{ "id": "card", "name": "New card", "last4": null, "icon": "card" }`.
 - **`message`:** a plain sentence for the person, such as why a card was declined. Optional.
 - **`amount` and `received`** are strings, in the coin. Part paid shows how much is still missing.
   Leave the payment `waiting` for a while after `expires_at`: transfers can arrive late.
-- **Coming back:** have the payment company return to `/panel/#add-funds/{id}`, whether or not the
+- **Coming back:** have the payment company return to `/add-funds/#payment/{id}`, whether or not the
   payment worked. The page reads the status from the API, never from the address.
 - **When to add the money:** only when the payment company's signed webhook says it is paid, once
   per payment, however often the webhook repeats. Never because the browser came back.

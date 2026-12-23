@@ -1,4 +1,4 @@
-// Shared by the dashboard and the settings page. First, a small renderer: it fills {{holes}} in the markup from
+// Shared by the dashboard, the settings page and Add funds. First, a small renderer: it fills {{holes}} in the markup from
 // renderVals(), repeats <template data-for> lists, and wires data-on-* events.
 // The page itself (class Component) is written React-style:
 // this.state, this.setState(patch) and renderVals().
@@ -177,14 +177,16 @@ const money = (c) => c == null || isNaN(c) ? '—' : '$' + (Math.round(c) / 100)
 const per100 = (rate, n) => rate == null ? null : Math.round(rate * n / 100);
 const flag = (code, sm) => code && FLAGS.indexOf(code) >= 0 ? 'bub ' + (sm ? 'sm ' : '') + 'f-' + code : 'gdot';
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const day = (iso) => {
-  const d = new Date(iso), now = new Date(), y = new Date(now.getTime() - 864e5);
+// account logs are in Eastern time, wherever they are read
+const eastern = (x) => new Date(new Date(x).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+const day = (iso, read = (x) => new Date(x)) => {
+  const d = read(iso), now = read(Date.now()), y = new Date(now.getTime() - 864e5);
   if (sameDay(d, now)) return 'Today';
   if (sameDay(d, y)) return 'Yesterday';
   return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 };
 const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
-const clock = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const clock = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' });
 const ago = (iso) => {
   const mi = Math.floor((Date.now() - new Date(iso).getTime()) / 6e4);
   return mi < 1 ? 'just now' : mi < 60 ? mi + ' min ago' : mi < 1440 ? Math.floor(mi / 60) + ' hr ago' : 'on ' + date(iso);
@@ -193,3 +195,23 @@ const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : 
 // what someone typed as dollars, in cents: "1,000", "12.50" and "12,50" all work
 const cents = (t) => { const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
 const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);
+
+// What an accounts order comes to, and how many are ready for it. `q` holds the quantity (qa) and the place (co and ci: a country code
+// and a city name, '' for any). Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
+function quote(cat, q) {
+  const P = (cat && cat.pricing) || {}, L = (cat && cat.locations) || [], ready = (c) => c.cities.reduce((n, k) => n + (k.stock || 0), 0);
+  const C = (q.co && L.find((c) => c.code === q.co)) || null, K = (C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
+  const rate = tier === 1 ? P.country_cents_per_100 : tier === 2 ? P.city_cents_per_100 : 0, base = per100(P.account_cents_per_100, q.qa), extra = tier ? per100(rate, q.qa) : 0;
+  return { C, K, tier, rate, base, extra, total: base == null || extra == null ? null : base + extra, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
+}
+// the same order as the API takes it; `p` says what goes on each account
+const orderBody = (q, { C, K }, p, waitlist) => ({ quantity: q.qa, location: C ? { country_code: C.code, city: K ? K.name : null } : null, profile: { avatar: !!p.av, display_name: !!p.dn, bio: !!p.bio, rotate: !!p.rot }, waitlist });
+
+// What goes along to Add funds and back, in this tab only: the page someone came from, the accounts order that was waiting for money
+// (pend), and whatever was filled in.
+const bag = {
+  key: 'bots.funds',
+  put(o) { try { sessionStorage.setItem(this.key, JSON.stringify(o)); } catch (e) {} },
+  get() { try { return JSON.parse(sessionStorage.getItem(this.key)) || {}; } catch (e) { return {}; } },
+  drop() { try { sessionStorage.removeItem(this.key); } catch (e) {} }
+};
