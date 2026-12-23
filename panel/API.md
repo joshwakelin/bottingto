@@ -141,7 +141,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `cancellable` | `true` shows Cancel (waitlist orders) |
 | `target` | Username or place ID for followers, friend requests and game likes; used by Send again and Try again |
 | `quantity` | How many were ordered. Fills in the form for Order again, Send again and Try again |
-| `spread` | `1d`, `3d`, `7d` or `30d` for followers, friend requests and game likes, otherwise `null`. The bar on the order's page is cut into that many days |
+| `spread` | `1d`, `3d`, `7d` or `30d` for followers, friend requests and game likes, otherwise `null` |
 | `finishes_at` | When you expect it to be done, while `queued` or `sending`. Move it if things run late |
 | `finished_at` | When it was delivered, sent, done, failed or cancelled |
 | `fill_by` | Waitlist orders: 48 hours after `created_at` |
