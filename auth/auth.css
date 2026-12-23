@@ -19,7 +19,7 @@ main{width:min(400px,100% - 40px);margin:0 auto;padding:clamp(24px,12vh,128px) 0
 .brand{display:grid;justify-items:center;gap:18px;margin-bottom:26px}
 .word{font:600 44px/1 Geist,Inter,system-ui,sans-serif;color:inherit;text-decoration:none;letter-spacing:-.045em}
 /* .sc is the Seychelles flag, as on the homepage */
-.word span{padding-right:.06em;margin-right:-.06em;background:conic-gradient(from 0deg at .215em 1.015em,#003F87 0 33.7deg,#FCD856 0 53.1deg,#D62828 0 71.6deg,#fff 0 80.5deg,#007A3D 0 180deg,#003F87 0 360deg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.5px light-dark(rgba(20,20,22,.3),transparent)}
+.word span{padding-right:.06em;margin-right:-.06em;background:conic-gradient(from 0deg at .215em 1.015em,#003F87 0 33.7deg,#FCD856 0 53.1deg,#D62828 0 71.6deg,#fff 0 80.5deg,#007A3D 0 180deg,#003F87 0 360deg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.5px light-dark(rgba(20,20,22,.3),rgba(255,255,255,.42))}
 @media (forced-colors:active){.word span{background:none;color:LinkText;-webkit-text-fill-color:currentColor}}
 h1{margin:0;font:500 20px/1.35 Inter,system-ui,sans-serif;letter-spacing:-.012em;text-wrap:balance}
 h1:focus{outline:none}

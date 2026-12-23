@@ -36,7 +36,7 @@ function show(name, { push = true, focus = true, replace = false } = {}) {
 }
 function alertBox(text) { const a = $('.alert'); a.hidden = !text; a.textContent = text || ''; }
 // a step is only open once the ones before it are done
-const allowed = (s) => s === 'code' ? !!mem.get().email : s === 'finish' || s === 'password' ? !!mem.get().verified : !!steps[s];
+const allowed = (s) => s === 'two-step' ? !!mem.get().two : s === 'code' ? !!mem.get().email : s === 'finish' || s === 'password' ? !!mem.get().verified : !!steps[s];
 addEventListener('popstate', (e) => { const s = (e.state && e.state.step) || location.hash.slice(1) || 'start'; if (allowed(s)) show(s, { push: false }); else show('start', { replace: true }); });
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
 
@@ -76,6 +76,7 @@ submit('f-code', async () => {
 });
 // the email is theirs. A new address goes on to pick a username; one that already has an account is let straight in
 function opened(r) {
+  if (r.two_step) return into(r);
   if (r.logged_in) return done();
   mem.set({ verified: true, email: r.email || mem.get().email, method: r.method || 'email' });
   if (flow === 'signup') { finish(r); show('finish', { replace: at === 'code' }); } else show('password', { replace: at === 'code' });
@@ -112,11 +113,28 @@ submit('f-finish', async () => {
 // ---- login, and a new password
 submit('f-login', async () => {
   const l = $('#login'), p = $('#password'); if (!l.value.trim()) stop(l, 'Enter your email or username.'); if (!p.value) stop(p, 'Enter your password.');
-  try { await api('POST', '/auth/login', { login: l.value.trim(), password: p.value }); }
+  let r; try { r = await api('POST', '/auth/login', { login: l.value.trim(), password: p.value }); }
   catch (e) { if (e.status === 401 || e.status === 403) { p.select(); stop(p, e.message || "That email or username and password don't match."); } throw e; }
+  into(r);
+});
+submit('f-password', async () => { const p = $('#new-password'); strong(p); into(await api('POST', '/auth/password', { password: p.value })); });
+// logged in, unless the account asks for a code from an app as well
+function into(r) { if (r && r.two_step && !steps['two-step']) location.href = CONFIG.login + '?step=two-step' + (Q.get('next') ? '&next=' + encodeURIComponent(Q.get('next')) : ''); else if (r && r.two_step) { mem.set({ two: true }); appCode(false); show('two-step'); } else done(); }
+const two = $('#two'), sw = $('#two-sw'); let spare = false;
+function appCode(v) {
+  spare = v; two.value = ''; note(two); two.inputMode = v ? 'text' : 'numeric'; two.autocomplete = v ? 'off' : 'one-time-code'; two.placeholder = v ? 'xxxx-xxxx' : '000000'; two.maxLength = v ? 12 : 7; two.closest('.inp').classList.toggle('code', !v);
+  $('#two-l').textContent = v ? 'Enter one of the recovery codes you saved. Each one works once.' : 'Open your authenticator app and enter the 6 numbers it shows for bots.sc.'; $('#two-t').textContent = v ? 'Recovery code' : '6-digit code'; sw.textContent = v ? 'Use your authenticator app' : 'Lost your phone? Use a recovery code';
+}
+if (two) {
+  sw.addEventListener('click', () => { appCode(!spare); two.focus(); });
+  two.addEventListener('input', () => { if (spare) return; const v = two.value.replace(/\D/g, '').slice(0, 6); if (v !== two.value) two.value = v; if (v.length === 6) $('#f-two').requestSubmit(); });
+}
+submit('f-two', async () => {
+  const v = two.value.trim(); if (v.length < 6) stop(two, spare ? 'Enter a recovery code.' : 'Enter the 6 numbers from the app.');
+  try { await api('POST', '/auth/two-step', { code: v }); }
+  catch (e) { if (e.status === 401) { mem.clear(); show('start'); alertBox('That took a little too long. Log in again.'); throw new Handled(); } if (e.status && e.status < 500 && e.status !== 429) { two.value = ''; stop(two, e.message || "That code isn't right. Check it and try again."); } throw e; }
   done();
 });
-submit('f-password', async () => { const p = $('#new-password'); strong(p); await api('POST', '/auth/password', { password: p.value }); done(); });
 function done() { mem.clear(); location.href = next; }
 
 // ---- Discord and Google leave for the API, which sends them back here or on to the dashboard
@@ -125,7 +143,8 @@ $$('[data-link]').forEach((a) => { a.href = CONFIG[a.dataset.link] + (Q.get('nex
 const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_account: "There's no account for that yet. Sign up first.", email_in_use: 'That email already has an account. Log in the way you did last time.', expired: 'That link has expired. Enter your email and we’ll send a new one.' };
 
 (async () => {
-  const token = Q.get('token'), err = Q.get('error'), want = Q.get('step') === 'username' ? 'finish' : location.hash.slice(1);
+  const token = Q.get('token'), err = Q.get('error'), want = Q.get('step') === 'username' ? 'finish' : Q.get('step') || location.hash.slice(1);
+  if (want === 'two-step' && Q.get('step')) mem.set({ two: true }); // back from Discord or Google, with the code still to enter
   if (token) { // opened from the email: take the token out of the address bar before anything else
     history.replaceState(null, '', location.pathname); alertBox();
     try { opened(await api('POST', '/auth/verify', { token })); } catch (e) { show(flow === 'signup' ? 'email' : 'forgot', { replace: true }); alertBox(e.status === 0 ? say(e) : FROM.expired); }

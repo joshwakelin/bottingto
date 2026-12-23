@@ -44,6 +44,18 @@
   <div class="links"><button class="txt" type="button" data-go="forgot">Forgot password?</button><button class="txt" type="button" data-go="start">Back to all login options</button></div>
  </section>
 
+ <section class="step" data-step="two-step" data-title="Two-step login" hidden>
+  <h1 tabindex="-1">Enter your code</h1>
+  <p class="lead" id="two-l">Open your authenticator app and enter the 6 numbers it shows for bots.sc.</p>
+  <form id="f-two" novalidate>
+   <div class="f"><label class="vh" for="two" id="two-t">6-digit code</label>
+    <div class="inp code"><input id="two" name="two" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" placeholder="000000" aria-describedby="two-l two-n"></div>
+    <p class="note" id="two-n" role="status"></p></div>
+   <button class="btn black" type="submit" data-busy="Checking…">Log in</button>
+  </form>
+  <div class="links"><button class="txt" type="button" id="two-sw">Lost your phone? Use a recovery code</button><button class="txt" type="button" data-go="start">Back to all login options</button></div>
+ </section>
+
  <section class="step" data-step="forgot" data-title="Reset your password" hidden>
   <h1 tabindex="-1">Reset your password</h1>
   <p class="lead" id="email-l">Enter your email address and we'll send you a one-time code.</p>

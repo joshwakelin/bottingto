@@ -39,8 +39,10 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
 | `GET /auth/pending` | The pending sign-up in this browser | `{email, method, needs_password, suggested_username}`. `method` is `email`, `discord` or `google`. `404` when there is none |
 | `GET /auth/username?name=` | Is this name free? Called about 0.3 s after typing stops | `{available: true}` or `{available: false, reason}`. `reason` is optional and shown as is; without it the page says "*name* is taken" |
 | `POST /auth/signup` `{username, password}` | **Makes the account** and logs in. `password` is left out for Discord and Google | `200`. `409 username_taken`, `400 weak_password`, `401` when the pending sign-up has run out |
-| `POST /auth/login` `{login, password}` | `login` is an email or a username | `200` and the session cookie. `401` with one message for every wrong pair |
-| `POST /auth/password` `{password}` | Sets a new password after `verify` with `intent: "reset"` | `200`, and logs in |
+| `POST /auth/login` `{login, password}` | `login` is an email or a username | `200` and the session cookie, or `{two_step: true}` and no session yet. `401` with one message for every wrong pair |
+| `POST /auth/two-step` `{code}` | The code from the authenticator app, or a recovery code | `200` and the session cookie. `400` with a `message` when it's wrong. `401` when the login it belongs to has run out |
+| `POST /auth/password` `{password}` | Sets a new password after `verify` with `intent: "reset"` | `200`, and logs in, or `{two_step: true}` |
+| `POST /auth/logout` | Ends this session and clears its cookie | `204`. The page then goes to `signIn` |
 
 - **Link in the email:** `/signup/?token=…` for a sign-up, `/login/?token=…` for a reset. The page
   takes the token out of the address bar and sends it with `POST /auth/verify`, so a mail
@@ -52,6 +54,10 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
 - **Limits:** codes run out after 10 minutes and 5 wrong tries. Limit `code`, `verify`, `login` and
   `username` by address and by email, and answer `429`.
 - **`next`:** only ever redirect to a path on this site.
+- **Two-step login:** for an account that has it on, `login`, `verify` and `password` answer
+  `{two_step: true}` instead of logging in, and Discord and Google come back to
+  `/login/?step=two-step`. Remember the half-finished login for 10 minutes in a short-lived cookie,
+  and allow 5 wrong codes. A reset password must not get past it.
 
 ## Objects
 
@@ -130,7 +136,7 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, balance_cents, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Sidebar, balance, platform menu, account counts. `picture` is one of the names under Account settings; without one the page shows the first letter. `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }` | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
 | `GET /roblox/accounts/{id}` | `Account` | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
@@ -303,6 +309,103 @@ payment company can sit behind it.
 - **How often it looks:** every 5 s while a payment is open, and every 1.5 s while a card is being
   checked.
 
+## Account settings
+
+At `/panel/#settings`, `#settings/security` and `#settings/emails`. The account menu (bottom left,
+or the picture at the top on phones) opens it and logs out.
+
+| Method and path | Returns | Used for |
+| --- | --- | --- |
+| `GET /me/settings` | `Settings`, below | The whole page |
+| `PATCH /me/settings` `{ picture }`, `{ username }` or `{ emails: { news: true } }` | `Settings` | Saves one thing at a time. `409 username_taken` for a name that's gone |
+| `POST /me/email` `{ email }` | `{ resend_in: 30 }` | Emails a 6-digit code to the new address. Until it's entered, the old address stays and the new one is `pending_email`. Answer the same when the address belongs to someone else |
+| `POST /me/email/verify` `{ code }` | `Settings` | The new address takes over. Tell the old one |
+| `POST /me/password` `{ current, password }` | `Settings` | Change a password. `current` is left out by accounts that have none yet. `400 wrong_password` or `weak_password`. Ends every other session |
+| `POST /me/logins/{discord or google}/connect` `{ next }` | `{ url }` | The page goes to `url`, the provider's own page. Come back to `next`; when it fails, with `?error=access_denied` or `already_linked` before the `#` |
+| `POST /me/logins/{discord or google}/disconnect` | `Settings` | Refuse with `409` when it's the only way in |
+| `POST /me/two-step` | `{ key, uri }` | Starts set-up: the secret, and its `otpauth://` address. The page draws the QR code itself. Nothing is on yet |
+| `POST /me/two-step/verify` `{ code }` | `{ codes: [8 strings] }` | Turns it on. The recovery codes, shown this once |
+| `POST /me/two-step/codes` | `{ codes }` | New recovery codes; the old ones stop working |
+| `POST /me/two-step/off` | `Settings` | Turns it off |
+| `GET /me/sessions` | `{ sessions: [Session] }`, this one first, then the last used | Where you're logged in. The latest four are the stamps in the passport |
+| `POST /me/sessions/{id}/end` | `204` | Log one out |
+| `POST /me/sessions/end-others` | `204` | Log out all but this one |
+| `GET /me/export` | A zip, with `Content-Disposition: attachment` | Download a copy: orders, payments, accounts, logs and logins |
+| `GET /me/deletion` | `{ balance_cents, accounts, active_orders, grace_days }` | What goes, shown before asking |
+| `POST /me/deletion` `{ username }` | `{ deletes_at }` | Deletes the account at the end of `grace_days`. Until then the page shows the day on every view |
+| `POST /me/deletion/cancel` | `204` | Keep my account |
+
+### Settings
+
+```json
+{
+  "id": "usr_7Kd2Qm",
+  "username": "username",
+  "picture": "tortoise",
+  "created_at": "2026-11-09T15:20:00Z",
+  "email": "you@example.com",
+  "pending_email": null,
+  "has_password": true,
+  "password_changed_at": "2026-11-09T15:20:00Z",
+  "logins": [{ "id": "discord", "name": "username" }],
+  "two_step": { "on": false, "codes_left": 0 },
+  "emails": { "orders": true, "waitlist": true, "low_balance": true, "low_balance_cents": 1000, "news": false }
+}
+```
+
+`picture` is `tortoise`, `sailboat`, `palm`, `lighthouse`, `balloon`, `tent`, `windmill` or
+`iceberg` (drawn by `panel/art/photos.mjs`). Pick one at random at sign-up. `id` is for support: make
+it short and keep it for good, since the username can change. `email` is `null` for someone who came
+with Discord and gave none.
+
+### Session
+
+```json
+{
+  "id": "ses_1",
+  "kind": "computer",
+  "browser": "Chrome",
+  "os": "Windows",
+  "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
+  "created_at": "2026-12-21T09:12:00Z",
+  "last_active_at": "2026-12-23T10:00:00Z",
+  "current": true
+}
+```
+
+`kind` is `computer`, `phone` or `tablet`. `location` is a guess from the address, or `null`.
+
+### Confirm it's you
+
+Anything that could hand the account to someone else needs a fresh check. When there hasn't been one,
+answer `403` and say how to do it; the page asks, then sends the same request again.
+
+```json
+{ "error": { "code": "confirm_first", "method": "password" } }
+```
+
+- **`method`** is `app` when two-step login is on, else `password`, else `email` for accounts without
+  one. For `email` the page calls `POST /me/confirm/code`, which sends a 6-digit code and answers
+  `{ resend_in: 30 }`.
+- **`POST /me/confirm`** takes `{ password }` or `{ code }` (an app code or a recovery code for `app`).
+  Answer `204`, or `400` with a `message`. Never `401`: that logs the page out.
+- **Good for 10 minutes** for changing the email, adding a password, connecting or disconnecting, and
+  starting two-step login. **Good for one request, within a minute,** for turning two-step off, new
+  recovery codes and deleting the account.
+
+### Rules the page counts on
+
+- **Emails:** `orders`, `waitlist`, `low_balance` and `news` can be turned off. Receipts and security
+  emails can't. Send `low_balance` once when the balance crosses the amount, not on every order after.
+- **Security emails:** a new device, a changed email (to the old address too), a changed password, a
+  login method added or removed, two-step on or off, and a deletion asked for.
+- **Usernames** follow the sign-up rules. Hold an old name for 30 days so nobody can pose as its owner,
+  and limit how often one account can change; the page shows your `message`.
+- **Recovery codes** work once each. Store them hashed, and leave out `0`, `o`, `1`, `l` and `i`.
+- **Deleting:** what happens to the balance is a decision for your terms, and may be set by law where
+  the person lives. The page only shows the number you send.
+- **Light or dark** is kept in the browser (`bots.theme`), not on the server.
+
 ## Testing without the API
 
 The page sends every request through one small object. A script that runs before the
@@ -317,7 +420,8 @@ window.BOTS_MOCK = {
 ```
 
 `path` is relative to the base URL, for example `/orders?status=active&per_page=3`. A
-rejected promise should carry `status`, `code` and `message` like an API error. The live
+rejected promise should carry `status`, `code` and `message` like an API error (and `method` with
+`confirm_first`). The live
 page never sets this.
 
 ## Not wired yet
