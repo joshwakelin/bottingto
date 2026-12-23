@@ -38,25 +38,30 @@ export function authRoutes(app) {
     const b = c.body, byLink = b.token !== undefined;
     if (byLink ? b.email !== undefined || b.code !== undefined || b.intent !== undefined : b.email === undefined || b.code === undefined || b.intent === undefined) throw wrong('Send a token, or an email, a code and an intent.');
     await take(c, 'verifyAddress', c.who);
-    let misses = null;
+    let misses = null, own = false, whose = null;
     if (byLink) {
       // A link works in any browser, so anyone can be sent one. Opened where somebody is already logged in to a
       // different account, it is left alone and unused: a link does not swap one person's account for another's.
-      const l = c.session && (await db.q.one('SELECT user_id FROM email_codes WHERE token_hash = $1 AND token_until > $2', [hash('link', b.token), c.now]));
-      if (l && l.user_id !== c.user.id) throw new Refused(409, 'logged_in', `You're logged in as ${c.user.username}. Log out first, then open the link again.`);
+      const l = await db.q.one('SELECT user_id FROM email_codes WHERE token_hash = $1 AND token_until > $2', [hash('link', b.token), c.now]);
+      if (l && c.session && l.user_id !== c.user.id) throw new Refused(409, 'logged_in', `You're logged in as ${c.user.username}. Log out first, then open the link again.`);
+      whose = l && l.user_id;
     } else {
       // Wrong codes are counted against the address they were typed for, across every code sent to it, so asking for
       // code after code buys no more guesses. A browser the account has used before keeps a count of its own.
-      const key = emailKey(b.email), owner = await db.q.one('SELECT id FROM users WHERE email_key = $1', [key]), mine = await known(c, owner && owner.id);
+      const key = emailKey(b.email), owner = await db.q.one('SELECT id FROM users WHERE email_key = $1', [key]), mine = own = await known(c, owner && owner.id);
       try { misses = await take(c, 'codeMisses', mine ? key + ' ' + app.deviceHash(c).toString('hex') : key, owner && owner.id); }
       catch (e) { if (e instanceof Refused && e.status === 429) e.message = 'Too many wrong codes for that address. Open the link in the email instead, or try again later.'; throw e; }
     }
     const found = byLink ? null : await app.tryCode(c, b.intent + ':' + emailKey(b.email), c.cookie('code'), b.code);
     if (!byLink && !found) { await audit(db.q, c, 'code_failed', { intent: b.intent, to: maskEmail(b.email) }); throw badCode(); }
-    if (misses) await app.forget(misses);
+    // a browser's own count starts again; one that strangers can add to only gets this try back
+    if (misses) await (own ? app.forget(misses) : giveBack(misses));
+    if (found) whose = found.user_id;
     return db.tx(async (q) => {
+      // the account first, then the code: everything that changes an account holds it before anything else
+      const held = whose ? await app.hold(q, whose) : null;
       const row = byLink ? await q.one("DELETE FROM email_codes WHERE token_hash = $1 AND token_until > $2 AND purpose IN ('signup', 'login', 'reset') RETURNING *", [hash('link', b.token), c.now]) : await app.takeCode(q, found);
-      if (!row) throw badCode();
+      if (!row || (row.user_id || null) !== (whose || null)) throw badCode();
       c.dropCookie('code');
       if (row.purpose === 'signup') {
         const t = token();
@@ -66,7 +71,7 @@ export function authRoutes(app) {
       }
       // the account is held still from here, and the code must be for the address it has now: one sent to an
       // address the account has since left opens nothing
-      const user = row.user_id && (await q.one('SELECT * FROM users WHERE id = $1 FOR UPDATE', [row.user_id])); if (!user || user.email_key !== row.email_key) throw badCode();
+      const user = held; if (!user || user.email_key !== row.email_key) throw badCode();
       if (row.purpose === 'login') return app.enter(q, c, user, 'email');
       if (row.purpose !== 'reset') throw badCode();
       await app.halfLogin(q, c, user, 'password', 'reset');
@@ -125,7 +130,7 @@ export function authRoutes(app) {
   // nobody has, so neither the words nor the time taken say whether the account exists.
   on('POST /auth/login', { auth: 'none', body: { login: text(254), password } }, async (c) => {
     await take(c, 'loginAddress', c.who);
-    const key = c.body.login.toLowerCase(), user = await db.q.one(`SELECT * FROM users WHERE ${key.includes('@') ? 'email_key' : 'username_key'} = $1`, [key]);
+    const key = c.body.login.toLowerCase(); let user = await db.q.one(`SELECT * FROM users WHERE ${key.includes('@') ? 'email_key' : 'username_key'} = $1`, [key]);
     // Wrong passwords are counted against the account, with growing waits. A browser the account has used before has a
     // count of its own, so someone hammering the account from elsewhere cannot lock its owner out.
     // The count is kept against what was typed, not against the account it leads to: an email and a username that
@@ -133,8 +138,20 @@ export function authRoutes(app) {
     const mine = await known(c, user && user.id), tries = await take(c, mine ? 'loginDevice' : 'loginAccount', mine ? user.id + ' ' + app.deviceHash(c).toString('hex') : 'typed ' + key, user && user.id);
     const { ok, stale } = await pw.check(c.body.password, user && { hash: user.password_hash, pepper: user.password_pepper });
     if (!ok) { await audit(db.q, c, 'login_failed', { user: user && user.id, known_device: mine }); throw new Refused(401, 'wrong_login', "That email or username and password don't match."); }
-    await app.forget(tries);
-    if (stale) { const made = await pw.hash(c.body.password); if (await db.q.one('UPDATE users SET password_hash = $2, password_pepper = $3 WHERE id = $1 AND password_hash = $4 RETURNING id', [user.id, made.hash, made.pepper, user.password_hash])) Object.assign(user, { password_hash: made.hash, password_pepper: made.pepper }); }
+    // A browser's own count starts again. The count that strangers share only gets this try back: if a right
+    // password wiped it, each of the owner's logins would hand whoever is guessing a new allowance.
+    await (mine ? app.forget(tries) : giveBack(tries));
+    if (stale) {
+      const made = await pw.hash(c.body.password);
+      if (await db.q.one('UPDATE users SET password_hash = $2, password_pepper = $3 WHERE id = $1 AND password_hash = $4 RETURNING id', [user.id, made.hash, made.pepper, user.password_hash])) Object.assign(user, { password_hash: made.hash, password_pepper: made.pepper });
+      else {
+        // Another login of the same person got there first, or the password was changed. The password is judged
+        // again by what is kept now, so logins that arrive together after a change of settings all get in.
+        const now = await app.fresh(db.q, user.id);
+        if (!now || !(await pw.check(c.body.password, { hash: now.password_hash, pepper: now.password_pepper })).ok) throw new Refused(409, 'try_again', 'Something about this account changed just now. Log in again.');
+        user = now;
+      }
+    }
     return db.tx((q) => app.enter(q, c, user, 'password'));
   });
 
@@ -148,23 +165,27 @@ export function authRoutes(app) {
     const user = await app.fresh(db.q, p.user_id); if (!user || !user.two_step_secret) throw over();
     // whoever is here has the password already, so when the day's tries are used up the owner is told
     const mine = await known(c, user.id), tries = await take(c, mine ? 'twoStepDevice' : 'twoStepAccount', mine ? user.id + ' ' + app.deviceHash(c).toString('hex') : user.id, user.id, () => send(user.email, letter.twoStepMissed()));
-    const how = await app.secondStep(db.q, c, user, c.body.code);
-    if (!how) {
-      await audit(db.q, c, 'two_step_failed', { user: user.id, via: p.via });
-      // the first step was passed and the second failed five times: its owner should know
-      if (p.tries >= TIMES.tries) send(user.email, letter.twoStepMissed());
-      throw new Refused(400, 'wrong_code', "That code isn't right. Check it and try again.");
-    }
-    await app.forget(tries);
-    return db.tx(async (q) => {
-      const row = await q.one('DELETE FROM pending_logins WHERE token_hash = $1 RETURNING *', [th]); if (!row) throw over();
+    const typed = await app.stepTyped(user, c.body.code, c.now);
+    // The account is held first, then the code is used up and the login finished, all in one step: a login that is
+    // refused because the account changed meanwhile has not spent the code.
+    const r = typed && (await db.tx(async (q) => {
       await app.still(q, user);
+      const how = await app.useStep(q, user, typed); if (!how) return null;
+      const row = await q.one('DELETE FROM pending_logins WHERE token_hash = $1 RETURNING *', [th]); if (!row) throw over();
       if (how === 'recovery') await app.recoveryUsed(q, c, user);
       // a password chosen in a reset only takes effect now, with the second step passed
       if (row.new_password_hash) { await app.setPassword(q, c, user, { hash: row.new_password_hash, pepper: row.new_password_pepper }); await audit(q, c, 'password_reset', { user: user.id }); c.later.push(() => send(user.email, letter.passwordChanged())); }
       await app.logIn(q, c, user, row.via);
       return { logged_in: true };
-    });
+    }));
+    if (!r) {
+      await audit(db.q, c, 'two_step_failed', { user: user.id, via: p.via });
+      // the first step was passed and the second failed five times: its owner should know
+      if (p.tries >= TIMES.tries) send(user.email, letter.twoStepMissed());
+      throw new Refused(400, 'wrong_code', "That code isn't right. Check it and try again.");
+    }
+    await (mine ? app.forget(tries) : giveBack(tries));
+    return r;
   });
 
   // A new password after a reset. It logs in, unless two-step login is on: then the password waits for the code.
@@ -177,8 +198,8 @@ export function authRoutes(app) {
     const weak = await pw.refuse(c.body.password, { username: user.username, email: user.email }); if (weak) throw new Refused(400, 'weak_password', weak);
     const made = await pw.hash(c.body.password);
     return db.tx(async (q) => {
-      if (!(await q.one("DELETE FROM pending_logins WHERE token_hash = $1 AND stage = 'password' AND expires_at > $2 RETURNING user_id", [th, c.now]))) throw over();
-      const u = await q.one('SELECT * FROM users WHERE id = $1 FOR UPDATE', [p.user_id]); if (!u) throw over();
+      const u = await app.hold(q, p.user_id); if (!u) throw over();
+      if (!(await q.one("DELETE FROM pending_logins WHERE token_hash = $1 AND stage = 'password' AND expires_at > $2 AND user_id = $3 RETURNING user_id", [th, c.now, u.id]))) throw over();
       if (u.two_step_secret) { await app.halfLogin(q, c, u, 'two_step', 'reset', made); return { two_step: true }; }
       await app.setPassword(q, c, u, made); await audit(q, c, 'password_reset', { user: u.id }); c.later.push(() => send(u.email, letter.passwordChanged()));
       await app.logIn(q, c, u, 'reset');
@@ -187,7 +208,8 @@ export function authRoutes(app) {
   });
 
   on('POST /auth/logout', { auth: 'maybe' }, async (c) => {
-    if (c.session) { await db.q('DELETE FROM sessions WHERE id = $1', [c.session.id]); await audit(db.q, c, 'logout', { user: c.user.id, session: c.session.id }); }
+    // by the cookie itself, so one that was replaced while this was on its way ends nothing
+    if (c.session && (await db.q.one('DELETE FROM sessions WHERE id = $1 AND token_hash = $2 RETURNING id', [c.session.id, hash('session', c.cookie('session'))]))) await audit(db.q, c, 'logout', { user: c.user.id, session: c.session.id });
     // what this browser had half done goes with it, so a copy of one of its cookies finishes nothing
     const gone = async (name, table, column, kind) => { const t = c.cookie(name); if (t) await db.q(`DELETE FROM ${table} WHERE ${column} = $1`, [hash(kind, t)]); };
     await gone('login', 'pending_logins', 'token_hash', 'login'); await gone('pending', 'pending_signups', 'token_hash', 'pending'); await gone('oauth', 'oauth_states', 'browser_hash', 'oauth-browser');

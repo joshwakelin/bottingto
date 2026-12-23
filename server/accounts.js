@@ -10,7 +10,7 @@
 import { readConfig, ConfigError, wanted } from './accounts/config.js';
 import { connect, inspect } from './accounts/db.js';
 import { keyring, token, pick } from './accounts/secrets.js';
-import { Refused, headers, readCookies, cookie, cookieName, readBody, fields, addressKey, cleanIp, clientIp, agent, maskEmail } from './accounts/http.js';
+import { Refused, headers, readCookies, cookie, cookieName, readRaw, readBody, fields, addressKey, cleanIp, clientIp, agent, maskEmail } from './accounts/http.js';
 import { passwords, hibp, leakedFile } from './accounts/passwords.js';
 import { consoleMail, letters } from './accounts/mail.js';
 import { shared } from './accounts/shared.js';
@@ -47,6 +47,7 @@ export const RULES = {
   oauthAddress: [30, 600, 60, 3600],
   confirm: [5, 600, 30, 3600],        // wrong passwords and codes inside one session. 20 in all end the session (me.js)
   confirmMail: [15, 3600, 300, 3600], // "confirm it's you" codes emailed to one account, across all its sessions
+  emailNote: [1, 86400, 86400, 86400], // "someone tried to move an account to your address": one note a day says it
   setup: [10, 600, 30, 3600],         // codes tried while setting two-step login up, inside one session
   emailChange: [5, 3600, 300, 86400],
   exportAccount: [5, 3600, 300, 3600],
@@ -80,9 +81,13 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
     if (r.wait > 0) { await audit(db.q, c, 'limit_reached', { rule, user: account }); if (reached) reached(); }
     throw new Refused(429, 'slow_down', slowDown(Math.abs(r.wait)), { retry: Math.abs(r.wait) });
   }
+  // The same count, for something that is quietly left undone when it has been done often enough: true while there is room.
+  const room = async (c, rule, who) => { const [most, per, wait, longest] = RULES[rule]; return (await db.q.one('SELECT take_limit($1, $2, make_interval(secs => $3), make_interval(secs => $4), make_interval(secs => $5), $6) AS wait', [hash('limit', rule, who), most, per, wait, longest, c.now])).wait === 0; };
   const giveBack = (key) => db.q('UPDATE limits SET used = greatest(used - 1, 0) WHERE key = $1', [key]);
-  // After the real password or code, the count kept against that name, account or browser starts again (NIST §3.2.2).
-  const forget = (key) => db.q('DELETE FROM limits WHERE key = $1', [key]);
+  // After the real password or code, a count that only its owner can add to (one browser's, one session's) starts
+  // again (NIST §3.2.2). A count that strangers share with the owner only gets the one try back: otherwise each of the
+  // owner's logins would hand whoever is guessing a new allowance.
+  const forget = (key) => db.q('UPDATE limits SET used = 0, strikes = 0, blocked_until = NULL WHERE key = $1', [key]);
 
   // Has this browser logged in to this account before? (A long-lived cookie says so; see devices in the migration.)
   const deviceHash = (c) => { const d = c.cookie('device'); return d && /^[\w-]{20,64}$/.test(d) ? hash('device', d) : null; };
@@ -91,9 +96,29 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // Holds an account still until the transaction ends, and checks it is as it was when `user` was read: the same
   // password, address and second step. Whatever changes one of those takes this same lock and then ends sessions and
   // half-done logins, so a login on its way while a password is changed is either ended by the change or refused here.
+  // The account's row is always the first thing a transaction locks, before any session, code or half-done login, so
+  // two of them can never each hold what the other is waiting for.
+  const SAME = ['password_hash', 'email_key', 'two_step_secret'];
+  const hold = (q, id) => q.one('SELECT * FROM users WHERE id = $1 FOR NO KEY UPDATE', [id]);
   async function still(q, user) {
-    const u = await q.one('SELECT password_hash, email_key, two_step_secret FROM users WHERE id = $1 FOR UPDATE', [user.id]);
-    if (!u || u.password_hash !== user.password_hash || u.email_key !== user.email_key || u.two_step_secret !== user.two_step_secret) throw new Refused(409, 'try_again', 'Something about this account changed just now. Log in again.');
+    const u = await hold(q, user.id);
+    if (!u || SAME.some((k) => u[k] !== user[k])) throw new Refused(409, 'try_again', 'Something about this account changed just now. Log in again.');
+  }
+  // Every change made from a session happens inside this: one transaction that holds the account, then the session,
+  // and goes on only if the cookie the request came with is still the live one and the account's password, address
+  // and second step are what they were when the request was read. So a request that was already past the door when
+  // the cookie was replaced, the session ended or the password changed does nothing. Inside, c.user and c.session are
+  // the rows as they are now, and stay so until the change is made.
+  const again = () => new Refused(409, 'try_again', 'Try that once more.');
+  async function write(c, fn) {
+    const was = c.user, sid = c.session.id, th = hash('session', c.cookie('session') || '');
+    return db.tx(async (q) => {
+      const u = await hold(q, was.id);
+      const s = u && (await q.one('SELECT * FROM sessions WHERE id = $1 AND user_id = $2 AND token_hash = $3 FOR NO KEY UPDATE', [sid, was.id, th]));
+      if (!s || SAME.some((k) => u[k] !== was[k])) throw again();
+      c.user = u; c.session = { ...s, fresh: true };
+      return fn(q);
+    });
   }
   // Logs this browser in: a new session with a new cookie, whatever it had before. `q` is always a transaction.
   async function logIn(q, c, user, via, { first = false } = {}) {
@@ -123,9 +148,9 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A new cookie for the same session, after anything that changes what it may do. The old one works for a few
   // seconds more, for requests already on their way, but never counts as confirmed.
   async function rotate(q, c) {
-    if (!c.session.fresh) throw new Refused(409, 'try_again', 'Try that once more.');
-    const t = token();
-    await q('UPDATE sessions SET token_hash = $2, old_token_hash = token_hash, old_token_until = $3 WHERE id = $1', [c.session.id, hash('session', t), new Date(+c.now + TIMES.grace)]);
+    const t = token(), th = hash('session', c.cookie('session') || '');
+    // only the cookie that is live now is replaced: a request holding an older one gets nothing out of this
+    if (!c.session.fresh || !(await q.one('UPDATE sessions SET token_hash = $2, old_token_hash = token_hash, old_token_until = $3 WHERE id = $1 AND token_hash = $4 RETURNING id', [c.session.id, hash('session', t), new Date(+c.now + TIMES.grace), th]))) throw again();
     c.setCookie('session', t, Math.max(1, (+new Date(c.session.expires_at) - +c.now) / 1000));
   }
   async function findSession(c) {
@@ -142,26 +167,29 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // yet used for anything; the database gives it out one time only, whatever arrives at the same moment.
   const methodFor = (u) => (u.two_step_secret ? 'app' : u.password_hash ? 'password' : 'email');
   const confirmFirst = (c) => new Refused(403, 'confirm_first', "Confirm it's you first.", { method: methodFor(c.user) });
-  async function needConfirm(c, how, q = db.q) {
+  // Does the confirmation stand, going by the session as it was read? A first look, before any work is done.
+  function confirmed(c, how) {
     const s = c.session, u = c.user;
     if (!s.fresh) throw confirmFirst(c);
     // An account with no password, no two-step login and no email (it came with Discord and gave none) has nothing
     // to confirm with. For it, having just logged in is the check.
-    if (!u.two_step_secret && !u.password_hash && !u.email) { if (+c.now - +s.created_at > TIMES.confirm) throw confirmFirst(c); return; }
-    if (how === 'once') { if (!(await q.one('UPDATE sessions SET confirm_once_until = NULL WHERE id = $1 AND confirm_once_until > $2 RETURNING id', [s.id, c.now]))) throw confirmFirst(c); }
-    else {
-      if (!s.confirmed_at || +c.now - +s.confirmed_at > TIMES.confirm) throw confirmFirst(c);
-      // One confirmation answers one question. Once it has been used for this, it is no longer there for the things
-      // that ask every time (turning two-step off, new recovery codes, deleting the account).
-      if (s.confirm_once_until) { await q('UPDATE sessions SET confirm_once_until = NULL WHERE id = $1', [s.id]); s.confirm_once_until = null; }
-    }
+    if (!u.two_step_secret && !u.password_hash && !u.email) { if (+c.now - +s.created_at > TIMES.confirm) throw confirmFirst(c); return false; }
+    if (how === 'once' ? !s.confirm_once_until || +s.confirm_once_until <= +c.now : !s.confirmed_at || +c.now - +s.confirmed_at > TIMES.confirm) throw confirmFirst(c);
+    return true;
+  }
+  // The look that counts, made inside `write`, where the session is held and is the row as it is now. It spends the
+  // confirmation: one confirmation answers one question, so once it has been used for anything it is no longer there
+  // for the things that ask every time (turning two-step off, new recovery codes, deleting the account).
+  async function needConfirm(c, how, q) {
+    if (!confirmed(c, how)) return;
+    if (c.session.confirm_once_until) { await q('UPDATE sessions SET confirm_once_until = NULL WHERE id = $1', [c.session.id]); c.session.confirm_once_until = null; }
   }
 
   const routes = [];
   // on('POST /me/email', { body, auth }, fn). auth: 'session' (the default), 'maybe' or 'none'. body: the fields it takes.
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null }); };
-  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, giveBack, forget, known, deviceHash, logIn, still, rotate, needConfirm, methodFor, on, idps, log, TIMES, ID };
+  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
   shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
@@ -205,12 +233,17 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       await take(c, 'address', c.who);
       // A change must come from our own pages. The browser says where a request came from, and another site cannot fake it.
       if (req.method !== 'GET' && ((site && site !== 'same-origin') || (from ? from !== cfg.origin : site !== 'same-origin'))) { await audit(db.q, c, 'other_site_refused', {}); throw elsewhere(); }
+      // What a write carries is taken in now, in full and within 10 seconds, so that nothing waits between looking
+      // the session up and acting on it. What is wrong with it is said only after the session has been checked.
+      let raw = null, unfit = null;
+      if (req.method !== 'GET' && route.body !== 'any') { try { raw = await readRaw(req, 10_000); } catch (e) { if (!(e instanceof Refused)) throw e; unfit = e; } c.now = now(); }
       if (route.auth !== 'none') await findSession(c);
       // A cookie that was replaced a moment ago still reads, for a page that was mid-load. It changes nothing.
       if (c.session && !c.session.fresh && req.method !== 'GET') { if (route.auth === 'session') throw new Refused(409, 'try_again', 'Try that once more.'); c.session = null; c.user = null; }
       if (route.auth === 'session' && !c.session) throw new Refused(401, 'signed_out', 'Log in to go on.');
       // only now is anything the request carries read: JSON, of a sensible size, with the fields this endpoint takes and no others
-      if (req.method !== 'GET' && route.body !== 'any') c.body = fields(await readBody(req), route.body || {});
+      if (unfit) throw unfit;
+      if (raw) c.body = fields(readBody(req, raw), route.body || {});
       const r = await route.fn(c);
       for (const f of c.later) f(); // emails about a change go out once the change has really been made
       if (r instanceof Response) return r;

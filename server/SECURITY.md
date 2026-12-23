@@ -108,6 +108,18 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
   of password, email or two-step. The old token still **reads** for 10 seconds, for a page that was loading when the
   cookie changed. It changes nothing: every write with it answers `409 try_again`, it cannot log out, confirm, or be
   turned back into a live one.
+- **Every change made from a session is one transaction that looks at the cookie again.** It holds the account's row,
+  then the session's, and goes on only if the cookie the request came with is still the live one and the account's
+  password, address and second step are what they were when the request was read. The confirmation is checked and
+  spent inside it too. So a request that was already past the door when the cookie was replaced, the session ended
+  or the password changed does nothing and answers `409 try_again`; the first check at the door is never the last.
+- **A request's body is taken in before its session is looked up, and within 10 seconds.** A request that sent its
+  headers and then held its body back used to be judged on arrival and acted on whenever the body came. Now there is
+  nothing to wait for between judging and acting; a body that does not arrive in time answers `408`.
+- **The account's row is the first thing any transaction locks**, before a session, a code or a half-done login, so
+  two changes to one account can never each hold what the other is waiting for. The lock is `FOR NO KEY UPDATE`
+  ([explicit locking](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS)): it makes changes to
+  one account take turns without holding up the rows that merely point at it.
 - **Logging in holds the account's row and checks it has not changed** since the password or code was judged: the same
   password hash, address and second step. Whatever changes one of those takes the same lock and then ends sessions and
   half-done logins. So a login that is on its way while the password is changed is either ended by the change or
@@ -228,7 +240,12 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
   hand the tries back**: when it ends there is one more try, and the next wait if that is wasted too. A day without
   use after the last wait forgives the doubling.
 - **The real password or code starts its count again** (NIST §3.2.2: "the verifier SHOULD disregard any previous
-  failed attempts"), for that name, account or browser only.
+  failed attempts") **where the count is one only its owner can add to**: a known browser's, or a session's. A count
+  that strangers share with the owner (a username typed in a browser the account has never seen) only gets that one
+  try back. Wiped, it would hand whoever is guessing ten new tries each time the owner logged in.
+- **Asking to change an account's email has a count of its own for the address it names**, apart from the one for
+  login and reset codes, so what other accounts do there uses up none of the codes the address's owner can ask for.
+  The note an address gets when it already has an account ("someone tried to use this address") goes once a day.
 - **What that comes to**, measured by trying every 10 seconds for three days against the database function:
 
   | Limit | Counted against | Rule | First hour | First day | Each day after |
@@ -263,11 +280,15 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
   programs on the database machine); `CREATE` or `TEMPORARY` on the database or `CREATE` on the schema; owning any
   table or function; `TRUNCATE`, `TRIGGER` or `REFERENCES` on any table; any right on a sequence; any write to
   `migrations`; `UPDATE` or `DELETE` on the audit log; or `session_replication_role` set, which switches triggers off.
-- **Each connection carries its own settings** (`search_path=public`, `default_transaction_read_only=off`), sent as
-  start-up options with the connection. [The manual](https://www.postgresql.org/docs/16/config-setting.html) describes
-  both these and the values stored on a role with `ALTER ROLE`, but does not say which wins, so a test settles it:
-  with both set, the connection's own are the ones in force. A role may always change its own stored settings; these
-  two no longer follow it into a connection.
+- **Each connection carries its own settings**, sent as start-up options with the connection: where names are looked
+  up (`search_path=public`), that writes are allowed and kept (`default_transaction_read_only=off`,
+  `default_transaction_isolation=read committed`, `synchronous_commit=on`), and how dates, times and bytes are written
+  out, which is what the driver reads them by (`DateStyle`, `IntervalStyle`, `TimeZone`, `bytea_output`,
+  `standard_conforming_strings`). [The manual](https://www.postgresql.org/docs/16/config-setting.html) describes both
+  these and the values stored on a role with `ALTER ROLE`, but does not say which wins, so a test settles it: with
+  both set, the connection's own are the ones in force. A role may always change its own stored settings; these no
+  longer follow it into a connection. **The server checks at start-up that all nine took**, and refuses to run if
+  something on the way (a pooler, an address it could not add them to) dropped them.
 - **Constraints carry the rules**: unique usernames, unique emails, one login per provider identity, one code per
   purpose. The code catches the constraint error and turns it into the right answer.
 
@@ -278,7 +299,8 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 - **A line's number and time are the database's.** A trigger gives each new line the next number from a sequence
   the API's role has no right to, and the time on the database's own clock (`recorded`), whatever the one adding it
   asked for. So a line cannot be slipped in among older ones, dated in the past, or put on the numbers the log is
-  about to use. The API's `at` (its own clock) is kept beside it.
+  about to use. The API's `at` (its own clock) is kept beside it. The numbers are the order lines were written in,
+  not the order they became visible: see "Still open" 11 before copying the log by number.
 - **What is in it**: every login and failure, every code sent and every wrong one, every confirmation, every change to email,
   password, two-step, connected logins and sessions, every limit reached and every refused cross-site request, with
   time, user, session, address and browser (ASVS 16.3.1, 16.3.3;
@@ -348,7 +370,28 @@ its cause, has a test in `tests/attack.test.js` (or the file named), and their o
 | **Logging out left a half-done login usable** from a copy of its cookie | Low | Logging out removes what the browser had half done |
 | The development server answered `/.//panel` with a redirect to `//panel/`, and its check that keeps `server/` private missed `/Server/` on a disk that ignores capitals | Low | Both fixed in `index.js` (`server.test.js`) |
 
-What they tried that held: two-step on every way in, single use of every code under requests sent together, the tie
+### Found by a last look, at the fixes themselves
+
+A fourth reviewer then attacked the fixes in the table above, and nothing else. One of them had a hole in it.
+
+| Found | How bad | Fix |
+| --- | --- | --- |
+| **A request already past the session check kept going after the cookie was replaced or the session ended.** The session was read once at the door; the confirmation was then spent, and the cookie replaced, by session id. With only a copy of the cookie, a request for "turn two-step off" or "new recovery codes" sent just as the owner confirmed went through on the owner's confirmation, and was handed the live cookie, logging the owner out. Ordinary requests 2 ms apart did it in 7 of 30 tries. A request that sent its headers and held its body back could wait minutes: someone with the old password and a session of their own could undo the owner's password change or reset that way | **High** | Every change from a session is now one transaction that holds the account and the session and looks at the cookie, the confirmation and the account again (Sessions, above). The body is read first, within 10 seconds. Logging out is tied to the cookie too. One test overtakes every endpoint that changes something, three ways, at the exact moment between the check and the change |
+| **Other accounts could lock an owner out of login and reset emails.** The fix that capped mail to one address counted "change my email to this address" against the same count as that address's own login and reset codes. Eight accounts kept it full: the owner, in a browser the account did not know, could get no code, and the notes the attackers caused carried no link | Medium | The email-change count for an address is its own. The note goes once a day |
+| **Two changes to one account could wait for each other** until PostgreSQL ended one: a second step or an emailed link, against an email change, answered `500` in 5 to 8 of 40 tries, and the code just typed was spent on the login that failed | Low | The account is the first lock in every transaction. A second-step code is used up in the same transaction as the login it lets in |
+| **A right password from an unknown browser wiped the count strangers share**, so each of the owner's logins gave a guesser ten more tries | Low | Only a count nobody else can add to starts again; the shared one gets the one try back |
+| **The limit function could trip** (an error, or a try that was not counted) if its row was cleared away between two of its statements | Low | It holds the row before it reads it, and makes it again if it has gone |
+| **Logins arriving together just after the pepper changed**: one got in, the others were told to try again | Low | A login that loses that race is judged again by what is kept now |
+| **Settings left on the API's role still reached the driver**: only two were sent with each connection, so `DateStyle` stored on the role made every session read as run out. A database address with a socket folder and options of its own lost even those two | Low (needs SQL as that role, or an unusual address) | Nine settings are sent, the address is handled whatever its form, and the server checks at start-up that they took |
+| **A login by Discord or Google that was on its way when the owner disconnected it still got in**, and so did one waiting at the second step. Found in the reviewer's script output, not in the report | Low | The link is looked at again with the account held, and disconnecting ends the half-done logins that came that way |
+
+What the fourth reviewer tried that held: a replaced cookie on any new request, the single use of a confirmation under
+40 rounds of requests sent together, the cookie that marks a known browser, an owner in a known browser through a day
+of hammering, `/auth/verify` with and without an account, usernames under races, every header combination on a write,
+41 `next` values, and 1,849 malformed requests across every route with no `500`. Their scripts were run again after
+these fixes: each attack now fails.
+
+What the first three tried that held: two-step on every way in, single use of every code under requests sent together, the tie
 between a code and its purpose, address and browser, no telling who has an account by answer or by time on
 `/auth/code`, `/auth/login` and `/auth/verify`, the limits against parallel requests and forged `X-Forwarded-For`,
 planting a session, `state`, PKCE, `iss` and the return address, every check on Google's ID token, never joining by
@@ -368,6 +411,7 @@ Each of these is a choice, mostly set by the contract the pages were built to. N
 | NIST §2.1.3 and §2.2.3, ASVS 7.1.1 | Log in again within 30 days at NIST's first level; within a day, or after an hour idle, at its second | 30 days in all, 14 days idle | This meets the first level and not the second. People expect a shop to keep them logged in. The sensitive actions ask again every time instead, which is where the risk is |
 | NIST, session bindings | Session cookies "SHOULD NOT be persistent" across a browser restart | A cookie that lasts as long as the session | Same reason. The server-side limits apply either way |
 | CSRF Cheat Sheet | A token as the main defence, `Origin` as depth | `Origin` and `Sec-Fetch-Site`, `SameSite=Lax`, JSON only | The pages send no token and may not be changed. The cheat sheet accepts this pair where every browser sends the headers, which all current ones do. ASVS 3.5.1 is met by requiring `Content-Type: application/json`, which another site cannot send without a preflight we never answer |
+| NIST §3.2.2 | After a right password or code, "disregard any previous failed attempts" | Done for a known browser's count and a session's. The count for a name typed in an unknown browser only gets the one try back | That count is shared with whoever is guessing: wiped on each of the owner's logins, it gave a guesser ten more tries every time. An owner is never worse off for it than a stranger's guesses already made them |
 | NIST §3.2.2 | No more than 100 failed tries in a row with one password or code: after that it is disabled and must be set up again | Never disabled. 10 wrong a day, then waits up to a day | The brief asks that a stranger can never lock someone out, and disabling a password is a lock a stranger can cause. At 10 a day, 100 wrong tries take over a week, and each is a guess at a password that is not on any leaked list. To close it: after 100 in a row from unknown browsers, refuse the password from unknown browsers until the owner has come in by a link |
 | Forgot Password Cheat Sheet | Do not log in after a reset | Logs in after a reset (after the second step, when it is on) | The contract's `POST /auth/password` answers with a session |
 | ASVS 16.4.3 (L2) | Logs kept on a separate system | The audit log is a table in the same database | See "Still open" |
@@ -394,7 +438,9 @@ Said plainly: these are not done.
    of their own, the link in an email is never blocked, and Discord and Google are untouched. **The weak spot is an
    owner with no browser the account knows** (a new phone, cleared cookies) while someone keeps this up: the password
    waits, and a new email can be held off for up to 4 hours at a time. Every email the attacker causes carries a link
-   that lets the owner in, and that is the only way round.
+   that lets the owner in, and that is the only way round. Separately, other accounts can keep an address from being
+   the *target* of an email change, for up to 4 hours at a time, by asking to change to it themselves; that locks
+   nobody out of anything they have.
 7. **Bulk attacks from very many addresses** are slowed by the limit on each username and email, not stopped: 10
    guesses a day against each, and an account has two names to guess at, its username and its email, so 20 a day.
    There is no CAPTCHA and no check of logins against breach lists as they happen. Refusing leaked passwords when
@@ -414,7 +460,11 @@ Said plainly: these are not done.
    it was made on, which browsers are only beginning to offer, is what would close this.
 11. **With SQL as the API's own role**, which no route gives, an attacker could add false lines to the audit log (not
    alter or backdate them), and change that role's password, which PostgreSQL always allows and which would stop the
-   server connecting. Rows they could read and write in any case.
+   server connecting. Rows they could read and write in any case. They could also write a line inside a transaction
+   they keep open: it takes its number and time then, and shows up later, behind lines with higher numbers. So
+   whatever copies the log elsewhere must not go by "numbers above the last one I saw" alone: read by commit time
+   (`track_commit_timestamp` and `pg_xact_commit_timestamp(xmin)`), or re-read a window. And they could store settings
+   on the role other than the nine the server sends; after any such break-in, drop the role and make it again.
 12. **Browsers that do not send `Sec-Fetch-Site`** (Safari before 16.4) get no protection from another site spending
    their allowance with `GET`s. Writes are still refused for them, by `Origin`.
 13. **The data download is given to any live session without asking again.** Today it holds only the account's own

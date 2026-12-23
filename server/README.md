@@ -177,9 +177,12 @@ setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 
   advisories when this was written, and which sender to use is a choice for where it runs (`SECURITY.md`). Pass `mail`, a function that sends one plain-text email. Without it the API refuses to start
   on anything but localhost, because the stand-in prints codes to the log. It must not log what it sends.
 - **The pages and the API must share one origin.** Cookies are `__Host-` cookies and every write checks `Origin`.
-- **The database connection.** Each connection sends two settings of its own as start-up options (`search_path` and
-  `default_transaction_read_only`), so that nothing stored on the role can change them. If you put a connection pooler
-  in between, check that it passes start-up options through: some refuse them.
+- **The database connection.** Each connection sends nine settings of its own as start-up options (`search_path`,
+  `DateStyle` and the others listed in `SECURITY.md`), so that nothing stored on the role can change them, and the
+  server checks at start-up that they took. If you put a connection pooler in between, it must pass start-up options
+  through: some refuse them, and then the server will say so and not start.
+- **Slow uploads.** The API gives a request 10 seconds to send its body (8 KB at most) and answers `408` after that.
+  A proxy in front that buffers request bodies is still a good idea.
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.
 - **`TRUST_PROXY`** must be the real number of proxies, and the outermost one must overwrite `X-Forwarded-For`.

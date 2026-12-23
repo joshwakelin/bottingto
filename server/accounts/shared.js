@@ -56,16 +56,20 @@ export function shared(app) {
   app.takeCode = (q, row) => q.one('DELETE FROM email_codes WHERE slot = $1 AND code_hash = $2 RETURNING *', [row.slot, row.code_hash]);
 
   // ---- the second step
-  // A code from the authenticator app, or a recovery code. Gives 'app', 'recovery' or null. Either kind works once:
-  // an app code only if its 30 seconds are newer than the last one accepted, a recovery code by being deleted.
-  app.secondStep = async (q, c, user, typed) => {
+  // A code from the authenticator app, or a recovery code, in two parts. `stepTyped` works out what was typed,
+  // before the account is held: which 30 seconds an app code belongs to, or the slow hash of a recovery code. Null
+  // when it is neither. `useStep` uses it up inside the transaction that acts on it, so a login that is refused for
+  // another reason has not spent the code. It gives 'app', 'recovery' or null. Either kind works once: an app code
+  // only if its 30 seconds are newer than the last one accepted, a recovery code by being deleted.
+  app.stepTyped = async (user, typed, now) => {
     const v = String(typed).trim();
-    if (isAppCode(v)) {
-      const step = stepFor(open(user.two_step_secret, user.id), v, +c.now);
-      return step !== null && (await q.one('UPDATE users SET two_step_last = $2 WHERE id = $1 AND two_step_last < $2 RETURNING id', [user.id, step])) ? 'app' : null;
-    }
-    const code = tidyRecovery(v); if (!code || !user.recovery_salt) return null;
-    return (await q.one('DELETE FROM recovery_codes WHERE user_id = $1 AND code_hash = $2 RETURNING user_id', [user.id, await pw.short(code, user.recovery_salt)])) ? 'recovery' : null;
+    if (isAppCode(v)) { const step = user.two_step_secret ? stepFor(open(user.two_step_secret, user.id), v, +now) : null; return step === null ? null : { step }; }
+    const code = tidyRecovery(v); return code && user.recovery_salt ? { hash: await pw.short(code, user.recovery_salt) } : null;
+  };
+  app.useStep = async (q, user, t) => {
+    if (!t) return null;
+    if (t.step !== undefined) return (await q.one('UPDATE users SET two_step_last = $2 WHERE id = $1 AND two_step_last < $2 RETURNING id', [user.id, t.step])) ? 'app' : null;
+    return (await q.one('DELETE FROM recovery_codes WHERE user_id = $1 AND code_hash = $2 RETURNING user_id', [user.id, t.hash])) ? 'recovery' : null;
   };
   app.recoveryUsed = async (q, c, user) => {
     const { n } = await q.one('SELECT count(*)::int AS n FROM recovery_codes WHERE user_id = $1', [user.id]);

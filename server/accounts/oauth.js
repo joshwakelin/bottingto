@@ -92,7 +92,7 @@ export function google({ id, secret }, { fetch = globalThis.fetch, now = () => D
 }
 
 export function oauthRoutes(app) {
-  const { cfg, db, hash, on, take, audit, send, letter, idps, needConfirm, TIMES, log } = app;
+  const { cfg, db, hash, on, take, audit, send, letter, idps, write, confirmed, needConfirm, TIMES, log } = app;
   const back = (provider) => `${cfg.origin}/api/v1/auth/${provider}/callback`;
   const pageFor = (intent) => (intent === 'signup' ? '/signup/' : '/login/');
   const browserOf = (c) => { const b = c.cookie('oauth'); return b && /^[\w-]{20,64}$/.test(b) ? b : null; };
@@ -135,8 +135,9 @@ export function oauthRoutes(app) {
       if (p.get('iss') !== idp.issuer || !p.get('code') || p.get('code').length > 2000) { await audit(db.q, c, 'oauth_refused', { provider, why: p.get('iss') !== idp.issuer ? 'wrong_issuer' : 'no_code', user: row.user_id }); return fail('failed'); }
       // A connect belongs to the session that asked for it, and to nobody else.
       // And the confirmation that let it start must still stand when it comes back.
-      const stands = connect && c.session && c.session.fresh && c.session.id === row.session_id && c.user.id === row.user_id && (await needConfirm(c, 'window').then(() => true, (e) => { if (e instanceof Refused) return false; throw e; }));
-      if (connect && !stands) { await audit(db.q, c, 'oauth_refused', { provider, why: 'other_session', user: row.user_id }); return fail('expired'); }
+      const refuse = async () => { await audit(db.q, c, 'oauth_refused', { provider, why: 'other_session', user: row.user_id }); return fail('expired'); };
+      const mine = connect && c.session && c.session.fresh && c.session.id === row.session_id && c.user.id === row.user_id;
+      if (connect) { try { if (!mine) return await refuse(); confirmed(c, 'window'); } catch (e) { if (e instanceof Refused) return refuse(); throw e; } }
 
       let who;
       try { who = await idp.identity({ code: p.get('code'), verifier: hash('pkce', state).toString('base64url'), nonce: hash('nonce', state).toString('base64url'), redirect: back(provider) }); }
@@ -144,10 +145,10 @@ export function oauthRoutes(app) {
 
       if (connect) {
         try {
-          const done = await db.tx(async (q) => {
-            await q('SELECT id FROM users WHERE id = $1 FOR UPDATE', [c.user.id]);
-            const mine = await q.one('SELECT subject FROM logins WHERE user_id = $1 AND provider = $2', [c.user.id, provider]);
-            if (mine) return mine.subject === who.subject ? 'same' : 'another';
+          const done = await write(c, async (q) => {
+            await needConfirm(c, 'window', q);
+            const has = await q.one('SELECT subject FROM logins WHERE user_id = $1 AND provider = $2', [c.user.id, provider]);
+            if (has) return has.subject === who.subject ? 'same' : 'another';
             await q('INSERT INTO logins (provider, subject, user_id, name, created_at) VALUES ($1, $2, $3, $4, $5)', [provider, who.subject, c.user.id, who.name, c.now]);
             await audit(q, c, 'login_connected', { user: c.user.id, session: c.session.id, provider });
             return 'new';
@@ -156,6 +157,7 @@ export function oauthRoutes(app) {
           if (done === 'new') send(c.user.email, letter.connected({ name: TITLES[provider] }));
           return c.redirect(next);
         } catch (e) {
+          if (e instanceof Refused) return refuse(); // the session or its confirmation did not last until Discord or Google answered
           if (broke(e) !== 'logins_pkey') throw e;
           await audit(db.q, c, 'oauth_refused', { provider, why: 'already_linked', user: c.user.id });
           return fail('already_linked');
@@ -164,7 +166,12 @@ export function oauthRoutes(app) {
 
       const known = await db.q.one('SELECT u.* FROM logins l JOIN users u ON u.id = l.user_id WHERE l.provider = $1 AND l.subject = $2', [provider, who.subject]);
       if (known) {
-        const r = await db.tx(async (q) => { await q('UPDATE logins SET name = $3 WHERE provider = $1 AND subject = $2', [provider, who.subject, who.name]); return app.enter(q, c, known, provider); });
+        // The account is held, and then the link is looked at again: one that was disconnected while this was on its
+        // way to us lets nobody in.
+        let r; try { r = await db.tx(async (q) => { await app.still(q, known); if (!(await q.one('UPDATE logins SET name = $3 WHERE provider = $1 AND subject = $2 AND user_id = $4 RETURNING provider', [provider, who.subject, who.name, known.id]))) return null; return app.enter(q, c, known, provider); }); }
+        // a person is on their way back from Discord or Google: they are sent to a page, not shown an error in JSON
+        catch (e) { if (!(e instanceof Refused)) throw e; await audit(db.q, c, 'oauth_refused', { provider, why: e.code, user: known.id }); return fail('failed'); }
+        if (!r) { await audit(db.q, c, 'oauth_refused', { provider, why: 'disconnected', user: known.id }); return fail('no_account'); }
         return c.redirect(r.two_step ? withQuery('/login/', { step: 'two-step', next: next === '/panel/' ? null : next }) : next);
       }
       if (row.intent === 'login') return fail('no_account');
@@ -181,21 +188,22 @@ export function oauthRoutes(app) {
     on(`POST /me/logins/${provider}/connect`, { body: { 'next?': text(512) } }, async (c) => {
       if (!idps[provider]) throw wrong(`${TITLES[provider]} login isn't set up on this site yet.`, 'not_set_up');
       if (await db.q.one('SELECT 1 AS yes FROM logins WHERE user_id = $1 AND provider = $2', [c.user.id, provider])) throw new Refused(409, 'already_connected', `${TITLES[provider]} is already connected.`);
-      await needConfirm(c, 'window');
+      await write(c, (q) => needConfirm(c, 'window', q));
       await take(c, 'oauthAddress', c.who);
       return { url: await leave(c, provider, 'connect', safeNext(c.body.next, cfg.origin, '/settings/#security'), { user: c.user.id, session: c.session.id }) };
     });
 
     on(`POST /me/logins/${provider}/disconnect`, {}, async (c) => {
       if (!(await db.q.one('SELECT 1 AS yes FROM logins WHERE user_id = $1 AND provider = $2', [c.user.id, provider]))) throw new Refused(409, 'not_connected', `${TITLES[provider]} isn't connected.`);
-      await needConfirm(c, 'window');
-      await db.tx(async (q) => {
+      await write(c, async (q) => {
+        await needConfirm(c, 'window', q);
         // the account's row is held while its ways in are counted, so two disconnects at once cannot both pass
-        const u = await q.one('SELECT password_hash FROM users WHERE id = $1 FOR UPDATE', [c.user.id]);
-        const { n } = await q.one('SELECT count(*)::int AS n FROM logins WHERE user_id = $1', [c.user.id]);
+        const u = c.user, { n } = await q.one('SELECT count(*)::int AS n FROM logins WHERE user_id = $1', [u.id]);
         if (!u.password_hash && n < 2) throw new Refused(409, 'only_way_in', `Add a password first. ${TITLES[provider]} is the only way into your account.`);
         if (!(await q.one('DELETE FROM logins WHERE user_id = $1 AND provider = $2 RETURNING provider', [c.user.id, provider]))) throw new Refused(409, 'not_connected', `${TITLES[provider]} isn't connected.`);
         await q('DELETE FROM oauth_states WHERE user_id = $1', [c.user.id]);
+        // a login that came this way and is still waiting for its second step ends with the link
+        await q('DELETE FROM pending_logins WHERE user_id = $1 AND via = $2', [c.user.id, provider]);
         await audit(q, c, 'login_disconnected', { user: c.user.id, session: c.session.id, provider });
         c.later.push(() => send(c.user.email, letter.disconnected({ name: TITLES[provider] })));
       });

@@ -8,7 +8,7 @@ import { keyring, token, digits, same } from '../accounts/secrets.js';
 import { passwords, hibp, leakedFile, SETTINGS } from '../accounts/passwords.js';
 import { codeAt, stepAt, stepFor, base32, otpauth, newRecoveryCodes, tidyRecovery, isAppCode } from '../accounts/twostep.js';
 import { zip } from '../accounts/zip.js';
-import { headers, cookie, readCookies, readBody, fields, text, email, emailKey, maskEmail, safeNext, withQuery, addressKey, clientIp, agent, Refused } from '../accounts/http.js';
+import { headers, cookie, readCookies, readRaw, readBody as parseBody, fields, text, email, emailKey, maskEmail, safeNext, withQuery, addressKey, clientIp, agent, Refused } from '../accounts/http.js';
 import { letters } from '../accounts/mail.js';
 import { key, unbase32, unzip } from './kit.js';
 
@@ -187,6 +187,17 @@ test('http: cookies are HttpOnly, Lax, and on a real site Secure with the __Host
   const c = readCookies('a=1; bots_session=xyz; a=2;  b = 3 ; broken'); assert.equal(c.get('a'), '1', 'the first of a name wins'); assert.equal(c.get('bots_session'), 'xyz'); assert.equal(c.get('b'), '3'); assert.equal(c.size, 3);
 });
 const post = (body, type = 'application/json', extra = {}) => new Request('http://localhost/x', { method: 'POST', headers: { ...(type ? { 'content-type': type } : {}), ...extra }, body });
+const readBody = async (req) => parseBody(req, await readRaw(req));
+test('http: a body that does not arrive in time is refused, not waited for', async () => {
+  let push; const slow = new ReadableStream({ start(c) { push = c; c.enqueue(new TextEncoder().encode('{"a":')); } });
+  const started = Date.now();
+  await assert.rejects(readRaw(new Request('http://localhost/x', { method: 'POST', headers: { 'content-type': 'application/json' }, body: slow, duplex: 'half' }), 150), (e) => e.status === 408 && e.code === 'too_slow');
+  assert.ok(Date.now() - started < 2000, 'it gave up at its deadline');
+  try { push.close(); } catch { /* it was cancelled, as it should be */ }
+  // one that arrives in pieces, in time, is read whole
+  const pieces = new ReadableStream({ async start(c) { c.enqueue(new TextEncoder().encode('{"a":')); await new Promise((r) => setTimeout(r, 30)); c.enqueue(new TextEncoder().encode('1}')); c.close(); } });
+  assert.deepEqual(await readBody(new Request('http://localhost/x', { method: 'POST', headers: { 'content-type': 'application/json' }, body: pieces, duplex: 'half' })), { a: 1 });
+});
 test('http: only JSON gets in, and only so much of it', async () => {
   assert.deepEqual(await readBody(post('{"a":1}')), { a: 1 });
   assert.deepEqual(await readBody(post('{"a":1}', 'application/json; charset=utf-8')), { a: 1 });

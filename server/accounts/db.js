@@ -10,8 +10,22 @@ const asker = (c) => { const q = async (text, values = []) => (await c.query(tex
 
 // Every connection starts from settings chosen here, whatever has been stored on the role or the database: they are
 // sent with the connection itself, and PostgreSQL ranks a setting that arrives that way above a stored one.
-const PINNED = '-c search_path=public -c default_transaction_read_only=off';
-const pinned = (url) => { try { const u = new URL(url); u.searchParams.set('options', [u.searchParams.get('options'), PINNED].filter(Boolean).join(' ')); return { connectionString: u.href }; } catch { return { connectionString: url, options: PINNED }; } };
+// Each is [name, the value sent, how PostgreSQL shows it back]. They are the settings this code leans on: where
+// names are looked up, that writes are allowed and seen as soon as they are made, and how dates, times and bytes are
+// written out, which is what the driver reads them by. `inspect` checks at start-up that every one of them took.
+const PINS = [['search_path', 'public'], ['default_transaction_read_only', 'off'], ['default_transaction_isolation', 'read\\ committed', 'read committed'], ['synchronous_commit', 'on'],
+  ['DateStyle', 'ISO,MDY', 'ISO, MDY'], ['IntervalStyle', 'postgres'], ['TimeZone', 'UTC'], ['bytea_output', 'hex'], ['standard_conforming_strings', 'on']];
+const PINNED = PINS.map(([name, value]) => `-c ${name}=${value}`).join(' ');
+// Ours go last, so they win over any the address itself carries. Only the part after the "?" is taken apart: the
+// rest is left exactly as it was written, whatever form of address it is (a socket folder has no host to parse).
+export const pinned = (url) => {
+  // a bare socket folder ("/var/run/postgresql bots") has no place for options of its own, so ours go beside it
+  if (String(url).startsWith('/')) return { connectionString: String(url), options: PINNED };
+  url = String(url).split('#')[0]; // what follows a "#" means nothing to a database, and would swallow what is added
+  const at = url.indexOf('?'), base = at < 0 ? url : url.slice(0, at), p = new URLSearchParams(at < 0 ? '' : url.slice(at + 1));
+  p.set('options', [p.get('options'), PINNED].filter(Boolean).join(' '));
+  return { connectionString: `${base}?${p}` };
+};
 
 export function connect(url, { max = 10 } = {}) {
   const pool = new pg.Pool({ ...pinned(url), max, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5_000, statement_timeout: 10_000, lock_timeout: 5_000, idle_in_transaction_session_timeout: 15_000, application_name: 'bots.sc api' });
@@ -77,5 +91,7 @@ export async function inspect(db) {
       current_setting('session_replication_role') <> 'origin' AS muted`);
   // only a superuser can have set this, and with it set the rules that keep the audit log whole do not run
   if (r.muted) throw new Error(`The database user "${r.me}" has session_replication_role set, which switches triggers off. Take the setting off the role and the database`);
+  const off = (await db.q('SELECT name, setting FROM unnest($1::text[], $2::text[]) AS want(name, setting) WHERE lower(current_setting(name)) <> lower(setting)', [PINS.map((p) => p[0]), PINS.map((p) => p[2] || p[1])])).map((x) => x.name);
+  if (off.length) throw new Error(`The database connection did not take the settings this server sends with it (${off.join(', ')}). Something between here and PostgreSQL, such as a pooler, is dropping them: see server/README.md`);
   if (r.strong || r.member || r.makes || r.owns || r.alters || r.counts || r.edits) throw new Error(`The database user "${r.me}" can do more than the API needs (it can change tables or the audit log). Use the plain role from server/README.md in DATABASE_URL`);
 }

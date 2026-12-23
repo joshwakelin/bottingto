@@ -297,12 +297,19 @@ test('limits: guessing as fast as the waits allow gets about twenty tries on the
   assert.ok(hour <= 17, 'first hour: ' + hour);
 });
 
-test('limits: the real password starts the count again, for that name and no other', async () => {
+test('limits: the real password gives a known browser its count back in full, and a name anyone can type only the one try', async () => {
   const who = await t.signup(), other = await t.signup();
+  // from browsers the accounts have never seen: nine wrong for each
   for (const p of [who, other]) for (let i = 0; i < 9; i++) await t.browser().post('/auth/login', { login: p.username, password: 'guess-number-' + i });
+  // the owner logs in from one more new browser. That count is shared with whoever was guessing, so it is not wiped:
+  // if it were, every login of the owner's would hand the guesser ten more
   must(await t.browser().post('/auth/login', { login: who.username, password: PASSWORD }), 200);
-  for (let i = 0; i < 10; i++) assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'after-' + i })).status, 401, 'ten more for the name that was proved');
-  assert.equal((await t.browser().post('/auth/login', { login: other.username, password: 'one' })).status, 401); assert.equal((await t.browser().post('/auth/login', { login: other.username, password: 'two' })).status, 429, 'the other name had nine and gets one');
+  for (const p of [who, other]) { assert.equal((await t.browser().post('/auth/login', { login: p.username, password: 'one' })).status, 401, 'the tenth'); assert.equal((await t.browser().post('/auth/login', { login: p.username, password: 'two' })).status, 429, 'and no more, whether or not the owner logged in'); }
+  // a browser the account knows keeps a count nobody else can add to, and that one does start again
+  for (let i = 0; i < 9; i++) assert.equal((await who.post('/auth/login', { login: who.username, password: 'mistyped-' + i })).status, 401);
+  must(await who.post('/auth/login', { login: who.username, password: PASSWORD }), 200);
+  for (let i = 0; i < 10; i++) assert.equal((await who.post('/auth/login', { login: who.username, password: 'after-' + i })).status, 401, 'ten more for the browser that proved itself');
+  assert.equal((await who.post('/auth/login', { login: who.username, password: 'eleven' })).status, 429);
 });
 
 test('limits: the count is kept for what was typed, so a full one for a username says nothing about an email', async () => {
@@ -350,6 +357,17 @@ test('limits: wrong second-step codes for one account', async () => {
   }
   assert.equal(refused, 1, 'ten wrong codes across logins, then a wait');
   assert.equal((await t.events(who.id)).filter((e) => e.event === 'two_step_failed').length, 10);
+});
+
+test('logins that arrive together after the pepper has changed all get in', async () => {
+  const who = await t.signup();
+  const moved = await start({ database: t.base, env: { ...t.env, PASSWORD_PEPPER: key(), PASSWORD_PEPPER_OLD: t.env.PASSWORD_PEPPER } });
+  try {
+    // each of them finds the password kept the old way and sets about keeping it the new way; only one can be first
+    const all = await Promise.all([1, 2, 3, 4].map(() => moved.browser().post('/auth/login', { login: who.username, password: PASSWORD })));
+    assert.deepEqual(all.map((r) => r.status), [200, 200, 200, 200]);
+    assert.equal((await moved.browser().post('/auth/login', { login: who.username, password: 'not-the-password-1' })).status, 401);
+  } finally { await moved.close(); }
 });
 
 test('a password is hashed again at login when the pepper or the settings have changed', async () => {

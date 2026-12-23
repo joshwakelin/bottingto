@@ -18,7 +18,7 @@ const PLATFORMS = [['roblox', 'Roblox'], ['discord', 'Discord'], ['instagram', '
 const GRACE_DAYS = 14;
 
 export function meRoutes(app) {
-  const { db, pw, on, take, giveBack, audit, send, letter, needConfirm, methodFor, rotate, seal, open, TIMES } = app;
+  const { db, pw, on, take, giveBack, audit, send, letter, write, confirmed, needConfirm, methodFor, rotate, seal, open, TIMES } = app;
   const settings = async (c, q = db.q) => app.settingsOf(q, await app.fresh(q, c.user.id), c.now);
   // A wrong password or code typed inside a session. Twenty of them end the session: whoever holds it is guessing.
   const MISSES = 20;
@@ -37,36 +37,35 @@ export function meRoutes(app) {
 
   // One thing at a time: a picture, a username, or which emails to get.
   on('PATCH /me/settings', { body: { 'picture?': oneOf(...PICTURES), 'username?': text(40), 'emails?': mails } }, async (c) => {
-    const b = c.body, u = c.user;
+    const b = c.body, name = b.username, renaming = name !== undefined && name !== c.user.username;
     if (Object.keys(b).length !== 1) throw wrong('Change one thing at a time.');
-    if (b.picture) await db.q('UPDATE users SET picture = $2 WHERE id = $1', [u.id, b.picture]);
-    if (b.emails) for (const k in b.emails) await db.q(`UPDATE users SET mail_${k} = $2 WHERE id = $1`, [u.id, b.emails[k]]); // k is one of the five names in MAILS
-    if (b.username !== undefined && b.username !== u.username) {
-      const name = b.username, why = app.nameProblem(name); if (why) throw new Refused(why.status, why.code, why.message);
-      // The name is how other people know whose account this is, and letting it go frees it for someone else in 30
-      // days. So it is asked for like the other changes that matter, not taken from whoever holds the cookie.
-      await needConfirm(c, 'window');
-      try {
-        await db.tx(async (q) => {
-          const me = await q.one('SELECT username, username_key, username_changed_at FROM users WHERE id = $1 FOR UPDATE', [u.id]);
-          if (name.toLowerCase() === me.username_key) { await q('UPDATE users SET username = $2 WHERE id = $1', [u.id, name]); return; } // only the capitals changed
-          // Going back to a name this account still holds is always allowed: if someone else changed it, its owner
-          // can undo that at once. Anything else, once every 14 days.
-          const back = await q.one('SELECT 1 AS yes FROM usernames WHERE name_key = $1 AND user_id = $2 AND held_until > $3', [name.toLowerCase(), u.id, c.now]);
-          const next = !back && me.username_changed_at && +me.username_changed_at + TIMES.nameChange;
-          if (next && next > +c.now) { const days = Math.ceil((next - +c.now) / 86_400_000); throw new Refused(400, 'too_soon', `You changed your username not long ago. You can change it again in ${days} day${days === 1 ? '' : 's'}.`); }
-          if (!(await app.claimName(q, u.id, name, c.now))) throw app.nameTaken(name);
-          // the old name is kept out of anyone else's reach for 30 days, so nobody can pass for its owner
-          await q('UPDATE usernames SET held_until = $3 WHERE name_key = $1 AND user_id = $2', [me.username_key, u.id, new Date(+c.now + TIMES.nameHold)]);
-          // An account keeps two old names back at most. Going to and fro between names it holds would otherwise keep
-          // any number of them out of everyone's reach for good; a third lets go of the one it left longest ago.
-          await q('DELETE FROM usernames WHERE user_id = $1 AND held_until IS NOT NULL AND name_key NOT IN (SELECT name_key FROM usernames WHERE user_id = $1 AND held_until IS NOT NULL ORDER BY held_until DESC, name_key LIMIT 2)', [u.id]);
-          await q('UPDATE users SET username = $2, username_key = $3, username_changed_at = $4 WHERE id = $1', [u.id, name, name.toLowerCase(), c.now]);
-          await audit(q, c, 'username_changed', { user: u.id, session: c.session.id, from: me.username, to: name });
-          c.later.push(() => send(u.email, letter.usernameChanged({ from: me.username, to: name })));
-        });
-      } catch (e) { if (broke(e) === 'users_username_key_key') throw app.nameTaken(name); throw e; }
-    }
+    // The name is how other people know whose account this is, and letting it go frees it for someone else in 30
+    // days. So it is asked for like the other changes that matter, not taken from whoever holds the cookie.
+    if (renaming) { const why = app.nameProblem(name); if (why) throw new Refused(why.status, why.code, why.message); confirmed(c, 'window'); }
+    try {
+      await write(c, async (q) => {
+        const u = c.user;
+        if (b.picture) await q('UPDATE users SET picture = $2 WHERE id = $1', [u.id, b.picture]);
+        if (b.emails) for (const k in b.emails) await q(`UPDATE users SET mail_${k} = $2 WHERE id = $1`, [u.id, b.emails[k]]); // k is one of the five names in MAILS
+        if (!renaming || name === u.username) return;
+        await needConfirm(c, 'window', q);
+        if (name.toLowerCase() === u.username_key) { await q('UPDATE users SET username = $2 WHERE id = $1', [u.id, name]); return; } // only the capitals changed
+        // Going back to a name this account still holds is always allowed: if someone else changed it, its owner
+        // can undo that at once. Anything else, once every 14 days.
+        const back = await q.one('SELECT 1 AS yes FROM usernames WHERE name_key = $1 AND user_id = $2 AND held_until > $3', [name.toLowerCase(), u.id, c.now]);
+        const next = !back && u.username_changed_at && +u.username_changed_at + TIMES.nameChange;
+        if (next && next > +c.now) { const days = Math.ceil((next - +c.now) / 86_400_000); throw new Refused(400, 'too_soon', `You changed your username not long ago. You can change it again in ${days} day${days === 1 ? '' : 's'}.`); }
+        if (!(await app.claimName(q, u.id, name, c.now))) throw app.nameTaken(name);
+        // the old name is kept out of anyone else's reach for 30 days, so nobody can pass for its owner
+        await q('UPDATE usernames SET held_until = $3 WHERE name_key = $1 AND user_id = $2', [u.username_key, u.id, new Date(+c.now + TIMES.nameHold)]);
+        // An account keeps two old names back at most. Going to and fro between names it holds would otherwise keep
+        // any number of them out of everyone's reach for good; a third lets go of the one it left longest ago.
+        await q('DELETE FROM usernames WHERE user_id = $1 AND held_until IS NOT NULL AND name_key NOT IN (SELECT name_key FROM usernames WHERE user_id = $1 AND held_until IS NOT NULL ORDER BY held_until DESC, name_key LIMIT 2)', [u.id]);
+        await q('UPDATE users SET username = $2, username_key = $3, username_changed_at = $4 WHERE id = $1', [u.id, name, name.toLowerCase(), c.now]);
+        await audit(q, c, 'username_changed', { user: u.id, session: c.session.id, from: u.username, to: name });
+        c.later.push(() => send(u.email, letter.usernameChanged({ from: u.username, to: name })));
+      });
+    } catch (e) { if (broke(e) === 'users_username_key_key') throw app.nameTaken(name); throw e; }
     return settings(c);
   });
 
@@ -77,28 +76,35 @@ export function meRoutes(app) {
   // Sends a code to the new address. Nothing changes until it is entered. The answer is the same when the address
   // belongs to another account: that address gets a note instead of a code.
   on('POST /me/email', { body: { email: emailField } }, async (c) => {
-    const u = c.user, key = emailKey(c.body.email);
-    if (u.email_key === key) throw new Refused(400, 'same_email', "That's the email you have now.");
-    await needConfirm(c, 'window');
+    const key = emailKey(c.body.email);
+    if (c.user.email_key === key) throw new Refused(400, 'same_email', "That's the email you have now.");
+    await write(c, (q) => needConfirm(c, 'window', q));
+    const u = c.user;
     await take(c, 'emailChange', u.id);
-    await take(c, 'codeEmail', key); // however many accounts ask, one address is only written to so often
+    // However many accounts ask, one address is only written to so often. The count is this endpoint's own: what
+    // other accounts do here uses up none of the codes the address's owner can ask for to log in or reset.
+    await take(c, 'codeEmail', 'change ' + key);
     const other = await db.q.one('SELECT id FROM users WHERE email_key = $1', [key]);
     const made = await app.newCode(c, { slot: 'email:' + u.id, purpose: other ? 'none' : 'email', userId: u.id, email: c.body.email, emailKey: key, bound: c.session.id });
     await audit(db.q, c, 'email_change_asked', { user: u.id, session: c.session.id, to: maskEmail(c.body.email) });
-    send(c.body.email, other ? letter.emailTaken() : letter.newEmail(made));
+    // The note to an address that has an account carries no link and nothing to do, so one a day says all there is
+    // to say. The count is looked at either way, so the work is the same whether or not there is an account.
+    const tell = await app.room(c, 'emailNote', key);
+    if (!other) send(c.body.email, letter.newEmail(made)); else if (tell) send(c.body.email, letter.emailTaken());
     return { resend_in: TIMES.resend / 1000 };
   });
   // The confirmation that let the change be asked for must still stand when it is finished: a change that someone
   // set going earlier cannot be completed later on the strength of a new confirmation, or of none.
   on('POST /me/email/verify', { body: { code: text(12) } }, async (c) => {
-    await needConfirm(c, 'window');
-    const u = c.user, found = await app.tryCode(c, 'email:' + u.id, c.session.id, c.body.code);
+    confirmed(c, 'window');
+    const found = await app.tryCode(c, 'email:' + c.user.id, c.session.id, c.body.code);
     const bad = () => new Refused(400, 'wrong_code', "That code isn't right, or it has run out. Check it, or ask for a new one.");
-    if (!found || found.purpose !== 'email') { await audit(db.q, c, 'code_failed', { user: u.id, session: c.session.id, intent: 'email' }); throw bad(); }
+    if (!found || found.purpose !== 'email') { await audit(db.q, c, 'code_failed', { user: c.user.id, session: c.session.id, intent: 'email' }); throw bad(); }
     try {
-      await db.tx(async (q) => {
+      await write(c, async (q) => {
+        const u = c.user;
+        await needConfirm(c, 'window', q);
         const row = await app.takeCode(q, found); if (!row) throw bad();
-        await q('SELECT id FROM users WHERE id = $1 FOR UPDATE', [u.id]);
         await q('UPDATE users SET email = $2, email_key = $3 WHERE id = $1', [u.id, row.email, row.email_key]);
         // codes and links sent to the old address stop working
         await q('DELETE FROM email_codes WHERE user_id = $1', [u.id]);
@@ -114,22 +120,23 @@ export function meRoutes(app) {
   // ---- password
   // To change one, the current one is the check. To add the first one, "Confirm it's you" is.
   on('POST /me/password', { body: { 'current?': password, password } }, async (c) => {
-    const u = c.user, has = !!u.password_hash;
+    const was = c.user, has = !!was.password_hash;
     if (has) {
       if (c.body.current === undefined) throw new Refused(400, 'wrong_password', 'Enter the password you use now.');
       const tries = await take(c, 'confirm', c.session.id);
-      if (!(await pw.check(c.body.current, { hash: u.password_hash, pepper: u.password_pepper })).ok) { await missed(c, 'password_change_failed'); throw new Refused(400, 'wrong_password', "That isn't your current password."); }
+      if (!(await pw.check(c.body.current, { hash: was.password_hash, pepper: was.password_pepper })).ok) { await missed(c, 'password_change_failed'); throw new Refused(400, 'wrong_password', "That isn't your current password."); }
       await giveBack(tries);
       if (c.body.current === c.body.password) throw new Refused(400, 'weak_password', "That's the password you have now. Choose a new one.");
     } else {
       if (c.body.current !== undefined) throw wrong('This account has no password yet.');
-      await needConfirm(c, 'window');
+      confirmed(c, 'window');
     }
-    if (!c.session.fresh) throw new Refused(409, 'try_again', 'Try that once more.');
-    const weak = await pw.refuse(c.body.password, { username: u.username, email: u.email }); if (weak) throw new Refused(400, 'weak_password', weak);
+    const weak = await pw.refuse(c.body.password, { username: was.username, email: was.email }); if (weak) throw new Refused(400, 'weak_password', weak);
     const made = await pw.hash(c.body.password);
-    await db.tx(async (q) => {
-      await q('SELECT id FROM users WHERE id = $1 FOR UPDATE', [u.id]);
+    // `write` goes on only if the password that was checked above is still the account's, and this cookie still its session's
+    await write(c, async (q) => {
+      const u = c.user;
+      if (!has) await needConfirm(c, 'window', q);
       await app.setPassword(q, c, u, made, c.session.id);
       await audit(q, c, has ? 'password_changed' : 'password_added', { user: u.id, session: c.session.id });
       await rotate(q, c);
@@ -142,30 +149,36 @@ export function meRoutes(app) {
   const recovery = async () => { const codes = newRecoveryCodes(8), salt = randomBytes(16); return { codes, salt, hashes: await Promise.all(codes.map((x) => pw.short(tidyRecovery(x), salt))) }; };
   const keepCodes = async (q, id, r) => { await q('UPDATE users SET recovery_salt = $2 WHERE id = $1', [id, r.salt]); await q('DELETE FROM recovery_codes WHERE user_id = $1', [id]); for (const h of r.hashes) await q('INSERT INTO recovery_codes (user_id, code_hash) VALUES ($1, $2)', [id, h]); };
   const alreadyOn = () => new Refused(409, 'already_on', 'Two-step login is already on.'), notOn = () => new Refused(409, 'not_on', 'Two-step login is off.');
+  const tooLong = () => new Refused(400, 'setup_expired', 'That took a little too long. Start setting it up again.');
 
   // Starts set-up: a new secret, shown this once and kept locked. Nothing is on until a code from it is entered.
   on('POST /me/two-step', {}, async (c) => {
     if (c.user.two_step_secret) throw alreadyOn();
-    await needConfirm(c, 'window');
     const secret = newSecret();
-    await db.q('UPDATE users SET two_step_setup = $2, two_step_setup_at = $3 WHERE id = $1 AND two_step_secret IS NULL', [c.user.id, seal(secret, c.user.id), c.now]);
-    await audit(db.q, c, 'two_step_started', { user: c.user.id, session: c.session.id });
+    await write(c, async (q) => {
+      await needConfirm(c, 'window', q);
+      await q('UPDATE users SET two_step_setup = $2, two_step_setup_at = $3 WHERE id = $1', [c.user.id, seal(secret, c.user.id), c.now]);
+      await audit(q, c, 'two_step_started', { user: c.user.id, session: c.session.id });
+    });
     return { key: base32(secret), uri: otpauth(secret, c.user.username) };
   });
   on('POST /me/two-step/verify', { body: { code: text(12) } }, async (c) => {
-    const u = c.user;
-    if (u.two_step_secret) throw alreadyOn();
-    if (!u.two_step_setup || +u.two_step_setup_at + TIMES.twoStepSetup <= +c.now) throw new Refused(400, 'setup_expired', 'That took a little too long. Start setting it up again.');
-    await needConfirm(c, 'window');
+    const was = c.user;
+    if (was.two_step_secret) throw alreadyOn();
+    if (!was.two_step_setup || +was.two_step_setup_at + TIMES.twoStepSetup <= +c.now) throw tooLong();
+    confirmed(c, 'window');
     const tries = await take(c, 'setup', c.session.id);
-    const step = isAppCode(c.body.code) ? stepFor(open(u.two_step_setup, u.id), c.body.code, +c.now) : null;
+    const step = isAppCode(c.body.code) ? stepFor(open(was.two_step_setup, was.id), c.body.code, +c.now) : null;
     if (step === null) throw new Refused(400, 'wrong_code', "That code isn't right. Check that your phone's clock is correct, then try again.");
     await giveBack(tries);
     const r = await recovery();
-    await db.tx(async (q) => {
+    await write(c, async (q) => {
+      const u = c.user;
+      await needConfirm(c, 'window', q);
+      // the secret the code was checked against must be the one waiting now, and not one started since
+      if (u.two_step_setup !== was.two_step_setup) throw tooLong();
       // the code that turned it on counts as used, so it cannot also be the first login's code
-      const done = await q.one('UPDATE users SET two_step_secret = two_step_setup, two_step_setup = NULL, two_step_setup_at = NULL, two_step_last = $2 WHERE id = $1 AND two_step_secret IS NULL AND two_step_setup = $3 RETURNING id', [u.id, step, u.two_step_setup]);
-      if (!done) throw alreadyOn();
+      await q('UPDATE users SET two_step_secret = two_step_setup, two_step_setup = NULL, two_step_setup_at = NULL, two_step_last = $2 WHERE id = $1', [u.id, step]);
       await keepCodes(q, u.id, r);
       // Every other session got in with the password alone, which is no longer enough for this account: they end,
       // with logins half done and the standing of other browsers. This one's confirmation is spent too.
@@ -179,23 +192,28 @@ export function meRoutes(app) {
   });
   on('POST /me/two-step/codes', {}, async (c) => {
     if (!c.user.two_step_secret) throw notOn();
-    await needConfirm(c, 'once');
+    confirmed(c, 'once');
     const r = await recovery();
-    await db.tx(async (q) => { await q('SELECT id FROM users WHERE id = $1 FOR UPDATE', [c.user.id]); await keepCodes(q, c.user.id, r); await audit(q, c, 'recovery_codes_new', { user: c.user.id, session: c.session.id }); });
-    send(c.user.email, letter.recoveryCodes());
+    await write(c, async (q) => {
+      await needConfirm(c, 'once', q);
+      await keepCodes(q, c.user.id, r);
+      await audit(q, c, 'recovery_codes_new', { user: c.user.id, session: c.session.id });
+      c.later.push(() => send(c.user.email, letter.recoveryCodes()));
+    });
     return { codes: r.codes };
   });
   on('POST /me/two-step/off', {}, async (c) => {
     if (!c.user.two_step_secret) throw notOn();
-    await needConfirm(c, 'once');
-    await db.tx(async (q) => {
-      await q('UPDATE users SET two_step_secret = NULL, two_step_setup = NULL, two_step_setup_at = NULL, recovery_salt = NULL WHERE id = $1', [c.user.id]);
-      await q('DELETE FROM recovery_codes WHERE user_id = $1', [c.user.id]);
-      await q('DELETE FROM pending_logins WHERE user_id = $1', [c.user.id]);
-      await q('UPDATE sessions SET confirmed_at = NULL, confirm_once_until = NULL WHERE user_id = $1', [c.user.id]);
-      await audit(q, c, 'two_step_off', { user: c.user.id, session: c.session.id });
+    await write(c, async (q) => {
+      const u = c.user;
+      await needConfirm(c, 'once', q);
+      await q('UPDATE users SET two_step_secret = NULL, two_step_setup = NULL, two_step_setup_at = NULL, recovery_salt = NULL WHERE id = $1', [u.id]);
+      await q('DELETE FROM recovery_codes WHERE user_id = $1', [u.id]);
+      await q('DELETE FROM pending_logins WHERE user_id = $1', [u.id]);
+      await q('UPDATE sessions SET confirmed_at = NULL, confirm_once_until = NULL WHERE user_id = $1', [u.id]);
+      await audit(q, c, 'two_step_off', { user: u.id, session: c.session.id });
       await rotate(q, c);
-      c.later.push(() => send(c.user.email, letter.twoStepOff()));
+      c.later.push(() => send(u.email, letter.twoStepOff()));
     });
     return settings(c);
   });
@@ -206,9 +224,11 @@ export function meRoutes(app) {
     return { sessions: rows.map((s) => ({ id: s.id, kind: s.kind, browser: s.browser, os: s.os, location: s.location, created_at: iso(s.created_at), last_active_at: iso(s.last_active_at), current: s.id === c.session.id })) };
   });
   on('POST /me/sessions/end-others', {}, async (c) => {
-    await needConfirm(c, 'window');
-    const count = await db.tx((q) => app.shutOthers(q, c, c.user.id, c.session.id));
-    await audit(db.q, c, 'sessions_ended', { user: c.user.id, session: c.session.id, count });
+    await write(c, async (q) => {
+      await needConfirm(c, 'window', q);
+      const count = await app.shutOthers(q, c, c.user.id, c.session.id);
+      await audit(q, c, 'sessions_ended', { user: c.user.id, session: c.session.id, count });
+    });
     return null;
   });
   // Ending a session deletes its row, so its cookie stops working that instant. Another person's session is not found.
@@ -216,9 +236,11 @@ export function meRoutes(app) {
     const id = c.params.id, missing = () => new Refused(404, 'not_found', "That session wasn't found.");
     if (!/^ses_[A-Za-z0-9]{12}$/.test(id)) throw missing();
     if (!(await db.q.one('SELECT 1 AS yes FROM sessions WHERE id = $1 AND user_id = $2', [id, c.user.id]))) throw missing();
-    if (id !== c.session.id) await needConfirm(c, 'window');
-    if (!(await db.q.one('DELETE FROM sessions WHERE id = $1 AND user_id = $2 RETURNING id', [id, c.user.id]))) throw missing();
-    await audit(db.q, c, 'session_ended', { user: c.user.id, session: c.session.id, ended: id });
+    await write(c, async (q) => {
+      if (id !== c.session.id) await needConfirm(c, 'window', q);
+      if (!(await q.one('DELETE FROM sessions WHERE id = $1 AND user_id = $2 RETURNING id', [id, c.user.id]))) throw missing();
+      await audit(q, c, 'session_ended', { user: c.user.id, session: c.session.id, ended: id });
+    });
     if (id === c.session.id) c.dropCookie('session');
     return null;
   });
@@ -244,18 +266,26 @@ export function meRoutes(app) {
   // ---- deleting the account
   on('GET /me/deletion', {}, async () => ({ balance_cents: 0, accounts: 0, active_orders: 0, grace_days: GRACE_DAYS }));
   on('POST /me/deletion', { body: { username: text(40) } }, async (c) => {
-    const u = c.user;
-    if (c.body.username.toLowerCase() !== u.username_key) throw new Refused(400, 'wrong_username', "That isn't your username.");
-    if (u.deletes_at) return { deletes_at: iso(u.deletes_at) };
-    await needConfirm(c, 'once');
-    const row = await db.q.one('UPDATE users SET deletes_at = $2 WHERE id = $1 AND deletes_at IS NULL RETURNING deletes_at', [u.id, new Date(+c.now + TIMES.deletion)]);
-    if (!row) return { deletes_at: iso((await app.fresh(db.q, u.id)).deletes_at) };
-    await audit(db.q, c, 'deletion_asked', { user: u.id, session: c.session.id, on: iso(row.deletes_at) });
-    send(u.email, letter.deletion({ on: row.deletes_at }));
-    return { deletes_at: iso(row.deletes_at) };
+    if (c.body.username.toLowerCase() !== c.user.username_key) throw new Refused(400, 'wrong_username', "That isn't your username.");
+    if (c.user.deletes_at) return { deletes_at: iso(c.user.deletes_at) };
+    const when = await write(c, async (q) => {
+      const u = c.user;
+      if (u.deletes_at) return u.deletes_at;
+      await needConfirm(c, 'once', q);
+      const row = await q.one('UPDATE users SET deletes_at = $2 WHERE id = $1 RETURNING deletes_at', [u.id, new Date(+c.now + TIMES.deletion)]);
+      await audit(q, c, 'deletion_asked', { user: u.id, session: c.session.id, on: iso(row.deletes_at) });
+      c.later.push(() => send(u.email, letter.deletion({ on: row.deletes_at })));
+      return row.deletes_at;
+    });
+    return { deletes_at: iso(when) };
   });
   on('POST /me/deletion/cancel', {}, async (c) => {
-    if (await db.q.one('UPDATE users SET deletes_at = NULL WHERE id = $1 AND deletes_at IS NOT NULL RETURNING id', [c.user.id])) { await audit(db.q, c, 'deletion_cancelled', { user: c.user.id, session: c.session.id }); send(c.user.email, letter.deletionCancelled()); }
+    await write(c, async (q) => {
+      if (!c.user.deletes_at) return;
+      await q('UPDATE users SET deletes_at = NULL WHERE id = $1', [c.user.id]);
+      await audit(q, c, 'deletion_cancelled', { user: c.user.id, session: c.session.id });
+      c.later.push(() => send(c.user.email, letter.deletionCancelled()));
+    });
     return null;
   });
 
@@ -263,22 +293,27 @@ export function meRoutes(app) {
   // With no session there is nothing to confirm, and the answer is still not 401 (see loggedOut above).
   on('POST /me/confirm', { auth: 'maybe', body: { 'password?': password, 'code?': text(20) } }, async (c) => {
     if (!c.session || !c.session.fresh) throw loggedOut();
-    const u = c.user, how = methodFor(u), b = c.body;
+    const was = c.user, how = methodFor(was), b = c.body;
     if ((b.password === undefined) === (b.code === undefined)) throw wrong('Send a password or a code.');
     if (how === 'password' && b.password === undefined) throw new Refused(400, 'wrong_password', 'Enter your password.');
     if (how !== 'password' && b.code === undefined) throw new Refused(400, 'wrong_code', how === 'app' ? 'Enter the code from your authenticator app, or a recovery code.' : 'Enter the code from the email.');
     const tries = await take(c, 'confirm', c.session.id);
-    let ok = false;
-    if (how === 'password') ok = (await pw.check(b.password, { hash: u.password_hash, pepper: u.password_pepper })).ok;
-    else if (how === 'app') { const used = await app.secondStep(db.q, c, u, b.code); ok = !!used; if (used === 'recovery') await app.recoveryUsed(db.q, c, u); }
-    else { const found = await app.tryCode(c, 'confirm:' + c.session.id, c.session.id, b.code); ok = !!(found && (await app.takeCode(db.q, found))); }
-    if (!ok) { await missed(c, 'confirm_failed', { how }); throw new Refused(400, how === 'password' ? 'wrong_password' : 'wrong_code', how === 'password' ? "That isn't your password." : how === 'app' ? "That code isn't right, or it was used already. Wait for the next one and try again." : "That code isn't right, or it has run out. Check it, or ask for a new one."); }
-    await app.forget(tries);
-    await db.tx(async (q) => {
+    // What was typed is worked out first, against the account as it was read. It is used up, and the session marked
+    // confirmed and given its new cookie, in one step that only this session's live cookie can take.
+    let typed = null, found = null, ok;
+    if (how === 'password') ok = (await pw.check(b.password, { hash: was.password_hash, pepper: was.password_pepper })).ok;
+    else if (how === 'app') ok = !!(typed = await app.stepTyped(was, b.code, c.now));
+    else ok = !!(found = await app.tryCode(c, 'confirm:' + c.session.id, c.session.id, b.code));
+    if (ok) ok = await write(c, async (q) => {
+      if (how === 'app') { const used = await app.useStep(q, c.user, typed); if (!used) return false; if (used === 'recovery') await app.recoveryUsed(q, c, c.user); }
+      if (how === 'email' && !(await app.takeCode(q, found))) return false;
       await q('UPDATE sessions SET confirmed_at = $2, confirm_once_until = $3, confirm_misses = 0 WHERE id = $1', [c.session.id, c.now, new Date(+c.now + TIMES.confirmOnce)]);
       await rotate(q, c); // re-authenticating gives the session a new cookie
-      await audit(q, c, 'confirmed', { user: u.id, session: c.session.id, how });
+      await audit(q, c, 'confirmed', { user: c.user.id, session: c.session.id, how });
+      return true;
     });
+    if (!ok) { await missed(c, 'confirm_failed', { how }); throw new Refused(400, how === 'password' ? 'wrong_password' : 'wrong_code', how === 'password' ? "That isn't your password." : how === 'app' ? "That code isn't right, or it was used already. Wait for the next one and try again." : "That code isn't right, or it has run out. Check it, or ask for a new one."); }
+    await app.forget(tries);
     return null;
   });
   on('POST /me/confirm/code', {}, async (c) => {

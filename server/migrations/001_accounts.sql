@@ -176,8 +176,12 @@ DECLARE
   l limits%ROWTYPE;
   w interval;
 BEGIN
-  INSERT INTO limits (key, used, resets_at, touched_at) VALUES (k, 0, at + per, at) ON CONFLICT (key) DO NOTHING;
-  SELECT * INTO l FROM limits WHERE key = k FOR UPDATE;
+  -- the row is made if it is not there, then held. Clearing out old rows can take it away in between: then again.
+  LOOP
+    INSERT INTO limits (key, used, resets_at, touched_at) VALUES (k, 0, at + per, at) ON CONFLICT (key) DO NOTHING;
+    SELECT * INTO l FROM limits WHERE key = k FOR UPDATE;
+    EXIT WHEN FOUND;
+  END LOOP;
   IF l.blocked_until IS NOT NULL AND l.blocked_until > at THEN
     RETURN -greatest(1, ceil(extract(epoch FROM l.blocked_until - at)));
   END IF;

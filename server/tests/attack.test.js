@@ -3,10 +3,11 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { randomBytes } from 'node:crypto';
-import { start, scratch, must, viaProvider, key, PASSWORD, PASSWORD2 } from './kit.js';
+import { start, scratch, must, viaProvider, unbase32, key, PASSWORD, PASSWORD2 } from './kit.js';
 import { accounts, readConfig, ConfigError } from '../accounts.js';
 import { safeNext, addressKey, cleanIp } from '../accounts/http.js';
-import { migrate } from '../accounts/db.js';
+import { migrate, pinned, inspect } from '../accounts/db.js';
+import { codeAt, stepAt } from '../accounts/twostep.js';
 
 let t;
 before(async () => { t = await start(); });
@@ -317,12 +318,21 @@ test('settings left on the API\'s role do not follow it into a connection', asyn
   try {
     await migrate(s.ownerUrl, s.app);
     await admin.query(`ALTER ROLE "${s.app}" SET search_path = pg_temp, nowhere`); await admin.query(`ALTER ROLE "${s.app}" SET default_transaction_read_only = on`);
+    // dates written another way are read wrongly by the driver, and every session then looks as if it had run out
+    await admin.query(`ALTER ROLE "${s.app}" SET DateStyle = 'SQL, DMY'`); await admin.query(`ALTER ROLE "${s.app}" SET IntervalStyle = 'sql_standard'`); await admin.query(`ALTER ROLE "${s.app}" SET TimeZone = 'Asia/Kolkata'`);
+    await admin.query(`ALTER ROLE "${s.app}" SET default_transaction_isolation = 'serializable'`); await admin.query(`ALTER ROLE "${s.app}" SET bytea_output = 'escape'`); await admin.query(`ALTER ROLE "${s.app}" SET synchronous_commit = off`);
     const live = await start({ database: s });
     try {
-      const b = await live.signup(); must(await b.get('/me'), 200);
+      const b = await live.signup(); must(await b.get('/me'), 200); live.tick(HOUR); must(await b.get('/me/sessions'), 200);
+      must(await (await live.login(b)).get('/me'), 200);
       // a connection made any other way does get them, so the settings were really there to be ignored
       assert.equal((await live.appSql('SHOW default_transaction_read_only'))[0].default_transaction_read_only, 'on'); await assert.rejects(live.appSql('SELECT count(*) FROM users'), { code: '42P01' });
+      assert.equal((await live.appSql('SHOW DateStyle'))[0].DateStyle, 'SQL, DMY'); assert.equal((await live.appSql('SHOW default_transaction_isolation'))[0].default_transaction_isolation, 'serializable');
     } finally { await live.close(); }
+    // and if something on the way drops what the server sends, it says so and does not start
+    await admin.query(`ALTER ROLE "${s.app}" RESET search_path`); await admin.query(`ALTER ROLE "${s.app}" RESET default_transaction_read_only`);
+    const bare = new pg.Pool({ connectionString: s.appUrl, max: 1 }), q = async (text, values = []) => (await bare.query(text, values)).rows; q.one = async (text, values) => (await q(text, values))[0] || null;
+    try { await assert.rejects(inspect({ q }), (e) => /did not take the settings/.test(e.message) && /DateStyle/.test(e.message) && /default_transaction_isolation/.test(e.message) && /bytea_output/.test(e.message)); } finally { await bare.end(); }
   } finally { await admin.end(); await s.drop(); }
 });
 
@@ -336,4 +346,222 @@ test('a secret that was typed or counted out is refused, though it is long enoug
   let refused = 0;
   for (let i = 0; i < 20000; i++) try { readConfig(env(randomBytes(32).toString('base64'))); } catch (e) { refused++; assert.match(e.message, /TOKEN_KEY has no digit in it/); }
   assert.ok(refused < 60, 'refused ' + refused + ' of 20000');
+});
+
+// ---- the last look: an attack on the fixes above
+
+// Holds an account's row the way a change to it does, sends a request, and waits until that request is waiting for
+// the account. `during` then runs with the row still held, and what it did is in place before the request goes on.
+// So the request was read and judged before whatever `during` did, and acts after it. The answer also says which
+// tables the request had written to while it waited (`wrote`): none, if the account is the first thing it locks.
+async function held(t, userId, send, during = async () => {}) {
+  const c = new pg.Client({ connectionString: t.base.ownerUrl }); await c.connect();
+  const sql = async (text, values = []) => (await c.query(text, values)).rows;
+  try {
+    await sql('BEGIN'); await sql('SELECT 1 FROM users WHERE id = $1 FOR NO KEY UPDATE', [userId]);
+    let done = false, pids = []; const p = send().finally(() => { done = true; });
+    for (let i = 0; !pids.length; i++) {
+      if (done) { const r = await p; throw new Error(`the request never waited for the account: ${r.status} ${JSON.stringify(r.body)} from ${r.what}`); }
+      if (i > 1000) throw new Error('the request neither answered nor waited for the account');
+      await sleep(5);
+      pids = (await sql('SELECT DISTINCT w.pid FROM pg_locks w WHERE NOT w.granted AND EXISTS (SELECT 1 FROM pg_locks h WHERE h.pid = w.pid AND h.granted AND h.database = (SELECT oid FROM pg_database WHERE datname = current_database()))')).map((r) => r.pid);
+    }
+    const wrote = (await sql("SELECT DISTINCT c.relname FROM pg_locks l JOIN pg_class c ON c.oid = l.relation WHERE l.pid = ANY($1) AND l.granted AND l.mode = 'RowExclusiveLock' AND c.relkind = 'r'", [pids])).map((r) => r.relname);
+    await during(sql);
+    await sql('COMMIT');
+    return Object.assign(await p, { wrote });
+  } finally { await c.end(); }
+}
+// Everything about an account that a request could change, the session's cookie and its confirmation included.
+const everything = async (sql, id) => JSON.stringify((await sql(`SELECT (SELECT to_jsonb(u) FROM users u WHERE id = $1) AS account,
+    (SELECT coalesce(jsonb_agg(encode(code_hash, 'hex') ORDER BY code_hash), '[]') FROM recovery_codes WHERE user_id = $1) AS recovery,
+    (SELECT coalesce(jsonb_agg(provider || ' ' || subject ORDER BY provider), '[]') FROM logins WHERE user_id = $1) AS logins,
+    (SELECT coalesce(jsonb_agg(jsonb_build_array(id, encode(token_hash, 'hex'), confirmed_at, confirm_once_until) ORDER BY id), '[]') FROM sessions WHERE user_id = $1) AS sessions,
+    (SELECT coalesce(jsonb_agg(slot || ' ' || purpose ORDER BY slot), '[]') FROM email_codes WHERE user_id = $1) AS codes,
+    (SELECT count(*) FROM oauth_states WHERE user_id = $1) AS leaving, (SELECT count(*) FROM usernames WHERE user_id = $1) AS names`, [id]))[0]);
+
+let made = 0;
+const confirmedOne = async () => { const b = await t.signup(); await t.confirm(b); return b; };
+const withTwoStep = async () => { const b = await t.twoStep(await t.signup()); await t.confirm(b); return b; };
+// Every change a session can make: who makes it, set up to the point where it would go through, and the request.
+const CHANGES = [
+  ['PATCH /me/settings, a picture', async () => { const b = await t.signup(), has = (await t.user(b.username)).picture; return [b, () => b.patch('/me/settings', { picture: has === 'iceberg' ? 'tent' : 'iceberg' })]; }],
+  ['PATCH /me/settings, which emails', async () => { const b = await t.signup(); return [b, () => b.patch('/me/settings', { emails: { news: true, low_balance_cents: 700 } })]; }],
+  ['PATCH /me/settings, a username', async () => { const b = await confirmedOne(); return [b, () => b.patch('/me/settings', { username: 'renamed_' + ++made })]; }],
+  ['POST /me/email', async () => { const b = await confirmedOne(); return [b, () => b.post('/me/email', { email: `moving${++made}@example.com` })]; }],
+  ['POST /me/email/verify', async () => { const b = await confirmedOne(), to = `moved${++made}@example.com`; must(await b.post('/me/email', { email: to }), 200); return [b, () => b.post('/me/email/verify', { code: t.code(to) })]; }],
+  ['POST /me/password', async () => { const b = await t.signup(); return [b, () => b.post('/me/password', { current: PASSWORD, password: PASSWORD2 })]; }],
+  ['POST /me/two-step', async () => { const b = await confirmedOne(); return [b, () => b.post('/me/two-step')]; }],
+  ['POST /me/two-step/verify', async () => { const b = await confirmedOne(), s = must(await b.post('/me/two-step'), 200).body; t.tick(30_000); return [b, () => b.post('/me/two-step/verify', { code: codeAt(unbase32(s.key), stepAt(t.time)) })]; }],
+  ['POST /me/two-step/codes', async () => { const b = await withTwoStep(); return [b, () => b.post('/me/two-step/codes')]; }],
+  ['POST /me/two-step/off', async () => { const b = await withTwoStep(); return [b, () => b.post('/me/two-step/off')]; }],
+  ['POST /me/sessions/end-others', async () => { const b = await t.signup(); await t.login(b); await t.confirm(b); return [b, () => b.post('/me/sessions/end-others')]; }],
+  ['POST /me/sessions/:id/end, another device', async () => { const b = await t.signup(); await t.login(b); await t.confirm(b); const id = must(await b.get('/me/sessions'), 200).body.sessions.find((x) => !x.current).id; return [b, () => b.post(`/me/sessions/${id}/end`)]; }],
+  ['POST /me/sessions/:id/end, this device', async () => { const b = await t.signup(), id = must(await b.get('/me/sessions'), 200).body.sessions.find((x) => x.current).id; return [b, () => b.post(`/me/sessions/${id}/end`)]; }],
+  ['POST /me/deletion', async () => { const b = await confirmedOne(); return [b, () => b.post('/me/deletion', { username: b.username })]; }],
+  ['POST /me/deletion/cancel', async () => { const b = await confirmedOne(); must(await b.post('/me/deletion', { username: b.username }), 200); return [b, () => b.post('/me/deletion/cancel')]; }],
+  ['POST /me/confirm', async () => { const b = await t.signup(); return [b, () => b.post('/me/confirm', { password: PASSWORD })]; }],
+  ['POST /me/logins/discord/connect', async () => { const b = await confirmedOne(); return [b, () => b.post('/me/logins/discord/connect', {})]; }],
+  ['GET /auth/discord/callback, connecting', async () => { const b = await confirmedOne(), start = must(await b.post('/me/logins/discord/connect', {}), 200); return [b, () => viaProvider(t, b, 'discord', { subject: 'overtaken-' + ++made, name: 'Someone' }, { intent: 'connect', start }), 'redirect']; }],
+  ['POST /me/logins/discord/disconnect', async () => { const b = await confirmedOne(), start = must(await b.post('/me/logins/discord/connect', {}), 200); await viaProvider(t, b, 'discord', { subject: 'linked-' + ++made, name: 'Someone' }, { intent: 'connect', start }); assert.equal((await t.sql('SELECT count(*)::int AS n FROM logins WHERE user_id = $1', [b.id]))[0].n, 1); return [b, () => b.post('/me/logins/discord/disconnect')]; }],
+];
+// What can happen to a session or its account while a request made with it is on its way.
+const OVERTAKEN_BY = {
+  // "Confirm it's you" in another tab: the session gets a new cookie and a confirmation, and the request's cookie is the old one
+  'a new cookie': (b) => (sql) => sql("UPDATE sessions SET old_token_hash = token_hash, old_token_until = now() + interval '10 seconds', token_hash = sha256(token_hash || $2), confirmed_at = $3, confirm_once_until = $4 WHERE user_id = $1", [b.id, randomBytes(32), new Date(t.time), new Date(t.time + MIN)]),
+  // logged out from another device, or ended by a change of password
+  'the session ending': (b) => (sql) => sql('DELETE FROM sessions WHERE user_id = $1', [b.id]),
+  // the password, the address or the second step is no longer what the request was judged by
+  'the account changing': (b) => (sql) => sql("UPDATE users SET email = 'elsewhere-' || email, email_key = 'elsewhere-' || email_key WHERE id = $1", [b.id]),
+};
+for (const [what, change] of Object.entries(OVERTAKEN_BY)) {
+  test(`a request overtaken by ${what} changes nothing, on every endpoint that changes something`, async () => {
+    for (const [name, setup] of CHANGES) {
+      const [b, send, kind] = await setup(); let before;
+      const r = await held(t, b.id, send, async (sql) => { await change(b)(sql); before = await everything(sql, b.id); });
+      if (kind === 'redirect') { assert.ok(r.status >= 300 && r.status < 400, name); assert.match(r.location, /error=expired/, name); }
+      else { assert.equal(r.status, 409, `${name}: ${JSON.stringify(r.body)}`); assert.equal(r.error, 'try_again', name); }
+      assert.deepEqual(r.wrote, [], `${name}: it had changed nothing while it waited`);
+      assert.equal(r.headers.getSetCookie().some((line) => /bots_session=[\w-]{20,}/.test(line)), false, `${name}: and it is handed no cookie`);
+      assert.equal(await everything(t.sql, b.id), before, `${name}: nothing is different afterwards`);
+    }
+  });
+}
+test('and left alone, each of those requests does go through', async () => {
+  for (const [name, setup] of CHANGES) {
+    const [b, send, kind] = await setup(), before = await everything(t.sql, b.id), r = await held(t, b.id, send);
+    assert.ok(kind === 'redirect' ? r.status >= 300 && r.status < 400 && !/error=/.test(r.location) : r.status === 200 || r.status === 204, `${name}: ${r.status} ${JSON.stringify(r.body)} ${r.location || ''}`);
+    assert.deepEqual(r.wrote, [], `${name}: the account is the first thing it holds`);
+    if (!/connect$/.test(name)) assert.notEqual(await everything(t.sql, b.id), before, `${name}: and something did change`);
+  }
+});
+
+test('a request that holds its body back is judged when the body has arrived, not before', async () => {
+  const parked = (b, path) => {
+    let release; const body = new ReadableStream({ start(c) { release = (text) => { c.enqueue(new TextEncoder().encode(text)); c.close(); }; } });
+    const answer = t.handle(new Request(t.origin + '/api/v1' + path, { method: 'POST', headers: { cookie: [...b.jar].map(([k, v]) => `${k}=${v}`).join('; '), origin: t.origin, 'content-type': 'application/json', 'user-agent': b.ua }, body, duplex: 'half' }), { ip: b.ip });
+    return { release, answer: answer.then(async (r) => ({ status: r.status, body: await r.json(), cookies: r.headers.getSetCookie() })) };
+  };
+  // a copy of the cookie: the headers go now, the body after the owner has confirmed
+  const owner = await t.twoStep(await t.signup()), off = parked(owner.copy(), '/me/two-step/off');
+  await sleep(60);
+  must(await owner.post('/me/confirm', { code: t.appCode(owner) }), 204);
+  off.release('{}');
+  const r = await off.answer; assert.equal(r.status, 409); assert.equal(r.body.error.code, 'try_again'); assert.deepEqual(r.cookies, []);
+  must(await owner.post('/me/two-step/off'), 200), 'the owner\'s confirmation is still the owner\'s to use';
+  // someone who knows the old password and has a session of their own: the body waits until the owner has changed it
+  const who = await t.signup(), other = await t.login(who), change = parked(other, '/me/password');
+  await sleep(60);
+  must(await who.post('/me/password', { current: PASSWORD, password: PASSWORD2 }), 200);
+  change.release(JSON.stringify({ current: PASSWORD, password: 'the-thief-chose-this-74' }));
+  assert.equal((await change.answer).status, 401, 'its session ended with the old password, and that is found out before anything else');
+  must(await t.browser().post('/auth/login', { login: who.username, password: PASSWORD2 }), 200);
+  assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'the-thief-chose-this-74' })).status, 401);
+});
+
+test('a password change that is still being checked when the owner changes the password does not go through', async () => {
+  // the check against the list of leaked passwords is a call that takes time: this one waits to be told
+  let open; const gate = new Promise((r) => { open = r; });
+  const live = await start({ leaked: async (p) => { if (p === 'the-thief-chose-this-74') await gate; return false; } });
+  try {
+    const who = await live.signup(), thief = await live.login(who);
+    const theirs = thief.post('/me/password', { current: PASSWORD, password: 'the-thief-chose-this-74' });
+    await sleep(150); // by now the old password has been checked and found right
+    must(await who.post('/me/password', { current: PASSWORD, password: PASSWORD2 }), 200);
+    open();
+    const r = await theirs; assert.equal(r.status, 409); assert.equal(r.error, 'try_again');
+    must(await live.browser().post('/auth/login', { login: who.username, password: PASSWORD2 }), 200);
+    assert.equal((await live.browser().post('/auth/login', { login: who.username, password: 'the-thief-chose-this-74' })).status, 401);
+    assert.deepEqual(live.errors, []);
+  } finally { await live.close(); }
+});
+
+test('every way in holds the account before it uses anything up, so two of them cannot each wait for the other', async () => {
+  const went = (r, name) => { assert.ok(r.status === 200 || (r.status >= 300 && r.status < 400 && !/error=/.test(r.location)), `${name}: ${r.status} ${JSON.stringify(r.body)}`); assert.deepEqual(r.wrote, [], name); };
+  // the second step
+  const two = await t.twoStep(await t.signup()), a = t.browser(); must(await a.post('/auth/login', { login: two.username, password: PASSWORD }), 200);
+  went(await held(t, two.id, () => a.post('/auth/two-step', { code: t.appCode(two) })), 'POST /auth/two-step');
+  // a code, and a link, from an email
+  const who = await t.signup(), b = t.browser(); t.tick(MIN); must(await b.post('/auth/code', { email: who.email, intent: 'signup' }), 200);
+  went(await held(t, who.id, () => b.post('/auth/verify', { email: who.email, code: t.code(who.email), intent: 'signup' })), 'POST /auth/verify, a code');
+  const c = t.browser(); t.tick(MIN); must(await c.post('/auth/code', { email: who.email, intent: 'reset' }), 200);
+  went(await held(t, who.id, () => t.browser().post('/auth/verify', { token: t.link(who.email) }).then((r) => r)), 'POST /auth/verify, a link');
+  // the new password after a reset
+  const d = t.browser(); t.tick(MIN); must(await d.post('/auth/code', { email: who.email, intent: 'reset' }), 200); must(await d.post('/auth/verify', { token: t.link(who.email) }), 200);
+  went(await held(t, who.id, () => d.post('/auth/password', { password: PASSWORD2 })), 'POST /auth/password');
+  // back from Discord
+  const person = { subject: 'held-' + ++made, name: 'Someone' }, e = t.browser();
+  await viaProvider(t, e, 'discord', person, { intent: 'signup' }); must(await e.post('/auth/signup', { username: 'came_by_discord_' + made }), 200);
+  const id = (await t.user('came_by_discord_' + made)).id, f = t.browser(), first = await f.get('/auth/discord?intent=login');
+  went(await held(t, id, () => viaProvider(t, f, 'discord', person, { start: { body: { url: first.location } } })), 'GET /auth/discord/callback');
+});
+
+test('a second step that is right, on a login that is then refused, has not been used up', async () => {
+  for (const kind of ['app', 'recovery']) {
+    const b = await t.twoStep(await t.signup()), n = t.browser(); must(await n.post('/auth/login', { login: b.username, password: PASSWORD }), 200);
+    const before = await everything(t.sql, b.id), code = kind === 'app' ? t.appCode(b) : b.codes[0];
+    // the account's address changes while the login is on its way
+    let after; const r = await held(t, b.id, () => n.post('/auth/two-step', { code }), async (sql) => { await sql("UPDATE users SET email = 'elsewhere-' || email, email_key = 'elsewhere-' || email_key WHERE id = $1", [b.id]); after = await everything(sql, b.id); });
+    assert.equal(r.status, 409, kind); assert.equal(r.error, 'try_again');
+    assert.notEqual(after, before); assert.equal(await everything(t.sql, b.id), after, `${kind}: the code is still there to use`);
+  }
+});
+
+test('a login by Discord that is on its way when Discord is disconnected lets nobody in', async () => {
+  const link = async (b, person) => { await t.confirm(b); const start = must(await b.post('/me/logins/discord/connect', {}), 200); await viaProvider(t, b, 'discord', person, { intent: 'connect', start }); assert.equal((await t.sql('SELECT count(*)::int AS n FROM logins WHERE user_id = $1', [b.id]))[0].n, 1); };
+  // the first step: the answer from Discord arrives as the owner takes the link away
+  const owner = await t.signup(), person = { subject: 'leaving-' + ++made, name: 'Someone' }; await link(owner, person);
+  const n = t.browser(), first = await n.get('/auth/discord?intent=login');
+  const r = await held(t, owner.id, () => viaProvider(t, n, 'discord', person, { start: { body: { url: first.location } } }), (sql) => sql('DELETE FROM logins WHERE user_id = $1', [owner.id]));
+  assert.match(r.location, /error=no_account/); assert.equal(n.cookie('session'), null); assert.equal((await n.get('/me')).status, 401);
+  // and one overtaken by a change of password is sent back to the login page, like any other that fails
+  const moved = await t.signup(), again = { subject: 'leaving-' + ++made, name: 'Someone' }; await link(moved, again);
+  const k = t.browser(), go = await k.get('/auth/discord?intent=login');
+  const late = await held(t, moved.id, () => viaProvider(t, k, 'discord', again, { start: { body: { url: go.location } } }), (sql) => sql("UPDATE users SET password_hash = password_hash || 'x' WHERE id = $1", [moved.id]));
+  assert.ok(late.status >= 300 && late.status < 400); assert.match(late.location, /^\/login\/\?error=failed/); assert.equal(k.cookie('session'), null);
+  // the second: a login that came by Discord and is waiting for its code ends when Discord is disconnected
+  const two = await t.twoStep(await t.signup()), other = { subject: 'leaving-' + ++made, name: 'Someone' }; await link(two, other);
+  const m = t.browser(), back = await viaProvider(t, m, 'discord', other); assert.match(back.location, /step=two-step/);
+  // one that came by password at the same time is nothing to do with Discord, and goes on
+  const p = t.browser(); must(await p.post('/auth/login', { login: two.username, password: PASSWORD }), 200);
+  await t.confirm(two); must(await two.post('/me/logins/discord/disconnect'), 200);
+  assert.equal((await m.post('/auth/two-step', { code: t.appCode(two) })).status, 401);
+  must(await p.post('/auth/two-step', { code: t.appCode(two) }), 200);
+});
+
+test("what other accounts do with someone's address under 'change email' uses up none of the codes its owner can ask for", async () => {
+  const victim = await t.signup(); let refused = 0;
+  for (let i = 0; i < 9; i++) { const a = await confirmedOne(), r = await a.post('/me/email', { email: victim.email }); if (r.status === 429) refused++; else must(r, 200); }
+  assert.ok(refused >= 3, 'the address is only written to so often by this road: ' + refused);
+  assert.equal(t.inbox(victim.email).filter((m) => /already has/i.test(m.subject + m.text)).length, 1, 'and the owner of the address is told once, not each time');
+  // the owner, from a browser the account has never seen, is not kept waiting by any of that
+  const b = t.browser(); must(await b.post('/auth/code', { email: victim.email, intent: 'reset' }), 200);
+  must(await b.post('/auth/verify', { email: victim.email, code: t.code(victim.email), intent: 'reset' }), 200);
+  // nor is someone signing up with an address that others have been pointing accounts at
+  const free = `nobody-has-this-${++made}@example.com`;
+  for (let i = 0; i < 7; i++) { const a = await confirmedOne(); await a.post('/me/email', { email: free }); }
+  must(await t.browser().post('/auth/code', { email: free, intent: 'signup' }), 200);
+});
+
+test('the count of tries does not trip when its row is cleared away at the same moment', async () => {
+  const pool = new pg.Pool({ connectionString: t.base.appUrl, max: 8 }), k = randomBytes(12); let stop = false;
+  try {
+    const clearing = (async () => { while (!stop) await t.sql('DELETE FROM limits WHERE key = $1', [k]); })();
+    const answers = await Promise.all(Array.from({ length: 1500 }, () => pool.query("SELECT take_limit($1, 1000000, interval '1 hour', interval '1 second', interval '1 second', now()) AS wait", [k])));
+    stop = true; await clearing;
+    assert.ok(answers.every((r) => r.rows[0].wait === 0));
+  } finally { stop = true; await pool.end(); }
+});
+
+test('the settings the server sends with a connection come last, whatever form the address takes', () => {
+  for (const url of ['postgresql://u:p@db.example:5432/bots', 'postgresql://u:p@db.example/bots?sslmode=require', 'postgresql://u:p@/bots?host=/var/run/postgresql&options=-c%20search_path%3Delsewhere%20-c%20DateStyle%3DSQL', 'socket:/var/run/postgresql?db=bots&options=-c+search_path%3Delsewhere']) {
+    const out = pinned(url).connectionString, at = out.indexOf('?'), p = new URLSearchParams(out.slice(at + 1)), options = p.get('options');
+    assert.equal(out.slice(0, at), url.split('?')[0], 'everything before the "?" is as it was written');
+    assert.ok(options.lastIndexOf('search_path=public') > options.lastIndexOf('search_path=elsewhere'), url); assert.ok(options.lastIndexOf('DateStyle=ISO,MDY') > options.lastIndexOf('DateStyle=SQL'), url);
+    assert.match(options, /default_transaction_isolation=read\\ committed/);
+    for (const [name, value] of new URLSearchParams(url.split('?')[1] || '')) if (name !== 'options') assert.equal(p.get(name), value, 'and the rest of what it asked for is kept');
+  }
+  // a "#" and what follows it would swallow anything added after it, so it goes; a bare socket folder is left as it is
+  assert.match(pinned('postgresql://u:p@db.example/bots#note').connectionString, /^postgresql:\/\/u:p@db\.example\/bots\?options=/);
+  const bare = pinned('/var/run/postgresql bots'); assert.equal(bare.connectionString, '/var/run/postgresql bots'); assert.match(bare.options, /search_path=public/);
 });

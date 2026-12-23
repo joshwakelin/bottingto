@@ -31,15 +31,21 @@ export const cookie = (secure, name, value, seconds) => `${cookieName(secure, na
 
 // ---- what comes in
 const MOST = 8_192; // bytes. Nothing we accept is longer than a password and a username
-async function bytes(req) {
+// The bytes of a body, all of them, within `ms`. A request that sends its headers and then holds its body back is
+// refused when the time is up, so nothing a request was judged by can go stale while the server waits for the rest.
+export async function readRaw(req, ms = 10_000) {
   if (+(req.headers.get('content-length') || 0) > MOST) throw new Refused(413, 'too_big', 'That is too large.');
   const reader = req.body && req.body.getReader(), parts = []; let n = 0;
-  if (reader) for (;;) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > MOST) { reader.cancel().catch(() => {}); throw new Refused(413, 'too_big', 'That is too large.'); } parts.push(value); }
+  if (!reader) return Buffer.alloc(0);
+  let timer; const late = new Promise((_, no) => { timer = setTimeout(() => no(new Refused(408, 'too_slow', 'That took too long to arrive. Try again.')), ms); });
+  try {
+    for (;;) { const { done, value } = await Promise.race([reader.read(), late]); if (done) break; n += value.length; if (n > MOST) throw new Refused(413, 'too_big', 'That is too large.'); parts.push(value); }
+  } catch (e) { reader.cancel().catch(() => {}); throw e; } finally { clearTimeout(timer); }
   return Buffer.concat(parts);
 }
 // The body as an object. Only JSON is accepted, which a form on another site cannot send.
-export async function readBody(req) {
-  const type = req.headers.get('content-type'), raw = await bytes(req);
+export function readBody(req, raw) {
+  const type = req.headers.get('content-type');
   if (type !== null && !/^application\/json\s*(;\s*charset=utf-8\s*)?$/i.test(type)) throw new Refused(415, 'not_json', 'Send JSON.');
   if (!raw.length) return {};
   if (type === null) throw new Refused(415, 'not_json', 'Send JSON.');
