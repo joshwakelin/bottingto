@@ -6,6 +6,8 @@ import { isAppCode, stepFor, tidyRecovery } from './twostep.js';
 export const PICTURES = ['tortoise', 'sailboat', 'palm', 'lighthouse', 'balloon', 'tent', 'windmill', 'iceberg'];
 const NAME = /^[A-Za-z0-9_]{3,20}$/;
 // Names nobody may take, so no account can pass for the site or its staff.
+// Words nobody may carry as a part of their name either, because they read as "works here".
+const STAFF = new Set(['admin', 'administrator', 'support', 'staff', 'moderator', 'official', 'security', 'billing', 'helpdesk', 'payments', 'refunds', 'botssc']);
 const KEPT = new Set(['admin', 'administrator', 'root', 'system', 'staff', 'team', 'support', 'help', 'helpdesk', 'mod', 'moderator', 'official', 'security', 'billing', 'payments', 'refunds', 'abuse', 'legal',
   'bots', 'botssc', 'bots_sc', 'botsdotsc', 'owner', 'founder', 'api', 'www', 'mail', 'email', 'null', 'undefined', 'anonymous', 'deleted', 'everyone', 'here', 'me', 'you', 'account', 'settings', 'login', 'signup', 'panel', 'blog']);
 export const iso = (d) => (d ? new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z') : null);
@@ -14,7 +16,12 @@ export function shared(app) {
   const { db, hash, pw, open, TIMES } = app;
 
   // ---- usernames
-  app.nameProblem = (name) => (!NAME.test(name) ? { code: 'bad_username', status: 400, message: 'Use 3 to 20 letters, numbers or underscores.' } : KEPT.has(name.toLowerCase()) ? { code: 'username_taken', status: 409, message: "That name isn't available." } : null);
+  // A name is kept back when it is one of ours, or is one dressed up: admin_, Admin1, bots_support, x_billing_x.
+  const dressed = (name) => {
+    const low = name.toLowerCase(), plain = low.replace(/[^a-z]/g, ''), parts = low.split('_').map((p) => p.replace(/[^a-z]/g, '')).filter(Boolean);
+    return KEPT.has(low) || KEPT.has(plain) || parts.some((p, i) => STAFF.has(p) || (p === 'bots' && /^(sc|dotsc)$/.test(parts[i + 1] || ''))) || (plain.startsWith('botssc') && KEPT.has(plain.slice(6)));
+  };
+  app.nameProblem = (name) => (!NAME.test(name) ? { code: 'bad_username', status: 400, message: 'Use 3 to 20 letters, numbers or underscores.' } : dressed(name) ? { code: 'username_taken', status: 409, message: "That name isn't available." } : null);
   app.nameTaken = (name) => new Refused(409, 'username_taken', `${name} is taken.`);
   // Free means nobody has it, and nobody else let go of it in the last 30 days.
   app.nameFree = async (q, name, userId, now) => { const r = await q.one('SELECT user_id, held_until FROM usernames WHERE name_key = $1', [name.toLowerCase()]); return !r || (!!userId && r.user_id === userId) || (r.held_until !== null && r.held_until <= now); };
@@ -75,18 +82,27 @@ export function shared(app) {
   // Lets in someone who has passed the first step, or asks for the second when the account has it on. Every way in
   // comes through here, which is what keeps any of them from going around two-step login.
   app.enter = async (q, c, user, via) => {
+    await app.still(q, user);
     if (user.two_step_secret) { await app.halfLogin(q, c, user, 'two_step', via); return { two_step: true }; }
     await app.logIn(q, c, user, via); return { logged_in: true };
   };
   // Puts a new password on an account and shuts what the old one may have opened: other sessions, logins half
   // done, codes on their way, and browsers that were trusted. `keep` is the session making the change, if any.
   app.setPassword = async (q, c, user, made, keep = null) => {
+    // the update takes the lock on the account that every login waits for (see `still`), before anything is ended
     await q('UPDATE users SET password_hash = $2, password_pepper = $3, password_changed_at = $4 WHERE id = $1', [user.id, made.hash, made.pepper, c.now]);
-    await q('DELETE FROM sessions WHERE user_id = $1 AND id IS DISTINCT FROM $2', [user.id, keep]);
-    await q('DELETE FROM pending_logins WHERE user_id = $1', [user.id]);
+    Object.assign(user, { password_hash: made.hash, password_pepper: made.pepper });
+    await app.shutOthers(q, c, user.id, keep);
     await q('DELETE FROM email_codes WHERE user_id = $1', [user.id]);
     await q('DELETE FROM oauth_states WHERE user_id = $1', [user.id]);
-    await q('DELETE FROM devices WHERE user_id = $1 AND token_hash IS DISTINCT FROM $2', [user.id, app.deviceHash(c)]);
+  };
+  // Ends everything an account has open except the session `keep`: other sessions, logins half done, and the
+  // standing of every other browser as one the account has used before.
+  app.shutOthers = async (q, c, userId, keep = null) => {
+    const gone = await q('DELETE FROM sessions WHERE user_id = $1 AND id IS DISTINCT FROM $2 RETURNING id', [userId, keep]);
+    await q('DELETE FROM pending_logins WHERE user_id = $1', [userId]);
+    await q('DELETE FROM devices WHERE user_id = $1 AND token_hash IS DISTINCT FROM $2', [userId, app.deviceHash(c)]);
+    return gone.length;
   };
 
   // ---- what the settings page shows

@@ -230,9 +230,9 @@ test('limits: codes by email and by address, answered with 429 and how long to w
   const r = await t.browser().post('/auth/code', { email, intent: 'signup' });
   assert.equal(r.status, 429); assert.equal(r.error, 'slow_down'); assert.ok(+r.headers.get('retry-after') >= 290); assert.ok(r.body.error.message);
   assert.equal(t.inbox(email).length, sent, 'and no sixth email');
-  // the wait grows: once it is over and the limit is hit again, it is twice as long
+  // the wait does not hand the five back: once it is over there is one more email, and then a wait twice as long
   t.tick(5 * MIN + 1000);
-  for (let i = 0; i < 5; i++) { must(await t.browser().post('/auth/code', { email, intent: 'signup' }), 200); t.tick(31_000); }
+  must(await t.browser().post('/auth/code', { email, intent: 'signup' }), 200); t.tick(31_000);
   const again = await t.browser().post('/auth/code', { email, intent: 'signup' });
   assert.equal(again.status, 429); assert.ok(+again.headers.get('retry-after') >= 590, 'the second wait is longer: ' + again.headers.get('retry-after'));
 

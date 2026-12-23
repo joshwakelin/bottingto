@@ -134,7 +134,9 @@ export function oauthRoutes(app) {
       // RFC 9207: both say who is answering, so an answer from anyone else, or with no name on it, is refused.
       if (p.get('iss') !== idp.issuer || !p.get('code') || p.get('code').length > 2000) { await audit(db.q, c, 'oauth_refused', { provider, why: p.get('iss') !== idp.issuer ? 'wrong_issuer' : 'no_code', user: row.user_id }); return fail('failed'); }
       // A connect belongs to the session that asked for it, and to nobody else.
-      if (connect && (!c.session || !c.session.fresh || c.session.id !== row.session_id || c.user.id !== row.user_id)) { await audit(db.q, c, 'oauth_refused', { provider, why: 'other_session', user: row.user_id }); return fail('expired'); }
+      // And the confirmation that let it start must still stand when it comes back.
+      const stands = connect && c.session && c.session.fresh && c.session.id === row.session_id && c.user.id === row.user_id && (await needConfirm(c, 'window').then(() => true, (e) => { if (e instanceof Refused) return false; throw e; }));
+      if (connect && !stands) { await audit(db.q, c, 'oauth_refused', { provider, why: 'other_session', user: row.user_id }); return fail('expired'); }
 
       let who;
       try { who = await idp.identity({ code: p.get('code'), verifier: hash('pkce', state).toString('base64url'), nonce: hash('nonce', state).toString('base64url'), redirect: back(provider) }); }

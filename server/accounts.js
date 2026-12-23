@@ -37,14 +37,17 @@ export const RULES = {
   codeEmail: [5, 3600, 300, 3600],   // emails asked for, to one email address
   verifyAddress: [30, 600, 60, 3600],
   loginAddress: [30, 600, 60, 3600],
-  loginAccount: [10, 3600, 30, 3600], // wrong passwords for one account from browsers it has never logged in on
+  codeMisses: [10, 86400, 600, 86400], // wrong codes typed for one email address, whichever code they were for
+  loginAccount: [10, 3600, 30, 3600], // wrong passwords for one email or username from browsers its account has never logged in on
   loginDevice: [10, 3600, 30, 3600],  // and from one browser it has
-  twoStepAccount: [10, 3600, 30, 3600],
-  twoStepDevice: [10, 3600, 30, 3600],
+  twoStepAccount: [10, 86400, 300, 86400], // a wrong second step means the first was right: ten a day, then long waits
+  twoStepDevice: [10, 86400, 300, 86400],
   nameAddress: [60, 60, 30, 600],
   signupAddress: [10, 3600, 300, 3600],
   oauthAddress: [30, 600, 60, 3600],
   confirm: [5, 600, 30, 3600],        // wrong passwords and codes inside one session. 20 in all end the session (me.js)
+  confirmMail: [15, 3600, 300, 3600], // "confirm it's you" codes emailed to one account, across all its sessions
+  setup: [10, 600, 30, 3600],         // codes tried while setting two-step login up, inside one session
   emailChange: [10, 3600, 300, 3600],
   exportAccount: [5, 3600, 300, 3600],
 };
@@ -70,11 +73,11 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   // Takes one try from a limit, or refuses with 429. The count is kept in the database and taken before the work is
   // done, so tries sent at the same moment cannot all get through. A try that turns out right is given back.
-  async function take(c, rule, who, account = c.user ? c.user.id : null) {
+  async function take(c, rule, who, account = c.user ? c.user.id : null, reached = null) {
     const [most, per, wait, longest] = RULES[rule], key = hash('limit', rule, who);
     const r = await db.q.one('SELECT take_limit($1, $2, make_interval(secs => $3), make_interval(secs => $4), make_interval(secs => $5), $6) AS wait', [key, most, per, wait, longest, c.now]);
     if (r.wait === 0) return key;
-    if (r.wait > 0) await audit(db.q, c, 'limit_reached', { rule, user: account });
+    if (r.wait > 0) { await audit(db.q, c, 'limit_reached', { rule, user: account }); if (reached) reached(); }
     throw new Refused(429, 'slow_down', slowDown(Math.abs(r.wait)), { retry: Math.abs(r.wait) });
   }
   const giveBack = (key) => db.q('UPDATE limits SET used = greatest(used - 1, 0) WHERE key = $1', [key]);
@@ -83,17 +86,29 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   const deviceHash = (c) => { const d = c.cookie('device'); return d && /^[\w-]{20,64}$/.test(d) ? hash('device', d) : null; };
   const known = async (c, userId) => { const h = deviceHash(c); return !!(await db.q.one('SELECT 1 AS yes FROM devices WHERE token_hash = $1 AND user_id = $2', [h || Buffer.alloc(0), userId || ''])); };
 
-  // Logs this browser in: a new session with a new cookie, whatever it had before.
+  // Holds an account still until the transaction ends, and checks it is as it was when `user` was read: the same
+  // password, address and second step. Whatever changes one of those takes this same lock and then ends sessions and
+  // half-done logins, so a login on its way while a password is changed is either ended by the change or refused here.
+  async function still(q, user) {
+    const u = await q.one('SELECT password_hash, email_key, two_step_secret FROM users WHERE id = $1 FOR UPDATE', [user.id]);
+    if (!u || u.password_hash !== user.password_hash || u.email_key !== user.email_key || u.two_step_secret !== user.two_step_secret) throw new Refused(409, 'try_again', 'Something about this account changed just now. Log in again.');
+  }
+  // Logs this browser in: a new session with a new cookie, whatever it had before. `q` is always a transaction.
   async function logIn(q, c, user, via, { first = false } = {}) {
-    const before = c.cookie('session'); if (before) await q('DELETE FROM sessions WHERE token_hash = $1 OR old_token_hash = $1', [hash('session', before)]);
+    if (!first) await still(q, user);
+    // the cookie this browser came with ends here, if it is a live one. One that was replaced earlier is nobody's to end.
+    const before = c.cookie('session'); if (before) await q('DELETE FROM sessions WHERE token_hash = $1', [hash('session', before)]);
     const t = token(), id = 'ses_' + pick(ID, 12), a = agent(c.ua);
     let where = null; try { where = await geo(c.ip); } catch { where = null; }
     await q(`INSERT INTO sessions (id, user_id, token_hash, created_at, last_active_at, expires_at, method, ip, user_agent, kind, browser, os, location)
              VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8, $9, $10, $11, $12)`, [id, user.id, hash('session', t), c.now, new Date(+c.now + TIMES.total), via, cleanIp(c.ip), String(c.ua || '').slice(0, 400), a.kind, a.browser, a.os, where ? JSON.stringify(where) : null]);
     await q('DELETE FROM sessions WHERE user_id = $1 AND id NOT IN (SELECT id FROM sessions WHERE user_id = $1 ORDER BY last_active_at DESC LIMIT 30)', [user.id]);
     c.setCookie('session', t, TIMES.total / 1000);
-    let d = c.cookie('device'); if (!d || !/^[\w-]{20,64}$/.test(d)) d = token();
-    const seen = await q.one('SELECT 1 AS yes FROM devices WHERE token_hash = $1 AND user_id = $2', [hash('device', d), user.id]);
+    // The cookie that marks a browser as known is only ever one made here, for this account. Any other value (planted,
+    // or used with another account) is replaced, so nobody else can be holding a copy of the one that counts.
+    let d = c.cookie('device');
+    const seen = !!d && /^[\w-]{20,64}$/.test(d) && !!(await q.one('SELECT 1 AS yes FROM devices WHERE token_hash = $1 AND user_id = $2', [hash('device', d), user.id]));
+    if (!seen) d = token();
     await q('INSERT INTO devices (token_hash, user_id, seen_at) VALUES ($1, $2, $3) ON CONFLICT (token_hash, user_id) DO UPDATE SET seen_at = EXCLUDED.seen_at', [hash('device', d), user.id, c.now]);
     await q('DELETE FROM devices WHERE user_id = $1 AND token_hash NOT IN (SELECT token_hash FROM devices WHERE user_id = $1 ORDER BY seen_at DESC LIMIT 20)', [user.id]);
     c.setCookie('device', d, TIMES.device / 1000);
@@ -106,6 +121,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A new cookie for the same session, after anything that changes what it may do. The old one works for a few
   // seconds more, for requests already on their way, but never counts as confirmed.
   async function rotate(q, c) {
+    if (!c.session.fresh) throw new Refused(409, 'try_again', 'Try that once more.');
     const t = token();
     await q('UPDATE sessions SET token_hash = $2, old_token_hash = token_hash, old_token_until = $3 WHERE id = $1', [c.session.id, hash('session', t), new Date(+c.now + TIMES.grace)]);
     c.setCookie('session', t, Math.max(1, (+new Date(c.session.expires_at) - +c.now) / 1000));
@@ -131,14 +147,19 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
     // to confirm with. For it, having just logged in is the check.
     if (!u.two_step_secret && !u.password_hash && !u.email) { if (+c.now - +s.created_at > TIMES.confirm) throw confirmFirst(c); return; }
     if (how === 'once') { if (!(await q.one('UPDATE sessions SET confirm_once_until = NULL WHERE id = $1 AND confirm_once_until > $2 RETURNING id', [s.id, c.now]))) throw confirmFirst(c); }
-    else if (!s.confirmed_at || +c.now - +s.confirmed_at > TIMES.confirm) throw confirmFirst(c);
+    else {
+      if (!s.confirmed_at || +c.now - +s.confirmed_at > TIMES.confirm) throw confirmFirst(c);
+      // One confirmation answers one question. Once it has been used for this, it is no longer there for the things
+      // that ask every time (turning two-step off, new recovery codes, deleting the account).
+      if (s.confirm_once_until) { await q('UPDATE sessions SET confirm_once_until = NULL WHERE id = $1', [s.id]); s.confirm_once_until = null; }
+    }
   }
 
   const routes = [];
   // on('POST /me/email', { body, auth }, fn). auth: 'session' (the default), 'maybe' or 'none'. body: the fields it takes.
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null }); };
-  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, giveBack, known, deviceHash, logIn, rotate, needConfirm, methodFor, on, idps, log, TIMES, ID };
+  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, giveBack, known, deviceHash, logIn, still, rotate, needConfirm, methodFor, on, idps, log, TIMES, ID };
   shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
@@ -165,6 +186,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       redirect(to) { return answer(this, 303, null, { location: to }); },
       file(bytes, type, name) { return answer(this, 200, bytes, { 'content-type': type, 'content-disposition': `attachment; filename="${name}"` }); },
     };
+    if (c.who === 'unknown' && !handle.warned) { handle.warned = true; log.warn('api: a request arrived with no address that can be read, so it shares one allowance with every other such request. Check TRUST_PROXY and how the server is mounted (server/README.md).'); }
     try {
       const starts = (r) => r.parts.every((p, i) => p.startsWith(':') || p === parts[i]);
       let fits = routes.filter((r) => !r.rest && r.parts.length === parts.length && starts(r));
@@ -173,13 +195,18 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       const route = fits.find((r) => r.method === req.method);
       if (!route) throw new Refused(405, 'not_allowed', 'Not that way.', { allow: [...new Set(fits.map((r) => r.method))].join(', ') });
       route.parts.forEach((p, i) => { if (p.startsWith(':')) c.params[p.slice(1)] = parts[i]; });
+      const from = req.headers.get('origin'), site = req.headers.get('sec-fetch-site'), elsewhere = () => new Refused(403, 'other_site', `That came from another site. Open ${cfg.origin} and try again.`);
+      // Another site may send a person here (the way back from Discord or Google is one) but may not fetch from here.
+      // Pictures, frames and scripts on someone else's page are turned away before anything is counted, so a page
+      // cannot spend a visitor's allowance for them.
+      if (req.method === 'GET' && site && site !== 'same-origin' && site !== 'none' && !(req.headers.get('sec-fetch-mode') === 'navigate' && req.headers.get('sec-fetch-dest') === 'document')) throw elsewhere();
       await take(c, 'address', c.who);
-      if (req.method !== 'GET') {
-        // A change must come from our own pages. The browser says where a request came from, and another site cannot fake it.
-        const from = req.headers.get('origin'), site = req.headers.get('sec-fetch-site');
-        if ((site && site !== 'same-origin') || (from ? from !== cfg.origin : site !== 'same-origin')) { await audit(db.q, c, 'other_site_refused', {}); throw new Refused(403, 'other_site', `That came from another site. Open ${cfg.origin} and try again.`); }
-      }
-      if (route.auth !== 'none' && !(await findSession(c)) && route.auth === 'session') throw new Refused(401, 'signed_out', 'Log in to go on.');
+      // A change must come from our own pages. The browser says where a request came from, and another site cannot fake it.
+      if (req.method !== 'GET' && ((site && site !== 'same-origin') || (from ? from !== cfg.origin : site !== 'same-origin'))) { await audit(db.q, c, 'other_site_refused', {}); throw elsewhere(); }
+      if (route.auth !== 'none') await findSession(c);
+      // A cookie that was replaced a moment ago still reads, for a page that was mid-load. It changes nothing.
+      if (c.session && !c.session.fresh && req.method !== 'GET') { if (route.auth === 'session') throw new Refused(409, 'try_again', 'Try that once more.'); c.session = null; c.user = null; }
+      if (route.auth === 'session' && !c.session) throw new Refused(401, 'signed_out', 'Log in to go on.');
       // only now is anything the request carries read: JSON, of a sensible size, with the fields this endpoint takes and no others
       if (req.method !== 'GET' && route.body !== 'any') c.body = fields(await readBody(req), route.body || {});
       const r = await route.fn(c);

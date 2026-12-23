@@ -15,7 +15,7 @@ const MIN = 60_000, DAY = 86_400_000;
 
 // Every endpoint there is. A new one has to be added here, which puts it under every test in this file.
 const ROUTES = `
-POST /auth/code none            POST /auth/verify none           GET /auth/pending none           GET /auth/username maybe
+POST /auth/code none            POST /auth/verify maybe           GET /auth/pending none           GET /auth/username maybe
 POST /auth/signup none          POST /auth/login none            POST /auth/two-step none         POST /auth/password none
 POST /auth/logout maybe         GET /auth/discord none           GET /auth/discord/callback maybe GET /auth/google none
 GET /auth/google/callback maybe POST /me/logins/discord/connect session  POST /me/logins/discord/disconnect session

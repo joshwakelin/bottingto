@@ -33,8 +33,9 @@ export function letters(origin) {
     recoveryCodes: () => m('New recovery codes were made', `New recovery codes were just made for your bots.sc account. The old ones no longer work.\n\n${NOT_YOU}${mine}`),
     recoveryUsed: ({ left }) => m('A recovery code was used', `A recovery code was just used on your bots.sc account. ${left === 1 ? 'There is 1 left.' : `There are ${left} left.`}\n\n${NOT_YOU}${mine}`),
     // the password was right and the code from the app was not: someone may know the password
-    twoStepMissed: () => m('Someone has your bots.sc password', `Someone just entered the right password for your bots.sc account, then got the code from your authenticator app wrong 5 times. Two-step login kept them out.\n\nIf this wasn't you, change your password now: ${mine}`),
+    twoStepMissed: () => m('Someone has your bots.sc password', `Someone just got past the first step of logging in to your bots.sc account, then got the code from your authenticator app wrong several times. Two-step login kept them out.\n\nIf this wasn't you, change your password now: ${mine}`),
     deletion: ({ on }) => m('Your bots.sc account will be deleted', `You asked us to delete your bots.sc account. It will be deleted on ${day(on)}.\n\nTo keep it, log in before then and choose Keep my account: ${at('/settings/')}\n\nIf this wasn't you, log in now, keep the account and change your password.`),
-    deletionCancelled: () => m("Your bots.sc account won't be deleted", `Your bots.sc account is no longer set to be deleted.`),
+    deletionCancelled: () => m("Your bots.sc account won't be deleted", `Your bots.sc account is no longer set to be deleted.\n\nIf you didn't do this, someone else is in your account. Log in, log out every other device and change your password: ${mine}`),
+    usernameChanged: ({ from, to }) => m('Your bots.sc username was changed', `The username on your bots.sc account was changed from ${from} to ${to}. Your old name is kept for you for 30 days, and you can change back to it at any time until then.\n\nIf this wasn't you, someone else is in your account. Log in, change the name back, log out every other device and change your password: ${mine}`),
   };
 }

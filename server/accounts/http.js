@@ -83,24 +83,36 @@ export const emailKey = (address) => address.toLowerCase();
 // For logs and the audit record, which never hold a whole address.
 export const maskEmail = (address) => { const [a, d] = String(address || '').split('@'); return d ? `${a.slice(0, 1)}***@${d}` : '***'; };
 
-// Where to go afterwards. Only ever a path on this site: anything else becomes the fallback.
+// Where to go afterwards. Only ever a path on this site: anything else becomes the fallback. The answer is what
+// the address parser makes of it, and that is checked too: "/.//evil.example" is a path as written, and
+// "//evil.example", another site, once the parser has taken the dot away.
+const onSite = (p) => /^\/(?![/\\])/.test(p) && !/[\u0000-\u001f\u007f\\]/.test(p);
 export function safeNext(next, origin, fallback = '/panel/') {
-  if (typeof next !== 'string' || next.length > 512 || !/^\/(?![/\\])/.test(next) || /[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
-  try { const u = new URL(next, origin); return u.origin === origin ? u.pathname + u.search + u.hash : fallback; } catch { return fallback; }
+  if (typeof next !== 'string' || next.length > 512 || !onSite(next)) return fallback;
+  try {
+    const u = new URL(next, origin), to = u.pathname + u.search + u.hash;
+    return u.origin === origin && onSite(to) && new URL(to, origin).origin === origin ? to : fallback;
+  } catch { return fallback; }
 }
 export const withQuery = (pathAndHash, params) => { const u = new URL(pathAndHash, 'http://x'); for (const k in params) if (params[k] != null) u.searchParams.set(k, params[k]); return u.pathname + u.search + u.hash; };
 
 // ---- who is asking
 // The address limits are counted against. IPv6 hands out addresses by the /64, so that is what counts as one.
 export function addressKey(ip) {
-  let a = String(ip || '').trim(); if (a.startsWith('::ffff:') && net.isIPv4(a.slice(7))) a = a.slice(7);
+  const a = bare(ip);
   if (net.isIPv4(a)) return a;
   if (!net.isIPv6(a)) return 'unknown';
   const [head, tail = ''] = a.split('%')[0].split('::'), h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];
   const full = a.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
   return full.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(':') + '::/64';
 }
-export const cleanIp = (ip) => { let a = String(ip || '').split('%')[0]; if (a.startsWith('::ffff:') && net.isIPv4(a.slice(7))) a = a.slice(7); return net.isIP(a) ? a : null; };
+// An address as a proxy might write it: with a port ("203.0.113.7:51234", "[2001:db8::1]:443"), a zone, or as IPv4 inside IPv6.
+const bare = (ip) => {
+  let a = String(ip || '').trim(); const v6 = /^\[([0-9a-fA-F:.%\w]+)\](?::\d{1,5})?$/.exec(a), v4 = /^(\d{1,3}(?:\.\d{1,3}){3}):\d{1,5}$/.exec(a);
+  a = (v6 ? v6[1] : v4 ? v4[1] : a).split('%')[0]; if (a.toLowerCase().startsWith('::ffff:') && net.isIPv4(a.slice(7))) a = a.slice(7);
+  return a;
+};
+export const cleanIp = (ip) => { const a = bare(ip); return net.isIP(a) ? a : null; };
 // Behind proxies, the visitor's address is in X-Forwarded-For. Only the last `hops` entries were written by proxies
 // we run; anything before them was written by the visitor and could say anything.
 export function clientIp(headersIn, socketIp, hops = 0) {

@@ -12,7 +12,8 @@ import { migrate } from '../accounts/db.js';
 import { codeAt, stepAt } from '../accounts/twostep.js';
 
 const ADMIN = process.env.TEST_DATABASE_URL;
-const b64 = () => randomBytes(32).toString('base64');
+// a secret as the README's command makes one (asked for again in the rare case the start-up check wants another)
+const b64 = () => { for (;;) { const k = randomBytes(32).toString('base64'); if (/[0-9]/.test(k)) return k; } };
 export const key = b64;
 let made = 0, journeys = 0;
 

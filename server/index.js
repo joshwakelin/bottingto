@@ -28,8 +28,8 @@ async function send(res, r) {
 }
 
 function file(url, res) {
-  const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean); if (parts[0] === 'server' || parts.some((p) => p.startsWith('.') || p.includes('\\') || p.includes('\0'))) return none(res);
-  let f = path.join(SITE, ...parts), s = fs.statSync(f, { throwIfNoEntry: false }); if (s && s.isDirectory()) { if (!url.pathname.endsWith('/')) { res.writeHead(302, { location: url.pathname + '/' + url.search }); return res.end(); } f = path.join(f, 'index.html'); s = fs.statSync(f, { throwIfNoEntry: false }); }
+  const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean); if ((parts[0] || '').toLowerCase() === 'server' || parts.some((p) => p.startsWith('.') || p.includes('\\') || p.includes('\0'))) return none(res);
+  let f = path.join(SITE, ...parts), s = fs.statSync(f, { throwIfNoEntry: false }); if (s && s.isDirectory()) { if (!url.pathname.endsWith('/')) { res.writeHead(302, { location: '/' + parts.map(encodeURIComponent).join('/') + '/' + url.search }); return res.end(); } f = path.join(f, 'index.html'); s = fs.statSync(f, { throwIfNoEntry: false }); }
   if (!s || !s.isFile()) return none(res); res.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', 'content-length': s.size, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }); fs.createReadStream(f).pipe(res);
 }
 const none = (res) => { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('There is nothing here.'); };

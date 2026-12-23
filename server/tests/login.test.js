@@ -273,14 +273,34 @@ test('limits: ten wrong passwords for one account, then 429 with growing waits',
   for (let i = 0; i < 10; i++) assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'guess-number-' + i })).status, 401);
   const r = await t.browser().post('/auth/login', { login: who.username, password: PASSWORD });
   assert.equal(r.status, 429, 'from a browser the account does not know, even the right password waits'); assert.equal(r.error, 'slow_down'); assert.equal(r.headers.get('retry-after'), '30'); assert.ok(r.body.error.message);
-  assert.equal((await t.browser().post('/auth/login', { login: who.email, password: PASSWORD })).status, 429, 'by email is the same account');
+  // the wait does not hand the ten tries back: when it is over there is one more, and then a wait twice as long
   t.tick(31_000);
-  for (let i = 0; i < 10; i++) assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'guess-again-' + i })).status, 401);
+  assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'guess-again' })).status, 401);
   const second = await t.browser().post('/auth/login', { login: who.username, password: 'guess' }); assert.equal(second.status, 429); assert.equal(second.headers.get('retry-after'), '60', 'the second wait is twice the first');
   t.tick(61_000);
-  for (let i = 0; i < 10; i++) await t.browser().post('/auth/login', { login: who.username, password: 'guess-more-' + i });
+  assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'guess-more' })).status, 401);
   assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'guess' })).headers.get('retry-after'), '120');
-  const log = await t.events(who.id); assert.equal(log.filter((e) => e.event === 'login_failed').length, 30); assert.equal(log.filter((e) => e.event === 'limit_reached').length, 3, 'one line each time the limit is reached, not one per refusal');
+  const log = await t.events(who.id); assert.equal(log.filter((e) => e.event === 'login_failed').length, 12); assert.equal(log.filter((e) => e.event === 'limit_reached').length, 3, 'one line each time the limit is reached, not one per refusal');
+});
+
+test('limits: guessing as fast as the waits allow gets sixteen tries in the first hour and ten an hour after, not seventy', async () => {
+  const who = await t.signup(); let judged = 0; const perHour = [];
+  for (let hour = 0; hour < 4; hour++) {
+    const before = judged;
+    for (let s = 0; s < 3600; s += 15) { if ((await t.browser().post('/auth/login', { login: who.username, password: 'guess ' + hour + ' ' + s })).status === 401) judged++; t.tick(15_000); }
+    perHour.push(judged - before);
+  }
+  assert.ok(perHour[0] <= 17, 'first hour: ' + perHour[0]); assert.ok(perHour.slice(1).every((n) => n <= 11), 'later hours: ' + perHour.join(', '));
+  assert.ok(perHour.reduce((a, b) => a + b) <= 48, perHour.join(', '));
+});
+
+test('limits: the count is kept for what was typed, so a full one for a username says nothing about an email', async () => {
+  const who = await t.signup(), other = await t.signup();
+  for (let i = 0; i < 11; i++) await t.browser().post('/auth/login', { login: who.username, password: 'guess-number-' + i });
+  assert.equal((await t.browser().post('/auth/login', { login: who.username, password: 'x' })).status, 429);
+  // the same wrong password for the email of that account and for the email of another: one answer
+  const mine = await t.browser().post('/auth/login', { login: who.email, password: 'a wrong one here' }), theirs = await t.browser().post('/auth/login', { login: other.email, password: 'a wrong one here' });
+  assert.equal(mine.status, 401); assert.equal(theirs.status, 401); assert.deepEqual(mine.body, theirs.body);
 });
 
 test('limits: a stranger guessing at an account does not lock its owner out', async () => {

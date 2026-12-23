@@ -16,7 +16,11 @@ function secret(env, name, bad) {
   if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(v)) { bad.push(`${name} must be base64`); return null; }
   const b = Buffer.from(v, 'base64');
   if (b.length < 32) { bad.push(`${name} is too short: it needs at least 32 random bytes`); return null; }
-  if (new Set(b).size < 16) { bad.push(`${name} is not random`); return null; }
+  // Not a test of randomness, which nothing can be: it catches a phrase someone typed and a value someone counted out.
+  const steps = new Set(Array.from(b.subarray(1), (x, i) => (x - b[i]) & 255));
+  if (new Set(b).size < 16 || steps.size < 8 || !/[a-z]/.test(v) || !/[A-Z]/.test(v)) { bad.push(`${name} is not random: make one with the command in server/README.md`); return null; }
+  // Words run together have no digits. About one random value in 1,500 has none either, and is asked for again.
+  if (!/[0-9]/.test(v)) { bad.push(`${name} has no digit in it, which a random value nearly always has: make a new one with the command in server/README.md`); return null; }
   return b;
 }
 // What a pepper is called in the database: a few letters worked out from it that give nothing of it away.

@@ -165,8 +165,10 @@ CREATE TABLE limits (
 -- Takes one try from a limit. 0 means go ahead. Otherwise the answer is how many seconds to wait: above zero when
 -- this try is the one that went over, below zero when the key was already blocked. `most` tries are allowed in
 -- each `per`. Going over blocks the key for `wait`, and each time that happens the block doubles, up to `longest`.
--- A day without use forgives. The row is locked while this runs, so tries made at the same moment are counted one
--- after another and none slips past.
+-- A block does not hand the tries back: when it ends there is one more try, and the next block if that one is
+-- wasted too, until the `per` that was running (or the block, if it is longer) is over. So the most that ever gets
+-- through is `most` in each `per`, plus one after each wait. A day without use forgives the doubling.
+-- The row is locked while this runs, so tries made at the same moment are counted one after another and none slips past.
 CREATE FUNCTION take_limit(k bytea, most integer, per interval, wait interval, longest interval, at timestamptz)
 RETURNS integer LANGUAGE plpgsql AS $$
 DECLARE
@@ -183,7 +185,7 @@ BEGIN
   IF l.used >= most THEN
     l.strikes := l.strikes + 1;
     w := least(longest, wait * power(2, least(l.strikes, 20) - 1));
-    UPDATE limits SET used = 0, resets_at = at + w + per, strikes = l.strikes, blocked_until = at + w, touched_at = at WHERE key = k;
+    UPDATE limits SET used = greatest(most - 1, 0), resets_at = greatest(l.resets_at, at + w), strikes = l.strikes, blocked_until = at + w, touched_at = at WHERE key = k;
     RETURN greatest(1, ceil(extract(epoch FROM w)));
   END IF;
   UPDATE limits SET used = l.used + 1, resets_at = l.resets_at, strikes = l.strikes, blocked_until = NULL, touched_at = at WHERE key = k;
@@ -194,9 +196,11 @@ GRANT EXECUTE ON FUNCTION take_limit(bytea, integer, interval, interval, interva
 
 -- What happened to each account's security, and when. Rows are added and never changed: the API's role may only
 -- add and read, and these triggers refuse a change from anyone else too.
+CREATE SEQUENCE audit_log_ids;
 CREATE TABLE audit_log (
-  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  at         timestamptz NOT NULL,
+  id         bigint PRIMARY KEY,               -- given by the trigger below, never by whoever adds the row
+  recorded   timestamptz NOT NULL,             -- the database's own clock, given by the trigger too
+  at         timestamptz NOT NULL,             -- when the API says it happened
   event      text NOT NULL,
   user_id    text,                             -- no foreign key: the record outlives the account
   session_id text,
@@ -212,6 +216,18 @@ END $$;
 REVOKE ALL ON FUNCTION audit_log_only_grows() FROM PUBLIC;
 CREATE TRIGGER audit_log_no_change BEFORE UPDATE OR DELETE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_log_only_grows();
 CREATE TRIGGER audit_log_no_truncate BEFORE TRUNCATE ON audit_log FOR EACH STATEMENT EXECUTE FUNCTION audit_log_only_grows();
+
+-- A new line takes the next number and the time on the database's clock, whatever the one adding it asked for. So a
+-- line cannot be slipped in among older ones or dated in the past, and nobody can use up the numbers ahead. The
+-- function runs as its owner because the API's role has no right to the sequence.
+CREATE FUNCTION audit_log_stamp() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+BEGIN
+  NEW.id := nextval('public.audit_log_ids');
+  NEW.recorded := clock_timestamp();
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION audit_log_stamp() FROM PUBLIC;
+CREATE TRIGGER audit_log_stamp BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_log_stamp();
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON users, usernames, logins, sessions, devices, email_codes, pending_signups, pending_logins, oauth_states, recovery_codes, limits TO :"app";
 GRANT SELECT, INSERT ON audit_log TO :"app";

@@ -43,11 +43,16 @@ test('PATCH /me/settings: a picture, or which emails to get, one thing at a time
 
 test('PATCH /me/settings: a new username, and the old one held for 30 days', async () => {
   const b = await t.signup({ username: 'Old_Name' }), other = await t.signup({ username: 'someone_else' });
-  let r = await b.patch('/me/settings', { username: 'Someone_Else' }); assert.equal(r.status, 409); assert.equal(r.error, 'username_taken');
-  r = await b.patch('/me/settings', { username: 'no' }); assert.equal(r.status, 400); assert.equal(r.error, 'bad_username');
+  // a name nobody can have is refused straight away, and the name it has already is no change at all
+  let r = await b.patch('/me/settings', { username: 'no' }); assert.equal(r.status, 400); assert.equal(r.error, 'bad_username');
   r = await b.patch('/me/settings', { username: 'support' }); assert.equal(r.status, 409);
   assert.equal(must(await b.patch('/me/settings', { username: 'Old_Name' }), 200).body.username, 'Old_Name', 'the name it has');
-  assert.equal(must(await b.patch('/me/settings', { username: 'OLD_name' }), 200).body.username, 'OLD_name', 'only the capitals: always allowed');
+  // any change, even of the capitals alone, is asked for like the other changes that matter: the cookie is not enough
+  confirmFirst(await b.patch('/me/settings', { username: 'New_Name' }), 'password'); confirmFirst(await b.patch('/me/settings', { username: 'OLD_name' }), 'password');
+  assert.equal(must(await b.get('/me'), 200).body.username, 'Old_Name');
+  await t.confirm(b);
+  r = await b.patch('/me/settings', { username: 'Someone_Else' }); assert.equal(r.status, 409); assert.equal(r.error, 'username_taken');
+  assert.equal(must(await b.patch('/me/settings', { username: 'OLD_name' }), 200).body.username, 'OLD_name', 'only the capitals: no wait before the next change');
 
   assert.equal(must(await b.patch('/me/settings', { username: 'New_Name' }), 200).body.username, 'New_Name');
   assert.equal(must(await b.get('/me'), 200).body.username, 'New_Name');
@@ -55,25 +60,25 @@ test('PATCH /me/settings: a new username, and the old one held for 30 days', asy
   assert.equal((await t.browser().post('/auth/login', { login: 'old_name', password: PASSWORD })).status, 401);
   // nobody else can have the old name yet
   assert.deepEqual(must(await other.get('/auth/username?name=old_name'), 200).body, { available: false });
-  assert.equal((await other.patch('/me/settings', { username: 'Old_Name' })).status, 409);
+  await t.confirm(other); assert.equal((await other.patch('/me/settings', { username: 'Old_Name' })).status, 409);
   const fresh = t.browser(); must(await fresh.post('/auth/code', { email: 'wants-old-name@example.com', intent: 'signup' }), 200); must(await fresh.post('/auth/verify', { token: t.link('wants-old-name@example.com') }), 200);
   assert.equal((await fresh.post('/auth/signup', { username: 'old_name', password: PASSWORD })).status, 409);
 
   // and one account cannot change again for 14 days
   r = await b.patch('/me/settings', { username: 'Third_Name' }); assert.equal(r.status, 400); assert.equal(r.error, 'too_soon'); assert.match(r.body.error.message, /again in 14 days/);
-  t.tick(13 * DAY); r = await b.patch('/me/settings', { username: 'Third_Name' }); assert.equal(r.error, 'too_soon'); assert.match(r.body.error.message, /again in 1 day\./);
-  t.tick(DAY + MIN);
+  t.tick(13 * DAY); await t.confirm(b); r = await b.patch('/me/settings', { username: 'Third_Name' }); assert.equal(r.error, 'too_soon'); assert.match(r.body.error.message, /again in 1 day\./);
+  t.tick(DAY + MIN); await t.confirm(b);
   assert.equal(must(await b.patch('/me/settings', { username: 'Old_Name' }), 200).body.username, 'Old_Name', 'its own old name is its to take back');
   // 30 days after it was let go, a held name is free
   t.tick(30 * DAY + MIN);
-  const back = await t.login(other); // a month on, the old session has run out
+  const back = await t.login(other); await t.confirm(back); // a month on, the old session has run out
   assert.deepEqual(must(await back.get('/auth/username?name=new_name'), 200).body, { available: true });
   assert.equal(must(await back.patch('/me/settings', { username: 'New_Name' }), 200).body.username, 'New_Name');
   assert.deepEqual((await t.events(b.id)).filter((e) => e.event === 'username_changed').map((e) => e.detail.to), ['New_Name', 'Old_Name']);
 });
 
 test('PATCH /me/settings: two people changing to one username at the same moment', async () => {
-  const people = await Promise.all(Array.from({ length: 4 }, () => t.signup()));
+  const people = await Promise.all(Array.from({ length: 4 }, () => t.signup())); for (const p of people) await t.confirm(p);
   const answers = await Promise.all(people.map((p, i) => p.patch('/me/settings', { username: i % 2 ? 'contested' : 'Contested' })));
   assert.deepEqual(answers.map((a) => a.status).sort(), [200, 409, 409, 409]);
   assert.equal((await t.sql("SELECT count(*)::int AS n FROM users WHERE username_key = 'contested'"))[0].n, 1);
@@ -196,11 +201,21 @@ test('"Confirm it\'s you": the cookie from before a confirmation is not confirme
   must(await b.post('/me/confirm', { password: PASSWORD }), 204);
   must(await b.post('/me/two-step'), 200);
   must(await old.get('/me'), 200), 'for requests already on their way';
-  confirmFirst(await old.post('/me/two-step'), 'password');
+  // it reads, and that is all: every change it asks for is turned away, whether or not the change needs confirming
+  for (const [method, path, body] of [['POST', '/me/two-step'], ['PATCH', '/me/settings', { picture: 'tent' }], ['PATCH', '/me/settings', { username: 'taken_by_a_copy' }], ['POST', '/me/email/verify', { code: '123456' }], ['POST', '/me/deletion/cancel'], ['POST', '/me/sessions/end-others']]) {
+    const r = await old.send(method, path, body); assert.equal(r.status, 409, path); assert.equal(r.error, 'try_again');
+  }
   assert.equal((await old.post('/me/confirm', { password: PASSWORD })).status, 400, 'nor can it confirm itself');
+  must(await old.copy().post('/auth/logout'), 204); must(await b.get('/me'), 200), 'nor log the real one out';
+  assert.equal(must(await b.get('/me/settings'), 200).body.username, b.username);
   t.tick(11_000);
   assert.equal((await old.get('/me')).status, 401);
   must(await b.get('/me'), 200);
+  // long after, carried into someone else's login, it still ends nothing
+  const thief = await t.signup(); const carrier = t.browser(); carrier.setCookie('session', old.cookie('session'));
+  t.tick(60 * MIN); must(await b.get('/me'), 200);
+  must(await carrier.post('/auth/login', { login: thief.username, password: PASSWORD }), 200);
+  must(await b.get('/me'), 200), 'the session it once belonged to is still there';
   // confirming in one place confirms nothing anywhere else
   const second = await t.login(b);
   confirmFirst(await second.post('/me/two-step'), 'password');
@@ -238,6 +253,8 @@ test('POST /me/email: a code runs out, a newer one cancels the older, and five w
   assert.equal((await b.post('/me/email/verify', { code: first })).status, 400);
   assert.equal(must(await b.get('/me/settings'), 200).body.pending_email, 'second-try@example.com');
   t.tick(10 * MIN + 1000);
+  // by now the confirmation has run out too, and finishing needs one that still stands
+  confirmFirst(await b.post('/me/email/verify', { code: t.code('second-try@example.com') }), 'password'); await t.confirm(b);
   assert.equal((await b.post('/me/email/verify', { code: t.code('second-try@example.com') })).status, 400, 'after 10 minutes');
   assert.equal(must(await b.get('/me/settings'), 200).body.pending_email, null);
   await t.confirm(b); must(await b.post('/me/email', { email: 'third-try@example.com' }), 200); const third = t.code('third-try@example.com');
@@ -329,8 +346,10 @@ test('two-step login: turning it on', async () => {
   // the code that turned it on is spent: it cannot also log someone in
   const c2 = t.browser(); assert.deepEqual(must(await c2.post('/auth/login', { login: b.username, password: PASSWORD }), 200).body, { two_step: true });
   assert.equal((await c2.post('/auth/two-step', { code })).status, 400);
-  // a confirmation made by password, anywhere, no longer counts
-  confirmFirst(await elsewhere.post('/me/email', { email: 'x@example.com' }), 'app');
+  // every other session got in with the password alone, which is no longer enough: they are ended
+  assert.equal((await elsewhere.get('/me')).status, 401); assert.equal((await t.sql('SELECT count(*)::int AS n FROM sessions WHERE user_id = $1', [b.id]))[0].n, 1);
+  // and a confirmation made by password no longer counts, here either
+  confirmFirst(await b.post('/me/email', { email: 'x@example.com' }), 'app');
   // the secret is locked in the database
   const row = await t.user(b.username); assert.match(row.two_step_secret, /^v1\./); assert.ok(!row.two_step_secret.includes(s.key) && !row.two_step_secret.includes(secret.toString('base64url')) && !row.two_step_secret.includes(secret.toString('hex')));
   assert.equal(row.two_step_setup, null);
@@ -460,10 +479,11 @@ test('deleting the account: gone at the end of the 14 days, and its name held fo
   assert.ok((await t.events(b.id)).some((e) => e.event === 'account_deleted'));
   // nobody can pass for them yet
   assert.deepEqual(must(await t.browser().get('/auth/username?name=leaving_soon'), 200).body, { available: false });
-  const c = await t.signup({ email: 'leaving-for-good@example.com' }), r = await c.patch('/me/settings', { username: 'Leaving_Soon' });
+  const c = await t.signup({ email: 'leaving-for-good@example.com' }); await t.confirm(c); const r = await c.patch('/me/settings', { username: 'Leaving_Soon' });
   assert.equal(r.status, 409, 'the address is free to sign up with again; the name is not');
   t.tick(30 * DAY + MIN);
-  assert.equal(must(await (await t.login(c)).patch('/me/settings', { username: 'Leaving_Soon' }), 200).body.username, 'Leaving_Soon');
+  const later = await t.login(c); await t.confirm(later);
+  assert.equal(must(await later.patch('/me/settings', { username: 'Leaving_Soon' }), 200).body.username, 'Leaving_Soon');
 });
 
 test('the dashboard\'s other reads: empty, because nothing exists yet', async () => {
