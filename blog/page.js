@@ -28,8 +28,28 @@ export function enhance(root) {
     // /blog/#in=Guides and /blog/#by=name, from a post's own page
     const ask = () => { const q = new URLSearchParams(location.hash.slice(1).replace(/^[^=]*&/, '')), b = $$('[data-cat]', find).find((x) => x.dataset.cat && x.dataset.cat === q.get('in')); if (b) b.click(); else if (q.get('by')) { box.value = q.get('by'); run(); } }; on(window, 'hashchange', ask); ask(); }
 
+  off.push(moving(root));
   charts(root);
   return () => off.forEach((f) => f());
+}
+// Covers that move. The still is always there underneath, and is all there is without this, for people who ask for less motion or less
+// data, and after Pause, which every page remembers. The big cover moves by itself, a small one when you point at it, or while it is
+// in view where there is nothing to point with
+const PAUSE = '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>', PLAY = '<path d="M4.5 2.2v11.6l9-5.8z"/>', quiet = () => { try { return localStorage.getItem('covers') === 'still'; } catch { return false; } };
+export function moving(root) {
+  const C = [...root.querySelectorAll('.cells[data-moves]')], calm = matchMedia('(prefers-reduced-motion:reduce)'), thin = matchMedia('(max-width:720px)'), hover = matchMedia('(hover:hover)').matches, net = navigator.connection; if (!C.length || (net && net.saveData)) return () => {};
+  const off = [], on = (t, e, f, o) => { t.addEventListener(e, f, o); off.push(() => t.removeEventListener(e, f, o)); }, want = new Set(), can = () => !paused && !calm.matches; let paused = quiet();
+  const stop = (c) => { const i = c.mv; c.mv = null; if (i) { i.className = 'mv out'; setTimeout(() => i.remove(), 260); } };
+  const start = (c) => { if (!can() || !want.has(c)) return; const src = (thin.matches && c.dataset.tall) || c.dataset.moves; if (c.mv) { if (c.mv.at === src) return; stop(c); } const i = new Image(); i.alt = ''; i.at = src; i.className = 'mv'; c.mv = i; i.src = src; i.decode().then(() => { if (c.mv === i) c.insertBefore(i, c.querySelector('.dots')); }, () => { if (c.mv === i) c.mv = null; }); };
+  const all = () => C.forEach((c) => (can() ? start(c) : stop(c))), go = (c, yes) => { if (yes) { want.add(c); start(c); } else { want.delete(c); stop(c); } };
+  const big = C.filter((c) => !c.closest('.cover.sm')), small = C.filter((c) => c.closest('.cover.sm')), first = big[0];
+  // the first picture and the words come first, the loop after them
+  const begin = () => { const see = new IntersectionObserver((E) => E.forEach((e) => { const c = e.target.firstElementChild; if (big.includes(c)) { if (e.isIntersecting) go(c, true); } else go(c, e.intersectionRatio > 0.6); }), { threshold: [0, 0.65] }); big.forEach((c) => see.observe(c.parentNode)); if (!hover) small.forEach((c) => see.observe(c.parentNode)); off.push(() => see.disconnect()); };
+  if (document.readyState === 'complete') begin(); else on(window, 'load', begin, { once: true });
+  if (hover) small.forEach((c) => { const a = c.closest('a') || c.parentNode; let t; on(a, 'pointerenter', () => { clearTimeout(t); t = setTimeout(() => go(c, true), 90); }); on(a, 'pointerleave', () => { clearTimeout(t); if (!a.matches(':focus-visible')) go(c, false); }); on(a, 'focusin', () => { if (a.matches(':focus-visible')) go(c, true); }); on(a, 'focusout', () => go(c, false)); });
+  on(calm, 'change', all); on(thin, 'change', all);
+  if (first && !calm.matches) { const b = document.createElement('button'), dress = () => { b.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${paused ? PLAY : PAUSE}</svg>`; b.setAttribute('aria-label', paused ? 'Play the picture' : 'Pause the picture'); b.title = paused ? 'Play' : 'Pause'; }; b.type = 'button'; b.className = 'btn black sm hold'; dress(); const lead = first.closest('a'); lead ? lead.after(b) : first.parentNode.append(b); off.push(() => b.remove()); on(b, 'click', () => { paused = !paused; try { paused ? localStorage.setItem('covers', 'still') : localStorage.removeItem('covers'); } catch {} dress(); all(); }); }
+  return () => { off.forEach((f) => f()); C.forEach((c) => { if (c.mv) c.mv.remove(); c.mv = null; }); };
 }
 // point at the line to read a value off it
 export function charts(root) {

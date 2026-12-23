@@ -5,7 +5,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = path.dirname(H
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml', ico: 'image/x-icon', xml: 'text/xml; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2' };
 
 // Anyone who can reach this address is you: it is bound to this computer, and other names for it are refused below.
-const handle = blog({ site: SITE, data: path.join(HERE, 'data'), isEditor: async () => true, who: async () => (process.env.BLOG_AUTHOR ? { username: process.env.BLOG_AUTHOR } : null), idea: hasKey() ? claude() : null });
+const handle = blog({ site: SITE, data: path.join(HERE, 'data'), isEditor: async () => true, who: async () => (process.env.BLOG_AUTHOR ? { username: process.env.BLOG_AUTHOR } : null), idea: hasKey() ? claude() : null }); handle.animate();
 
 function file(url, res) {
   const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean); if (parts[0] === 'server' || parts.some((p) => p.startsWith('.') || p.includes('\\') || p.includes('\0'))) return none(res);

@@ -1,14 +1,18 @@
 // Pictures in the editor: drawing them one after another, keeping them, bringing a new cover in cell by cell, and the
 // picture that goes with a link when the post is shared.
-import { draw } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js'; import { trim, pieces } from '../title.js';
-const VERSION = 1, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
+import { draw, loop } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js'; import { trim, pieces } from '../title.js';
+const VERSION = 2, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
 const hash = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (Math.imul(a, 33) ^ c) >>> 0; b = (Math.imul(b, 31) ^ c) >>> 0; } return a.toString(36) + b.toString(36); };
 const gone = () => new DOMException('Stopped', 'AbortError');
 
-// one drawing at a time: the cover goes in front of the scenes inside the post
+// one drawing at a time: the cover goes in front of the scenes inside the post, and anything still in front of anything moving
 const queue = []; let now = null;
-const next = () => { if (now || !queue.length) return; now = queue.shift(); draw(now.scene, now.names, { signal: now.signal, onProgress: now.onProgress }).then(now.ok, now.no).finally(() => { now = null; next(); }); };
-const drawn = (scene, names, { signal, onProgress, first } = {}) => new Promise((ok, no) => { if (signal && signal.aborted) return no(gone()); const j = { scene, names, signal, onProgress, ok, no }; if (signal) signal.addEventListener('abort', () => { const i = queue.indexOf(j); if (i >= 0) { queue.splice(i, 1); no(gone()); } }, { once: true }); first ? queue.unshift(j) : queue.push(j); next(); });
+const slow = [];
+const next = () => { if (now || !(queue.length || slow.length)) return; const j = (now = queue.shift() || slow.shift()), end = () => { now = null; next(); }; if (!j.loop) return void draw(j.scene, j.names, { signal: j.signal, onProgress: j.onProgress }).then(j.ok, j.no).finally(end); j.cut = new AbortController(); loop(j.scene, j.loop, { signal: j.cut.signal }).then(j.ok, (e) => { if (j.cut.signal.aborted && !j.signal.aborted) slow.unshift(j); else j.no(e); }).finally(end); };
+const drawn = (scene, names, { signal, onProgress, first } = {}) => new Promise((ok, no) => { if (signal && signal.aborted) return no(gone()); const j = { scene, names, signal, onProgress, ok, no }; if (signal) signal.addEventListener('abort', () => { const i = queue.indexOf(j); if (i >= 0) { queue.splice(i, 1); no(gone()); } }, { once: true }); first ? queue.unshift(j) : queue.push(j); if (now && now.loop) now.cut.abort(); next(); });
+// a cover moving, as the address of a file. It is drawn when nothing else is, and starts over if something else needs drawing
+const looped = (scene, name, signal) => new Promise((ok, no) => { if (signal.aborted) return no(gone()); const j = { scene, loop: name, signal, ok, no }; signal.addEventListener('abort', () => { const i = slow.indexOf(j); if (i >= 0) { slow.splice(i, 1); no(gone()); } else if (now === j) j.cut.abort(); }, { once: true }); slow.push(j); next(); });
+export async function loopOf(scene, name, { signal }) { const key = `${VERSION}:loop:${name}:${hash(JSON.stringify(scene))}`; let b = await pics.get(key).catch(() => null); if (!b) { b = await looped(scene, name, signal); pics.put(key, b).catch(() => {}); } if (signal.aborted) throw gone(); return URL.createObjectURL(new Blob([b], { type: 'image/png' })); }
 async function kept(scene, names, o) {
   const key = VERSION + ':' + names.join() + ':' + hash(JSON.stringify(scene)); let r = here.get(key) || await pics.get(key).catch(() => null); if (!r) { r = await drawn(scene, names, o); pics.put(key, r).catch(() => {}); } here.set(key, r); if (here.size > 24) here.delete(here.keys().next().value); return r;
 }

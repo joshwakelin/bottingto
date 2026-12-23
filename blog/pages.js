@@ -59,8 +59,8 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
  <div class="in fl"><span>© ${new Date().getUTCFullYear()} bots.sc</span></div>
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>`; };
-// the art behind a title: the wide picture, or the upright one on a phone
-const art = (o, p, kind, eager) => { const load = eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'; return `<div class="cells">${kind === 'card' ? `<img src="${esc(o.asset(p, 'card'))}" alt=""${load}>` : `<picture><source media="(max-width:720px)" srcset="${esc(o.asset(p, 'tall'))}"><img src="${esc(o.asset(p, 'hero'))}" alt=""${load}></picture>`}<i class="dots"></i></div><i class="veil"></i>`; };
+// the art behind a title: the wide picture, or the upright one on a phone. When the same picture is there moving, page.js puts it on top
+const art = (o, p, kind, eager) => { const load = eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'; const m = p.cover && p.cover.moves ? ` data-moves="${esc(o.asset(p, kind + '-moving'))}"${kind === 'card' ? '' : ` data-tall="${esc(o.asset(p, 'tall-moving'))}"`}` : ''; return `<div class="cells"${m}>${kind === 'card' ? `<img src="${esc(o.asset(p, 'card'))}" alt=""${load}>` : `<picture><source media="(max-width:720px)" srcset="${esc(o.asset(p, 'tall'))}"><img src="${esc(o.asset(p, 'hero'))}" alt=""${load}></picture>`}<i class="dots"></i></div><i class="veil"></i>`; };
 // Words in a title with a colour on need a little more dark behind them than white ones do
 const dark = (p) => { const t = (p.cover && p.cover.tone) || {}; const lift = (v) => Math.round(((+v || 0) + (sane(p.title, p.fills).length ? 0.08 : 0)) * 100) / 100; return `style="--shade:${lift(t.shade)};--top:${lift(t.top)}"`; };
 // who wrote it: { username, picture, role, bio }. Somebody without a picture gets one of ours, always the same one
@@ -86,7 +86,7 @@ export function homeBody(posts, options) {
  <div class="in" id="posts">
 ${P.length >= 4 ? `  <div class="find" role="search"><div class="cats" role="group" aria-label="Category"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"></label><a class="rss" href="${o.root}blog/feed.xml">RSS</a></div>
 ` : ''}${first ? `  <div data-top>
-   <a class="cover lead" href="${o.link(`/blog/${first.slug}/`)}" ${dark(first)}>${art(o, first, 'hero', 1)}<div class="tx"><h2 class="t">${dress(first.title, first.fills)}</h2><p class="m">${small(o, first)}</p></div></a>
+   <div class="led"><a class="cover lead" href="${o.link(`/blog/${first.slug}/`)}" ${dark(first)}>${art(o, first, 'hero', 1)}<div class="tx"><h2 class="t">${dress(first.title, first.fills)}</h2><p class="m">${small(o, first)}</p></div></a></div>
 ${cards.length ? `   <ul class="cds">${cards.map((p) => card(o, p)).join('')}</ul>\n` : ''}  </div>
 ${more.length ? `  <ul class="rows" data-more>${more.map((p) => row(o, p)).join('')}</ul>\n` : ''}${P.length >= 4 ? `  <div data-found hidden><ul class="rows" style="margin-top:0;border-top:0">${P.map((p) => row(o, p)).join('')}</ul><p class="none" hidden>No posts match that.</p></div>\n` : ''}` : `  <p class="none">Nothing here yet. The first post is on its way.</p>
 `} </div>

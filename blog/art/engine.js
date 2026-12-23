@@ -28,7 +28,12 @@ const place = ({ at = [0, 0, 0], turn = 0, tilt = 0, roll = 0, size = 1 } = {}) 
   return mul(mul(mul(Y, X), Z), [s[0], 0, 0, 0, 0, s[1], 0, 0, 0, 0, s[2], 0]);
 };
 export class Model {
-  constructor() { this.P = []; this.N = []; this.U = []; this.M = []; this.mats = []; this.key = new Map(); this.lights = []; this.palms = []; this.blades = []; this.stones = []; this.shores = []; this.m = EYE; this.stack = []; }
+  constructor() { this.P = []; this.N = []; this.U = []; this.M = []; this.mats = []; this.key = new Map(); this.lights = []; this.palms = []; this.blades = []; this.stones = []; this.shores = []; this.m = EYE; this.stack = []; this.mode = 0; this.when = 0; this.mute = false; this.parts = 0; this.part = -1; this.pose = ''; this.poses = []; this.G = []; this.alive = new Map(); }
+  // A part that moves. `turns` is how many times it goes round in one loop, so a loop ends where it began, and fn is told how
+  // far round it is: 0 is the still picture. `steps` makes a slow part go in that many steps, which are then drawn only once.
+  move(turns, fn, steps = 0) { const id = this.parts++, was = [this.mute, this.part, this.pose]; let p = this.when * turns % 1; if (p > 0.99999) p = 0; if (steps) p = Math.floor(p * steps + 1e-5) / steps; this.mute = this.mode === 1; this.part = id; this.pose += id + ':' + Math.round(p * 1e4) + ' '; this.poses[id] = this.pose; fn(p); [this.mute, this.part, this.pose] = was; return this; }
+  // a part that rocks about where it stands: on water, on a rope, on the wind. A few poses there and back, so each is drawn only once
+  sway(fn, { turns = 1, n = 3, beat = 0 } = {}) { const T = Math.PI * 2, h = this.m[3] * 1.7 + this.m[11] * 0.9 + beat, q = (v) => Math.round(v * n) / n, at = this.when * turns * T, a = q(Math.sin(at + h)) - q(Math.sin(h)), c = q(Math.sin(at + h + 1.9)) - q(Math.sin(h + 1.9)), was = this.pose; this.move(0, () => { this.pose = was + (this.parts - 1) + ':' + a.toFixed(2) + ',' + c.toFixed(2) + ' '; this.poses[this.parts - 1] = this.pose; fn(a, c); }); return this; }
   mat(o) { const k = JSON.stringify(o); let i = this.key.get(k); if (i === undefined) { i = this.mats.length; this.key.set(k, i); this.mats.push({ rough: 0.7, metal: 0, glow: 0, clear: 0, tex: '', scale: 1, ...o, color: hex(o.color), color2: hex(o.color2 || '#222') }); } return i; }
   group(o, fn) { this.stack.push(this.m); this.m = mul(this.m, place(o)); fn(this); this.m = this.stack.pop(); return this; }
   pt(p) { const m = this.m; return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]]; }
@@ -36,14 +41,15 @@ export class Model {
   scale() { const m = this.m; return Math.cbrt(Math.abs(m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]))); }
   back() { const m = this.m, d = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]), i = [m[5] * m[10] - m[6] * m[9], m[2] * m[9] - m[1] * m[10], m[1] * m[6] - m[2] * m[5], 0, m[6] * m[8] - m[4] * m[10], m[0] * m[10] - m[2] * m[8], m[2] * m[4] - m[0] * m[6], 0, m[4] * m[9] - m[5] * m[8], m[1] * m[8] - m[0] * m[9], m[0] * m[5] - m[1] * m[4], 0].map((v) => v / d); for (let r = 0; r < 3; r++) i[r * 4 + 3] = -(i[r * 4] * m[3] + i[r * 4 + 1] * m[7] + i[r * 4 + 2] * m[11]); return i; }
   // one blade, reed or thread, drawn a cell wide
-  blade(a, b, color, thick = 0) { this.blades.push([this.pt(a), this.pt(b), hex(color), thick]); }
-  light(at, color, power, r = 0.1) { this.lights.push({ at: this.pt(at), color: hex(color), power, r }); }
-  tri(a, b, c, mat, ta = [0, 0], tb = [1, 0], tc = [0, 1], na, nb, nc) {
+  blade(a, b, color, thick = 0, up = [0, 0]) { this.blades.push([this.pt(a), this.pt(b), hex(color), thick, up]); }
+  light(at, color, power, r = 0.1, beat = '') { this.lights.push({ at: this.pt(at), color: hex(color), power, r, beat }); }
+  tri(a, b, c, mat, ta = [0, 0], tb = [1, 0], tc = [0, 1], na, nb, nc) { if (this.mute) return;
     const A = this.pt(a), B = this.pt(b), C = this.pt(c); let x = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), z = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); const l = Math.hypot(x, y, z); if (l < 1e-12) return; x /= l; y /= l; z /= l;
-    this.P.push(...A, ...B, ...C); if (na) this.N.push(...na, ...nb, ...nc); else this.N.push(x, y, z, x, y, z, x, y, z); this.U.push(...ta, ...tb, ...tc); this.M.push(mat);
+    this.P.push(...A, ...B, ...C); if (na) this.N.push(...na, ...nb, ...nc); else this.N.push(x, y, z, x, y, z, x, y, z); this.U.push(...ta, ...tb, ...tc); this.M.push(mat); if (this.mode) this.G.push(this.part);
   }
   // a sheet of points bent into any surface; normals come from its own neighbours, so it shades smoothly
   sheet(nu, nv, f, mat, { wrapU = false, wrapV = false, flip = false } = {}) {
+    if (this.mute) return;
     const G = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) G.push(this.pt(f(i / nu, j / nv))); const at = (i, j) => G[j * (nu + 1) + i], N = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const a = at(i > 0 ? i - 1 : wrapU ? nu - 1 : 0, j), b = at(i < nu ? i + 1 : wrapU ? 1 : nu, j), c = at(i, j > 0 ? j - 1 : wrapV ? nv - 1 : 0), d = at(i, j < nv ? j + 1 : wrapV ? 1 : nv);
@@ -61,6 +67,7 @@ export class Model {
   }
   // width, height, depth, centred, with rounded edges
   box([w, h, d], mat, { at = [0, 0, 0], round = 0.02, seg = 3 } = {}) {
+    if (this.mute) return;
     const H = [w / 2, h / 2, d / 2], r = Math.min(round, H[0], H[1], H[2]), S = r < 1e-4 ? 0 : seg, ax = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
     for (const [a, b, c] of ax) for (const s of [1, -1]) {
       const line = (L) => { const o = []; if (!S) return [-L, L]; for (let i = 0; i <= S; i++) o.push(-L + r + r * Math.tan((i / S - 1) * Math.PI / 4)); const q = o.map((v) => -v).reverse(); return o.concat(q); };
@@ -76,6 +83,7 @@ export class Model {
   ring(R, r, mat, { n = 40, k = 14, arc = 1 } = {}) { this.sheet(n, k, (u, v) => { const a = u * Math.PI * 2 * arc, b = v * Math.PI * 2, q = R + Math.cos(b) * r; return [Math.cos(a) * q, Math.sin(a) * q, Math.sin(b) * r]; }, mat, { wrapU: arc === 1, wrapV: true }); }
   // a pipe, cable or arm along a smooth path
   tube(path, r, mat, { k = 10, steps = 8, caps = true, r2 = r } = {}) {
+    if (this.mute) return;
     const q = [], g = (i) => path[cl(i, 0, path.length - 1)]; for (let i = 0; i < path.length - 1; i++) for (let s = 0; s < steps; s++) { const t = s / steps, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); q.push([0, 1, 2].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t))); } q.push(path[path.length - 1]);
     const n = q.length - 1; let up = [0, 1, 0]; const F = q.map((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(n, i + 1)]; let t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const l = Math.hypot(...t) || 1; t = t.map((v) => v / l); if (Math.abs(up[0] * t[0] + up[1] * t[1] + up[2] * t[2]) > 0.98) up = Math.abs(t[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]; const d = up[0] * t[0] + up[1] * t[1] + up[2] * t[2]; let u = up.map((v, k) => v - t[k] * d); const m = Math.hypot(...u) || 1; u = u.map((v) => v / m); up = u; return [u, [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]]]; });
     const at = (i, a, R) => { const [u, w] = F[i], c = Math.cos(a) * R, s = Math.sin(a) * R; return [q[i][0] + u[0] * c + w[0] * s, q[i][1] + u[1] * c + w[1] * s, q[i][2] + u[2] * c + w[2] * s]; };
@@ -84,6 +92,7 @@ export class Model {
   }
   // a flat outline of [x, y] points given thickness, edges softened; centred on z
   slab(pts, depth, mat, { round = 0.02, back = true } = {}) {
+    if (this.mute) return;
     let A = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; A += a[0] * b[1] - b[0] * a[1]; } const P = A < 0 ? [...pts].reverse() : pts, n = P.length, R = Math.min(round, depth / 2);
     const nr = P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n]; let e = [p[1] - a[1], a[0] - p[0]], f = [b[1] - p[1], p[0] - b[0]]; const l = Math.hypot(...e) || 1, m = Math.hypot(...f) || 1; e = [e[0] / l, e[1] / l]; f = [f[0] / m, f[1] / m]; const s = [e[0] + f[0], e[1] + f[1]], q = Math.max(0.35, (s[0] * s[0] + s[1] * s[1]) / 2); return [s[0] / q, s[1] / q, l < 0 ? 0 : Math.acos(cl(e[0] * f[0] + e[1] * f[1], -1, 1)) < 0.7]; });
     const K = R > 1e-4 ? 4 : 0, L = []; for (let i = 0; i <= K; i++) { const a = K ? i / K * Math.PI / 2 : 0; L.push([R - (K ? Math.sin(a) * R : 0), depth / 2 - (K ? (1 - Math.cos(a)) * R : 0), K ? [Math.sin(a), Math.cos(a)] : [1, 0]]); } const rings = [...L, ...[...L].reverse().map(([o, z, k]) => [o, -z, [k[0], -k[1]]])];
@@ -99,7 +108,7 @@ export class Model {
 }
 
 // ---------- a tree over the triangles, so each ray only tests the few it could hit ----------
-const tree = (mo) => {
+export const tree = (mo) => {
   const n = mo.M.length, P = new Float32Array(mo.P), C = new Float32Array(n * 3), B = new Float32Array(n * 6), I = new Uint32Array(n);
   for (let i = 0; i < n; i++) { I[i] = i; for (let k = 0; k < 3; k++) { const a = P[i * 9 + k], b = P[i * 9 + 3 + k], c = P[i * 9 + 6 + k]; B[i * 6 + k] = Math.min(a, b, c); B[i * 6 + 3 + k] = Math.max(a, b, c); C[i * 3 + k] = (B[i * 6 + k] + B[i * 6 + 3 + k]) / 2; } }
   const nb = new Float32Array(Math.max(1, n * 2) * 6), ni = new Int32Array(Math.max(1, n * 2) * 2); let used = 1;
@@ -112,15 +121,20 @@ const tree = (mo) => {
     let i = s, j = e - 1; while (i <= j) { if (C[I[i] * 3 + ax] < sp) i++; else { const t = I[i]; I[i] = I[j]; I[j] = t; j--; } } if (i === s || i === e) i = (s + e) >> 1;
     const l = used; used += 2; ni[id * 2] = l; ni[id * 2 + 1] = -1 - ax; todo.push([l, s, i], [l + 1, i, e]);
   }
-  const T = new Float32Array(n * 9), N = new Float32Array(n * 9), U = new Float32Array(n * 6), M = new Uint16Array(n);
-  for (let q = 0; q < n; q++) { const i = I[q]; for (let k = 0; k < 3; k++) { T[q * 9 + k] = P[i * 9 + k]; T[q * 9 + 3 + k] = P[i * 9 + 3 + k] - P[i * 9 + k]; T[q * 9 + 6 + k] = P[i * 9 + 6 + k] - P[i * 9 + k]; } for (let k = 0; k < 9; k++) N[q * 9 + k] = mo.N[i * 9 + k]; for (let k = 0; k < 6; k++) U[q * 6 + k] = mo.U[i * 6 + k]; M[q] = mo.M[i]; }
-  return { nb, ni, T, N, U, M, n };
+  return { nb, ni, I, n, used, ...laid(mo, I) };
+};
+const laid = (mo, I) => { const n = I.length, P = mo.P, T = new Float32Array(n * 9), N = new Float32Array(n * 9), U = new Float32Array(n * 6), M = new Uint16Array(n); for (let q = 0; q < n; q++) { const i = I[q]; for (let k = 0; k < 3; k++) { const a = Math.fround(P[i * 9 + k]); T[q * 9 + k] = a; T[q * 9 + 3 + k] = Math.fround(P[i * 9 + 3 + k]) - a; T[q * 9 + 6 + k] = Math.fround(P[i * 9 + 6 + k]) - a; } for (let k = 0; k < 9; k++) N[q * 9 + k] = mo.N[i * 9 + k]; for (let k = 0; k < 6; k++) U[q * 6 + k] = mo.U[i * 6 + k]; M[q] = mo.M[i]; } return { T, N, U, M }; };
+// the same thing a moment later: the tree is kept and only its boxes follow, which is many times quicker
+export const refit = (t, mo) => {
+  if (!t || t.n !== mo.M.length) return tree(mo); const { ni, I, n, used } = t, L = laid(mo, I), T = L.T, nb = new Float32Array(used * 6);
+  for (let id = used - 1; id >= 0; id--) { const b = id * 6, f = ni[id * 2], k = ni[id * 2 + 1]; if (k < 0) { for (let q = 0; q < 3; q++) { nb[b + q] = Math.min(nb[f * 6 + q], nb[f * 6 + 6 + q]); nb[b + 3 + q] = Math.max(nb[f * 6 + 3 + q], nb[f * 6 + 9 + q]); } continue; } for (let q = 0; q < 3; q++) { let a = 1e30, c = -1e30; for (let i = f; i < f + k; i++) { const o = i * 9 + q, v = T[o], y = v + T[o + 3], z = v + T[o + 6]; a = Math.min(a, v, y, z); c = Math.max(c, v, y, z); } const e = (Math.abs(a) + Math.abs(c)) * 2e-7; nb[b + q] = a - e; nb[b + 3 + q] = c + e; } }
+  return { nb, ni, I, n, used, ...L };
 };
 
 // ---------- a scene, built and ready for rays ----------
 export function prepare(scene, build) {
   const m = new Model(); build(m, scene); const c = scene.camera || {}, a = c.from || [0, 1.4, 6], b = c.to || [0, 0.8, 0], land = (scene.things || []).find((t) => t && t.kind === 'land');
-  return { scene, bvh: tree(m), mats: m.mats, lights: m.lights.slice(0, 14), palms: m.palms, blades: m.blades, stones: m.stones, shores: m.shores, tris: m.M.length, size: Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 2.2, land: land ? land.shape || 'hills' : '' };
+  return { scene, bvh: tree(m), mats: m.mats, lights: m.lights.slice(0, 14), palms: m.palms, blades: m.blades, stones: m.stones, shores: m.shores, tris: m.M.length, key: m.key, parts: m.parts, alive: m.alive, long: m.long || 1, size: Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 2.2, land: land ? land.shape || 'hills' : '' };
 }
 
 // ---------- rays ----------

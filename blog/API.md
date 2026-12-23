@@ -54,6 +54,20 @@ Each cover is drawn in five shapes from the same scene (`art/shapes.js`), always
 are avoided, so no two look alike. No cover has a logo in it. The eleven scenes from the homepage can be picked by hand; they are in
 `art/ready/`, and `art/homepage.mjs` draws them again if the homepage changes.
 
+### Covers move
+
+`art/motion.js` turns the same scene into a loop of 72 frames, 12 a second, six seconds in all (18 when a train crosses). Water, flags,
+sails, flames, wings, palms, grass, stars and the northern lights go at the homepage hero's own speeds, and everything comes round a whole number of
+times, so the end runs into the start. The first frame is the still picture. Only the cells that change are drawn again and saved, so the
+wide one is usually 60 to 600 KB: `hero-moving.png`, `tall-moving.png` and `card-moving.png`, animated PNGs that any `<img>` plays.
+
+- A post is published at once with its still cover. The loops take some seconds to a minute more; when they are ready the
+  server adds them and writes the page again (`cover.moves` in `post.json`). A loop that fails leaves the still.
+- `page.js` lays the loop over the still once the page has loaded. The big cover moves by itself. The small ones move when pointed
+  at, or while in view on a touch screen. A button pauses them all, and every page remembers it.
+- Nothing moves, and no loop is fetched, for readers who ask their device for less motion or less data.
+- Covers picked from the homepage stay still, and so do scenes inside a post, where movement would pull at the reader's eye.
+
 ## A post
 
 ```json
@@ -77,7 +91,7 @@ show at the end of the post. A post with no author shows none, and search engine
 when a post was published again on a later day than it came out.
 
 `rev` goes up by one on each save, and a save with an old `rev` is refused, so two windows cannot overwrite each other.
-`changed` is true when a published post has edits that readers cannot see yet. `cover.by` is `title` when the picture follows the
+`cover.moves` is the server's to set: the page never sends it. `changed` is true when a published post has edits that readers cannot see yet. `cover.by` is `title` when the picture follows the
 title and `hand` when somebody chose it.
 
 ## Addresses
