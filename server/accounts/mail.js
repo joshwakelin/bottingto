@@ -1,0 +1,40 @@
+// Every email the accounts API sends, as plain text. A sender is any function ({ to, subject, text }) => Promise.
+// In development the sender below prints them. A real site gives accounts({ mail }) its own.
+
+// Prints the email instead of sending it. It shows codes, so accounts() refuses it on a real site.
+export const consoleMail = (print = console.log) => async ({ to, subject, text }) => { print(`\n--- email to ${to}\n    ${subject}\n\n${text.split('\n').map((l) => '    ' + l).join('\n')}\n---`); };
+
+const FOOT = '\n\nbots.sc';
+const NOT_YOU = "If this wasn't you, change your password now and check where you're logged in: ";
+const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export function letters(origin) {
+  const at = (p) => origin + p, mine = at('/settings/#security'), m = (subject, text) => ({ subject, text: text + FOOT });
+  return {
+    signup: ({ code, token }) => m(`${code} is your bots.sc code`, `Your code is ${code}\n\nEnter it on the sign-up page, or open this link:\n${at('/signup/?token=' + token)}\n\nThe code works for 10 minutes and the link for 15, once. If you didn't ask for this, ignore this email: nothing has been made.`),
+    // asked to sign up with an address that already has an account
+    login: ({ code, token }) => m(`${code} is your bots.sc code`, `You already have a bots.sc account with this email address, so there's no need to sign up again.\n\nTo log in, enter this code: ${code}\n\nOr open this link:\n${at('/signup/?token=' + token)}\n\nThe code works for 10 minutes and the link for 15, once. If you didn't ask for this, ignore this email.`),
+    reset: ({ code, token }) => m(`${code} is your bots.sc code`, `Your code to reset your password is ${code}\n\nEnter it on the login page, or open this link:\n${at('/login/?token=' + token)}\n\nThe code works for 10 minutes and the link for 15, once. If you didn't ask for this, ignore this email: your password stays as it is.`),
+    // asked to reset a password for an address with no account
+    nobody: () => m('No bots.sc account for this address', `Someone asked to reset a bots.sc password for this email address, but there is no account with it.\n\nIf that was you, you may have signed up with another address, or with Discord or Google. To make an account: ${at('/signup/')}\n\nIf it wasn't you, ignore this email.`),
+    newEmail: ({ code }) => m(`${code} is your bots.sc code`, `Your code to make this your bots.sc email address is ${code}\n\nIt works for 10 minutes. If you didn't ask for this, ignore this email.`),
+    // asked to move an account to an address that belongs to another account
+    emailTaken: () => m('This address already has a bots.sc account', `Someone tried to use this email address for a second bots.sc account. It already belongs to an account, so nothing was changed.\n\nIf that was you, log in to the account that has this address: ${at('/login/')}`),
+    confirm: ({ code }) => m(`${code} is your bots.sc code`, `Your code to confirm it's you is ${code}\n\nIt works for 10 minutes. If you didn't ask for this, someone else may be in your account: log in and check where you're logged in.\n${mine}`),
+    newDevice: ({ browser, os, when }) => m('New login to your bots.sc account', `Your account was just logged in to from a browser we haven't seen before: ${browser} on ${os}, ${when}.\n\nIf this was you, there's nothing to do.\n${NOT_YOU}${mine}`),
+    emailChangedOld: ({ to }) => m('Your bots.sc email address was changed', `The email address on your bots.sc account was changed to ${to}. Emails will go there from now on.\n\nIf this wasn't you, someone else is in your account. Log in now, change the address back and change your password: ${mine}`),
+    emailChangedNew: () => m('This is now your bots.sc email address', `This address is now the one on your bots.sc account.\n\n${NOT_YOU}${mine}`),
+    passwordChanged: () => m('Your bots.sc password was changed', `The password on your bots.sc account was just changed, and every other device was logged out.\n\nIf this wasn't you, reset your password now: ${at('/login/')}`),
+    passwordAdded: () => m('A password was added to your bots.sc account', `A password was just added to your bots.sc account. You can now log in with your email and that password.\n\n${NOT_YOU}${mine}`),
+    connected: ({ name }) => m(`${name} was connected to your bots.sc account`, `${name} can now be used to log in to your bots.sc account.\n\n${NOT_YOU}${mine}`),
+    disconnected: ({ name }) => m(`${name} was disconnected from your bots.sc account`, `${name} can no longer be used to log in to your bots.sc account.\n\n${NOT_YOU}${mine}`),
+    twoStepOn: () => m('Two-step login is on', `Two-step login was just turned on for your bots.sc account. You'll be asked for a code from your authenticator app each time you log in.\n\n${NOT_YOU}${mine}`),
+    twoStepOff: () => m('Two-step login is off', `Two-step login was just turned off for your bots.sc account.\n\n${NOT_YOU}${mine}`),
+    recoveryCodes: () => m('New recovery codes were made', `New recovery codes were just made for your bots.sc account. The old ones no longer work.\n\n${NOT_YOU}${mine}`),
+    recoveryUsed: ({ left }) => m('A recovery code was used', `A recovery code was just used on your bots.sc account. ${left === 1 ? 'There is 1 left.' : `There are ${left} left.`}\n\n${NOT_YOU}${mine}`),
+    // the password was right and the code from the app was not: someone may know the password
+    twoStepMissed: () => m('Someone has your bots.sc password', `Someone just entered the right password for your bots.sc account, then got the code from your authenticator app wrong 5 times. Two-step login kept them out.\n\nIf this wasn't you, change your password now: ${mine}`),
+    deletion: ({ on }) => m('Your bots.sc account will be deleted', `You asked us to delete your bots.sc account. It will be deleted on ${day(on)}.\n\nTo keep it, log in before then and choose Keep my account: ${at('/settings/')}\n\nIf this wasn't you, log in now, keep the account and change your password.`),
+    deletionCancelled: () => m("Your bots.sc account won't be deleted", `Your bots.sc account is no longer set to be deleted.`),
+  };
+}

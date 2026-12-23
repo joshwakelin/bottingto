@@ -1,0 +1,68 @@
+// What the accounts API needs before it starts, read from the environment (the names are in ../.env.example).
+// A secret that is missing or weak stops the server here, at the start, with a list of what to fix.
+import { createHash } from 'node:crypto';
+
+export class ConfigError extends Error {}
+const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+const NAMES = ['DATABASE_URL', 'PASSWORD_PEPPER', 'SECRETS_KEY', 'TOKEN_KEY'];
+
+// Is anything about accounts set at all? With nothing set, `npm start` still serves the pages and the blog.
+export const wanted = (env = process.env) => NAMES.some((n) => env[n]);
+
+// A secret is 32 or more random bytes, written in base64.
+function secret(env, name, bad) {
+  const v = (env[name] || '').trim();
+  if (!v) { bad.push(`${name} is missing`); return null; }
+  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(v)) { bad.push(`${name} must be base64`); return null; }
+  const b = Buffer.from(v, 'base64');
+  if (b.length < 32) { bad.push(`${name} is too short: it needs at least 32 random bytes`); return null; }
+  if (new Set(b).size < 16) { bad.push(`${name} is not random`); return null; }
+  return b;
+}
+// What a pepper is called in the database: a few letters worked out from it that give nothing of it away.
+const nameOf = (key) => createHash('sha256').update('bots.sc pepper name').update(key).digest('hex').slice(0, 8);
+
+export function readConfig(env = process.env, { port = 4321 } = {}) {
+  const bad = [];
+  let origin;
+  try { origin = new URL(env.ORIGIN || `http://localhost:${port}`); } catch { bad.push('ORIGIN is not an address'); }
+  if (origin) {
+    if (origin.pathname !== '/' || origin.search || origin.hash || origin.username) bad.push('ORIGIN must be only a scheme and a host, like https://bots.sc');
+    else if (origin.protocol === 'http:' && !LOCAL.has(origin.hostname)) bad.push('ORIGIN must be https, except on localhost');
+    else if (origin.protocol !== 'http:' && origin.protocol !== 'https:') bad.push('ORIGIN must be https');
+  }
+  const secure = !!origin && origin.protocol === 'https:';
+
+  if (!env.DATABASE_URL) bad.push('DATABASE_URL is missing');
+  const pepper = secret(env, 'PASSWORD_PEPPER', bad), secretsKey = secret(env, 'SECRETS_KEY', bad), tokenKey = secret(env, 'TOKEN_KEY', bad);
+  const seen = [pepper, secretsKey, tokenKey].filter(Boolean).map((b) => b.toString('hex'));
+  if (new Set(seen).size !== seen.length) bad.push('PASSWORD_PEPPER, SECRETS_KEY and TOKEN_KEY must be three different values');
+  // peppers that were used before, so passwords made with them still work and are moved to the new one at login
+  const old = (env.PASSWORD_PEPPER_OLD || '').split(',').map((s) => s.trim()).filter(Boolean).map((v, i) => secret({ v }, 'v', []) || (bad.push(`PASSWORD_PEPPER_OLD: value ${i + 1} is not a usable secret`), null)).filter(Boolean);
+
+  const pair = (name) => {
+    const id = env[`${name}_CLIENT_ID`], key = env[`${name}_CLIENT_SECRET`];
+    if (!id && !key) return null;
+    if (!id || !key) { bad.push(`${name}_CLIENT_ID and ${name}_CLIENT_SECRET go together`); return null; }
+    return { id, secret: key };
+  };
+  const discord = pair('DISCORD'), google = pair('GOOGLE');
+
+  // Emails are printed to the console unless accounts({ mail }) is given a sender. accounts() refuses that on a real site.
+  const mail = env.MAIL || 'console';
+  if (mail !== 'console') bad.push('MAIL: only "console" is built in. Give accounts({ mail }) your own sender instead');
+
+  const leaked = env.LEAKED_PASSWORDS || 'hibp';
+  if (leaked !== 'hibp' && leaked !== 'off' && !leaked.startsWith('file:')) bad.push('LEAKED_PASSWORDS must be hibp, off, or file:/path/to/pwned-passwords.txt');
+  if (leaked === 'off' && secure) bad.push('LEAKED_PASSWORDS=off is refused on a real site');
+
+  const hops = env.TRUST_PROXY === undefined || env.TRUST_PROXY === '' ? 0 : Number(env.TRUST_PROXY);
+  if (!Number.isInteger(hops) || hops < 0 || hops > 5) bad.push('TRUST_PROXY must be how many proxies sit in front: 0 to 5');
+
+  if (bad.length) throw new ConfigError('The accounts API will not start:\n' + bad.map((b) => '  - ' + b).join('\n') + '\nSee server/README.md.');
+  return {
+    origin: origin.origin, secure, databaseUrl: env.DATABASE_URL,
+    pepper: { name: nameOf(pepper), key: pepper }, oldPeppers: old.map((key) => ({ name: nameOf(key), key })),
+    secretsKey, tokenKey, discord, google, mail, leaked, trustProxy: hops,
+  };
+}
