@@ -1,7 +1,7 @@
 // What the tests share: a database of their own, the API running against it, a clock they can move, an inbox that
 // catches every email, and browsers that keep cookies the way a real one does. Nothing here is used by the server.
 //
-// TEST_DATABASE_URL must be a PostgreSQL role that may create databases and roles (README.md, "Tests"). Each test
+// TEST_DATABASE_URL must be a PostgreSQL role that may create databases and roles (README.md, "Check it"). Each test
 // file gets a new database with an owner role and a plain API role, exactly as README.md sets one up, and drops
 // them when it is done.
 import { randomBytes, generateKeyPairSync, createSign } from 'node:crypto';
@@ -18,7 +18,7 @@ let made = 0, journeys = 0;
 
 // A new, empty database with the two roles, and the addresses to reach it by.
 export async function scratch() {
-  if (!ADMIN) throw new Error('These tests need PostgreSQL. Set TEST_DATABASE_URL in server/.env: see server/README.md, "Tests".');
+  if (!ADMIN) throw new Error('These tests need PostgreSQL. Set TEST_DATABASE_URL in server/.env: see server/README.md, "Check it".');
   const tag = `bots_t_${Date.now().toString(36)}${randomBytes(3).toString('hex')}_${++made}`, owner = `${tag}_owner`, app = `${tag}_app`, ownerPw = randomBytes(18).toString('hex'), appPw = randomBytes(18).toString('hex');
   const admin = new pg.Client({ connectionString: ADMIN }); await admin.connect();
   try {
