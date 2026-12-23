@@ -46,7 +46,12 @@ test('npm start: the pages, the blog and the accounts API on one address', async
   server = run('index.js', env); await server.until(/Accounts {4}on/);
   // the pages
   for (const page of ['/', '/login/', '/signup/', '/settings/', '/panel/']) { const r = await fetch(at + page); assert.equal(r.status, 200, page); assert.match(r.headers.get('content-type'), /text\/html/); assert.equal(r.headers.get('x-content-type-options'), 'nosniff'); }
-  for (const hidden of ['/server/.env', '/server/accounts.js', '/server/migrations/001_accounts.sql', '/.git/config', '/.env']) assert.equal((await fetch(at + hidden)).status, 404, hidden);
+  for (const hidden of ['/server/.env', '/server/accounts.js', '/server/migrations/001_accounts.sql', '/.git/config', '/.env', '/Server/accounts.js', '/SERVER/.env', '/panel/../server/accounts.js', '/panel/%2e%2e/server/accounts.js']) assert.equal((await fetch(at + hidden)).status, 404, hidden);
+  // a folder asked for without its last slash is sent to itself, never to "//somewhere"
+  for (const odd of ['/.//panel', '//panel', '/panel']) { const r = await fetch(at + odd, { redirect: 'manual' }); assert.equal(r.status, 302, odd); assert.equal(r.headers.get('location'), '/panel/', odd); }
+  // an address that cannot be read is an answer, not a crash
+  const raw = (path) => new Promise((ok, no) => http.get({ host: 'localhost', port, path }, (r) => { r.resume(); ok(r.statusCode); }).on('error', no));
+  assert.ok((await raw('/%E0%A4%A')) < 500); assert.ok((await raw('/panel/%00')) < 500); assert.equal((await fetch(at + '/login/')).status, 200);
   // the blog still answers its own addresses
   const blog = await fetch(at + '/api/v1/blog/status'); assert.equal(blog.status, 200); assert.equal((await blog.json()).publish, true);
   // and accounts answers the rest

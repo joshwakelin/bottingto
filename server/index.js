@@ -35,7 +35,8 @@ function file(url, res) {
 const none = (res) => { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('There is nothing here.'); };
 http.createServer(async (q, res) => {
   try {
-    if (!HOSTS.has(q.headers.host)) { res.writeHead(403); return res.end('Open this at localhost.'); } const url = new URL(q.url, `http://${q.headers.host}`);
+    if (!HOSTS.has(q.headers.host)) { res.writeHead(403); return res.end('Open this at localhost.'); } if (!q.url.startsWith('/')) { res.writeHead(400); return res.end(); }
+    const url = new URL(`http://${q.headers.host}${q.url}`); // the path can never choose the host: "//elsewhere/x" stays a path
     if (url.pathname.startsWith('/api/')) {
       const request = new Request(url, { method: q.method, headers: q.headers, ...(q.method === 'GET' || q.method === 'HEAD' ? {} : { body: q, duplex: 'half' }) });
       // the blog looks first and leaves alone what is not its own; then accounts
