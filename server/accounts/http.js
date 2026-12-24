@@ -33,13 +33,14 @@ export const cookie = (secure, name, value, seconds) => `${cookieName(secure, na
 const MOST = 8_192; // bytes. Nothing we accept is longer than a password and a username
 // The bytes of a body, all of them, within `ms`. A request that sends its headers and then holds its body back is
 // refused when the time is up, so nothing a request was judged by can go stale while the server waits for the rest.
-export async function readRaw(req, ms = 10_000) {
-  if (+(req.headers.get('content-length') || 0) > MOST) throw new Refused(413, 'too_big', 'That is too large.');
+// `most` is only ever raised for an admin (`big` in accounts.js).
+export async function readRaw(req, ms = 10_000, most = MOST) {
+  if (+(req.headers.get('content-length') || 0) > most) throw new Refused(413, 'too_big', 'That is too large.');
   const reader = req.body && req.body.getReader(), parts = []; let n = 0;
   if (!reader) return Buffer.alloc(0);
   let timer; const late = new Promise((_, no) => { timer = setTimeout(() => no(new Refused(408, 'too_slow', 'That took too long to arrive. Try again.')), ms); });
   try {
-    for (;;) { const { done, value } = await Promise.race([reader.read(), late]); if (done) break; n += value.length; if (n > MOST) throw new Refused(413, 'too_big', 'That is too large.'); parts.push(value); }
+    for (;;) { const { done, value } = await Promise.race([reader.read(), late]); if (done) break; n += value.length; if (n > most) throw new Refused(413, 'too_big', 'That is too large.'); parts.push(value); }
   } catch (e) { reader.cancel().catch(() => {}); throw e; } finally { clearTimeout(timer); }
   return Buffer.concat(parts);
 }

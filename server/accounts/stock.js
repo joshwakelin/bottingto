@@ -73,7 +73,7 @@ export function stockRoutes(app) {
   // Two kinds come through here. By default an upload is for sale (whole accounts, sold as cookies, counted as
   // stock). Send "purpose": "action" on the upload — or on a single line — to bring them in as action accounts: kept
   // for our own likes/follows/favourites, never sold, never counted. The page sets this; a line's own `purpose` wins.
-  on('POST /admin/upload', { body: 'any' }, async (c) => {
+  on('POST /admin/upload', { body: 'any', big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
     requireAdmin(c);
     const b = c.body && typeof c.body === 'object' ? c.body : {};
     if (!PLATFORMS.includes(b.platform)) throw new Refused(400, 'bad_platform', 'Say which platform the accounts are for.');
@@ -89,7 +89,7 @@ export function stockRoutes(app) {
         if (platform === 'roblox' && raw.outcome && raw.outcome !== 'success') { already++; continue; }
         const secret = platform === 'discord' ? raw.token : raw.cookie;
         if (!secret && !raw.uuid) { already++; continue; }
-        const key = secret ? hash('stock', secret) : 'uuid:' + raw.uuid;
+        const key = secret ? hash('stock', secret).toString('hex') : 'uuid:' + raw.uuid;
         const id = 'acc_' + pick(ID, 12);
         const purpose = purposeOf(raw);
         const row = await q.one(
@@ -171,7 +171,7 @@ export function stockRoutes(app) {
   });
 
   // The same, to many at once: op 'purpose' (with a purpose) or 'remove'. Sold or missing ids are skipped, not an error.
-  on('POST /admin/accounts/bulk', { body: 'any' }, async (c) => {
+  on('POST /admin/accounts/bulk', { body: 'any', big: { bytes: 262_144, ms: 10_000 } }, async (c) => {
     requireAdmin(c);
     const b = c.body && typeof c.body === 'object' ? c.body : {};
     const ids = [...new Set(Array.isArray(b.ids) ? b.ids.filter((x) => !badAcc(x)) : [])];

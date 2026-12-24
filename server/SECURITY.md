@@ -213,6 +213,8 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
   three independent stops. Section 4 says why there is no token.
 - **JSON only, 8 KB at most, and unknown fields are refused**, so a field like `user_id` or `is_admin` is an error
   rather than something silently ignored today and honoured after a later change.
+  An admin's upload of accounts (8 MB, a minute) and change to many accounts at once (256 KB) are the exceptions. Those
+  bodies are only waited for once the session is known to be an admin's, and the session is checked again when they arrive.
 - **`next`** must start with one `/`, hold no backslash or control character, and resolve to this origin
   ([Unvalidated Redirects Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html)).
   What is kept is what the address parser made of it, and that result is judged again: `/.//evil.example/x` is a

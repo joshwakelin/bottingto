@@ -182,6 +182,7 @@ setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 
   server checks at start-up that they took. If you put a connection pooler in between, it must pass start-up options
   through: some refuse them, and then the server will say so and not start.
 - **Slow uploads.** The API gives a request 10 seconds to send its body (8 KB at most) and answers `408` after that.
+  An admin's upload of accounts may be 8 MB and take a minute, so a proxy in front must let 8 MB through.
   A proxy in front that buffers request bodies is still a good idea.
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.

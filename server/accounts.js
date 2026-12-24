@@ -190,8 +190,10 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   const routes = [];
   // on('POST /me/email', { body, auth }, fn). auth: 'session' (the default), 'maybe' or 'none'. body: the fields it takes.
+  // body 'any' is not read at all, unless `big` says how many bytes and how long: that is for an admin's uploads, and is
+  // handed over as the object it is, for the endpoint to check itself.
   // A path that ends in /* takes everything under it that no other route does.
-  const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null }); };
+  const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
   shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); stockRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
@@ -239,7 +241,10 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       // What a write carries is taken in now, in full and within 10 seconds, so that nothing waits between looking
       // the session up and acting on it. What is wrong with it is said only after the session has been checked.
       let raw = null, unfit = null;
-      if (req.method !== 'GET' && route.body !== 'any') { try { raw = await readRaw(req, 10_000); } catch (e) { if (!(e instanceof Refused)) throw e; unfit = e; } c.now = now(); }
+      // A big body is only waited for once an admin is known to be sending it, so nobody else can make the server hold one.
+      // They are looked up again below, once it has all arrived.
+      if (route.big) { await findSession(c); if (c.user && c.user.is_admin && !c.user.suspended_at) { try { raw = await readRaw(req, route.big.ms, route.big.bytes); } catch (e) { if (!(e instanceof Refused)) throw e; unfit = e; } } c.session = null; c.user = null; c.now = now(); }
+      else if (req.method !== 'GET' && route.body !== 'any') { try { raw = await readRaw(req, 10_000); } catch (e) { if (!(e instanceof Refused)) throw e; unfit = e; } c.now = now(); }
       if (route.auth !== 'none') await findSession(c);
       // A cookie that was replaced a moment ago still reads, for a page that was mid-load. It changes nothing.
       if (c.session && !c.session.fresh && req.method !== 'GET') { if (route.auth === 'session') throw new Refused(409, 'try_again', 'Try that once more.'); c.session = null; c.user = null; }
@@ -249,7 +254,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       if (c.user && c.user.suspended_at && route.auth !== 'none') throw new Refused(403, 'suspended', 'This account is suspended. Email support if you think this is a mistake.');
       // only now is anything the request carries read: JSON, of a sensible size, with the fields this endpoint takes and no others
       if (unfit) throw unfit;
-      if (raw) c.body = fields(readBody(req, raw), route.body || {});
+      if (raw) c.body = route.big ? readBody(req, raw) : fields(readBody(req, raw), route.body || {});
       const r = await route.fn(c);
       for (const f of c.later) f(); // emails about a change go out once the change has really been made
       if (r instanceof Response) return r;
