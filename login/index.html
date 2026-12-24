@@ -81,6 +81,12 @@
   <div class="links"><button class="txt" type="button" id="resend">Resend code</button><button class="txt" type="button" data-go="forgot">Use a different email</button></div>
  </section>
 
+ <section class="step" data-step="link" data-title="Check it's you" hidden>
+  <h1 tabindex="-1">Did you ask for this?</h1>
+  <p class="lead">You opened a link from a bots.sc email. Only continue if you asked for it yourself. If someone sent you this link, close this page.</p>
+  <form id="f-link" novalidate><button class="btn black" type="submit" data-busy="Checking…">Yes, continue</button></form>
+ </section>
+
  <section class="step" data-step="password" data-title="Choose a new password" hidden>
   <h1 tabindex="-1">Choose a new password</h1>
   <p class="lead">You'll be logged in as soon as it's saved.</p>

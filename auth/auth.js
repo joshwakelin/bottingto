@@ -7,8 +7,8 @@ const flow = document.body.dataset.flow, steps = Object.fromEntries($$('[data-st
 const Q = new URLSearchParams(location.search), KEY = 'bots.' + flow;
 const mem = { get() { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } }, set(v) { try { sessionStorage.setItem(KEY, JSON.stringify({ ...mem.get(), ...v })); } catch {} }, clear() { try { sessionStorage.removeItem(KEY); } catch {} } };
 
-// where to go afterwards: only ever a page on this site
-const next = (() => { const n = Q.get('next'); if (!n) return CONFIG.panel; try { const u = new URL(n, location.origin); return /^\/(?![/\\])/.test(n) && u.origin === location.origin ? u.pathname + u.search + u.hash : CONFIG.panel; } catch { return CONFIG.panel; } })();
+// where to go afterwards: only ever a page on this site. What is tested is the address as the browser reads it, not the text that was given
+const next = (() => { const n = Q.get('next'); if (!n) return CONFIG.panel; try { const u = new URL(n, location.origin), to = u.pathname + u.search + u.hash; return n[0] === '/' && u.origin === location.origin && /^\/(?![/\\])/.test(to) ? to : CONFIG.panel; } catch { return CONFIG.panel; } })();
 
 class ApiError extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
 async function api(method, path, body) {
@@ -36,7 +36,7 @@ function show(name, { push = true, focus = true, replace = false } = {}) {
 }
 function alertBox(text) { const a = $('.alert'); a.hidden = !text; a.textContent = text || ''; }
 // a step is only open once the ones before it are done
-const allowed = (s) => s === 'two-step' ? !!mem.get().two : s === 'code' ? !!mem.get().email : s === 'finish' || s === 'password' ? !!mem.get().verified : !!steps[s];
+const allowed = (s) => s === 'link' ? !!link : s === 'two-step' ? !!mem.get().two : s === 'code' ? !!mem.get().email : s === 'finish' || s === 'password' ? !!mem.get().verified : !!steps[s];
 addEventListener('popstate', (e) => { const s = (e.state && e.state.step) || location.hash.slice(1) || 'start'; if (allowed(s)) show(s, { push: false }); else show('start', { replace: true }); });
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
 
@@ -73,6 +73,12 @@ submit('f-code', async () => {
   let r; try { r = await api('POST', '/auth/verify', { email: mem.get().email, code: code.value, intent: flow === 'signup' ? 'signup' : 'reset' }); }
   catch (e) { if (e.status && e.status < 500 && e.status !== 429) { code.value = ''; stop(code, e.message || "That code isn't right. Check it and try again."); } throw e; }
   opened(r);
+});
+// a link from an email. Somebody could have sent it to put this browser in their own account, so nothing happens until it is pressed
+let link = '';
+submit('f-link', async () => {
+  try { opened(await api('POST', '/auth/verify', { token: link })); }
+  catch (e) { if (!e.status || e.status === 429 || e.status > 499) throw e; link = ''; show(flow === 'signup' ? 'email' : 'forgot', { replace: true }); alertBox(e.status === 409 && e.message ? e.message : FROM.expired); throw new Handled(); }
 });
 // the email is theirs. A new address goes on to pick a username; one that already has an account is let straight in
 function opened(r) {
@@ -145,9 +151,8 @@ const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_
 (async () => {
   const token = Q.get('token'), err = Q.get('error'), want = Q.get('step') === 'username' ? 'finish' : Q.get('step') || location.hash.slice(1);
   if (want === 'two-step' && Q.get('step')) mem.set({ two: true }); // back from Discord or Google, with the code still to enter
-  if (token) { // opened from the email: take the token out of the address bar before anything else
-    history.replaceState(null, '', location.pathname); alertBox();
-    try { opened(await api('POST', '/auth/verify', { token })); } catch (e) { show(flow === 'signup' ? 'email' : 'forgot', { replace: true }); alertBox(e.status === 0 ? say(e) : FROM.expired); }
+  if (token) { // opened from the email: take the token out of the address bar, then wait. It is only used once they say it was them
+    history.replaceState(null, '', location.pathname + (Q.get('next') ? '?next=' + encodeURIComponent(Q.get('next')) : '')); link = token; show('link', { push: false });
   } else if (want === 'finish' && steps.finish) {
     try { opened(await api('GET', '/auth/pending')); } catch { mem.clear(); show('start', { replace: true, focus: false }); }
   } else show(allowed(want) && want ? want : 'start', { replace: true, focus: !!want });
