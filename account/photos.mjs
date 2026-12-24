@@ -2,7 +2,7 @@
 //   node account/photos.mjs [tortoise|sailboat|...] [films]
 // -> account/photos/tortoise.png and so on: 24 x 24 cells, one pixel a cell, shown at two or three screen pixels.
 // With "films", the moving 48 x 48 ones for the saved passport design instead (design/passport/films/): six seconds at 15 frames a
-// second, one frame under the other, like the postage stamps in panel/art/boats.mjs.
+// second, one frame under the other, like the postage stamp in add-funds/art/stamp.mjs.
 import { writeFileSync } from 'node:fs'; import { deflateSync } from 'node:zlib'; import { fileURLToPath } from 'node:url';
 import { prepare, view } from '../blog/art/engine.js'; import { buffers, trace, develop, hash } from '../blog/art/painter.js'; import { build } from '../blog/art/things.js'; import { reel, FPS, TURN } from '../blog/art/motion.js'; import { png } from '../blog/art/png.js'; import { stage, seeded } from '../blog/art/compose.js';
 // place, light, how tall the subject is, where the camera looks, and what stands there. x is to the right, z towards us.

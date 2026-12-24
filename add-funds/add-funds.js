@@ -18,10 +18,10 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.seq = {}; this.bag = bag.get();
-    // amt in cents, or null for the suggested one; amtS what is typed under Other amount, amtE once it may be called wrong; fail why the
-    // last try didn't work; pid the payment being shown; perP how many earlier ones; bmf and hit restart an animation; mp while a new
-    // balance is on its way; shut when the server has no billing yet; cp what was just copied
-    this.state = { amt: null, amtS: null, amtE: false, how: '', coin: '', moreM: false, fail: null, pid: payNow(), perP: 10, bmf: 0, hit: 0, mp: false, cp: '',
+    // amt in cents, or null for the suggested one; amtS what was typed on the stamp, amtE once it may be called wrong, typ while the
+    // cursor is in it; fail why the last try didn't work; pid the payment being shown; perP how many earlier ones; hit counts the
+    // postmark's presses; mp while a new balance is on its way; shut when the server has no billing yet; cp what was just copied
+    this.state = { amt: null, amtS: null, amtE: false, typ: false, how: '', coin: '', moreM: false, fail: null, pid: payNow(), perP: 10, hit: 0, mp: false, cp: '',
       busy: '', toast: '', err: '', shut: false, me: null, cat: null, opts: null, pays: null, pay: null };
     PICKED.forEach((k) => { if (this.bag[k] != null) this.state[k] = this.bag[k]; });
     this.was = { pid: this.state.pid, perP: this.state.perP };
@@ -118,21 +118,28 @@ class Component extends DCLogic {
     const needed = Op && need > 0 ? Math.min(hi, Math.max(lo, need)) : 0;
     const typed = s.amtS != null, amt = !Op ? null : typed ? cents(s.amtS) : s.amt != null ? s.amt : needed || Op.default_cents;
     const isNeed = !typed && needed > 0 && amt === needed;
-    const tierOf = (c) => { let t = 0; Pre.forEach((x, i) => { if (c >= x.amount_cents) t = i; }); return t; }, art = (i) => 'assets/boat-' + (Math.min(3, i) + 1);
-    const extraOf = (c) => { const t = Pre[tierOf(c)]; return t && c >= t.amount_cents ? t.bonus_cents || 0 : 0; };
-    const setAmt = (patch) => this.setState(Object.assign({ amtE: false, bmf: s.bmf + 1 }, patch));
-    o.afL = Op ? 'none' : 'block'; o.afLg = Op ? 'none' : 'grid';
+    const extraOf = (c) => { let t = 0; Pre.forEach((x) => { if (c >= x.amount_cents) t = x.bonus_cents || 0; }); return t; };
+    // Another amount: the postmark comes down again, once per change. iOS keeps the cursor in the field when a button is tapped.
+    const out = () => { const el = document.getElementById('afo'); if (document.activeElement === el) el.blur(); };
+    const setAmt = (c, patch) => { out(); this.setState(Object.assign({ amtE: false, amtS: null, hit: s.hit + (c === amt ? 0 : 1) }, patch)); };
+    o.afL = Op ? 'none' : 'block'; o.balD = me ? 'block' : 'none'; o.balT = money(bal); o.afLg = Op ? 'none' : 'grid';
     const nets = me ? (me.platforms || []).map((p) => p.name) : []; o.afIn = nets.length > 1 ? 'One balance for ' + nets.slice(0, -1).join(', ') + ' and ' + nets[nets.length - 1] + '.' : 'Orders are paid from your balance.';
     const pmk = (d) => [String(d.getDate()), d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()]; [o.afDd, o.afMm] = pmk(new Date());
-    o.amts = Pre.map((x, i) => {
-      const on = !typed && !isNeed && amt === x.amount_cents;
-      return { t: whole(x.amount_cents), art: art(i) + '.png', far: art(i) + '-phone.png', f: [80, 62, 74, 80][Math.min(i, 3)], on: String(on), xD: x.bonus_cents ? 'block' : 'none', x: x.bonus_cents ? '+ ' + whole(x.bonus_cents) + ' extra' : '', hit: s.hit === x.amount_cents ? 'hit' : '',
-        pick: () => { setAmt({ amt: x.amount_cents, amtS: null, hit: on ? s.hit : x.amount_cents }); if (!on) { clearTimeout(this.ht); this.ht = setTimeout(() => this.setState({ hit: 0 }), 400); } } };
-    });
-    o.afNeedD = needed ? 'flex' : 'none'; o.afNeedP = String(isNeed); o.afNeedT = money(needed); o.afNeed = () => setAmt({ amt: null, amtS: null });
+    o.amts = Pre.map((x) => ({ t: whole(x.amount_cents), on: String(!typed && !s.typ && !isNeed && amt === x.amount_cents), xD: x.bonus_cents ? 'inline' : 'none', x: x.bonus_cents ? '+' + whole(x.bonus_cents) : '', pick: () => setAmt(x.amount_cents, { amt: x.amount_cents }) }));
+    o.afNeedD = needed ? 'flex' : 'none'; o.afNeedP = String(isNeed && !s.typ); o.afNeedT = money(needed); o.afNeed = () => setAmt(needed, { amt: null });
     o.afNeedS = orderS + (needed > need ? '. ' + whole(lo) + ' is the least you can add.' : '');
-    const off = typed && (amt < lo || amt > hi);
-    o.afV = typed ? s.amtS : ''; o.afVC = typed ? 'on' : ''; o.afOn = (e) => { const v = e.target.value; setAmt(v.trim() ? { amtS: v } : { amtS: null, amt: null }); }; o.afCh = () => this.setState({ amtE: true });
+    // the amount on the stamp is the field for any other one
+    const off = typed && (amt < lo || amt > hi), plain = (c) => whole(c).slice(1);
+    o.afVD = Op ? 'inline-flex' : 'none'; o.afV = !Op ? '' : typed && (s.typ || off) ? s.amtS : plain(amt); o.afOtP = String(typed || s.typ); o.afOtD = Op ? 'inline-flex' : 'none';
+    // as wide as what is in it: full stops and commas take about half the room of a figure
+    const inIt = s.typ && s.amtS == null && this.empty ? '' : o.afV, dots = (inIt.match(/[.,]/g) || []).length; o.afVN = String(Math.max(1, inIt.length - dots * .55)); o.afVC = inIt.length > 6 ? 'long' : '';
+    o.afOt = () => { const el = document.getElementById('afo'); el.focus(); };
+    // everything in it is picked out, so typing replaces it; once more after the click that got here, unless typing has started
+    o.afFo = (e) => { const el = e.target, v = el.value; this.was.amt = amt; el.select(); this.setState({ typ: true }); setTimeout(() => { if (document.activeElement === el && el.value === v) el.select(); }, 0); };
+    o.afOn = (e) => { const v = e.target.value; this.empty = !v; this.setState(v.trim() ? { amtS: v, amtE: false } : { amtS: null, amt: null, amtE: false }); };
+    o.afCh = () => this.setState({ amtE: true });
+    o.afBl = () => { this.empty = false; this.setState({ typ: false, hit: s.hit + (amt !== this.was.amt && !off ? 1 : 0) }); };
+    o.afHit = s.hit ? 'h' + (s.hit % 2) : '';
     o.afBad = String(s.amtE && off); o.afErC = s.amtE && off ? 'bad' : ''; o.afEr = !Op ? '' : !s.amtE || !off ? 'Any amount from ' + whole(lo) + ' to ' + whole(hi) + '.' : amt > hi ? 'The most you can add at once is ' + whole(hi) + '.' : 'The least you can add is ' + whole(lo) + '.';
 
     // ways to pay: the first four, then the rest on request. Apple Pay only shows where it works.
@@ -151,18 +158,18 @@ class Component extends DCLogic {
     }));
     o.pmMD = many ? 'inline' : 'none'; o.pmM = () => this.setState({ moreM: true });
     o.afFlD = s.fail ? 'block' : 'none'; o.afFlT = s.fail ? s.fail.t : ''; o.afFlP = s.fail ? s.fail.p : '';
-    o.afNote = !way ? '' : way.kind === 'crypto' ? 'You get an address and a code to scan. Your balance goes up once the payment is confirmed.' : way.kind === 'saved' ? 'Paid right away. You stay on this page.' : 'You pay on ' + (way.provider ? way.provider + '\u2019s' : 'a secure payment') + ' page, then come straight back here.';
+    o.afNote = !way ? '' : way.kind === 'crypto' ? 'You get an address and a code to scan. Your balance goes up once the payment is confirmed. Nothing renews.' : way.kind === 'saved' ? 'Paid right away, on this page. One payment, nothing renews.' : 'You pay on ' + (way.provider ? way.provider + '\u2019s' : 'a secure payment') + ' page, then come straight back here. One payment, nothing renews.';
 
     // what it comes to
-    const ok = !!(Op && way && amt && !off), fee = way && amt ? feeOf(way, amt) : 0, plus = amt ? extraOf(amt) : 0, then = tot != null ? tot : 0;
+    const ok = !!(Op && way && amt && !off), fee = way && amt && !off ? feeOf(way, amt) : 0, plus = amt && !off ? extraOf(amt) : 0, then = tot != null ? tot : 0;
     const later = bal == null || !amt ? null : bal + amt + plus, due = ok ? amt + fee : null;
-    o.afAmt = amt ? money(amt) : '—';
-    o.afXD = plus ? 'flex' : 'none'; o.afX = '+' + money(plus); o.afFee = !way ? '—' : fee ? money(fee) : 'None';
+    o.afXD = plus ? 'flex' : 'none'; o.afX = '+' + money(plus); o.afSxD = plus && !off ? 'block' : 'none'; o.afSx = '+ ' + whole(plus) + ' extra'; o.afFee = !way ? '—' : fee ? money(fee) : 'None';
     o.afOrD = then ? 'flex' : 'none'; o.afOrS = orderS; o.afOrT = '−' + money(then);
-    o.afBal = later == null ? '—' : later - then < 0 ? money(later) : money(later - then); o.afBalS = then ? 'Once the order is paid' : 'Now ' + money(bal);
-    o.afTot = money(due); o.afBm = ok && s.bmf ? 'b' + (s.bmf % 2) : ''; o.afDis = String(!Op || !way || !me || !!s.busy);
-    o.afBtn = busy('pay') ? 'One moment' : !ok ? 'Pay' : way.kind === 'crypto' ? 'Pay with ' + coin.name : 'Pay ' + money(due); o.afMbB = busy('pay') ? 'One moment' : 'Pay';
-    o.afMb = !ok ? 'Pick an amount' : (fee ? 'Includes a ' + money(fee) + ' fee' : 'No fee') + ', by ' + (way.kind === 'crypto' ? coin.name : called(way));
+    const left = later != null && !off && then && later >= then; o.afBal = later == null || off ? '—' : money(left ? later - then : later); o.afBalL = left ? 'Balance after your order' : 'New balance';
+    o.afSuC = plus || then ? 'more' : ''; o.afDis = String(!Op || !way || !me || !!s.busy);
+    o.afBtn = busy('pay') ? 'One moment' : !ok ? 'Pay' : way.kind === 'crypto' ? 'Pay with ' + coin.name : 'Pay ' + money(due);
+    // the bar along the bottom on phones
+    o.afMb = ok && later != null ? 'New balance ' + money(later) : ''; o.afMbS = !ok ? '' : fee ? 'Includes a ' + money(fee) + ' fee' : 'No fee';
     o.payGo = () => {
       if (!Op || !me || s.busy) return;
       if (off || !amt) { this.setState({ amtE: true }); const el = document.getElementById('afo'); if (el) el.focus(); return; }
@@ -186,7 +193,7 @@ class Component extends DCLogic {
     const rcOf = (p) => NET.file('/billing/payments/' + encodeURIComponent(p.id) + '/receipt');
     const act = (t, go) => ({ goL: t, go, goD: 'inline-flex' }), link = (t, h) => ({ toL: t, toH: PANEL + h, toD: 'inline-flex' });
     o.py = Object.assign({
-      artD: paid || stt === 'confirming' ? 'block' : 'none', art: paid || stt === 'confirming' ? art(tierOf(Py.amount_cents)) + '-wide.png' : '', mkD: paid ? 'block' : 'none', dt: paid ? pmk(new Date(Py.created_at)).join(' ') : '', back: () => { this.setState({ pid: '', pay: null }); setTimeout(() => this.top('haf'), 0); },
+      artD: paid || stt === 'confirming' ? 'block' : 'none', v: Py ? whole(Py.amount_cents) : '', mkD: paid ? 'block' : 'none', dt: paid ? pmk(new Date(Py.created_at)).join(' ') : '', back: () => { this.setState({ pid: '', pay: null }); setTimeout(() => this.top('haf'), 0); },
       h: !Py ? 'Loading' : paid ? money(Py.amount_cents + (Py.bonus_cents || 0)) + ' added' : wait && cr ? (part ? 'Almost there' : 'Send ' + sumT) : wait ? 'Not paid yet' : stt === 'confirming' ? (cr ? 'Payment on its way' : 'Checking your payment') : { expired: 'Time ran out', refunded: 'Payment refunded', cancelled: 'Payment cancelled' }[stt] || PST[stt] || stt,
       p: !Py ? '' : paid ? (Py.balance_after_cents != null ? 'Your balance is now ' + money(Py.balance_after_cents) + '. ' : '') + (ready ? 'Your order is ready to place: ' + orderS + ', ' + money(tot) + '.' : 'The receipt stays under Payments on Add funds.')
         : Py.message ? Py.message : wait && cr ? (part ? cr.received + ' of ' + sumT + ' has arrived. Send the rest to the same address.' : money(Py.amount_cents) + ' goes on your balance once it arrives. You can leave this page and come back to it from Add funds.')
@@ -203,11 +210,11 @@ class Component extends DCLogic {
     // payments so far
     const Ps = s.pays ? s.pays.payments : null;
     o.pays = (Ps || []).map((p) => ({
-      t: money(p.amount_cents), by: p.method ? called(p.method) : '', ic: mark(p.method && p.method.icon), k: 'k-' + known(p.method && p.method.icon), st: PST[p.status] || p.status, stC: p.status === 'failed' ? 'fail' : 'osd', dt: Date.now() - new Date(p.created_at).getTime() < 6e4 ? 'Just now' : day(p.created_at),
+      t: money(p.amount_cents), by: (p.method ? called(p.method) + ', ' : '') + (Date.now() - new Date(p.created_at).getTime() < 6e4 ? 'just now' : day(p.created_at)), ic: mark(p.method && p.method.icon), k: 'k-' + known(p.method && p.method.icon), st: p.status === 'paid' ? '' : PST[p.status] || p.status, stC: p.status === 'paid' ? '' : p.status === 'failed' ? 'pst fail' : 'pst',
       rc: rcOf(p), rcD: p.status === 'paid' || p.status === 'refunded' ? 'inline-flex' : 'none', opD: OPEN.indexOf(p.status) >= 0 ? 'inline-flex' : 'none', op: () => { this.seen = ''; this.setState({ pid: p.id, pay: p }); },
       rtD: ['failed', 'expired', 'cancelled'].indexOf(p.status) >= 0 ? 'inline-flex' : 'none', rt: () => this.again(p)
     }));
-    o.pysL = Ps ? 'none' : 'block'; o.pysE = Ps && !Ps.length ? 'block' : 'none'; o.pyhD = Ps && Ps.length ? 'grid' : 'none';
+    o.pysL = Ps ? 'none' : 'block'; o.pysE = Ps && !Ps.length ? 'block' : 'none';
     o.pyMD = Ps && s.pays.total > Ps.length ? 'flex' : 'none'; o.pyMT = Ps ? 'Latest ' + f(Ps.length) + ' of ' + f(s.pays.total) : ''; o.pyM = () => this.setState({ perP: s.perP + 20 });
     return o;
   }
@@ -227,4 +234,4 @@ app._after = () => {
   popping = false; app.swap = false;
 };
 window.addEventListener('popstate', () => { popping = true; app.setState({ pid: payNow(), fail: null }); });
-document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); app.top(app.state.pid ? 'hpy' : 'haf'); });
+document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); app.top(app.state.pid ? 'hpy' : app.state.shut ? 'hsh' : 'haf'); });

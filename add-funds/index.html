@@ -33,47 +33,48 @@
 <div class="ebar" role="alert" style="display: {{erD}}"><span>{{erT}}</span><button type="button" class="q" data-on-click="retry">Try again</button></div>
 <div style="display: {{shD}}">
 <h1 id="hsh" tabindex="-1">Add funds</h1>
-<section class="card nyt" role="status"><h2 class="h2c">Adding funds isn’t open yet</h2><p class="hp">Your balance stays as it is until then.</p><a class="btn sm white" href="{{shH}}">Back to the dashboard<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></a></section>
+<div class="g2 nyt"><div class="stw"><div class="stm"><div class="pap"><div class="pic"><span class="px" aria-hidden="true"></span></div></div></div></div>
+<section role="status"><h2>Adding funds isn’t open yet</h2><p class="hp">Your balance stays as it is until then.</p><a class="btn sm white" href="{{shH}}">Back to the dashboard<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></a></section></div>
 </div>
 <div style="display: {{pyF}}">
 <a class="bk" href="{{bkH}}" style="display: {{bkD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; stroke-width: 2.2"><path d="M15 6s-6 4.419-6 6s6 6 6 6"></path></svg>{{bkL}}</a>
-<h1 id="haf" tabindex="-1">Add funds</h1>
-<p class="hp">{{afIn}} Each payment is one time, and nothing renews.</p>
+<div class="top"><h1 id="haf" tabindex="-1">Add funds</h1><p class="hp" style="display: {{balD}}">Balance <b>{{balT}}</b></p></div>
+<p class="hp one">{{afIn}}</p>
 <div class="g2">
-<div class="card">
-<div class="stp"><div class="sh" style="margin-bottom: 16px"><span class="sn">1</span><h2>Amount</h2></div>
-<div class="amw" role="group" aria-label="Amount">
+<div class="stw"><div class="stm"><div class="pap"><div class="pic"><span class="px" aria-hidden="true"></span><label class="val {{afVC}}" style="display: {{afVD}}; --n: {{afVN}}"><span aria-hidden="true">$</span><input id="afo" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Amount in dollars" aria-describedby="afer" aria-invalid="{{afBad}}" value="{{afV}}" data-on-focus="afFo" data-on-input="afOn" data-on-blur="afBl" data-on-change="afCh"></label><span class="amx" style="display: {{afSxD}}">{{afSx}}</span><span class="mk {{afHit}}"><svg class="pmk" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23.8" stroke-width="1.8"></circle><circle cx="25" cy="25" r="19.6" stroke-width="1"></circle><text x="25" y="24" font-size="15">{{afDd}}</text><text x="25" y="36.5" font-size="12" letter-spacing=".4">{{afMm}}</text></svg></span></div></div></div></div>
+<div class="frm">
+<section aria-labelledby="hafa"><h2 id="hafa">Amount</h2>
 <button type="button" class="amn" aria-pressed="{{afNeedP}}" style="display: {{afNeedD}}" data-on-click="afNeed"><span class="pmt"><b>What your order needs</b><small>{{afNeedS}}</small></span><b>{{afNeedT}}</b></button>
-<div class="ams"><template data-for="amts" data-as="a"><button type="button" class="amt {{a.hit}}" aria-pressed="{{a.on}}" data-on-click="a.pick"><span class="stm"><span class="pap"><span class="amp"><span class="px" aria-hidden="true" style="--art: url({{a.art}}); --far: url({{a.far}}); --f: {{a.f}}"></span><b>{{a.t}}</b><span class="amx" style="display: {{a.xD}}">{{a.x}}</span><svg class="pmk" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23.8" stroke-width="1.8"></circle><circle cx="25" cy="25" r="19.6" stroke-width="1"></circle><text x="25" y="24" font-size="15">{{afDd}}</text><text x="25" y="36.5" font-size="12" letter-spacing=".4">{{afMm}}</text></svg></span></span></span></button></template><div class="amt" aria-hidden="true" style="cursor: default; display: {{afL}}"><span class="stm"><span class="pap"><span class="amp" style="background: var(--rec)"></span></span></span></div><div class="amt" aria-hidden="true" style="cursor: default; display: {{afL}}"><span class="stm"><span class="pap"><span class="amp" style="background: var(--rec)"></span></span></span></div><div class="amt" aria-hidden="true" style="cursor: default; display: {{afL}}"><span class="stm"><span class="pap"><span class="amp" style="background: var(--rec)"></span></span></span></div><div class="amt" aria-hidden="true" style="cursor: default; display: {{afL}}"><span class="stm"><span class="pap"><span class="amp" style="background: var(--rec)"></span></span></span></div></div>
-</div>
-<label class="fld amo {{afVC}}"><span aria-hidden="true">$</span><input id="afo" inputmode="decimal" autocomplete="off" placeholder="Other amount" aria-label="Other amount in dollars" aria-invalid="{{afBad}}" value="{{afV}}" data-on-input="afOn" data-on-change="afCh"></label>
-<p class="ferr {{afErC}}" role="status">{{afEr}}</p></div>
-<div class="stp"><div class="sh"><span class="sn">2</span><h2 id="hafw">Pay with</h2></div>
+<div class="ams" role="group" aria-labelledby="hafa"><template data-for="amts" data-as="a"><button type="button" class="amt" aria-pressed="{{a.on}}" data-on-click="a.pick">{{a.t}}<small style="display: {{a.xD}}">{{a.x}}</small></button></template><button type="button" class="amt" aria-pressed="{{afOtP}}" style="display: {{afOtD}}" data-on-click="afOt">Other</button><i class="sk" style="display: {{afL}}"></i><i class="sk" style="display: {{afL}}"></i><i class="sk" style="display: {{afL}}"></i><i class="sk" style="display: {{afL}}"></i><i class="sk" style="display: {{afL}}"></i></div>
+<p class="ferr {{afErC}}" id="afer" role="status">{{afEr}}</p></section>
+<section aria-labelledby="hafw"><h2 id="hafw">Pay with</h2>
 <div class="note" id="affl" role="alert" tabindex="-1" style="display: {{afFlD}}; margin: 0 0 14px; outline: 0"><b style="font-weight: 500">{{afFlT}}</b> {{afFlP}}</div>
 <div class="pms" role="radiogroup" aria-labelledby="hafw" style="display: {{pmD}}"><template data-for="pms" data-as="m"><div class="pmr"><button type="button" class="pm" role="radio" id="{{m.id}}" aria-checked="{{m.on}}" tabindex="{{m.ti}}" data-on-click="m.pick" data-on-keydown="m.key"><i class="rd" aria-hidden="true"></i><svg class="pmi {{m.k}}" aria-hidden="true"><use href="{{m.ic}}"></use></svg><span class="pmt"><b>{{m.name}}<span style="display: {{m.lD}}"><span aria-hidden="true"> •••• </span><span class="vh"> ending in </span>{{m.last4}}</span></b><small style="display: {{m.nD}}">{{m.note}}</small></span><span class="pmf" style="display: {{m.fD}}">{{m.fee}}</span><span class="pmv" style="display: {{m.sD}}">Saved</span></button><div class="pmc" style="display: {{m.cD}}"><div role="group" aria-label="Coin"><template data-for="m.coins" data-as="c"><button type="button" class="chip" aria-pressed="{{c.on}}" data-on-click="c.pick">{{c.t}}</button></template></div></div></div></template></div>
 <div class="pms" role="status" style="display: {{afLg}}"><span class="vh">Loading ways to pay</span><div class="pm"><i class="rd"></i><i class="sk pmi"></i><i class="sk" style="width: 118px"></i></div><div class="pm"><i class="rd"></i><i class="sk pmi"></i><i class="sk" style="width: 84px"></i></div><div class="pm"><i class="rd"></i><i class="sk pmi"></i><i class="sk" style="width: 96px"></i></div></div>
 <button type="button" class="lk" style="display: {{pmMD}}; margin-top: 14px" data-on-click="pmM">More ways to pay</button>
-<p class="hp" style="margin-top: 14px; font-size: 14px; color: var(--ter)">{{afNote}}</p></div>
-</div>
-<aside class="card sum" aria-labelledby="hafs">
-<h2 id="hafs" class="h2c">Summary</h2>
-<dl style="margin: 14px 0 0">
-<div class="sr"><dt>You add</dt><dd>{{afAmt}}</dd></div>
+<p class="fine">{{afNote}}</p></section>
+<aside class="sum {{afSuC}}" aria-label="Summary">
+<dl>
 <div class="sr" style="display: {{afXD}}"><dt>Extra from us</dt><dd style="color: var(--mint)">{{afX}}</dd></div>
 <div class="sr"><dt>Fee</dt><dd>{{afFee}}</dd></div>
 <div class="sr" style="display: {{afOrD}}"><dt><span>Your order<small>{{afOrS}}</small></span></dt><dd>{{afOrT}}</dd></div>
-<div class="sr"><dt><span>Balance after<small>{{afBalS}}</small></span></dt><dd>{{afBal}}</dd></div>
+<div class="sr"><dt>{{afBalL}}</dt><dd>{{afBal}}</dd></div>
 </dl>
-<div class="dash"></div>
-<div class="sr" aria-live="polite"><span style="color: var(--ink); font-weight: 500">You pay</span><span class="tv {{afBm}}" style="font-size: 24px; font-weight: 500; letter-spacing: -.02em">{{afTot}}</span></div>
-<button type="button" class="btn sm white" style="width: 100%; margin-top: 18px" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+<button type="button" class="btn white" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
 </aside>
+</div>
+<section class="pyl" aria-labelledby="hpys"><h2 id="hpys">Payments</h2>
+<div class="tw"><template data-for="pays" data-as="p"><div class="orow"><svg class="pmi {{p.k}}" aria-hidden="true"><use href="{{p.ic}}"></use></svg><span class="ott"><b>{{p.t}}<span class="{{p.stC}}">{{p.st}}</span></b><small>{{p.by}}</small></span><span class="oact"><a class="q sm rc" href="{{p.rc}}" download style="display: {{p.rcD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px; stroke-width: 2.3"><path d="M3 17c0 .93 0 1.395.102 1.777a3 3 0 0 0 2.121 2.121C5.605 21 6.07 21 7 21h10c.93 0 1.395 0 1.776-.102a3 3 0 0 0 2.122-2.121C21 18.395 21 17.93 21 17m-4.5-5.5S13.186 16 12 16s-4.5-4.5-4.5-4.5M12 15V3"></path></svg><span>Receipt</span></a><button type="button" class="q sm" style="display: {{p.opD}}" data-on-click="p.op">Open</button><button type="button" class="q sm" style="display: {{p.rtD}}" data-on-click="p.rt">Try again</button></span></div></template>
+<div role="status" style="display: {{pysL}}"><span class="vh">Loading payments</span><div class="orow"><i class="sk pmi"></i><i class="sk" style="width: 96px"></i><span></span></div><div class="orow"><i class="sk pmi"></i><i class="sk" style="width: 96px"></i><span></span></div></div>
+<p class="cem" style="display: {{pysE}}; border: 0; padding: 16px 20px">No payments yet. Receipts show up here once you've added funds.</p>
+<div class="pgr" style="display: {{pyMD}}"><span>{{pyMT}}</span><button type="button" class="q sm" data-on-click="pyM">Show more</button></div></div>
+</section>
 </div>
 </div>
 <div style="display: {{pyP}}">
 <div class="pyc"><button type="button" class="bk" data-on-click="py.back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; stroke-width: 2.2"><path d="M15 6s-6 4.419-6 6s6 6 6 6"></path></svg>Add funds</button></div>
-<section class="card pyc" aria-labelledby="hpy">
-<div class="pya" style="display: {{py.artD}}" aria-hidden="true"><span class="px" style="background-image: url({{py.art}})"></span><svg class="pmp" viewBox="0 0 200 100" style="display: {{py.mkD}}"><g stroke-width="2.6"><circle cx="48" cy="50" r="46"></circle><path d="M102 28c10-7 20-7 30 0s20 7 30 0 20-7 30 0M106 43c10-7 20-7 30 0s20 7 30 0 20-7 30 0M106 58c10-7 20-7 30 0s20 7 30 0 20-7 30 0M102 73c10-7 20-7 30 0s20 7 30 0 20-7 30 0"></path></g><g stroke-width="1.3"><circle cx="48" cy="50" r="39"></circle></g><text x="48" y="48" font-size="21" letter-spacing="1">PAID</text><text x="48" y="67" font-size="16">{{py.dt}}</text></svg></div>
+<section class="pyc" aria-labelledby="hpy">
+<div class="stw" style="display: {{py.artD}}"><div class="stm"><div class="pap"><div class="pic"><span class="px" aria-hidden="true"></span><b class="val">{{py.v}}</b><svg class="pmp" viewBox="0 0 200 100" style="display: {{py.mkD}}"><g stroke-width="2.6"><circle cx="48" cy="50" r="46"></circle><path d="M102 28c10-7 20-7 30 0s20 7 30 0 20-7 30 0M106 43c10-7 20-7 30 0s20 7 30 0 20-7 30 0M106 58c10-7 20-7 30 0s20 7 30 0 20-7 30 0M102 73c10-7 20-7 30 0s20 7 30 0 20-7 30 0"></path></g><g stroke-width="1.3"><circle cx="48" cy="50" r="39"></circle></g><text x="48" y="48" font-size="21" letter-spacing="1">PAID</text><text x="48" y="67" font-size="16">{{py.dt}}</text></svg></div></div></div></div>
 <div class="pyb"><div aria-live="polite"><h1 id="hpy" tabindex="-1">{{py.h}}</h1><p class="hp">{{py.p}}</p></div>
 <div class="cry" style="display: {{py.crD}}"><span class="qr"><svg viewBox="{{py.qv}}" role="img" aria-label="Code to scan with your wallet"><path fill="#000" d="{{py.qd}}"></path></svg></span><div><span class="lab">Send exactly</span><div class="cpy"><span>{{py.sum}}</span><button type="button" class="q sm" aria-label="Copy the amount" data-on-click="py.cpA">{{py.cpAL}}</button></div><span class="lab">To this address</span><div class="cpy" style="margin: 0"><span>{{py.adr}}</span><button type="button" class="q sm" aria-label="Copy the address" data-on-click="py.cpB">{{py.cpBL}}</button></div><p class="hp" style="margin-top: 12px; font-size: 14px">{{py.net}}</p></div></div>
 <p class="pyt" style="display: {{py.tD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 17px; height: 17px; stroke-width: 2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l2 2"></path></svg><span>{{py.t}}</span><b>{{py.left}}</b></p>
@@ -81,14 +82,7 @@
 </div>
 </section>
 </div>
-<section aria-labelledby="hpys" style="display: {{pyF}}; margin-top: 40px"><h2 id="hpys" class="h2c">Payments</h2>
-<div class="card tw"><div class="orow hd" aria-hidden="true" style="display: {{pyhD}}"><span>Payment</span><span>Status</span><span>Date</span><span></span></div>
-<template data-for="pays" data-as="p"><div class="orow" style="display: grid"><div class="ot"><svg class="pmi {{p.k}}" aria-hidden="true"><use href="{{p.ic}}"></use></svg><span class="ott"><span style="font-variant-numeric: tabular-nums">{{p.t}}</span><small>{{p.by}}</small></span></div><span class="{{p.stC}}">{{p.st}}</span><span class="odt">{{p.dt}}</span><span class="oact"><a class="q sm" href="{{p.rc}}" download style="display: {{p.rcD}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 15px; height: 15px; stroke-width: 2.3"><path d="M3 17c0 .93 0 1.395.102 1.777a3 3 0 0 0 2.121 2.121C5.605 21 6.07 21 7 21h10c.93 0 1.395 0 1.776-.102a3 3 0 0 0 2.122-2.121C21 18.395 21 17.93 21 17m-4.5-5.5S13.186 16 12 16s-4.5-4.5-4.5-4.5M12 15V3"></path></svg>Receipt</a><button type="button" class="q sm" style="display: {{p.opD}}" data-on-click="p.op">Open</button><button type="button" class="q sm" style="display: {{p.rtD}}" data-on-click="p.rt">Try again</button></span></div></template>
-<div role="status" style="display: {{pysL}}"><span class="vh">Loading payments</span><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 46px; height: 30px"></i><i class="sk" style="width: 84px"></i></div><i class="sk" style="width: 60px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 46px; height: 30px"></i><i class="sk" style="width: 70px"></i></div><i class="sk" style="width: 60px"></i><i class="sk" style="width: 48px"></i><span></span></div></div>
-<p class="cem" style="display: {{pysE}}; border: 0; padding: 16px 20px">No payments yet. Receipts show up here once you've added funds.</p>
-<div class="pgr" style="display: {{pyMD}}"><span>{{pyMT}}</span><button type="button" class="q sm" data-on-click="pyM">Show more</button></div></div>
-</section>
-<div class="mbar {{pyMb}}"><div style="flex: 1; min-width: 0; line-height: 1.3"><div class="tv {{afBm}}" style="font-size: 20px; font-weight: 500">{{afTot}}</div><div style="font-size: 14px; color: var(--ter); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{afMb}}</div></div><button type="button" class="btn sm white" aria-disabled="{{afDis}}" data-on-click="payGo">{{afMbB}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
+<div class="mbar {{pyMb}}"><p>{{afMb}}<small>{{afMbS}}</small></p><button type="button" class="btn sm white" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
 </div>
 <div class="fbar" role="status" style="display: {{tsD}}"><span>{{tsT}}</span><button type="button" aria-label="Dismiss" data-on-click="tsX"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; stroke-width: 2.2"><path d="M19 19L5 5.001M19 5L5 18.999"></path></svg></button></div>
 </template>
