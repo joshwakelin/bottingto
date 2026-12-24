@@ -132,7 +132,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | Field | Notes |
 | --- | --- |
 | `type` | `accounts`, `followers`, `friend_requests`, `game_likes` or `customize` |
-| `title` | Shown as is, for example `100 accounts`, `1,000 game likes on place 4829105`, `Randomize 3 avatars` |
+| `title` | The full name, for example `100 accounts`, `1,000 game likes on place 4829105`, `Customize 3 accounts`. The order's own page shows it as is. Lists show followers, friend requests and game likes without who they are for, made from `quantity` and `type`, with a Details link |
 | `location` | Accounts orders only: `{ country_code, country, city }`. `city` may be `null` (whole country). `null` means any location |
 | `note` | Optional line under the title, for example `Place is private. Refunded to your balance.` |
 | `status` | `queued`, `sending`, `delivered`, `sent`, `done`, `failed`, `waitlist` or `cancelled` |
