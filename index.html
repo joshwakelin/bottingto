@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bots.sc</title>
-<meta name="description" content="Bot accounts for Roblox, Discord and Instagram and captcha solving for 5+ vendors, on one network and one API.">
-<meta name="claude:search" content="The bots.sc homepage: bot accounts for Roblox, Discord and Instagram plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art Seychelles beach hero (pink granite, palms, a walking giant tortoise, a boat flying the Seychelles flag) with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, three wide platform banners for Roblox, Discord and Instagram, each with an order card and a delivered-accounts card on a blank pixel canvas, opening a detail dialog (a bottom sheet on phones) with a checklist, prices, customizations and links to the other platforms, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Instagram, Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet with the amount and the full country, region and city names, a Location section with a search box, a scrolling row of an Any option and countries, and a tray below it with the chosen country's cities, both with arrow buttons, an Amount stepper from 1 to 10,000 accounts, and a demo cursor that searches, scrolls and changes the amount during the tour, a features grid led by batch orders with a close-up of steel gears in mesh for customizable accounts, the API sample and the closing highway band.">
+<meta name="description" content="Bot accounts for Roblox and Discord, Instagram likes, followers, comments and views, and captcha solving for 5+ vendors, on one network and one API.">
+<meta name="claude:search" content="The bots.sc homepage: bot accounts for Roblox and Discord, Instagram likes, followers, comments and views, plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art Seychelles beach hero (pink granite, palms, a walking giant tortoise, a boat flying the Seychelles flag) with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, three wide platform banners for Roblox, Discord and Instagram, each with an order card and a delivered-accounts card on a blank pixel canvas, opening a detail dialog (a bottom sheet on phones) with a checklist, prices, customizations and links to the other platforms, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet with the amount and the full country, region and city names, a Location section with a search box, a scrolling row of an Any option and countries, and a tray below it with the chosen country's cities, both with arrow buttons, an Amount stepper from 1 to 10,000 accounts, and a demo cursor that searches, scrolls and changes the amount during the tour, a features grid led by batch orders with a close-up of steel gears in mesh for customizable accounts, the API sample and the closing highway band.">
 <link rel="icon" href="favicon.ico?v=2" sizes="32x32"><link rel="icon" href="brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,8 +186,13 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .holder.sm,.holder.sm .logo{border-radius:11px}.holder.sm .logo{width:40px;height:40px;box-shadow:0 0 0 1px rgba(0,0,0,.2),inset 0 -5px 8px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.32)}.holder.sm .logo svg{width:24px;height:24px}.holder.sm .logo::after{border-radius:9px 9px 50% 50%/9px 9px 12px 12px}.holder.sm{box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 14px rgba(0,0,0,.16)}
 .pb-t h3{margin:28px 0 0;font:400 clamp(26px,2.4vw,32px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.024em}
 .pb-t>p{margin:12px 0 0;max-width:36ch;color:var(--sub);font-size:17px;line-height:1.55}
-.pb-t .pb-m{margin-top:auto;padding-top:28px;font-size:16px}
-.pb-m b{font-weight:500;color:var(--ink)}
+.pb-t .pb-m{margin-top:auto;padding-top:28px;font-size:16px;line-height:1.55;color:var(--sub)}
+.pb-m p{margin:0}
+.pb-m b,.pd-st b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+/* how many accounts are ready, once the count has arrived: on the left of the price here, above the buttons in the dialog */
+.pb-m.has{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;width:100%;padding-top:0}
+.pb-m.has::before{content:"";flex:0 0 100%;height:1px;margin:28px 0 14px;background:var(--line)}
+.pd-l .pd-st{margin-top:22px;color:var(--sub)}.pd-l .pd-st b{font-size:22px;letter-spacing:-.02em}
 /* the art slot: the platform's pixel scene fills it */
 .pcv{position:relative;overflow:hidden;container-type:inline-size;background:#0b0c12;border-left:1px solid var(--line)}
 .pcv>.art{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
@@ -199,7 +204,7 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .pexp:active .pexp-i{transform:scale(.94)}
 .pexp-i svg{transition:transform var(--t2) var(--ease)}
 .pexp:hover .pexp-i svg{transform:scale(1.12)}
-@media(max-width:860px){.pban{grid-template-columns:minmax(0,1fr);min-height:0}.pcv{aspect-ratio:16/9;border-left:0;border-top:1px solid var(--line)}.pb-t{padding:28px 28px 26px}.pb-t>p{max-width:52ch}.pb-t .pb-m{padding-top:18px}}
+@media(max-width:860px){.pban{grid-template-columns:minmax(0,1fr);min-height:0}.pcv{aspect-ratio:16/9;border-left:0;border-top:1px solid var(--line)}.pb-t{padding:28px 28px 26px}.pb-t>p{max-width:52ch}.pb-t .pb-m{padding-top:18px}.pb-t .pb-m.has{padding-top:0}.pb-m.has::before{margin:22px 0 14px}}
 @media(max-width:560px){.pb-t{padding:24px 22px 22px}.pb-t h3{margin-top:20px;font-size:26px}.pb-t>p{font-size:16px}.pcv{aspect-ratio:4/3}.pexp-i{top:16px;right:16px}}
 /* ---------- platform detail dialog (a bottom sheet on phones) ---------- */
 :root:has(dialog.pdlg[open]){overflow:hidden;background:var(--bg)}
@@ -238,6 +243,7 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .pui-a ul{margin:0;padding:0;list-style:none}
 .pui-a li{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px}
 .pui-a code{font:500 14px/1 "Geist Mono",ui-monospace,monospace}
+.pui-a b{font-weight:500;font-variant-numeric:tabular-nums}
 .pui-a em{display:inline-flex;align-items:center;gap:6px;font-style:normal;color:var(--mint)}
 .pui-a em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pui-a li.more{height:26px;color:var(--sub)}
@@ -400,10 +406,10 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .rh2{background-image:url(data:image/webp;base64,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)}
 .rh3{background-image:url(data:image/webp;base64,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)}
 .rh4{background-image:url(data:image/webp;base64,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)}
-.cnm{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cnm{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .czl li.nmg .cnm{animation:czpop .4s cubic-bezier(.3,1.5,.5,1)}
 .nmx{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:top}
-.cbi path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.cbi path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
 .czl li.wr .cbi path{animation:ink .32s ease-out both}
 .czl li.wr .cbi path:nth-child(2){animation-delay:.14s}
 .czl li.wr .cbi path:nth-child(3){animation-delay:.28s}
@@ -599,7 +605,6 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .gcode .n{color:var(--ink)}
 .gacc li[hidden]{display:none}
 .gacc li.more{height:30px;padding:0 10px;font:500 14px Inter,system-ui,sans-serif;color:var(--sub);background:rgba(7,8,13,.8)}
-.gtag.acc .gacc li:nth-child(4){transition-delay:.52s}
 @media(max-width:600px){.gsrch input,.gstep input{font-size:16px}}
 @media(max-width:600px){.geox>.art[data-scene]{aspect-ratio:auto;width:100%;height:clamp(220px,calc(100vh - 500px),300px);height:clamp(220px,calc(100svh - 500px),300px)}
  .gp-h{padding:7px 7px 7px 14px}.gp-n{gap:12px;padding:10px 14px 8px}.gp-n b{font-size:20px}.gp-n span{margin-top:2px;font-size:14px}
@@ -717,8 +722,8 @@ pre .c{color:var(--ter);font-style:normal}
  <symbol id="st-on" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#23a55a"/></symbol><symbol id="st-idle" viewBox="0 0 16 16"><path d="M8.28 2.01A6 6 0 1 1 2.01 8.28 4.5 4.5 0 0 0 8.28 2.01Z" fill="#f0b232"/></symbol><symbol id="st-dnd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2ZM5.2 6.8h5.6a1.2 1.2 0 0 1 0 2.4H5.2a1.2 1.2 0 0 1 0-2.4Z" fill="#f23f43"/></symbol><symbol id="st-inv" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2Zm0 3.1a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8Z" fill="#80848e"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 14 14"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
- <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.4 3.1 3.1L13 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
- <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.2 4.2 7.6 7.6m0-7.6-7.6 7.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"><path d="m5 14l3.5 3.5L19 6.5"/></g></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="M19 19L5 5.001M19 5L5 18.999"/></g></symbol>
 </svg>
 <header class="site" id="site">
  <div class="in bar">
@@ -743,10 +748,10 @@ pre .c{color:var(--ter);font-style:normal}
  <div class="in main">
   <div class="copy">
    <h1>The infrastructure for programmatic actions</h1>
-   <p class="sub">Ethically sourced Roblox, Discord and Instagram accounts with real, fully customizable footprints, and captchas solved in seconds. One API for both.</p>
+   <p class="sub">Ethically sourced Roblox and Discord accounts with real, fully customizable footprints, Instagram engagement, and captchas solved in seconds. One API.</p>
    <div class="ctas">
     <a class="btn white" href="#platforms">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    <a class="btn black" href="#api"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M8.4 6.9v6.2l4.9-3.1z" fill="currentColor" stroke-width="1.2"/></svg>Watch the tutorial</a>
+    <a class="btn black" href="#api"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9.5 11.2v1.6c0 1.52 0 2.28.456 2.586s1.079-.032 2.326-.712l1.468-.8C15.25 13.056 16 12.647 16 12s-.75-1.056-2.25-1.874l-1.469-.8c-1.246-.68-1.87-1.02-2.325-.712C9.5 8.92 9.5 9.68 9.5 11.2"/></svg>Watch the tutorial</a>
    </div>
   </div>
  </div>
@@ -766,7 +771,7 @@ pre .c{color:var(--ter);font-style:normal}
      <li><a class="prc" href="#instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram</a></li>
     </ul>
    </div>
-   <button class="pmp" type="button" aria-pressed="false" aria-label="Pause scrolling"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.4 6z"/></svg></button>
+   <button class="pmp" type="button" aria-pressed="false" aria-label="Pause scrolling"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c0-1.414 0-2.121.44-2.56C4.878 4 5.585 4 7 4s2.121 0 2.56.44C10 4.878 10 5.585 10 7v10c0 1.414 0 2.121-.44 2.56C9.122 20 8.415 20 7 20s-2.121 0-2.56-.44C4 19.122 4 18.415 4 17zm10 0c0-1.414 0-2.121.44-2.56C14.878 4 15.585 4 17 4s2.121 0 2.56.44C20 4.878 20 5.585 20 7v10c0 1.414 0 2.121-.44 2.56c-.439.44-1.146.44-2.56.44s-2.121 0-2.56-.44C14 19.122 14 18.415 14 17z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.89 12.846c-.353 1.343-2.023 2.292-5.364 4.19c-3.23 1.835-4.845 2.752-6.146 2.384a3.25 3.25 0 0 1-1.424-.841C5 17.614 5 15.743 5 12s0-5.614.956-6.579a3.25 3.25 0 0 1 1.424-.84c1.301-.37 2.916.548 6.146 2.383c3.34 1.898 5.011 2.847 5.365 4.19a3.3 3.3 0 0 1 0 1.692Z"/></svg></button>
   </div>
   <p class="pfacts">Made in <a href="#geo">40+ countries</a> and <a href="#geo">500+ cities</a>, delivered <a href="#features">10,000 at a time</a>, with captchas from <a class="hn" href="#captcha"><b data-to="5">5<i>+</i></b> vendors</a> solved on the same network.</p>
  </div>
@@ -776,7 +781,7 @@ pre .c{color:var(--ter);font-style:normal}
 <section class="sec" id="platforms">
  <div class="in">
   <div class="sh tt">
-   <h2>Our most popular platforms. <span>Bot accounts on one network, one API and one ordering flow, delivered in minutes.</span></h2>
+   <h2>Our most popular platforms. <span>Bot accounts and Instagram engagement on one network, one API and one ordering flow.</span></h2>
   </div>
   <!-- each banner opens a detail dialog; the art slots are left blank for now -->
   <div class="pbans">
@@ -785,30 +790,30 @@ pre .c{color:var(--ter);font-style:normal}
      <span class="holder"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span>
      <h3>Roblox accounts</h3>
      <p>Custom avatars and display names in the regions you choose, ready for QA, load tests and automated play.</p>
-     <p class="pb-m" data-draft>From <b>$0.40</b> per 100</p>
+     <div class="pb-m"><p data-stock="roblox" hidden></p><p data-draft>From <b>$0.40</b> per 100</p></div>
     </div>
     <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div></div>
-    <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
+    <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.266c.844-.012 3.64-.593 4.234 0s.012 3.39 0 4.234m-.228-4.009l-7.004 7.005M3.266 16.5c-.012.845-.593 3.641 0 4.234s3.39.012 4.234 0m3.002-7.236l-7.004 7.005"/></svg></span></button>
    </article>
    <article class="pban" id="discord">
     <div class="pb-t">
      <span class="holder"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span>
      <h3>Discord accounts</h3>
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches to your stack.</p>
-     <p class="pb-m">From <b>$0.35</b> per 100</p>
+     <div class="pb-m"><p data-stock="discord" hidden></p><p>From <b>$0.35</b> per 100</p></div>
     </div>
     <div class="pcv"><div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div></div>
-    <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-discord" aria-label="Discord accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
+    <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-discord" aria-label="Discord accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.266c.844-.012 3.64-.593 4.234 0s.012 3.39 0 4.234m-.228-4.009l-7.004 7.005M3.266 16.5c-.012.845-.593 3.641 0 4.234s3.39.012 4.234 0m3.002-7.236l-7.004 7.005"/></svg></span></button>
    </article>
    <article class="pban" id="instagram">
     <div class="pb-t">
      <span class="holder"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span>
-     <h3>Instagram accounts</h3>
-     <p>Your own handles, profile photos and bios, homed where you need them for integrations and publishing.</p>
-     <p class="pb-m" data-draft>From <b>$0.60</b> per 100</p>
+     <h3>Instagram engagement</h3>
+     <p>Likes, followers, comments and views for any public profile, post or reel, spread over days instead of all at once.</p>
+     <div class="pb-m"><p data-stock="instagram" hidden></p></div>
     </div>
     <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a camera on its tripod silhouetted against an Instagram-coloured sunset, its screen showing the shot, with a glitter path on the sea, waves washing up wet sand that mirrors the sky, footprints leading to the water and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
-    <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></span></button>
+    <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram engagement: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.266c.844-.012 3.64-.593 4.234 0s.012 3.39 0 4.234m-.228-4.009l-7.004 7.005M3.266 16.5c-.012.845-.593 3.641 0 4.234s3.39.012 4.234 0m3.002-7.236l-7.004 7.005"/></svg></span></button>
    </article>
   </div>
   <div class="pmore">
@@ -827,6 +832,7 @@ pre .c{color:var(--ter);font-style:normal}
     <span class="holder"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span>
     <h2 id="pdh-roblox">Roblox accounts</h2>
     <p>Accounts with custom avatars and display names in the regions you choose, ready for QA, load tests and automated play across experiences.</p>
+    <p class="pd-st" data-stock="roblox" hidden></p>
     <div class="pd-cta"><a class="btn black sm" href="#cta" data-close>Order Roblox accounts</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Custom avatars, display names and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you choose</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Built for QA, load tests and automated play</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Profiles that rotate across a batch</li></ul>
@@ -839,15 +845,15 @@ pre .c{color:var(--ter);font-style:normal}
       <div><dt>Geotargeting</dt><dd>Country, region or city</dd></div>
       <div class="czr"><dt>Customizations</dt><dd><ul class="czl" aria-label="Avatar, display name, bio and dynamic rotation">
        <li class="on" data-k="pfp"><i class="cav rav" data-p="rh" aria-hidden="true"><b class="pc rh1"></b></i>Avatar</li>
-       <li data-k="nm"><svg class="cnm" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="2.2"/><circle cx="5.4" cy="7.1" r="1.5"/><path d="M3.6 10.6c.5-1 1.1-1.4 1.8-1.4s1.3.4 1.8 1.4M9 6.6h3.4M9 9.4h2.4"/></svg><span class="nmx">Display name</span></li>
-       <li data-k="bio"><svg class="cbi" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M2.5 4h11"/><path pathLength="1" d="M2.5 8h11"/><path pathLength="1" d="M2.5 12h7"/></svg><span class="btx">Bio</span></li>
-       <li class="rot" data-k="rot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Rotating</li>
+       <li data-k="nm"><svg class="cnm" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9h3m-3 4h3M4.998 16.602a4.47 4.47 0 0 1 1.55-2.174a4.08 4.08 0 0 1 2.45-.826c.878 0 1.734.288 2.45.826a4.47 4.47 0 0 1 1.55 2.174M10.95 9.398a2 2 0 1 1-4 0a2 2 0 0 1 4 0"/><path d="M9 4h6c3.3 0 4.95 0 5.975 1.025S22 7.7 22 11v2c0 3.3 0 4.95-1.025 5.975S18.3 20 15 20H9c-3.3 0-4.95 0-5.975-1.025S2 16.3 2 13v-2c0-3.3 0-4.95 1.025-5.975S5.7 4 9 4"/></svg><span class="nmx">Display name</span></li>
+       <li data-k="bio"><svg class="cbi" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 5h12"/><path pathLength="1" d="M4 12h16"/><path pathLength="1" d="M4 19h8"/></svg><span class="btx">Bio</span></li>
+       <li class="rot" data-k="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M16.5 8H18c1.414 0 2.121 0 2.56-.44C21 7.121 21 6.414 21 5V3.5"/><path d="M3 12a9 9 0 0 1 9-9c3.571 0 6.095 1.73 8 4.083M21 12a9 9 0 0 1-9 9c-3.571 0-6.095-1.73-8-4.084"/><path d="M7.5 16H6c-1.414 0-2.121 0-2.56.44C3 16.877 3 17.584 3 19v1.5"/></g></svg>Rotating</li>
       </ul></dd></div>
      </dl>
    </div>
    <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>LA_0421</code><em>Ready</em></li><li><code>LA_0422</code><em>Ready</em></li><li><code>LA_0423</code><em>Ready</em></li><li class="more">+247 more</li></ul></div>
   </div>
-  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small>From $0.35 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram accounts</b><small>From $0.60 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small>From $0.35 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
 </dialog>
 <dialog class="pdlg" id="pd-discord" aria-labelledby="pdh-discord">
@@ -858,6 +864,7 @@ pre .c{color:var(--ter);font-style:normal}
     <span class="holder"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span>
     <h2 id="pdh-discord">Discord accounts</h2>
     <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches straight to your stack for bots, tooling and automations.</p>
+    <p class="pd-st" data-stock="discord" hidden></p>
     <div class="pd-cta"><a class="btn black sm" href="#cta" data-close>Order Discord accounts</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own usernames, pictures, statuses and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Account cookies, online server members and offline bots</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered in batches straight to your stack</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Matched to the region of your proxies</li></ul>
@@ -872,14 +879,14 @@ pre .c{color:var(--ter);font-style:normal}
       <div class="czr"><dt>Customizations</dt><dd><ul class="czl" aria-label="Profile picture, status, bio and dynamic rotation">
        <li class="on" data-k="pfp"><i class="cav" aria-hidden="true"><b class="pc pf1"></b></i>Profile picture</li>
        <li data-k="st"><i class="cst" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#st-on"/></svg></i>Status</li>
-       <li data-k="bio"><svg class="cbi" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M2.5 4h11"/><path pathLength="1" d="M2.5 8h11"/><path pathLength="1" d="M2.5 12h7"/></svg><span class="btx">Bio</span></li>
-       <li class="rot" data-k="rot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 0 0 3.3 4.6M2.8 9.6a5.4 5.4 0 0 0 9.9 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 1.9v2.9h2.9M13 14.1v-2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Rotating</li>
+       <li data-k="bio"><svg class="cbi" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 5h12"/><path pathLength="1" d="M4 12h16"/><path pathLength="1" d="M4 19h8"/></svg><span class="btx">Bio</span></li>
+       <li class="rot" data-k="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M16.5 8H18c1.414 0 2.121 0 2.56-.44C21 7.121 21 6.414 21 5V3.5"/><path d="M3 12a9 9 0 0 1 9-9c3.571 0 6.095 1.73 8 4.083M21 12a9 9 0 0 1-9 9c-3.571 0-6.095-1.73-8-4.084"/><path d="M7.5 16H6c-1.414 0-2.121 0-2.56.44C3 16.877 3 17.584 3 19v1.5"/></g></svg>Rotating</li>
       </ul></dd></div>
      </dl>
    </div>
    <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>tor.0187</code><em>Ready</em></li><li><code>tor.0188</code><em>Ready</em></li><li><code>tor.0189</code><em>Ready</em></li><li class="more">+497 more</li></ul></div>
   </div>
-  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small>From $0.40 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram accounts</b><small>From $0.60 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small>From $0.40 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
 </dialog>
 <dialog class="pdlg" id="pd-instagram" aria-labelledby="pdh-instagram">
@@ -888,22 +895,24 @@ pre .c{color:var(--ter);font-style:normal}
   <div class="pd-hd">
    <div class="pd-l">
     <span class="holder"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span>
-    <h2 id="pdh-instagram">Instagram accounts</h2>
-    <p>Accounts with your own handles, profile photos and bios, homed where you need them for integrations, testing and scheduled publishing.</p>
-    <div class="pd-cta"><a class="btn black sm" href="#cta" data-close>Order Instagram accounts</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <h2 id="pdh-instagram">Instagram engagement</h2>
+    <p>Likes, followers, comments and views that arrive over days instead of all at once.</p>
+    <p class="pd-st" data-stock="instagram" hidden></p>
+    <div class="pd-cta"><a class="btn black sm" href="#cta" data-close>Order for Instagram</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
-   <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own handles, names, photos and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you need</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>For integrations, testing and scheduled publishing</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered by API, webhook or file</li></ul>
+   <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>For any public profile, post or reel</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>From our own pool of accounts</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>You choose how many days it takes</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Ordered from your dashboard or the API</li></ul>
   </div>
   <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
-   <div class="pui pui-s"><h3>Pricing and options</h3>
+   <div class="pui pui-s"><h3>What you can order</h3>
 <dl class="spec">
-      <div data-draft><dt>Accounts</dt><dd><span class="fr">From</span> $0.60<span class="per">/100</span></dd></div>
-      <div><dt>Geotargeting</dt><dd>Country, region or city</dd></div>
-      <div><dt>Profiles</dt><dd>Handle, name, photo, bio</dd></div>
+      <div><dt>Likes</dt><dd>Posts and reels</dd></div>
+      <div><dt>Followers</dt><dd>Public profiles</dd></div>
+      <div><dt>Comments</dt><dd>Posts and reels</dd></div>
+      <div><dt>Views</dt><dd>Reels</dd></div>
      </dl>
    </div>
-   <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>@sp.0942</code><em>Ready</em></li><li><code>@sp.0943</code><em>Ready</em></li><li><code>@sp.0944</code><em>Ready</em></li><li class="more">+97 more</li></ul></div>
+   <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li>Likes<b>1,000</b></li><li>Followers<b>250</b></li><li>Comments<b>40</b></li><li>Views<b>5,000</b></li></ul></div>
   </div>
   <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small>From $0.40 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small>From $0.35 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
@@ -923,7 +932,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
      <div><dt>Access</dt><dd>Same API key as your accounts</dd></div>
     </dl>
-    <div class="pb"><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn black sm" href="#api">Explore the docs</a><a class="pdemo" href="#api"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M8.4 6.9v6.2l4.9-3.1z" fill="currentColor" stroke-width="1.2"/></svg>Watch a demo</a></div>
+    <div class="pb"><a class="btn white sm" href="#cta">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn black sm" href="#api">Explore the docs</a><a class="pdemo" href="#api"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9.5 11.2v1.6c0 1.52 0 2.28.456 2.586s1.079-.032 2.326-.712l1.468-.8C15.25 13.056 16 12.647 16 12s-.75-1.056-2.25-1.874l-1.469-.8c-1.246-.68-1.87-1.02-2.325-.712C9.5 8.92 9.5 9.68 9.5 11.2"/></svg>Watch a demo</a></div>
    </div>
    <!-- the captcha art: a clear acrylic padlock that its brass key opens (5:4) -->
    <div class="art" data-scene="lock" data-seed="5" data-reveal role="img" aria-label="Pixel art of a clear acrylic padlock on a dark cutting mat: a brass key slides into the keyway, the pins inside line up on the shear line with a mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint"><canvas></canvas><div class="dots"></div></div>
@@ -963,7 +972,7 @@ pre .c{color:var(--ter);font-style:normal}
   </div>
   <div class="geox">
    <div class="art" data-scene="globe" data-seed="1" role="img" aria-label="Pixel-art globe with real coastlines that spins to the targeted place and pins it"><canvas></canvas><div class="dots"></div>
-    <div class="gtag" id="g-tag" aria-hidden="true"><div class="gt-loc"><i class="bub" id="g-tf"></i><span><b id="g-tn">Los Angeles</b><small id="g-tt">California</small></span></div><ul class="gacc"><li><span class="logo xs ig"><svg><use href="#i-instagram"/></svg></span><code id="g-a1">@la.0421</code><em>Ready</em></li><li><span class="logo xs rbx"><svg><use href="#i-roblox"/></svg></span><code id="g-a2">LA_0421</code><em>Ready</em></li><li><span class="logo xs dsc"><svg><use href="#i-discord"/></svg></span><code id="g-a3">la.0421</code><em>Ready</em></li><li class="more" id="g-more">+97 more</li></ul></div>
+    <div class="gtag" id="g-tag" aria-hidden="true"><div class="gt-loc"><i class="bub" id="g-tf"></i><span><b id="g-tn">Los Angeles</b><small id="g-tt">California</small></span></div><ul class="gacc"><li><span class="logo xs rbx"><svg><use href="#i-roblox"/></svg></span><code id="g-a2">LA_0421</code><em>Ready</em></li><li><span class="logo xs dsc"><svg><use href="#i-discord"/></svg></span><code id="g-a3">la.0421</code><em>Ready</em></li><li class="more" id="g-more">+98 more</li></ul></div>
    </div>
    <div class="gcur" id="g-cur" aria-hidden="true"><svg width="20" height="24" viewBox="0 0 20 24"><path d="M3 2v17.2l4.4-4.1 2.9 6.3 2.9-1.3-2.9-6.2h6.1z" fill="#fff" stroke="#0a0a0a" stroke-width="1.3" stroke-linejoin="round"/></svg><i></i></div>
    <div class="gpanel">
@@ -976,10 +985,10 @@ pre .c{color:var(--ter);font-style:normal}
     </dl>
     <pre class="gcode"><code id="g-code"></code></pre>
     <div class="gp-c"><span class="gp-l" id="g-cl">Location</span>
-     <label class="gsrch" id="g-sb"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input id="g-q" type="search" placeholder="Search countries and cities" autocomplete="off" spellcheck="false" aria-label="Search countries and cities" aria-controls="g-rail"></label>
-     <div class="grw"><button class="garr" id="g-prev" type="button" aria-label="Scroll back" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><div class="grail" id="g-rail" role="group" aria-labelledby="g-cl"></div><button class="garr" id="g-next" type="button" aria-label="Scroll forward" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
-     <div class="gtray nocaret off" id="g-tray"><div class="grw"><button class="garr" id="g-cprev" type="button" aria-label="Scroll cities back" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button><div class="grail" id="g-crail" role="group" aria-label="Cities"></div><button class="garr" id="g-cnext" type="button" aria-label="Scroll cities forward" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div><span class="gtph" id="g-tph">Pick a country to see its cities</span></div>
-     <div class="gamt"><span class="gp-l" id="g-al">Amount<small>1 to 10,000 accounts</small></span><div class="gstep" role="group" aria-labelledby="g-al"><button class="gsb" id="g-dec" type="button" aria-label="Fewer accounts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8"/></svg></button><input id="g-amt" type="text" inputmode="numeric" value="100" autocomplete="off" spellcheck="false" aria-label="Number of accounts"><button class="gsb" id="g-inc" type="button" aria-label="More accounts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button></div></div></div>
+     <label class="gsrch" id="g-sb"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="m17 17l4 4m-2-10a8 8 0 1 0-16 0a8 8 0 0 0 16 0"/></svg><input id="g-q" type="search" placeholder="Search countries and cities" autocomplete="off" spellcheck="false" aria-label="Search countries and cities" aria-controls="g-rail"></label>
+     <div class="grw"><button class="garr" id="g-prev" type="button" aria-label="Scroll back" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6s-6 4.419-6 6s6 6 6 6"/></svg></button><div class="grail" id="g-rail" role="group" aria-labelledby="g-cl"></div><button class="garr" id="g-next" type="button" aria-label="Scroll forward" aria-controls="g-rail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6s6 4.419 6 6s-6 6-6 6"/></svg></button></div>
+     <div class="gtray nocaret off" id="g-tray"><div class="grw"><button class="garr" id="g-cprev" type="button" aria-label="Scroll cities back" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6s-6 4.419-6 6s6 6 6 6"/></svg></button><div class="grail" id="g-crail" role="group" aria-label="Cities"></div><button class="garr" id="g-cnext" type="button" aria-label="Scroll cities forward" aria-controls="g-crail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6s6 4.419 6 6s-6 6-6 6"/></svg></button></div><span class="gtph" id="g-tph">Pick a country to see its cities</span></div>
+     <div class="gamt"><span class="gp-l" id="g-al">Amount<small>1 to 10,000 accounts</small></span><div class="gstep" role="group" aria-labelledby="g-al"><button class="gsb" id="g-dec" type="button" aria-label="Fewer accounts"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 12H4"/></svg></button><input id="g-amt" type="text" inputmode="numeric" value="100" autocomplete="off" spellcheck="false" aria-label="Number of accounts"><button class="gsb" id="g-inc" type="button" aria-label="More accounts"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16m8-8H4"/></svg></button></div></div></div>
    </div>
    </div>
   </div>
@@ -1056,12 +1065,12 @@ pre .c{color:var(--ter);font-style:normal}
     <p class="lede">Everything is an API call first. Script it into your deploys, trigger it from your own tools, or wire it to a queue.</p>
    </div>
    <ol class="flow" id="flow" aria-label="Steps, each lights its lines in the code sample">
-    <li class="on"><button type="button" aria-pressed="true"><b>Choose a platform and region</b><span>Roblox, Discord or Instagram, down to the city.</span><em aria-hidden="true">Target</em></button><i class="fbar" aria-hidden="true"></i></li>
+    <li class="on"><button type="button" aria-pressed="true"><b>Choose a platform and region</b><span>Roblox or Discord, down to the city.</span><em aria-hidden="true">Target</em></button><i class="fbar" aria-hidden="true"></i></li>
     <li><button type="button" aria-pressed="false"><b>Attach a profile template</b><span>Names, avatars and bios, saved once and reused.</span><em aria-hidden="true">Profile</em></button><i class="fbar" aria-hidden="true"></i></li>
     <li><button type="button" aria-pressed="false"><b>Receive the batch</b><span>By webhook, by polling or as a file, with a manifest.</span><em aria-hidden="true">Receive</em></button><i class="fbar" aria-hidden="true"></i></li>
     <li><button type="button" aria-pressed="false"><b>Solve captchas inline</b><span>Send the challenge and get a token back in seconds, from the same region.</span><em aria-hidden="true">Solve</em></button><i class="fbar" aria-hidden="true"></i></li>
    </ol>
-   <p class="fcap" aria-hidden="true"><b>Choose a platform and region</b><span>Roblox, Discord or Instagram, down to the city.</span></p>
+   <p class="fcap" aria-hidden="true"><b>Choose a platform and region</b><span>Roblox or Discord, down to the city.</span></p>
    <div class="ctas">
     <a class="btn black sm" href="#cta">Get an API key</a>
     <a class="btn white sm" href="#api">Read the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -1074,7 +1083,7 @@ pre .c{color:var(--ter);font-style:normal}
      <button class="tab" role="tab" id="t-py" aria-controls="p-py" aria-selected="false" tabindex="-1">Python</button>
      <button class="tab" role="tab" id="t-sh" aria-controls="p-sh" aria-selected="false" tabindex="-1">cURL</button>
     </div>
-    <button class="btn white sm" id="copy"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"/><path d="M11.5 4V3.5A1.5 1.5 0 0 0 10 2H3.5A1.5 1.5 0 0 0 2 3.5V10a1.5 1.5 0 0 0 1.5 1.5H4"/></svg><span>Copy</span></button>
+    <button class="btn white sm" id="copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 14.5c0-3.3 0-4.95 1.025-5.975S11.2 7.5 14.5 7.5s4.95 0 5.975 1.025S21.5 11.2 21.5 14.5s0 4.95-1.025 5.975S17.8 21.5 14.5 21.5s-4.95 0-5.975-1.025S7.5 17.8 7.5 14.5"/><path d="M7.5 16.5c-1.396 0-2.095 0-2.656-.196a3.5 3.5 0 0 1-2.148-2.148C2.5 13.595 2.5 12.896 2.5 11.5v-2c0-3.3 0-4.95 1.025-5.975S6.2 2.5 9.5 2.5h2c1.396 0 2.095 0 2.656.196a3.5 3.5 0 0 1 2.148 2.148c.196.561.196 1.26.196 2.656"/></svg><span>Copy</span></button>
    </div>
    <div class="lb">
 <pre id="p-js" role="tabpanel" aria-labelledby="t-js"><code>import Bots from "@bots-sc/sdk";
@@ -1155,7 +1164,7 @@ curl https://api.bots.sc/v1/captchas/solve \
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="#hero">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
-  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram accounts</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#geo">Geotargeting</a><a href="#features">Batch orders</a></nav>
+  <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram engagement</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#geo">Geotargeting</a><a href="#features">Batch orders</a></nav>
   <nav aria-label="Developers"><h4>Developers</h4><a href="#api">API reference</a><a href="#api">SDKs</a><a href="#api">Webhooks</a><a href="#cta">Status</a></nav>
   <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#cta">Contact</a></nav>
  </div>
@@ -4634,6 +4643,11 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();let i=1;
   const step=()=>{tx.nodeValue=String(++i);n.classList.remove('tk');void n.offsetWidth;n.classList.add('tk');if(i<to)setTimeout(step,90+i*i*18);else setTimeout(()=>n.classList.remove('cnt'),140)};setTimeout(step,700)},{threshold:.75});
  io.observe(n)}});
+// ---------- how many accounts are ready on each platform (GET /stock); with no answer the lines stay hidden ----------
+{const C=window.BOTS_CONFIG||{},say={roblox:n=>`<b>${n}</b> accounts ready`,discord:n=>`<b>${n}</b> accounts ready`,instagram:n=>`Pool of <b>${n}</b> accounts`};
+ (window.BOTS_MOCK?window.BOTS_MOCK.request('GET','/stock'):fetch((C.api||'/api/v1')+'/stock',{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null)).then(s=>{
+  if(s)document.querySelectorAll('[data-stock]').forEach(e=>{const k=e.dataset.stock,n=s[k];if(!Number.isInteger(n)||n<1)return;
+   e.innerHTML=say[k](n.toLocaleString('en-US'));e.hidden=false;if(e.parentNode.matches('.pb-m'))e.parentNode.classList.add('has')})}).catch(()=>{})}
 // ---------- geotargeting: the target panel drives the globe ----------
 {const sec=document.getElementById('geo'),art=sec&&sec.querySelector('[data-scene=globe]');
  if(sec&&art&&typeof GEO!=='undefined'){
@@ -4706,12 +4720,12 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    if($('g-code').innerHTML!==code)$('g-code').innerHTML=code;
    // the account cards that appear where the beam lands
    const lv=['country','region','city'].indexOf(pr),k=pr==='city'?c.k:pr==='region'?(/^\d+$/.test(c.rc)?norm(c.r):c.rc.toLowerCase()):c.cc.toLowerCase(),num=String(1000+((c.la*97+c.lo*31+lv*7)%9000+9000)%9000|0).padStart(4,'0');
-   set($('g-a1'),`@${k}.${num}`);set($('g-a2'),`${k.toUpperCase()}_${num}`);set($('g-a3'),`${k}.${num}`);
+   set($('g-a2'),`${k.toUpperCase()}_${num}`);set($('g-a3'),`${k}.${num}`);
    $('g-tf').className='bub f-'+c.cc.toLowerCase();
    set($('g-tn'),pr==='city'?c.n:pr==='region'?c.r:c.c);
    set($('g-tt'),pr==='city'?(c.r===c.n?c.c:`${c.r} · ${c.c}`):pr==='region'?`Region · ${c.c}`:'Country');
-   // one card per account up to three, then a count of the rest
-   tag.querySelectorAll('.gacc li:not(.more)').forEach((li,j)=>li.hidden=j>=amt);more.hidden=amt<=3;set(more,`+${fmtN(Math.max(0,amt-3))} more`);
+   // one card per account up to two, then a count of the rest
+   tag.querySelectorAll('.gacc li:not(.more)').forEach((li,j)=>li.hidden=j>=amt);more.hidden=amt<=2;set(more,`+${fmtN(Math.max(0,amt-2))} more`);
    rail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.any?A:pr==='country'&&b.dataset.cc===c.cc));
    crail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',(pr==='city'||pr==='region')&&+b.dataset.i===ci));setOpen(A?null:c.cc);
    seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr));

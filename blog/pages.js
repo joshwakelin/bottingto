@@ -54,7 +54,7 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="${o.link('/index.html')}">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
-  <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram accounts', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
+  <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram engagement', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
   <nav aria-label="Developers"><h4>Developers</h4>${L('API reference', '/index.html#api')}${L('Webhooks', '/index.html#api')}</nav>
   <nav aria-label="Blog"><h4>Blog</h4>${L('All posts', '/blog/')}<a href="${o.root}blog/feed.xml">RSS</a></nav>
  </div>
@@ -72,7 +72,7 @@ const pic = (o, a, size) => `<span class="av${size ? ' ' + size : ''}${a.picture
 const edited = (p) => (p.updated && iso(p.updated) > [iso(p.date), p.first ? iso(p.first) : ''].sort()[1] ? p.updated : null);
 // the line under the picture. The editor shows the same one
 export const byline = (p, options) => { const o = opts(options), a = p.author; return `<div class="who">${a ? pic(o, a) : ''}<div>${a ? `<b>${esc(a.username)}</b>` : ''}<p>${[`<time datetime="${iso(p.date)}">${day(p.date, 1)}</time>`, `${minutes(p.markdown)} min read`, p.category && (o.link ? `<a href="${esc(o.link('/blog/#in=' + encodeURIComponent(p.category)))}">${esc(p.category)}</a>` : esc(p.category)), edited(p) && `Updated <time datetime="${iso(p.updated)}">${day(p.updated, 1)}</time>`].filter(Boolean).map((t) => `<span>${t}</span>`).join(' ')}</p></div></div>`; };
-const LINK = '<button type="button" class="btn white sm" data-link><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6.6 9.4a2.9 2.9 0 0 0 4.1 0l2.4-2.4A2.9 2.9 0 0 0 9 2.9l-.9.9M9.4 6.6a2.9 2.9 0 0 0-4.1 0L2.9 9A2.9 2.9 0 0 0 7 13.1l.9-.9"/></svg><span>Copy link</span></button>';
+const LINK = '<button type="button" class="btn white sm" data-link><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.229q.213.349.504.654a3.56 3.56 0 0 0 4.454.59q.391-.24.73-.59l3.239-3.372c1.43-1.49 1.43-3.904 0-5.394a3.564 3.564 0 0 0-5.183 0l-.714.743"/><path d="m10.97 18.14l-.713.743a3.564 3.564 0 0 1-5.184 0c-1.43-1.49-1.43-3.905 0-5.394l3.24-3.372a3.564 3.564 0 0 1 5.183 0q.291.305.504.654"/></svg><span>Copy link</span></button>';
 // and who that was, once the post has been read
 const about = (o, p, others) => { const a = p.author, more = a && others.some((q) => q.author && q.author.username === a.username); return a ? `<section class="bio" aria-label="Written by ${esc(a.username)}">${pic(o, a, 'l')}<div><b>${esc(a.username)}</b>${a.role ? `<span>${esc(a.role)}</span>` : ''}${a.bio ? `<p>${esc(a.bio)}</p>` : ''}${more ? `<a href="${esc(o.link('/blog/#by=' + encodeURIComponent(a.username)))}">More by ${esc(a.username)}</a>` : ''}</div>${LINK}</section>` : ''; };
 const meta = (p) => `${p.category ? esc(p.category) + ' · ' : ''}<time datetime="${iso(p.date)}">${day(p.date, 1)}</time>`, small = (o, p) => (p.author ? `${pic(o, p.author, 's')}<span><b>${esc(p.author.username)}</b> · ${meta(p)}</span>` : meta(p));
@@ -86,7 +86,7 @@ export function homeBody(posts, options) {
 <main id="main">
  <div class="in bh"><h1>Blog</h1><p>What we ship, how it works and how to use it.</p></div>
  <div class="in" id="posts">
-${P.length >= 4 ? `  <div class="find" role="search"><div class="cats" role="group" aria-label="Category"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"></label><a class="rss" href="${o.root}blog/feed.xml">RSS</a></div>
+${P.length >= 4 ? `  <div class="find" role="search"><div class="cats" role="group" aria-label="Category"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 17l4 4m-2-10a8 8 0 1 0-16 0a8 8 0 0 0 16 0"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"></label><a class="rss" href="${o.root}blog/feed.xml">RSS</a></div>
 ` : ''}${first ? `  <div data-top>
    <div class="led"><a class="cover lead" href="${o.link(`/blog/${first.slug}/`)}" ${dark(first)}>${art(o, first, 'hero', 1)}<div class="tx"><h2 class="t">${dress(first.title, first.fills)}</h2><p class="m">${small(o, first)}</p></div></a></div>
 ${cards.length ? `   <ul class="cds">${cards.map((p) => card(o, p)).join('')}</ul>\n` : ''}  </div>
@@ -115,7 +115,7 @@ ${html}
   </div>${about(o, p, others)}</div>${beside}</div>
  </article>
  <div class="in">
-${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox, Discord and Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn black" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn white" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
+${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn black" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn white" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
  </div>
 </main>
 ${footer(o)}`;

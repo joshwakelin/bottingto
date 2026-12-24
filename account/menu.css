@@ -16,7 +16,7 @@
 .am-m>a,.am-m>button{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:42px;padding:0 10px;border:0;border-radius:9px;background:none;color:light-dark(#3f3f46,#c3c8d3);font:500 15px/1 Inter,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s,color .12s}
 .am-m>a:hover,.am-m>button:hover,.am-m>[aria-current]{color:light-dark(#141416,#eef0f4);background:color-mix(in srgb,currentColor 7%,transparent)}
 .am-m>:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.am-m svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.am-m svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .am-m hr{height:1px;margin:8px;border:0;background:light-dark(#e4e4e7,#262a34)}
 @media (max-width:900px){.am-m>a,.am-m>button{height:46px}}
 @media (max-width:600px){.acts .btn.am-d{display:none}.am-m{width:min(288px,100vw - 40px)}.acts:has(#menu) .am-m{right:-52px}}
