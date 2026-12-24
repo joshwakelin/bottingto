@@ -8,9 +8,10 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 
 
 // What each platform's accounts log in with, and how to tell it apart from the others. field is its name in a JSON file.
 const PF = {
-  roblox: { name: 'Roblox', one: 'cookie', field: 'cookie', is: (v) => !/\s/.test(v) && (v.startsWith('_|WARNING') ? v.length > 120 : v.length >= 100) },
-  discord: { name: 'Discord', one: 'token', field: 'token', is: (v) => /^(mfa\.[\w-]{60,}|[\w-]{18,}\.[\w-]{5,8}\.[\w-]{25,})$/.test(v) },
-  instagram: { name: 'Instagram', one: 'cookie', field: 'cookie', is: (v) => /^(.*;\s*)?(sessionid=)?"?\d{3,}(%3A|:)[\w-]{6,}(%3A|:)\d+/i.test(v) }
+  roblox: { name: 'Roblox', at: 'in stock', one: 'cookie', field: 'cookie', is: (v) => !/\s/.test(v) && (v.startsWith('_|WARNING') ? v.length > 120 : v.length >= 100) },
+  discord: { name: 'Discord', at: 'in stock', one: 'token', field: 'token', is: (v) => /^(mfa\.[\w-]{60,}|[\w-]{18,}\.[\w-]{5,8}\.[\w-]{25,})$/.test(v) },
+  // these are never sold: likes, followers, comments and views come from them
+  instagram: { name: 'Instagram', at: 'in the pool', one: 'cookie', field: 'cookie', is: (v) => /^(.*;\s*)?(sessionid=)?"?\d{3,}(%3A|:)[\w-]{6,}(%3A|:)\d+/i.test(v) }
 }, PFS = Object.keys(PF), FIELDS = ['cookie', 'token', 'session', 'sessionid', 'session_id'];
 const kindOf = (v) => ['instagram', 'discord', 'roblox'].find((k) => PF[k].is(v)) || '';
 // the login in one account: the first that fits this platform, or else the first that fits another
@@ -128,7 +129,7 @@ class Component extends DCLogic {
       return AdminData.stock().then((stk) => {
         const old = this.state.stk, was = {}, order = Object.assign({}, this.state.order); if (old) old[pf].countries.forEach((c) => { was[c.code] = c.stock; });
         order[pf] = (order[pf] || []).concat(stk[pf].countries.map((c) => c.code).filter((c) => (order[pf] || []).indexOf(c) < 0));
-        this.setState({ stk, stE: null, order, was: { pf, by: was }, rise: true, say: many(r.added, PF[pf].name + ' account') + ' added. ' + f(stk[pf].total) + ' in stock.' });
+        this.setState({ stk, stE: null, order, was: { pf, by: was }, rise: true, say: many(r.added, PF[pf].name + ' account') + ' added. ' + f(stk[pf].total) + ' ' + PF[pf].at + '.' });
       }, () => this.loadStk());
     }, (e) => { this.put(pf, Object.assign({ k: 'fail', msg: oops(e) }, keep)); this.at(pf); });
   }
@@ -196,7 +197,7 @@ class Component extends DCLogic {
     o.u = {
       o: s.over ? 'over' : '', one: P.one, idleD: fx(idle), saysD: fx(!idle && k !== 'send'), sendD: fx(k === 'send'),
       h: k === 'read' ? 'Reading\u2026' : k === 'ready' ? many(n, P.name + ' account') + ' ready' : k === 'none' ? (U.swap ? 'These are ' + PF[U.swap].name + ' accounts' : 'No ' + P.name + ' accounts found') : k === 'done' ? many(U.added, P.name + ' account') + ' added' : k === 'fail' ? "That didn't upload" : '',
-      p: k === 'none' && !U.swap && U.why ? U.why : k === 'done' ? (U.already ? (U.already === 1 ? '1 was' : f(U.already) + ' were') + ' already in stock and left out.' : '') : k === 'fail' ? U.msg : U.name || '',
+      p: k === 'none' && !U.swap && U.why ? U.why : k === 'done' ? (U.already ? (U.already === 1 ? '1 was' : f(U.already) + ' were') + ' already ' + PF[pf].at + ' and left out.' : '') : k === 'fail' ? U.msg : U.name || '',
       goD: btn(k === 'ready' || k === 'fail' || U.swap), goL: k === 'fail' ? 'Try again' : U.swap ? 'Switch to ' + PF[U.swap].name : 'Upload ' + many(n, 'account'), reD: btn(k !== 'read'), reL: k === 'done' ? 'Upload more' : 'Choose another file',
       n: f(Math.round(part * (U.n || 0))), of: f(U.n), now: String(Math.round(part * 100)), w: (part * 100).toFixed(1) + '%',
       badD: on(bad.length && k !== 'send' && k !== 'done'), badT: many(bad.length, 'account') + " can't be used" + (n ? " and won't be uploaded" : ''), bad: bad.slice(0, 200).concat(bad.length > 200 ? [{ at: 'And ' + f(bad.length - 200) + ' more', why: '' }] : []),
@@ -209,11 +210,11 @@ class Component extends DCLogic {
     const was = s.was && s.was.pf === pf ? s.was.by : null, max = Math.max(1, ...(S ? S.countries : []).map((c) => c.stock)), rows = !S ? [] : (s.order[pf] || []).filter((c) => by[c]).map((code) => {
       const c = by[code], up = was ? c.stock - (was[code] || 0) : 0, key = pf + code, open = !!s.open[key];
       return { name: c.name, fl: flag(code), n: c.stock ? f(c.stock) : 'None', none: c.stock ? '' : 'none', w: c.stock ? Math.max(0.8, c.stock / max * 100).toFixed(2) + '%' : '0%', up: '+' + f(up), upD: up > 0 ? '' : 'none',
-        say: c.name + ', ' + (c.stock ? f(c.stock) + ' in stock' : 'none in stock'), open: String(open), ctD: open ? 'grid' : 'none', tgl: () => this.setState({ open: Object.assign({}, this.state.open, { [key]: !open }) }),
+        say: c.name + ', ' + (c.stock ? f(c.stock) : 'none') + ' ' + PF[pf].at, open: String(open), ctD: open ? 'grid' : 'none', tgl: () => this.setState({ open: Object.assign({}, this.state.open, { [key]: !open }) }),
         cities: open ? c.cities.slice().sort((a, b) => b.stock - a.stock).map((x) => ({ name: x.name, n: x.stock ? f(x.stock) : 'None', none: x.stock ? '' : 'none' })) : [] };
     }), half = Math.ceil(rows.length / 2);
     o.st = {
-      all: s.stk ? f(PFS.reduce((t, x) => t + s.stk[x].total, 0)) : '', okD: S ? 'flex' : 'none', liD: S ? 'grid' : 'none', ldD: on(!S && !s.stE), erD: fx(!S && s.stE), er: s.stE ? oops(s.stE) : '', agD: btn(!off(s.stE)), again: () => this.loadStk(),
+      hd: pf === 'instagram' ? 'Pool by region' : 'Stock by region', all: s.stk ? f(PFS.reduce((t, x) => t + s.stk[x].total, 0)) : '', okD: S ? 'flex' : 'none', liD: S ? 'grid' : 'none', ldD: on(!S && !s.stE), erD: fx(!S && s.stE), er: s.stE ? oops(s.stE) : '', agD: btn(!off(s.stE)), again: () => this.loadStk(),
       most: String(!s.few), few: String(s.few), mostT: () => this.sort(false), fewT: () => this.sort(true), rise: s.rise ? 'rise' : '',
       unD: on(S && S.ungrouped), un: S && S.ungrouped ? many(S.ungrouped, 'account') + (S.ungrouped === 1 ? ' has' : ' have') + ' no region yet' : '',
       cols: [{ rows: rows.slice(0, half) }, { rows: rows.slice(half) }]

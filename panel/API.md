@@ -27,12 +27,12 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
 Everything here belongs to one person. Every request answers for whoever the session cookie says is logged in, and for nobody else.
 
 - **Before a purchase, accounts are anonymous.** The only things anyone can learn about stock are its price and how many are ready in each
-  country and city (`GET /roblox/catalog`). Never send a username, ID, picture, log or anything else from an account that isn't sold.
+  country and city (`GET /roblox/catalog`), and how many are ready on each platform (`GET /stock`). Never send a username, ID, picture, log or
+  anything else from an account that isn't sold.
 - **Once an account is delivered, its buyer sees all of it** (username, cookie, log, location), and nobody else does. An order that is still
   `queued` or on the `waitlist` has no accounts to show yet.
 - **Someone else's account, order, payment or session answers `404`**, the same as one that doesn't exist. This holds for lists, downloads,
   exports, and for every ID sent in a body, such as `account_ids`.
-- **The example on Buy accounts is made up.** `GET /roblox/profile-preview` must never show a real account from stock.
 
 ## Signing up and logging in
 
@@ -173,6 +173,7 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 | Method and path | Returns | Used for |
 | --- | --- | --- |
 | `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `picture` is one of the names under Account settings; without one the page shows the first letter. `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Instagram's are never sold: they are the pool its likes, followers, comments and views come from. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
 | `GET /roblox/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
@@ -181,7 +182,6 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 | `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
 | `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
-| `GET /roblox/profile-preview?avatar=1&display_name=1&bio=0&country_code=us&city=Los%20Angeles&n=0` | `{ display_name, username, bio, avatar_url }` | The made-up example on Buy accounts, never a real account. `n` changes with each Another click |
 
 ### Catalog
 
@@ -212,8 +212,8 @@ A `null` price shows as a dash, and that order's total is shown as a dash too.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen; Randomize avatars uses `avatar`.
-`stock` is how many accounts are ready now; a city or country with none shows
-Waitlist.
+`stock` is how many accounts are ready now. Buy accounts shows it on every country and
+city, the ones with the most first; a place with none shows Waitlist.
 
 ## Downloads
 
@@ -487,5 +487,6 @@ The settings page and the account menu use the same stand-in, so load it before 
 
 ## Not wired yet
 
-- **Discord and Instagram** appear in the platform menu with their counts from `/me`;
-  their dashboards are not built yet.
+- **Discord and Instagram** appear in the platform menu, Discord with its count from `/me`;
+  their dashboards are not built yet. Instagram sells likes, followers, comments and
+  views, not accounts, so it has no count of its own there.

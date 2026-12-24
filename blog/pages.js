@@ -54,7 +54,7 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="${o.link('/index.html')}">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
-  <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram accounts', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
+  <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram engagement', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
   <nav aria-label="Developers"><h4>Developers</h4>${L('API reference', '/index.html#api')}${L('Webhooks', '/index.html#api')}</nav>
   <nav aria-label="Blog"><h4>Blog</h4>${L('All posts', '/blog/')}<a href="${o.root}blog/feed.xml">RSS</a></nav>
  </div>
@@ -115,7 +115,7 @@ ${html}
   </div>${about(o, p, others)}</div>${beside}</div>
  </article>
  <div class="in">
-${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox, Discord and Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn black" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn white" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
+${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn black" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn white" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
  </div>
 </main>
 ${footer(o)}`;
