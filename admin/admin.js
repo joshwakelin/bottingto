@@ -1,10 +1,14 @@
-// The admin panel: Upload (one platform at a time, with what's in stock by region), All users and All admins. What it asks for is
-// in data.js; the renderer is the dashboard's own, in ../panel/core.js.
+// The admin panel: Upload (one platform at a time, with what's in stock by region), Accounts (every account held, to sell or for
+// actions), All users and All admins. What it asks for is in data.js; the renderer is the dashboard's own, in ../panel/core.js.
 //
 // Cookies and tokens are logins. A file is read here, on this page, only to count it and leave out what can't be used. No login is
 // ever shown, kept in the browser or written to the console, and the page forgets them as soon as they are sent.
-const TITLES = ['Upload', 'All users', 'All admins'], many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && (e.status || e.code) && e.message ? e.message : OFFLINE, off = (e) => !!e && e.code === 'not_connected';
+const TITLES = ['Upload', 'All users', 'All admins', 'Accounts'], many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 0 ? '\u2212' : '+') + money(Math.abs(c));
+
+// Any answer can be that the login has run out: sign in, then come back here. An upload says so in its box instead, so the file isn't lost.
+// Being let go as an admin, or suspended, closes the panel.
+for (const k of Object.keys(AdminData)) { const ask = AdminData[k]; AdminData[k] = (...a) => ask(...a).catch((e) => { const n = e && e.status; if (n === 401 && k !== 'upload') { location.href = CONFIG.signIn + '?next=' + encodeURIComponent(location.pathname + location.hash); return new Promise(() => {}); } if (n === 403 && (e.code === 'not_admin' || e.code === 'suspended')) app.setState({ no: e.code }); throw e; }); }
 
 // What each platform's accounts log in with, and how to tell it apart from the others. field is its name in a JSON file.
 const PF = {
@@ -34,23 +38,31 @@ function readFile(text, pf) {
   return { rows: out };
 }
 
-// #upload, #upload/discord, #users, #users/usr_1, #admins
-const route = () => { const [a, b] = location.hash.slice(1).split('/'); return a === 'users' ? { tab: 1, uid: b ? decodeURIComponent(b) : '' } : a === 'admins' ? { tab: 2, uid: '' } : { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' }; };
+// An account is kept to be sold, or for actions: the followers, likes and friend requests we sell, which it does itself and stays ours.
+// Instagram accounts are only ever for actions. sale, action and sold are the three lists on the Accounts page.
+const SELLS = (pf) => pf !== 'instagram', KINDS = { sale: { t: 'To sell', w: 'to sell', q: { purpose: 'sale', status: 'available' }, at: '' }, action: { t: 'For actions', w: 'for actions', q: { purpose: 'action', status: 'available' }, at: 'actions' }, sold: { t: 'Sold', w: 'sold', q: { status: 'sold' }, at: 'sold' } };
+const toList = (pf, kd) => { const k = KINDS[kd].at && !(kd === 'action' && !SELLS(pf)) ? '/' + KINDS[kd].at : kd === 'sale' && !SELLS(pf) ? '/sell' : ''; return '#accounts' + (pf === 'roblox' && !k ? '' : '/' + pf + k); };
+const COUNTRY = (() => { try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); return (c) => n.of(c.toUpperCase()); } catch (e) { return (c) => c.toUpperCase(); } })();
+const PER = 500; // how many go in one request
+
+// #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/usr_1, #admins
+const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', sell: 'sale' }[c] || (SELLS(pf) ? 'sale' : 'action') }; } return a === 'users' ? { tab: 1, uid: b ? decodeURIComponent(b) : '' } : a === 'admins' ? { tab: 2, uid: '' } : { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' }; };
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = Object.assign({
-      me: null, no: false, over: false, dg: null, to: '', say: '',      // no: not an admin; over: a file is held over the page; dg the dialog; to the line at the bottom
-      up: { roblox: { k: 'idle' }, discord: { k: 'idle' }, instagram: { k: 'idle' } },
+      me: null, no: '', over: false, dg: null, to: '', un: null, say: '',   // no: why they can't be here; over: a file is held over the page; dg the dialog; to the line at the bottom, un what its Undo does
+      up: { roblox: { k: 'idle' }, discord: { k: 'idle' }, instagram: { k: 'idle' } }, aim: 'sale', // aim: what the next upload is for
       stk: null, stE: null, few: false, order: [], open: {}, was: null, rise: false,   // was: a platform's stock before the last upload, for the +120 beside each region
+      sum: null, kd: 'sale', ac: null, acE: null, acB: false, ap: 1, sel: {}, // how many there are of each kind; the list open on Accounts, its page, and what is ticked
       q: '', sort: 'newest', pg: 1, us: null, usE: null, usB: false,    // the users, and whether another page is on its way
       u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null,        // the open user, then their orders or balance changes
       ads: null, adE: null, pf: 'roblox'
     }, route());
   }
   componentDidMount() {
-    AdminData.me().then((me) => this.setState({ me }), (e) => { if (e && e.status === 401) location.href = CONFIG.signIn + '?next=' + encodeURIComponent(location.pathname + location.hash); else if (e && e.status === 403) this.setState({ no: true }); });
+    AdminData.me().then((me) => this.setState({ me }), (e) => { if (e && e.status === 403) this.setState({ no: e.code || 'not_admin' }); });
     this.loadStk(); this.show();
     document.addEventListener('keydown', (e) => { if (this.state.dg) { if (e.key === 'Escape') this.shut(); else if (e.key === 'Tab') this.trap(e); } });
     // a file can be dropped anywhere on the page, and pasting works without pressing the button
@@ -67,20 +79,21 @@ class Component extends DCLogic {
   // what the page in view needs, asked for when it is opened
   show() {
     const s = this.state;
-    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 2) this.loadAds();
+    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 2) this.loadAds(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); }
   }
   go() {
     const r = route(), from = this.state;
-    this.setState(Object.assign({ dg: null, over: false }, r, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}));
+    this.setState(Object.assign({ dg: null, over: false }, r, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {} } : {}));
     this.show(); this.name();
-    if (r.tab !== from.tab || r.uid !== from.uid) { document.getElementById('content').scrollTop = 0; scrollTo(0, 0); }
+    if (r.tab !== from.tab || r.uid !== from.uid || r.tab === 3 && r.pf !== from.pf) { document.getElementById('content').scrollTop = 0; scrollTo(0, 0); }
   }
   name() { const s = this.state; document.title = (s.tab === 1 && s.uid && s.u ? s.u.username : TITLES[s.tab]) + ' \u00b7 bots.sc admin'; }
 
   loadStk() {
-    this.setState({ stE: null });
+    this.setState({ stE: null }); if (this.state.tab !== 3) this.loadSum();
     return AdminData.stock().then((stk) => { this.setState({ stk }); this.sort(this.state.few); }, (stE) => this.setState({ stE: stE || {} }));
   }
+  loadSum() { return AdminData.accountsSummary().then((sum) => this.setState({ sum }), () => {}); }
   // countries keep their place in each platform until the order is changed
   sort(few) { const order = {}; PFS.forEach((k) => { order[k] = this.state.stk[k].countries.slice().sort((a, b) => (few ? a.stock - b.stock : b.stock - a.stock) || a.name.localeCompare(b.name)).map((c) => c.code); }); this.setState({ few, was: null, rise: false, order }); }
 
@@ -107,32 +120,55 @@ class Component extends DCLogic {
       if (n !== this.nth) return;
       if (r.broken) { broken = broken || r.broken; if (own) bad.push({ at: x.name, why: r.broken }); }
       r.rows.forEach((w) => {
-        const at = own && /^(Line|Account) /.test(w.at) ? own + w.at.toLowerCase() : w.at, { v, k } = w.login;
-        if (k !== pf) { if (k) other[k] = (other[k] || 0) + 1; bad.push({ at, why: k ? 'This is for ' + PF[k].name : 'No ' + P.one + ' found' }); }
+        const made = pf === 'roblox' && w.a && typeof w.a === 'object' && w.a.outcome, at = own && /^(Line|Account) /.test(w.at) ? own + w.at.toLowerCase() : w.at, { v, k } = w.login;
+        if (made && made !== 'success') bad.push({ at, why: 'Marked as failed in the file' });
+        else if (k !== pf) { if (k) other[k] = (other[k] || 0) + 1; bad.push({ at, why: k ? 'This is for ' + PF[k].name : 'No ' + P.one + ' found' }); }
         else if (seen.has(v)) bad.push({ at, why: 'Same ' + P.one + ' as ' + seen.get(v).replace(/^(Line|Account) /, (m) => m.toLowerCase()) });
-        else { seen.set(v, at); good.push(w.a); }
+        else { seen.set(v, at); good.push(Object.assign({}, typeof w.a === 'object' ? w.a : null, { [P.field]: v }, SELLS(pf) ? null : { purpose: 'action' })); }
       });
     }
     // the right file on the wrong platform: say so, and offer to move it over
     const swap = good.length ? '' : Object.keys(other).sort((a, b) => other[b] - other[a])[0] || '';
     this.hold = swap ? list : null;
-    this.put(pf, good.length ? { k: 'ready', name, good, bad } : { k: 'none', name, swap, bad: broken && list.length === 1 || swap ? [] : bad, why: list.length === 1 ? broken : '' });
+    this.put(pf, good.length ? { k: 'ready', name, good, bad, own: { sale: good.filter((a) => a.purpose === 'sale').length, action: good.filter((a) => a.purpose === 'action').length } } : { k: 'none', name, swap, bad: broken && list.length === 1 || swap ? [] : bad, why: list.length === 1 ? broken : '' });
     this.at(pf);
   }
   swap() { const to = this.box().swap, list = this.hold; this.hold = null; this.put(this.state.pf, { k: 'idle' }); location.hash = 'upload/' + to; if (list) this.take(list, to); }
-  send() {
+  // in parts, so a break in the middle goes on from there and not from the start
+  async send() {
     const pf = this.state.pf, U = this.box(); if (!U.good || U.k === 'send') return;
-    const n = U.good.length, keep = { name: U.name, good: U.good, bad: U.bad };
-    this.setState({ was: null, rise: false }); this.put(pf, Object.assign({ k: 'send', part: 0, n }, keep));
-    AdminData.upload(pf, U.good, (part) => { const b = this.box(pf); if (b.k === 'send') this.put(pf, Object.assign({}, b, { part: Math.max(0, Math.min(1, part)) })); }).then((r) => {
-      this.put(pf, { k: 'done', added: r.added, already: r.already || 0 }); this.at(pf);
-      return AdminData.stock().then((stk) => {
-        const old = this.state.stk, was = {}, order = Object.assign({}, this.state.order); if (old) old[pf].countries.forEach((c) => { was[c.code] = c.stock; });
-        order[pf] = (order[pf] || []).concat(stk[pf].countries.map((c) => c.code).filter((c) => (order[pf] || []).indexOf(c) < 0));
-        this.setState({ stk, stE: null, order, was: { pf, by: was }, rise: true, say: many(r.added, PF[pf].name + ' account') + ' added. ' + f(stk[pf].total) + ' ' + PF[pf].at + '.' });
-      }, () => this.loadStk());
-    }, (e) => { this.put(pf, Object.assign({ k: 'fail', msg: oops(e) }, keep)); this.at(pf); });
+    const aim = SELLS(pf) ? this.state.aim : 'action', n = U.good.length, t = U.t || { at: 0, added: 0, already: 0, action: 0 }, keep = { name: U.name, good: U.good, bad: U.bad, own: U.own, n };
+    this.setState({ was: null, rise: false }); const part = () => this.put(pf, Object.assign({ k: 'send', part: t.at / n }, keep)); part();
+    try {
+      while (t.at < n) { const l = U.good.slice(t.at, t.at + PER), r = await AdminData.upload(pf, l, { purpose: aim }); t.at += l.length; ['added', 'already', 'action'].forEach((k) => { t[k] += r[k] || 0; }); part(); }
+    } catch (e) { this.put(pf, Object.assign({ k: 'fail', msg: e && e.status === 401 ? "You've been logged out. Log in again in another tab, then come back and press " + (t.at ? 'the button.' : 'Try again.') : oops(e), t }, keep)); this.at(pf); if (t.added) this.loadStk(); return; }
+    this.put(pf, { k: 'done', added: t.added, already: t.already, action: t.action }); this.at(pf); this.loadSum();
+    AdminData.stock().then((stk) => {
+      const old = this.state.stk, was = {}, order = Object.assign({}, this.state.order); if (old) old[pf].countries.forEach((c) => { was[c.code] = c.stock; });
+      order[pf] = (order[pf] || []).concat(stk[pf].countries.map((c) => c.code).filter((c) => (order[pf] || []).indexOf(c) < 0));
+      this.setState({ stk, stE: null, order, was: { pf, by: was }, rise: true, say: many(t.added, PF[pf].name + ' account') + ' added.' });
+    }, () => this.loadStk());
   }
+
+  // ---- accounts
+  loadAc(patch) {
+    this.setState(Object.assign({ acE: null, acB: true }, patch));
+    const s = this.state, n = (this.an = (this.an || 0) + 1), last = (g) => (v) => { if (n === this.an) g(v); };
+    return AdminData.accounts(Object.assign({ platform: s.pf, page: s.ap }, KINDS[s.kd].q)).then(last((ac) => {
+      if (!ac.accounts.length && ac.total && s.ap > 1) return this.loadAc({ ap: Math.ceil(ac.total / ac.per_page) }); // the last page has just been emptied
+      this.setState({ ac, acB: false });
+    }), last((e) => this.setState({ ac: null, acE: e || {}, acB: false })));
+  }
+  // moves accounts to the other kind, or takes them out for good. One that was sold in the meantime is left alone
+  change(ids, op, to) {
+    const one = ids.length === 1, from = this.state.kd, job = !one ? AdminData.accountsBulk(ids, op, to) : (op === 'remove' ? AdminData.accountRemove(ids[0]) : AdminData.accountPurpose(ids[0], to)).then(() => ({ changed: 1, skipped: 0 }));
+    return job.then(({ changed: n, skipped }) => {
+      this.setState({ sel: {} }); this.loadAc(); this.loadStk(); this.loadSum();
+      const rest = skipped ? ' ' + (skipped === 1 ? "1 couldn't be changed, because it's" : f(skipped) + " couldn't be changed, because they're") + ' sold or gone.' : '';
+      this.toast(!n ? rest.trim() : many(n, 'account') + (op === 'remove' ? ' removed.' : to === 'sale' ? (n === 1 ? ' is' : ' are') + ' for sale now.' : (n === 1 ? ' is' : ' are') + ' kept for actions now.') + rest, op === 'purpose' && n ? () => { this.toast(''); this.change(ids, 'purpose', from).catch((e) => this.toast(oops(e))); } : null);
+    });
+  }
+  move(ids) { if (this.mv) return; this.mv = true; this.change(ids, 'purpose', this.state.kd === 'sale' ? 'action' : 'sale').catch((e) => { this.toast(oops(e)); this.loadAc(); }).then(() => { this.mv = false; this.setState({}); }); }
 
   // ---- users
   loadUs(patch) {
@@ -152,14 +188,15 @@ class Component extends DCLogic {
   }
   loadAds() { this.setState({ adE: null }); return AdminData.admins().then((ads) => this.setState({ ads }), (adE) => this.setState({ adE: adE || {} })); }
 
-  // ---- the dialog and the line at the bottom. k is what it asks: add or rm an admin, mk: this user an admin, ba: balance, su: suspend
+  // ---- the dialog and the line at the bottom. k is what it asks: add or rm an admin, mk: this user an admin, ba: balance, su: suspend,
+  // ac: one account, ra: take accounts out (a is their ids)
   ask(k, a) {
-    this.from = document.activeElement; this.setState({ to: '', dg: { k, a, v: '', am: '', no: '', take: false, er: '', bad: '', wait: false } });
+    if (!this.state.dg) this.from = document.activeElement; this.setState({ to: '', dg: { k, a, v: '', am: '', no: '', take: false, er: '', bad: '', wait: false } });
     setTimeout(() => { const i = document.getElementById(matchMedia('(pointer: fine)').matches ? { add: 'd-un', ba: 'd-am', su: 'd-no' }[k] || 'hdl' : 'hdl'); if (i) i.focus({ preventScroll: true }); }, 40);
   }
   shut() { if (this.state.dg && this.state.dg.wait) return; const b = this.from; this.setState({ dg: null }); setTimeout(() => { if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); else document.getElementById('content').focus({ preventScroll: true }); }, 30); }
   trap(e) {
-    const m = document.getElementById('dlg'), all = Array.from(m.querySelectorAll('button, input')).filter((x) => x.offsetParent), a = document.activeElement, one = all[0], end = all[all.length - 1];
+    const m = document.getElementById('dlg'), all = Array.from(m.querySelectorAll('button, input, a[href]')).filter((x) => x.offsetParent), a = document.activeElement, one = all[0], end = all[all.length - 1];
     if (!m.contains(a)) { e.preventDefault(); one.focus(); } else if (e.shiftKey && (a === one || a.id === 'hdl')) { e.preventDefault(); end.focus(); } else if (!e.shiftKey && a === end) { e.preventDefault(); one.focus(); }
   }
   dset(p) { if (this.state.dg) this.setState({ dg: Object.assign({}, this.state.dg, p) }); }
@@ -171,7 +208,9 @@ class Component extends DCLogic {
     if (k === 'ba' && !c) return bad('Enter an amount.', 'd-am');
     if (k === 'ba' && D.take && c > D.a.balance_cents) return bad('They only have ' + money(D.a.balance_cents) + '.', 'd-am');
     if ((k === 'ba' || k === 'su') && !note) return bad('Say why, so other admins know.', 'd-no');
+    if (k === 'ac') { this.shut(); return this.move([D.a.id]); }
     this.dset({ wait: true, er: '', bad: '' });
+    if (k === 'ra') { this.change(D.a, 'remove').then(() => { this.dset({ wait: false }); this.shut(); }, (e) => { bad(oops(e)); this.loadAc(); }); return; }
     const job = k === 'add' ? AdminData.add(name) : k === 'mk' ? AdminData.add(D.a.username) : k === 'rm' ? AdminData.remove(D.a.id) : k === 'ba' ? AdminData.balance(D.a.id, D.take ? -c : c, note) : AdminData.suspend(D.a.id, note);
     job.then((a) => {
       const l = this.state.ads || []; this.dset({ wait: false });
@@ -181,29 +220,35 @@ class Component extends DCLogic {
     }, (e) => bad(oops(e), { add: 'd-un', ba: 'd-am', su: 'd-no' }[k]));
   }
   restore() { const u = this.state.u; if (this.rw) return; this.rw = true; AdminData.restore(u.id).then((a) => { this.setState({ u: a }); this.toast(a.username + ' can log in again.'); document.getElementById('huv').focus({ preventScroll: true }); }, (e) => this.toast(oops(e))).then(() => { this.rw = false; }); }
-  toast(to) { this.setState({ to }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ to: '' }), 6000); }
+  toast(to, un) { this.setState({ to, un: un || null }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ to: '', un: null }), un ? 9000 : 6000); }
 
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), cu: { up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2) }, upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '' }) };
+    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), acD: on(s.tab === 3), cu: { up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
+      noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
 
-    // the platforms, each with what it has in stock
-    o.pfs = PFS.map((x) => ({ href: '#upload' + (x === 'roblox' ? '' : '/' + x), on: String(x === pf), tl: x, ic: '#i-' + x, name: PF[x].name, n: s.up[x].k === 'send' ? 'Uploading\u2026' : s.stk ? f(s.stk[x].total) : '\u2014' }));
+    // the platforms, each with how many accounts it has: to sell and for actions
+    const has = (x, k) => s.sum && s.sum[x] ? k === 'sold' ? s.sum[x].sale.sold + s.sum[x].action.sold : s.sum[x][k].available : null, held = (x) => s.sum && s.sum[x] ? has(x, 'sale') + has(x, 'action') : s.stk ? s.stk[x].total : null, tabs = (to) => PFS.map((x) => ({ href: to(x), on: String(x === pf), tl: x, ic: '#i-' + x, name: PF[x].name, n: s.up[x].k === 'send' ? 'Uploading\u2026' : held(x) == null ? '\u2014' : f(held(x)) }));
+    o.pfs = tabs((x) => '#upload' + (x === 'roblox' ? '' : '/' + x)); o.acs = tabs((x) => toList(x, SELLS(x) ? 'sale' : 'action'));
+    o.all = s.sum || s.stk ? many(PFS.reduce((t, x) => t + held(x), 0), 'account') : '';
 
     // the upload box
-    const bad = U.bad || [], n = U.good ? U.good.length : 0, idle = k === 'idle', part = U.part || 0;
+    const bad = U.bad || [], n = U.good ? U.good.length : 0, idle = k === 'idle', part = U.part || 0, aim = SELLS(pf) ? s.aim : 'action', own = U.own ? U.own[aim === 'sale' ? 'action' : 'sale'] : 0, left = U.t ? n - U.t.at : n;
     o.u = {
       o: s.over ? 'over' : '', one: P.one, idleD: fx(idle), saysD: fx(!idle && k !== 'send'), sendD: fx(k === 'send'),
-      h: k === 'read' ? 'Reading\u2026' : k === 'ready' ? many(n, P.name + ' account') + ' ready' : k === 'none' ? (U.swap ? 'These are ' + PF[U.swap].name + ' accounts' : 'No ' + P.name + ' accounts found') : k === 'done' ? many(U.added, P.name + ' account') + ' added' : k === 'fail' ? "That didn't upload" : '',
-      p: k === 'none' && !U.swap && U.why ? U.why : k === 'done' ? (U.already ? (U.already === 1 ? '1 was' : f(U.already) + ' were') + ' already ' + PF[pf].at + ' and left out.' : '') : k === 'fail' ? U.msg : U.name || '',
-      goD: btn(k === 'ready' || k === 'fail' || U.swap), goL: k === 'fail' ? 'Try again' : U.swap ? 'Switch to ' + PF[U.swap].name : 'Upload ' + many(n, 'account'), reD: btn(k !== 'read'), reL: k === 'done' ? 'Upload more' : 'Choose another file',
+      h: k === 'read' ? 'Reading\u2026' : k === 'ready' ? many(n, P.name + ' account') + ' ready' : k === 'none' ? (U.swap ? 'These are ' + PF[U.swap].name + ' accounts' : 'No ' + P.name + ' accounts found') : k === 'done' ? many(U.added, P.name + ' account') + ' added' : k === 'fail' ? (U.t && U.t.at ? f(U.t.at) + ' of ' + f(n) + ' uploaded' : "That didn't upload") : '',
+      p: k === 'none' && !U.swap && U.why ? U.why : k === 'done' ? [!U.added || !SELLS(pf) ? '' : !U.action ? (U.added === 1 ? "It's" : "They're") + ' for sale now.' : U.action === U.added ? (U.added === 1 ? "It's" : "They're") + ' kept for actions.' : f(U.added - U.action) + ' for sale, ' + f(U.action) + ' for actions.', U.already ? (U.already === 1 ? '1 was' : f(U.already) + ' were') + ' already uploaded and left out.' : ''].filter(Boolean).join(' ') : k === 'fail' ? U.msg : (U.name || '') + (k === 'ready' && SELLS(pf) && own ? '. ' + (own === n ? (own === 1 ? 'It is' : 'All of them are') : f(own) + (own === 1 ? ' is' : ' are')) + ' marked ' + (aim === 'sale' ? 'for actions' : 'to sell') + ' in the file, and will go there.' : ''),
+      goD: btn(k === 'ready' || k === 'fail' || U.swap), goL: k === 'fail' ? (left < n ? 'Upload the other ' + f(left) : 'Try again') : U.swap ? 'Switch to ' + PF[U.swap].name : 'Upload ' + many(n, 'account') + (SELLS(pf) && !own ? ' ' + KINDS[aim].w : ''), reD: btn(k !== 'read'), reL: k === 'done' ? 'Upload more' : 'Choose another file',
       n: f(Math.round(part * (U.n || 0))), of: f(U.n), now: String(Math.round(part * 100)), w: (part * 100).toFixed(1) + '%',
       badD: on(bad.length && k !== 'send' && k !== 'done'), badT: many(bad.length, 'account') + " can't be used" + (n ? " and won't be uploaded" : ''), bad: bad.slice(0, 200).concat(bad.length > 200 ? [{ at: 'And ' + f(bad.length - 200) + ' more', why: '' }] : []),
       pick: () => this.pick(), paste: () => this.paste(), go: () => U.swap ? this.swap() : this.send(), file: (e) => this.take(Array.from(e.target.files))
     };
     o.u.pD = on(o.u.p);
+    // choosing after an upload has finished is about the next one, so the box goes back to waiting for a file
+    const set = (aim) => () => { this.setState({ aim }); if (k === 'done') this.put(pf, { k: 'idle' }); };
+    Object.assign(o.u, { aimD: fx(SELLS(pf)), aimV: k === 'send' || k === 'fail' && left < n ? 'hidden' : 'visible', sale: String(aim === 'sale'), act: String(aim === 'action'), saleT: set('sale'), actT: set('action'), aimT: aim === 'sale' ? 'Customers buy these. They count as stock.' : 'Kept for followers, likes and friend requests. Never sold.' });
 
     // what this platform has in stock
     const by = {}; (S ? S.countries : []).forEach((c) => { by[c.code] = c; });
@@ -214,25 +259,40 @@ class Component extends DCLogic {
         cities: open ? c.cities.slice().sort((a, b) => b.stock - a.stock).map((x) => ({ name: x.name, n: x.stock ? f(x.stock) : 'None', none: x.stock ? '' : 'none' })) : [] };
     }), half = Math.ceil(rows.length / 2);
     o.st = {
-      hd: pf === 'instagram' ? 'Pool by region' : 'Stock by region', all: s.stk ? f(PFS.reduce((t, x) => t + s.stk[x].total, 0)) : '', okD: S ? 'flex' : 'none', liD: S ? 'grid' : 'none', ldD: on(!S && !s.stE), erD: fx(!S && s.stE), er: s.stE ? oops(s.stE) : '', agD: btn(!off(s.stE)), again: () => this.loadStk(),
+      D: on(SELLS(pf) || S && S.total), hd: SELLS(pf) ? 'Stock by region' : 'Pool by region', n: S && S.total ? f(S.total) + (SELLS(pf) ? ' to sell' : '') : '', okD: rows.length ? 'flex' : 'none', liD: rows.length ? 'grid' : 'none', noD: on(S && !S.total), no: 'No ' + P.name + ' accounts to sell yet.', ldD: on(!S && !s.stE), erD: fx(!S && s.stE), er: s.stE ? oops(s.stE) : '', again: () => this.loadStk(),
       most: String(!s.few), few: String(s.few), mostT: () => this.sort(false), fewT: () => this.sort(true), rise: s.rise ? 'rise' : '',
       unD: on(S && S.ungrouped), un: S && S.ungrouped ? many(S.ungrouped, 'account') + (S.ungrouped === 1 ? ' has' : ' have') + ' no region yet' : '',
       cols: [{ rows: rows.slice(0, half) }, { rows: rows.slice(half) }]
     };
 
-    // all users
     const L = s.us, pager = (l, move) => { const p = l ? l.page : 1, per = l ? l.per_page : 1, end = l ? Math.min(l.total, p * per) : 0; return { pgD: fx(l && l.total > per), pgT: l ? f((p - 1) * per + 1) + '\u2013' + f(end) + ' of ' + f(l.total) : '', noP: String(p <= 1), noN: String(!l || end >= l.total), prev: () => { if (p > 1) move(p - 1); }, next: () => { if (l && end < l.total) move(p + 1); } }; };
+    const top = () => { document.getElementById('content').scrollTop = 0; scrollTo(0, 0); };
+
+    // accounts: one platform and one kind at a time
+    const A = s.ac, kd = s.kd, K = KINDS[kd], sold = kd === 'sold', AL = A ? A.accounts : [], ids = Object.keys(s.sel), here = AL.filter((a) => s.sel[a.id]).length, land = (c) => { const x = c && s.stk ? PFS.map((p) => s.stk[p].countries.find((y) => y.code === c)).find(Boolean) : null; return x ? x.name : c ? COUNTRY(c) : ''; };
+    const tick = (l, v) => { const sel = Object.assign({}, s.sel); l.forEach((a) => { if (v) sel[a.id] = 1; else delete sel[a.id]; }); this.setState({ sel, to: '', un: null }); };
+    o.ac = Object.assign({
+      kds: Object.keys(KINDS).filter((k) => k === kd || SELLS(pf) || k === 'action' || has(pf, k)).map((k) => ({ t: KINDS[k].t, n: has(pf, k) == null ? '' : f(has(pf, k)), on: String(k === kd), go: () => { location.hash = toList(pf, k); } })),
+      cls: sold ? 'sold' : '', busy: String(s.acB), liD: on(AL.length), ldD: on(!A && !s.acE), erD: fx(s.acE), er: s.acE ? oops(s.acE) : '', again: () => this.loadAc(), say: P.name + ' accounts ' + K.w,
+      noneD: fx(A && !AL.length), none: sold ? 'No ' + P.name + ' accounts sold yet' : 'No ' + P.name + ' accounts ' + K.w, noneP: sold ? 'Each one shows here once someone buys it.' : kd === 'sale' ? 'The ones you upload to sell show here.' : 'The ones you upload for actions show here.',
+      ckD: sold ? 'none' : '', all: here && here === AL.length ? 'true' : here ? 'mixed' : 'false', allT: () => tick(AL, here < AL.length), idT: pf === 'roblox' ? 'Roblox ID' : 'Account', whenT: sold ? 'Sold' : 'Added',
+      rows: AL.map((a) => ({ n: a.roblox_id ? String(a.roblox_id) : a.id, sub: a.roblox_id ? a.id : '', fl: flag(a.country), city: a.city || a.region || land(a.country) || 'Not known', cty: a.city || a.region ? land(a.country) : '', dev: a.device && a.device.name || '\u2014', when: day(sold ? a.sold_at : a.added_at), sel: String(!!s.sel[a.id]), tgl: () => tick([a], !s.sel[a.id]), op: () => this.ask('ac', a) }))
+    }, pager(A, (ap) => { this.loadAc({ ap }); top(); }));
+    const other = kd === 'sale' ? 'Move to actions' : 'Put up for sale', canMove = !sold && (kd === 'sale' || SELLS(pf));
+    o.fb = { D: fx(s.tab === 3 && ids.length && !s.to && !s.dg), n: f(ids.length) + ' selected', mvD: canMove ? '' : 'none', mvL: other, dis: String(!!this.mv), mv: () => this.move(ids), rm: () => this.ask('ra', ids), x: () => this.setState({ sel: {} }) };
+
+    // all users
     o.us = Object.assign({
-      total: L && !s.q.trim() ? many(L.total, 'user') : '', q: s.q, on: (e) => this.find(e.target.value), busy: String(s.usB), liD: on(L && L.users.length), ldD: on(!L && !s.usE), erD: fx(s.usE), er: s.usE ? oops(s.usE) : '', agD: btn(!off(s.usE)), again: () => this.loadUs(),
+      total: L && !s.q.trim() ? many(L.total, 'user') : '', q: s.q, on: (e) => this.find(e.target.value), busy: String(s.usB), liD: on(L && L.users.length), ldD: on(!L && !s.usE), erD: fx(s.usE), er: s.usE ? oops(s.usE) : '', again: () => this.loadUs(),
       noneD: fx(L && !L.users.length), none: s.q.trim() ? 'No users match \u201c' + s.q.trim() + '\u201d' : 'No users yet', noneP: s.q.trim() ? 'Check the spelling, or try their email.' : 'Everyone who signs up shows here.', clrD: btn(s.q.trim()), clr: () => { this.setState({ q: '', pg: 1 }); this.loadUs(); document.getElementById('uq').focus(); },
       sorts: [['newest', 'Newest'], ['active', 'Last active'], ['spent', 'Most spent']].map(([v, t]) => ({ t, on: String(s.sort === v), go: () => { if (s.sort !== v) this.loadUs({ sort: v, pg: 1 }); } })),
       rows: L ? L.users.map((a) => Object.assign({ href: '#users/' + encodeURIComponent(a.id), n: a.username, mail: a.email || 'No email', bal: money(a.balance_cents), spent: money(a.spent_cents), orders: f(a.orders), seen: a.suspended ? 'Suspended' : seen(a.last_active_at), offC: a.suspended ? 'off' : '' }, pic(a))) : []
-    }, pager(L, (pg) => { this.loadUs({ pg }); document.getElementById('content').scrollTop = 0; scrollTo(0, 0); }));
+    }, pager(L, (pg) => { this.loadUs({ pg }); top(); }));
 
     // one user
     const u = s.u, H = s.h && s.h.of === s.ht ? s.h : null, od = s.ht === 'orders', list = H ? od ? H.orders : H.changes : [];
     o.v = Object.assign({
-      okD: on(u), ldD: on(!u && !s.uE), erD: fx(!u && s.uE), er: s.uE ? (s.uE.status === 404 ? "This user can't be found." : oops(s.uE)) : '', agD: btn(!off(s.uE) && !(s.uE && s.uE.status === 404)), again: () => this.loadU(),
+      okD: on(u), ldD: on(!u && !s.uE), erD: fx(!u && s.uE), er: s.uE ? (s.uE.status === 404 ? "This user can't be found." : oops(s.uE)) : '', agD: btn(!(s.uE && s.uE.status === 404)), again: () => this.loadU(),
       n: u ? u.username : '', mail: u ? u.email || 'No email' : '', bal: u ? money(u.balance_cents) : '', acD: fx(u && !u.admin), mkD: btn(u && !u.admin && !u.suspended), suD: btn(u && !u.admin && !u.suspended), reD: on(u && u.suspended),
       sus: u && u.suspended ? 'Suspended ' + ago(u.suspended.at) + (u.suspended.by ? ' by ' + u.suspended.by : '') + (u.suspended.note ? ': ' + u.suspended.note : '') : '',
       facts: !u ? [] : [['Spent', money(u.spent_cents)], ['Orders', f(u.orders)], ['Joined', date(u.created_at)], ['Last active', cap(seen(u.last_active_at))], ['Logs in with', (u.logins || []).join(', ')], ['Two-step login', u.two_step ? 'On' : 'Off']].concat(u.admin ? [['Admin', 'Yes']] : [], [['User ID', u.id]]).map(([k, v]) => ({ k, v, c: '' })),
@@ -246,19 +306,22 @@ class Component extends DCLogic {
     // all admins: you first, then whoever was here last
     const mine = s.me && s.me.id, ads = (s.ads || []).slice().sort((a, b) => (b.id === mine) - (a.id === mine) || new Date(b.last_active_at || 0) - new Date(a.last_active_at || 0));
     o.ad = {
-      liD: on(s.ads), ldD: on(!s.ads && !s.adE), erD: fx(!s.ads && s.adE), er: s.adE ? oops(s.adE) : '', agD: btn(!off(s.adE)), again: () => this.loadAds(), add: () => this.ask('add'),
+      liD: on(s.ads), ldD: on(!s.ads && !s.adE), erD: fx(!s.ads && s.adE), er: s.adE ? oops(s.adE) : '', again: () => this.loadAds(), add: () => this.ask('add'),
       rows: ads.map((a) => Object.assign({ href: '#users/' + encodeURIComponent(a.id), n: a.username, mail: a.email, seen: seen(a.last_active_at), two: a.two_step ? 'on' : 'off', offC: a.two_step ? '' : 'off', youD: a.id === mine ? 'inline' : 'none', rmD: btn(a.id !== mine), rm: () => this.ask('rm', a) }, pic(a)))
     };
 
     // the dialog
     const D = s.dg || { k: '', v: '', am: '', no: '' }, dk = D.k, who = D.a ? D.a.username : '', c = cents(D.am), next = dk === 'ba' ? D.a.balance_cents + (D.take ? -c : c) : 0, is = (id) => D.bad === id;
+    const ac = dk === 'ac' ? D.a : null, nR = dk === 'ra' ? D.a.length : 0;
     o.d = {
-      D: on(s.dg), h: { add: 'Add an admin', mk: 'Make ' + who + ' an admin?', rm: 'Remove ' + who + '?', ba: "Change " + who + "'s balance", su: 'Suspend ' + who + '?' }[dk] || '',
-      p: { add: 'They need a bots.sc account. Admins can upload accounts, change balances, suspend users, and add or remove other admins.', mk: 'Admins can upload accounts, change balances, suspend users, and add or remove other admins.', rm: 'They lose access to the admin panel straight away. Their own bots.sc account stays as it is.', ba: '', su: "They're logged out and can't log in or order until an admin lets them back in. Orders they've already paid for still arrive, and their balance stays." }[dk] || '',
-      pD: on(dk !== 'ba'), inD: on(dk === 'add'), baD: on(dk === 'ba'), noD: on(dk === 'ba' || dk === 'su'), v: D.v, on: (e) => this.dset({ v: e.target.value, er: '', bad: '' }), unC: is('d-un') ? 'bad' : '', unB: String(is('d-un')),
+      D: on(s.dg), h: { add: 'Add an admin', mk: 'Make ' + who + ' an admin?', rm: 'Remove ' + who + '?', ba: "Change " + who + "'s balance", su: 'Suspend ' + who + '?', ac: P.name + ' account', ra: 'Remove ' + many(nR, 'account') + '?' }[dk] || '',
+      p: { add: 'They need a bots.sc account. Admins can upload accounts, change balances, suspend users, and add or remove other admins.', mk: 'Admins can upload accounts, change balances, suspend users, and add or remove other admins.', rm: 'They lose access to the admin panel straight away. Their own bots.sc account stays as it is.', ba: '', su: "They're logged out and can't log in or order until an admin lets them back in. Orders they've already paid for still arrive, and their balance stays.", ra: (nR === 1 ? 'It leaves the pool for good, and its ' : 'They leave the pool for good, and their ') + P.one + (nR === 1 ? '' : 's') + (nR === 1 ? " can't be brought back." : " can't be brought back.") }[dk] || '',
+      acD: on(ac), noX: btn(!ac), rmD: btn(ac && !sold), rm: () => this.ask('ra', [ac.id]), goD: btn(!ac || canMove), byD: btn(ac && ac.sold_to), by: ac && ac.sold_to ? '#users/' + encodeURIComponent(ac.sold_to) : '#users',
+      facts: !ac ? [] : [['Roblox ID', ac.roblox_id], ['Account', ac.id], ['Place', [ac.city, ac.region, land(ac.country)].filter((x, i, l) => x && l.indexOf(x) === i).join(', ')], ['Made on', ac.device && ac.device.name], ['Made', ac.made_at && date(ac.made_at)], ['Birth year', ac.birth_year], ['Password', ac.platform === 'roblox' ? ac.has_password ? 'Saved' : 'Not in the file' : ''], ['Added', date(ac.added_at)], ['Sold', ac.sold_at && date(ac.sold_at)]].filter((x) => x[1]).map(([k, v]) => ({ k, v: String(v) })),
+      pD: on(dk !== 'ba' && dk !== 'ac'), inD: on(dk === 'add'), baD: on(dk === 'ba'), noD: on(dk === 'ba' || dk === 'su'), v: D.v, on: (e) => this.dset({ v: e.target.value, er: '', bad: '' }), unC: is('d-un') ? 'bad' : '', unB: String(is('d-un')),
       add: String(!D.take), tak: String(!!D.take), addT: () => this.dset({ take: false, er: '', bad: '' }), takT: () => this.dset({ take: true, er: '', bad: '' }), am: D.am, amOn: (e) => this.dset({ am: e.target.value, er: '', bad: '' }), amC: is('d-am') ? 'bad' : '', amB: String(is('d-am')),
       nb: dk !== 'ba' ? '' : c && next >= 0 ? money(D.a.balance_cents) + ' now, ' + money(next) + ' after' : money(D.a.balance_cents) + ' now', no: D.no, noOn: (e) => this.dset({ no: e.target.value, er: '', bad: '' }), noP: dk === 'su' ? 'Chargeback on two payments' : 'Refund for a late order', noC: is('d-no') ? 'bad' : '', noB: String(is('d-no')),
-      er: D.er || '', erC: D.er ? 'bad' : '', erD: on(s.dg && (D.er || dk === 'add' || dk === 'ba' || dk === 'su')), dis: String(!!D.wait), b: D.wait ? 'One moment\u2026' : { add: 'Add admin', mk: 'Make admin', rm: 'Remove', su: 'Suspend', ba: (D.take ? 'Take away' : 'Add') + (c ? ' ' + money(c) : '') }[dk] || '', x: () => this.shut(), go: (e) => { e.preventDefault(); this.dgo(); }
+      er: D.er || '', erC: D.er ? 'bad' : '', erD: on(s.dg && (D.er || dk === 'add' || dk === 'ba' || dk === 'su')), dis: String(!!D.wait), b: D.wait ? 'One moment\u2026' : { add: 'Add admin', mk: 'Make admin', rm: 'Remove', su: 'Suspend', ra: 'Remove', ac: other, ba: (D.take ? 'Take away' : 'Add') + (c ? ' ' + money(c) : '') }[dk] || '', x: () => this.shut(), go: (e) => { e.preventDefault(); this.dgo(); }
     };
     return o;
   }
