@@ -31,8 +31,9 @@ export function meRoutes(app) {
     throw loggedOut('Too many wrong tries, so this device has been logged out. Log in again.');
   };
 
-  // No orders exist yet, so a new account's balance and counts are what they truly are: nothing.
-  on('GET /me', {}, async (c) => ({ username: c.user.username, picture: c.user.picture, balance_cents: 0, deletes_at: iso(c.user.deletes_at), platforms: PLATFORMS.map(([id, name]) => ({ id, name, accounts: 0 })) }));
+  // The balance is real (an admin can credit it); per-platform account counts stay nothing until the Buy flow lets
+  // someone own accounts.
+  on('GET /me', {}, async (c) => ({ username: c.user.username, picture: c.user.picture, admin: !!c.user.is_admin, balance_cents: Number(c.user.balance_cents), deletes_at: iso(c.user.deletes_at), platforms: PLATFORMS.map(([id, name]) => ({ id, name, accounts: 0 })) }));
   on('GET /me/settings', {}, (c) => settings(c));
 
   // One thing at a time: a picture, a username, or which emails to get.
@@ -264,7 +265,7 @@ export function meRoutes(app) {
   });
 
   // ---- deleting the account
-  on('GET /me/deletion', {}, async () => ({ balance_cents: 0, accounts: 0, active_orders: 0, grace_days: GRACE_DAYS }));
+  on('GET /me/deletion', {}, async (c) => ({ balance_cents: Number(c.user.balance_cents), accounts: 0, active_orders: 0, grace_days: GRACE_DAYS }));
   on('POST /me/deletion', { body: { username: text(40) } }, async (c) => {
     if (c.body.username.toLowerCase() !== c.user.username_key) throw new Refused(400, 'wrong_username', "That isn't your username.");
     if (c.user.deletes_at) return { deletes_at: iso(c.user.deletes_at) };

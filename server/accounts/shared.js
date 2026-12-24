@@ -115,7 +115,7 @@ export function shared(app) {
     const left = u.two_step_secret ? (await q.one('SELECT count(*)::int AS n FROM recovery_codes WHERE user_id = $1', [u.id])).n : 0;
     const waiting = await q.one('SELECT email FROM email_codes WHERE slot = $1 AND code_until > $2', ['email:' + u.id, now]);
     return {
-      id: u.id, username: u.username, picture: u.picture, created_at: iso(u.created_at), email: u.email, pending_email: waiting ? waiting.email : null,
+      id: u.id, username: u.username, picture: u.picture, admin: !!u.is_admin, created_at: iso(u.created_at), email: u.email, pending_email: waiting ? waiting.email : null,
       has_password: !!u.password_hash, password_changed_at: iso(u.password_changed_at), logins: logins.map((l) => ({ id: l.provider, name: l.name })),
       two_step: { on: !!u.two_step_secret, codes_left: left },
       emails: { orders: u.mail_orders, waitlist: u.mail_waitlist, low_balance: u.mail_low_balance, low_balance_cents: u.mail_low_balance_cents, news: u.mail_news },

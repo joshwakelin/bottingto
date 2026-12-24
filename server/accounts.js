@@ -18,6 +18,9 @@ import { authRoutes } from './accounts/auth.js';
 import { oauthRoutes, discord, google } from './accounts/oauth.js';
 import { meRoutes } from './accounts/me.js';
 import { notBuiltRoutes } from './accounts/notbuilt.js';
+import { adminRoutes } from './accounts/admin.js';
+import { usersRoutes } from './accounts/users.js';
+import { stockRoutes } from './accounts/stock.js';
 
 export { readConfig, ConfigError, wanted, clientIp };
 
@@ -190,7 +193,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); notBuiltRoutes(app);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); stockRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -241,6 +244,9 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       // A cookie that was replaced a moment ago still reads, for a page that was mid-load. It changes nothing.
       if (c.session && !c.session.fresh && req.method !== 'GET') { if (route.auth === 'session') throw new Refused(409, 'try_again', 'Try that once more.'); c.session = null; c.user = null; }
       if (route.auth === 'session' && !c.session) throw new Refused(401, 'signed_out', 'Log in to go on.');
+      // A suspended account is turned away from anything that needs a session, even if it logs back in: the
+      // admin who suspends it also ends its sessions, and this keeps the next one it makes from doing anything.
+      if (c.user && c.user.suspended_at && route.auth !== 'none') throw new Refused(403, 'suspended', 'This account is suspended. Email support if you think this is a mistake.');
       // only now is anything the request carries read: JSON, of a sensible size, with the fields this endpoint takes and no others
       if (unfit) throw unfit;
       if (raw) c.body = fields(readBody(req, raw), route.body || {});
