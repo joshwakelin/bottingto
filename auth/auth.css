@@ -58,7 +58,7 @@ form{margin-top:24px;display:grid;gap:12px;text-align:left}
 /* one line under each field, always there, so an answer never moves the page */
 .note{min-height:21px;margin:0;font-size:14px;line-height:21px;color:var(--ter);overflow-wrap:anywhere}
 .note.ok{color:var(--mint)}.note.no{color:var(--bad)}
-.alert{margin:18px 0 -6px;padding:11px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 7%,transparent);color:var(--ink);font-size:15px;text-align:left}
+.alert{margin:18px 0 20px;padding:11px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 7%,transparent);color:var(--ink);font-size:15px;text-align:left}
 
 .txt{display:inline-block;padding:6px 4px;border:0;background:none;color:var(--ink);font:500 15px/1.5 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .2s}
 .txt:hover{text-decoration-color:currentColor}

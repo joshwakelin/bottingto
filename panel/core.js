@@ -171,9 +171,13 @@ function qr(text) {
 
 // Numbers, money, dates and places, the way every page writes them.
 const OFFLINE = "Couldn't reach bots.sc. Check your connection, then try again.";
+// What to say when something fails: the server's own words, or that it answered badly, or that nothing answered at all
+const why = (e) => e && e.status ? e.message || 'Something went wrong on our side. Try again in a moment.' : OFFLINE;
+// part of the API that isn't there yet
+const unbuilt = (e) => !!e && (e.status === 404 || e.status === 501);
 const FLAGS = ['au', 'br', 'ca', 'de', 'es', 'fr', 'gb', 'in', 'jp', 'kr', 'mx', 'nl', 'pl', 'us'];
 const f = (n) => Number(n || 0).toLocaleString('en-US');
-const money = (c) => c == null || isNaN(c) ? '—' : '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (c) => c == null || isNaN(c) ? '—' : (Math.round(c) < 0 ? '−$' : '$') + (Math.abs(Math.round(c)) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const per100 = (rate, n) => rate == null ? null : Math.round(rate * n / 100);
 const flag = (code, sm) => code && FLAGS.indexOf(code) >= 0 ? 'bub ' + (sm ? 'sm ' : '') + 'f-' + code : 'gdot';
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -193,7 +197,7 @@ const ago = (iso) => {
 };
 const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : l.country;
 // what someone typed as dollars, in cents: "1,000", "12.50" and "12,50" all work
-const cents = (t) => { const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
+const cents = (t) => { if (/[^0-9.,$\s]/.test(t)) return 0; const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
 const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);
 
 // The four things that can go on an account, as the dashboard keeps them and as the API names them

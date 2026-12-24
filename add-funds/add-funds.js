@@ -20,9 +20,9 @@ class Component extends DCLogic {
     this.seq = {}; this.bag = bag.get();
     // amt in cents, or null for the suggested one; amtS what is typed under Other amount, amtE once it may be called wrong; fail why the
     // last try didn't work; pid the payment being shown; perP how many earlier ones; bmf and hit restart an animation; mp while a new
-    // balance is on its way; cp what was just copied
+    // balance is on its way; shut when the server has no billing yet; cp what was just copied
     this.state = { amt: null, amtS: null, amtE: false, how: '', coin: '', moreM: false, fail: null, pid: payNow(), perP: 10, bmf: 0, hit: 0, mp: false, cp: '',
-      busy: '', toast: '', err: '', me: null, cat: null, opts: null, pays: null, pay: null };
+      busy: '', toast: '', err: '', shut: false, me: null, cat: null, opts: null, pays: null, pay: null };
     PICKED.forEach((k) => { if (this.bag[k] != null) this.state[k] = this.bag[k]; });
     this.was = { pid: this.state.pid, perP: this.state.perP };
   }
@@ -54,7 +54,10 @@ class Component extends DCLogic {
   fail(e, key) {
     if (e && e.status === 401) return;
     if (key === 'pay' && e && e.status === 404) { this.swap = true; this.setState({ pid: '', pay: null }); this.toast("That payment wasn't found."); return; }
-    this.setState({ err: e && e.status && e.message ? e.message : OFFLINE });
+    // no billing on the server yet: say so, instead of blaming the connection
+    if (key === 'opts' && unbuilt(e)) return this.setState({ shut: true });
+    if (key === 'pays' && unbuilt(e)) return this.setState({ pays: { total: 0, payments: [] } });
+    this.setState({ err: why(e) });
   }
   loadMe() { return this.get('me', '/me'); }
   loadCat() { return this.get('cat', '/roblox/catalog'); }
@@ -75,8 +78,10 @@ class Component extends DCLogic {
   again(p, fail) {
     const pr = ((this.state.opts || {}).presets || []).some((x) => x.amount_cents === p.amount_cents);
     this.setState({ pid: '', pay: null, amt: pr ? p.amount_cents : null, amtS: pr ? null : String(p.amount_cents / 100), amtE: false, how: p.method ? p.method.id : '', fail: fail || null });
-    setTimeout(() => { if (!fail) return this.top('haf'); const el = document.getElementById('affl'); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); } }, 30);
+    setTimeout(() => fail ? this.tell() : this.top('haf'), 30);
   }
+  // why a payment didn't work, brought to where it can be seen
+  tell() { const el = document.getElementById('affl'); if (!el) return; el.focus({ preventScroll: true }); const r = el.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: 'center' }); }
   // keep the waiting order, and with `on` what is picked here too
   hold(on) { const b = Object.assign({}, this.bag); PICKED.forEach((k) => { if (on) b[k] = this.state[k]; else delete b[k]; }); this.bag = b; bag.put(b); }
   copyText(key, text) {
@@ -86,7 +91,7 @@ class Component extends DCLogic {
   toast(t) { this.setState({ toast: t }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 6000); }
   sorry(e) { this.setState({ busy: '' }); if (!(e && e.status === 401)) this.toast(e && e.status ? e.message || "That didn't go through. Try again." : OFFLINE); }
   // changing your mind about deleting the account
-  stay() { if (this.state.busy) return; this.setState({ busy: 'keep' }); api('POST', '/me/deletion/cancel').then(() => { this.setState({ busy: '' }); this.loadMe(); this.toast("Your account won't be deleted."); }, (e) => this.sorry(e)); }
+  stay() { if (this.state.busy) return; this.setState({ busy: 'keep' }); api('POST', '/me/deletion/cancel').then(() => { this.setState({ busy: '' }); this.loadMe(); this.toast("Your account won't be deleted."); setTimeout(() => { const h = document.getElementById(this.state.shut ? 'hsh' : this.state.pid ? 'hpy' : 'haf'); if (h && document.activeElement === document.body) h.focus({ preventScroll: true }); }, 60); }, (e) => this.sorry(e)); }
   // The Buy accounts order that was waiting for this money. It lands on the order's own page.
   buy(order, Q) {
     if (this.state.busy) return;
@@ -169,13 +174,13 @@ class Component extends DCLogic {
         this.seen = ''; this.setState({ busy: '', pid: p.id, pay: p }); this.settle();
       }).catch((e) => {
         this.setState({ busy: '' }); if (e && e.status === 401) return;
-        this.setState({ fail: { t: 'That payment didn\u2019t start.', p: e && e.status && e.message ? e.message : e && e.status ? 'You weren\u2019t charged. Try again, or pick another way to pay.' : OFFLINE } });
+        this.setState({ fail: { t: 'That payment didn\u2019t start.', p: e && e.status && e.message ? e.message : e && e.status ? 'You weren\u2019t charged. Try again, or pick another way to pay.' : OFFLINE } }); setTimeout(() => this.tell(), 30);
       });
     };
 
     // one payment: being made, or done
     const Py = this.shown(), cr = Py && Py.crypto, stt = Py ? Py.status : '', paid = stt === 'paid', wait = stt === 'waiting';
-    o.pyF = s.pid ? 'none' : 'block'; o.pyP = s.pid ? 'block' : 'none'; o.pyMb = s.pid ? 'off' : '';
+    o.pyF = s.pid || s.shut ? 'none' : 'block'; o.shD = s.shut && !s.pid ? 'block' : 'none'; o.shH = PANEL; o.pyP = s.pid ? 'block' : 'none'; o.pyMb = s.pid || s.shut ? 'off' : '';
     const secs = cr && cr.expires_at ? Math.max(0, Math.floor((new Date(cr.expires_at).getTime() - Date.now()) / 1000)) : 0, sumT = cr ? cr.amount + ' ' + cr.coin : '', part = cr && cr.received && +cr.received > 0 && +cr.received < +cr.amount;
     const code = cr && wait ? qr(cr.uri || cr.address) || qr(cr.address) : null, ready = !!W && paid && !short && (s.mp || !need) && tot != null && !!me;
     const rcOf = (p) => NET.file('/billing/payments/' + encodeURIComponent(p.id) + '/receipt');

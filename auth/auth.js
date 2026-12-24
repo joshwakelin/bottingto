@@ -57,7 +57,7 @@ const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // ---- email, then the code
 let wait = 0, tick;
-function cooldown(s) { wait = s; clearInterval(tick); const b = $('#resend'), draw = () => { b.disabled = wait > 0; b.textContent = wait > 0 ? `Resend code in ${wait}s` : 'Resend code'; }; draw(); tick = setInterval(() => { wait--; draw(); if (wait <= 0) clearInterval(tick); }, 1000); }
+function cooldown(s) { wait = s; if (s > 0) mem.set({ again: Date.now() + s * 1000 }); clearInterval(tick); const b = $('#resend'), draw = () => { b.disabled = wait > 0; b.textContent = wait > 0 ? `Resend code in ${wait}s` : 'Resend code'; }; draw(); tick = setInterval(() => { wait--; draw(); if (wait <= 0) clearInterval(tick); }, 1000); }
 async function send(email) { const r = await api('POST', '/auth/code', { email, intent: flow === 'signup' ? 'signup' : 'reset' }); mem.set({ email, verified: false }); cooldown(r.resend_in || 30); }
 submit('f-email', async () => {
   const i = $('#email'), v = i.value.trim();
@@ -65,7 +65,7 @@ submit('f-email', async () => {
   await send(v); $('#code').value = ''; note($('#code')); show('code');
 });
 const resend = $('#resend');
-if (resend) resend.addEventListener('click', async () => { try { resend.disabled = true; await send(mem.get().email); note($('#code'), 'New code sent.', 'ok'); } catch (e) { resend.disabled = false; alertBox(say(e)); } });
+if (resend) resend.addEventListener('click', async () => { try { resend.disabled = true; alertBox(); await send(mem.get().email); note($('#code'), 'New code sent.', 'ok'); } catch (e) { resend.disabled = false; alertBox(say(e)); } });
 const code = $('#code');
 if (code) code.addEventListener('input', () => { const v = code.value.replace(/\D/g, '').slice(0, 6); if (v !== code.value) code.value = v; if (v.length === 6) $('#f-code').requestSubmit(); });
 submit('f-code', async () => {
@@ -123,12 +123,12 @@ submit('f-login', async () => {
   catch (e) { if (e.status === 401 || e.status === 403) { p.select(); stop(p, e.message || "That email or username and password don't match."); } throw e; }
   into(r);
 });
-submit('f-password', async () => { const p = $('#new-password'); strong(p); into(await api('POST', '/auth/password', { password: p.value })); });
+submit('f-password', async () => { const p = $('#new-password'); strong(p); let r; try { r = await api('POST', '/auth/password', { password: p.value }); } catch (e) { if (e.code === 'weak_password') stop(p, e.message || 'That password is too easy to guess.'); throw e; } into(r); });
 // logged in, unless the account asks for a code from an app as well
 function into(r) { if (r && r.two_step && !steps['two-step']) location.href = CONFIG.login + '?step=two-step' + (Q.get('next') ? '&next=' + encodeURIComponent(Q.get('next')) : ''); else if (r && r.two_step) { mem.set({ two: true }); appCode(false); show('two-step'); } else done(); }
 const two = $('#two'), sw = $('#two-sw'); let spare = false;
 function appCode(v) {
-  spare = v; two.value = ''; note(two); two.inputMode = v ? 'text' : 'numeric'; two.autocomplete = v ? 'off' : 'one-time-code'; two.placeholder = v ? 'xxxx-xxxx' : '000000'; two.maxLength = v ? 12 : 7; two.closest('.inp').classList.toggle('code', !v);
+  spare = v; two.value = ''; note(two); two.inputMode = v ? 'text' : 'numeric'; two.autocomplete = v ? 'off' : 'one-time-code'; two.placeholder = v ? 'xxxxx-xxxxx' : '000000'; two.maxLength = v ? 12 : 7; two.closest('.inp').classList.toggle('code', !v);
   $('#two-l').textContent = v ? 'Enter one of the recovery codes you saved. Each one works once.' : 'Open your authenticator app and enter the 6 numbers it shows for bots.sc.'; $('#two-t').textContent = v ? 'Recovery code' : '6-digit code'; sw.textContent = v ? 'Use your authenticator app' : 'Lost your phone? Use a recovery code';
 }
 if (two) {
@@ -138,7 +138,7 @@ if (two) {
 submit('f-two', async () => {
   const v = two.value.trim(); if (v.length < 6) stop(two, spare ? 'Enter a recovery code.' : 'Enter the 6 numbers from the app.');
   try { await api('POST', '/auth/two-step', { code: v }); }
-  catch (e) { if (e.status === 401) { mem.clear(); show('start'); alertBox('That took a little too long. Log in again.'); throw new Handled(); } if (e.status && e.status < 500 && e.status !== 429) { two.value = ''; stop(two, e.message || "That code isn't right. Check it and try again."); } throw e; }
+  catch (e) { if (e.status === 401) { mem.clear(); show('start'); alertBox(e.message || 'That took a little too long. Log in again.'); throw new Handled(); } if (e.status && e.status < 500 && e.status !== 429) { two.value = ''; stop(two, e.message || "That code isn't right. Check it and try again."); } throw e; }
   done();
 });
 function done() { mem.clear(); location.href = next; }
@@ -156,7 +156,9 @@ const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_
   } else if (want === 'finish' && steps.finish) {
     try { opened(await api('GET', '/auth/pending')); } catch { mem.clear(); show('start', { replace: true, focus: false }); }
   } else show(allowed(want) && want ? want : 'start', { replace: true, focus: !!want });
-  if (at === 'code') cooldown(0);
+  if (at === 'code') cooldown(Math.max(0, Math.ceil(((mem.get().again || 0) - Date.now()) / 1000)));
+  // already logged in: there is nothing to do here
+  if (!MOCK && !err && at === 'start') try { if (localStorage.getItem('bots.me')) { await api('GET', '/me'); if (at === 'start') location.replace(next); } } catch {}
   if (err) alertBox(FROM[err] || 'That didn’t work. Try again.');
 })();
 

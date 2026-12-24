@@ -161,7 +161,11 @@ export function authRoutes(app) {
     const t = c.cookie('login'); if (!t) throw over();
     const th = hash('login', t), p = await db.q.one("UPDATE pending_logins SET tries = tries + 1 WHERE token_hash = $1 AND stage = 'two_step' AND expires_at > $2 AND tries < $3 RETURNING *", [th, c.now, TIMES.tries]);
     // out of tries or out of time: it is over. (A reset still waiting for its new password is neither, and keeps its cookie.)
-    if (!p) { await db.q("DELETE FROM pending_logins WHERE token_hash = $1 AND stage = 'two_step'", [th]); throw over(await otherStage(th, c)); }
+    if (!p) {
+      const dead = await db.q.one("DELETE FROM pending_logins WHERE token_hash = $1 AND stage = 'two_step' RETURNING tries, expires_at", [th]);
+      if (dead && dead.tries >= TIMES.tries && new Date(dead.expires_at) > new Date(c.now)) { c.dropCookie('login'); throw new Refused(401, 'too_many_codes', 'Too many wrong codes. Log in again.'); }
+      throw over(await otherStage(th, c));
+    }
     const user = await app.fresh(db.q, p.user_id); if (!user || !user.two_step_secret) throw over();
     // whoever is here has the password already, so when the day's tries are used up the owner is told
     const mine = await known(c, user.id), tries = await take(c, mine ? 'twoStepDevice' : 'twoStepAccount', mine ? user.id + ' ' + app.deviceHash(c).toString('hex') : user.id, user.id, () => send(user.email, letter.twoStepMissed()));

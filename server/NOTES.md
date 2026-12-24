@@ -67,6 +67,7 @@ All of them come with a `message` the page can show as it is.
 | `bad_email`, `bad_username`, `wrong_code`, `wrong_password` | 400 | where those are sent | The contract gives these a `400` with a `message`; these are the codes that come with it |
 | `wrong_login` | 401 | `POST /auth/login` | The one answer for every wrong pair |
 | `signup_expired`, `login_expired`, `reset_expired` | 401 | `POST /auth/signup`, `/auth/two-step`, `/auth/password` | The step before this one has run out. The contract asks for `401` here |
+| `too_many_codes` | 401 | `POST /auth/two-step` | Five wrong codes ended this login. It starts again from the password |
 | `no_signup` | 404 | `GET /auth/pending` | No sign-up is waiting in this browser |
 | `try_again` | 409 | any write under `/me`; `POST /auth/login`, `/auth/verify`, `/auth/two-step`, and the return from Discord or Google as `?error=failed` | Under `/me`: while the request was on its way, its session's cookie was replaced (two requests crossed, or "Confirm it's you" in another tab), or the account's password, address or two-step changed. Nothing was done; sending it once more works, or answers `401` if the session has ended. At login: the account's password, address or two-step changed while the login was on its way; logging in again works |
 | `slow_down` | 429 | anywhere | Too many tries. `Retry-After` says how many seconds to wait, which can be as long as a day for wrong passwords and codes. For a typed code the message says to open the link in the email instead, which always works |

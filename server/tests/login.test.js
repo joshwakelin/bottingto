@@ -155,7 +155,7 @@ test('two-step login: five wrong codes end the login, and its owner is told', as
   assert.match(t.letter(who.email).subject, /Someone has your bots\.sc password/);
   t.tick(30_000);
   const r = await b.post('/auth/two-step', { code: codeAt(who.secret, stepAt(t.time)) });
-  assert.equal(r.status, 401, 'even the right code, now'); assert.equal(r.error, 'login_expired'); assert.equal(b.cookie('login'), null);
+  assert.equal(r.status, 401, 'even the right code, now'); assert.equal(r.error, 'too_many_codes'); assert.equal(b.cookie('login'), null);
   assert.equal((await b.get('/me')).status, 401);
   assert.equal((await t.events(who.id)).filter((e) => e.event === 'two_step_failed').length, 5);
 });

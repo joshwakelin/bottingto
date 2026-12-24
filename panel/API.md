@@ -53,7 +53,7 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
 | `GET /auth/username?name=` | Is this name free? Called about 0.3 s after typing stops | `{available: true}` or `{available: false, reason}`. `reason` is optional and shown as is; without it the page says "*name* is taken" |
 | `POST /auth/signup` `{username, password}` | **Makes the account** and logs in. `password` is left out for Discord and Google | `200`. `409 username_taken`, `400 weak_password`, `401` when the pending sign-up has run out |
 | `POST /auth/login` `{login, password}` | `login` is an email or a username | `200` and the session cookie, or `{two_step: true}` and no session yet. `401` with one message for every wrong pair |
-| `POST /auth/two-step` `{code}` | The code from the authenticator app, or a recovery code | `200` and the session cookie. `400` with a `message` when it's wrong. `401` when the login it belongs to has run out |
+| `POST /auth/two-step` `{code}` | The code from the authenticator app, or a recovery code | `200` and the session cookie. `400` with a `message` when it's wrong. `401` when the login it belongs to has run out, or after five wrong codes. The page shows its `message` |
 | `POST /auth/password` `{password}` | Sets a new password after `verify` with `intent: "reset"` | `200`, and logs in, or `{two_step: true}` |
 | `POST /auth/logout` | Ends this session and clears its cookie | `204`. The page then goes to `signIn` |
 

@@ -39,7 +39,7 @@ class Component extends DCLogic {
       else this.setState({ [key]: v });
     }).catch((e) => { if (n === this.seq[key]) this.fail(e, key); });
   }
-  fail(e) { if (e && e.status === 401) return; this.setState({ err: e && e.status && e.message ? e.message : OFFLINE }); }
+  fail(e) { if (e && e.status === 401) return; this.setState({ err: why(e) }); }
   loadMe() { return this.get('me', '/me'); }
   loadSet() { return this.get('set', '/me/settings'); }
   loadSes() { return this.get('ses', '/me/sessions', (j) => j.sessions || []); }
@@ -67,7 +67,7 @@ class Component extends DCLogic {
   }
   // the dialog: k is what it's asking, v what has been typed, bad the field that needs another look
   open(k, more) {
-    if (!this.state.sd) this.from = document.activeElement;
+    if (!this.state.sd) { const a = this.from = document.activeElement, c = a && a.closest('section'), h = c && c.querySelector('h2'); this.near = h ? h.id : ''; }
     clearInterval(this.rs);
     this.setState({ toast: '', sd: Object.assign({ k, v: { email: '', cur: '', pw: '', code: '', del: '' }, bad: '', msg: '', sh: false, wait: 0 }, more) });
     setTimeout(() => {
@@ -76,7 +76,9 @@ class Component extends DCLogic {
       if (t) t.focus({ preventScroll: true });
     }, 40);
   }
-  shut() { clearInterval(this.rs); this.setState({ sd: null }); const b = this.from; this.from = null; setTimeout(() => { if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); }, 30); }
+  shut() { clearInterval(this.rs); this.setState({ sd: null }); const b = this.from; this.from = null; setTimeout(() => { if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); else this.land(this.near); }, 30); }
+  // the button that was pressed is gone: carry on from the heading it was under
+  land(id) { setTimeout(() => { const h = document.getElementById(id), a = document.activeElement; if (!h || (a && a !== document.body && a.offsetParent)) return; h.tabIndex = -1; h.style.outline = 0; h.focus({ preventScroll: true }); }, 60); }
   trap(e) {
     const m = document.getElementById('sdm'), all = m ? Array.from(m.querySelectorAll('button, input, a[href]')).filter((x) => x.offsetParent && x.tabIndex >= 0) : [];
     if (!all.length) return;
@@ -94,7 +96,7 @@ class Component extends DCLogic {
   }
   // a code by email, and the wait before another one can be sent
   mailCode(path, body) {
-    api('POST', path, body).then((r) => this.waitFor(r && r.resend_in)).catch((e) => { if (!(e && e.status === 401)) this.sdSet({ bad: 'code', msg: e && e.status && e.message ? e.message : OFFLINE }); });
+    api('POST', path, body).then((r) => this.waitFor(r && r.resend_in)).catch((e) => { if (!(e && e.status === 401)) this.sdSet({ bad: 'code', msg: why(e) }); });
   }
   waitFor(n) {
     clearInterval(this.rs); this.sdSet({ wait: n || 30 });
@@ -150,7 +152,7 @@ class Component extends DCLogic {
     const say = (t, c, ok) => this.setState({ unR: t ? { t, c: c || '', ok: !!ok, v } : null });
     if (!v || v === (this.state.me || {}).username) return say('');
     if (/[^A-Za-z0-9_]/.test(v)) return say('Only letters, numbers and underscores.', 'bad');
-    if (v.length < 3) return say('');
+    if (v.length < 3) return say('Use at least 3 characters.');
     if (v.toLowerCase() === mine) return say(v + ' is available', 'ok', true);
     say('Checking\u2026');
     this.ut = setTimeout(() => api('GET', '/auth/username?name=' + encodeURIComponent(v)).then((r) => { if (n === this.unq) say(r.available ? v + ' is available' : r.reason || v + ' is taken', r.available ? 'ok' : 'bad', r.available); })
@@ -168,7 +170,7 @@ class Component extends DCLogic {
     o.tsD = s.toast ? 'flex' : 'none'; o.tsT = s.toast; o.tsX = () => this.setState({ toast: '' });
     // leaving: a line at the top until the day comes
     o.dlD = me && me.deletes_at ? 'flex' : 'none'; o.dlT = me && me.deletes_at ? 'Your account will be deleted on ' + new Date(me.deletes_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '';
-    o.keep = () => this.act('keep', 'POST', '/me/deletion/cancel', undefined, '', () => { this.loadMe(); this.toast("Your account won't be deleted."); });
+    o.keep = () => this.act('keep', 'POST', '/me/deletion/cancel', undefined, '', () => { this.loadMe(); this.toast("Your account won't be deleted."); this.land('hse'); });
     this.seVals(o, pr, pick, busy);
     return o;
   }
@@ -211,7 +213,7 @@ class Component extends DCLogic {
     // devices: one you log out stays in the list, faded, until you come back to the page
     const all = s.ses || [], others = all.filter((x) => !x.current && !x.gone), gone = (ids) => this.setState({ ses: (this.state.ses || []).map((x) => ids.indexOf(x.id) >= 0 ? Object.assign({}, x, { gone: true }) : x) });
     o.ses = { ld: s.ses ? 'none' : 'block', allD: others.length > 1 ? 'inline-flex' : 'none', x: String(busy('all')),
-      all: () => this.act('all', 'POST', '/me/sessions/end-others', undefined, 'log out your other devices', () => { gone(others.map((x) => x.id)); this.toast('Logged out on ' + plural(others.length, 'other device') + '.'); }),
+      all: () => this.act('all', 'POST', '/me/sessions/end-others', undefined, 'log out your other devices', () => { gone(others.map((x) => x.id)); this.toast('Logged out on ' + plural(others.length, 'other device') + '.'); this.land('hs7'); }),
       list: all.map((x) => ({ c: x.gone ? 'out' : '', ic: '#sx-' + (['phone', 'tablet'].indexOf(x.kind) >= 0 ? x.kind : 'computer'), t: x.browser + ' on ' + x.os, fl: x.location ? flag(x.location.country_code) : '',
         pl: x.location ? x.location.city || x.location.country : 'Unknown place', co: x.location && x.location.city ? ', ' + x.location.country : '', wh: (x.current ? 'This device' : x.gone ? 'Logged out' : 'Active ' + ago(x.last_active_at)), b: x.gone ? 'Logged out' : busy(x.id) ? 'Logging out\u2026' : 'Log out', x: String(!!x.gone),
         go: () => x.gone ? null : x.current ? this.leave() : this.act(x.id, 'POST', '/me/sessions/' + encodeURIComponent(x.id) + '/end', undefined, 'log out that device', () => { gone([x.id]); this.setState({ say: x.browser + ' on ' + x.os + ' logged out' }); }) })) };
@@ -227,7 +229,7 @@ class Component extends DCLogic {
       mail: () => S && this.open('mail'), pw: () => S && this.open('pw'),
       two: () => this.act('two', 'POST', '/me/two-step', undefined, 'turn on two-step login', (r) => this.open('two', { key: r.key, uri: r.uri })),
       codes: () => this.act('two', 'POST', '/me/two-step/codes', undefined, 'get new recovery codes', (r) => { this.open('codes', { codes: r.codes || [] }); this.loadSet(); }),
-      off: () => this.act('two', 'POST', '/me/two-step/off', undefined, 'turn off two-step login', (r) => { if (r && r.id) this.setState({ set: r }); else this.loadSet(); this.toast('Two-step login is off.'); }),
+      off: () => this.act('two', 'POST', '/me/two-step/off', undefined, 'turn off two-step login', (r) => { if (r && r.id) this.setState({ set: r }); else this.loadSet(); this.toast('Two-step login is off.'); this.land('hs6'); }),
       del: () => this.act('del', 'GET', '/me/deletion', undefined, '', (r) => this.open('del', { info: r }))
     };
     const D = s.sd, d = o.d = {}; o.sdD = D ? 'flex' : 'none';

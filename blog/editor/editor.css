@@ -132,7 +132,8 @@ body{min-height:100dvh}
  .menu{position:fixed;z-index:31;left:12px!important;right:12px;top:auto!important;bottom:calc(var(--kb,0px) + 66px + env(safe-area-inset-bottom));width:auto;max-height:min(300px,calc(var(--vh,100dvh) - 220px))}
  .ebar .seg+.acts{margin-left:auto}
  .writing .keys{position:fixed;z-index:30;left:0;right:0;bottom:var(--kb,0px);display:flex;gap:2px;overflow-x:auto;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#2a2a2a,#0b0b0b);color:#fff;scrollbar-width:none}
- .keys button{flex:none;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:#fff;font:500 16px/1 Inter,system-ui,sans-serif}.keys button:active{background:rgba(255,255,255,.16)}.keys button:last-child{margin-left:auto}
+ .keys button{flex:none;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:#fff;font:500 16px/1 Inter,system-ui,sans-serif}.keys button:active{background:rgba(255,255,255,.16)}.keys button:last-child{position:sticky;right:0;margin-left:auto;background:#141414;box-shadow:-10px 0 10px -4px #141414}
  .dlg{padding:24px 20px}.dlg form{flex-direction:column}.ac{flex-direction:column-reverse}.ac .btn{width:100%}.pub dl div{grid-template-columns:minmax(0,1fr);gap:2px}
  .rb span{display:none}.rb{padding:7px}
 }
+@media(max-width:400px){.ebar .bar,.ebar .acts{gap:6px}.ebar .acts .btn{padding:0 12px}.ebar .bk0{font-size:0;gap:0;margin-right:-4px}.keys button{min-width:38px;padding:0 9px}}

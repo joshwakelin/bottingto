@@ -47,10 +47,10 @@ a{color:var(--ink)}
 .lk{padding:0;border:0;background:none;color:var(--sub);font:400 14px Inter,system-ui,sans-serif;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;cursor:pointer}.lk:hover{color:var(--ink);text-decoration-color:currentColor}
 
 /* pieces */
-.ebar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 28px;padding:8px 8px 8px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);font-size:15px;line-height:1.45}
+.ebar .q{flex:none}.ebar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 28px;padding:8px 8px 8px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);font-size:15px;line-height:1.45}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}
 .card{border-radius:16px;background:var(--panel);border:1px solid var(--line)}.h2c{margin:0;font-size:17px;font-weight:500;letter-spacing:-.01em}.hp{margin:0;font-size:15px;line-height:1.5;color:var(--sub)}
-.sk{display:block;height:12px;border-radius:6px;background:var(--rec)}
+.sk{display:block;height:12px;border-radius:6px;background:light-dark(#ececef,#1d212b)}
 .fld{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:10px;border:1px solid light-dark(#dcdce0,#262a34);background:light-dark(#f3f3f5,#0b0d12);box-shadow:inset 0 1.5px 2.5px light-dark(rgba(0,0,0,.075),rgba(0,0,0,.6)),0 1px 0 light-dark(#fff,rgba(255,255,255,.045));color:var(--ter);transition:border-color .1s,background-color .1s}.fld:hover{border-color:light-dark(#c9c9cf,#343946)}
 .fld input{flex:1;width:0;height:100%;padding:0;border:0;background:none;color:var(--ink);font:400 15px Inter,system-ui,sans-serif;outline:0}.fld input::placeholder{color:var(--ter);opacity:1}
 .fld:focus-within{border-color:light-dark(#c9c9cf,#343946);background-color:light-dark(#fff,#0e1016);outline:2px solid var(--focus);outline-offset:2px}.fld.bad{border-color:var(--bad)}
