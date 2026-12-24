@@ -179,7 +179,7 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 | `GET /roblox/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
 | `GET /roblox/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
 | `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
-| `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
+| `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), Recent orders on the overview (`per_page=12`, showing the newest four that are finished), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
 | `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
 
@@ -211,7 +211,8 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 A `null` price shows as a dash, and that order's total is shown as a dash too.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
-adds up the changes chosen; Randomize avatars uses `avatar`.
+adds up the changes chosen, and Buy accounts charges the same prices for the profile
+options picked there. None is picked until the buyer picks it.
 `stock` is how many accounts are ready now. Buy accounts shows it on every country and
 city, the ones with the most first; a place with none shows Waitlist.
 
@@ -247,13 +248,15 @@ reloads `/me` (balance), the orders lists and whatever view is open.
 - **Accounts:** `location.city` is `null` for a whole country; `location` is `null`
   for any location. `profile` flags say what each account gets: a random avatar, a
   natural display name, a short bio, and whether avatar and name rotate every few
-  weeks. `waitlist: true` places a waitlist order when stock is short: fill it within
+  weeks. Each one that is on adds its price in `customize_cents_per_account` for every
+  account; with none on, accounts come with Roblox's default avatar and their username
+  as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
 - **Followers, friend requests, game likes:** for any Roblox profile or game. `target`
   is a username (no `@`) or a profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
   `30d`.
-- **Customize** (also Randomize avatars): send `account_ids`, or `all: true` for every
+- **Customize:** send `account_ids`, or `all: true` for every
   account. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.
   `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.

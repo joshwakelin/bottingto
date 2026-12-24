@@ -196,13 +196,16 @@ const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : 
 const cents = (t) => { const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
 const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);
 
-// What an accounts order comes to, and how many are ready for it. `q` holds the quantity (qa) and the place (co and ci: a country code
-// and a city name, '' for any). Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
+// The four things that can go on an account, as the dashboard keeps them and as the API names them
+const PK = { av: 'avatar', dn: 'display_name', bio: 'bio', rot: 'rotate' };
+// What an accounts order comes to, and how many are ready for it. `q` holds the quantity (qa), the place (co and ci: a country code
+// and a city name, '' for any) and what goes on each account (pf), each of which costs the same as changing it later. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
 function quote(cat, q) {
   const P = (cat && cat.pricing) || {}, L = (cat && cat.locations) || [], ready = (c) => c.cities.reduce((n, k) => n + (k.stock || 0), 0);
   const C = (q.co && L.find((c) => c.code === q.co)) || null, K = (C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
   const rate = tier === 1 ? P.country_cents_per_100 : tier === 2 ? P.city_cents_per_100 : 0, base = per100(P.account_cents_per_100, q.qa), extra = tier ? per100(rate, q.qa) : 0;
-  return { C, K, tier, rate, base, extra, total: base == null || extra == null ? null : base + extra, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
+  const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k]).map((k) => CZ[PK[k]]), prof = on.some((c) => c == null) ? null : on.reduce((n, c) => n + c, 0) * q.qa;
+  return { C, K, tier, rate, base, extra, prof, total: base == null || extra == null || prof == null ? null : base + extra + prof, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
 }
 // the same order as the API takes it; `p` says what goes on each account
 const orderBody = (q, { C, K }, p, waitlist) => ({ quantity: q.qa, location: C ? { country_code: C.code, city: K ? K.name : null } : null, profile: { avatar: !!p.av, display_name: !!p.dn, bio: !!p.bio, rotate: !!p.rot }, waitlist });
