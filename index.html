@@ -499,13 +499,14 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 /* ---------- geotargeting: globe + target panel ---------- */
 /* targeting: centred, the heading's last line follows the globe */
 .gh{max-width:920px;margin:0 auto clamp(40px,5vw,64px);text-align:center}
-.gh h2{font-size:clamp(38px,5vw,66px);line-height:1.04;text-wrap:initial}
-.gwhere{display:inline-block;white-space:nowrap}
-.gwhere .bub{display:inline-block;position:relative;width:.72em;height:.72em;border-radius:50%;margin:0 .16em 0 .04em;vertical-align:-.04em}
+.gh h2{font-size:clamp(38px,5vw,66px);line-height:1.1;text-wrap:initial}
+.gwhere{display:inline-block;margin-top:.07em;white-space:nowrap}
+.gwhere .bub{display:inline-block;position:relative;width:.76em;height:.76em;border-radius:50%;margin-right:.24em;vertical-align:-.025em}
 .gwhere.sw{animation:gsw .55s var(--ease)}
 @keyframes gsw{from{opacity:0;filter:blur(5px);transform:translateY(.1em)}}
 .gh .lede{margin:24px auto 0;max-width:58ch}
-@media(max-width:600px){.gwhere{white-space:normal}.gh .lede{font-size:17px}}
+@media(max-width:600px){.gh .lede{font-size:17px}}
+@media(max-width:360px){.gh h2{font-size:30px}}
 .geox{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 404px;min-height:640px;border-radius:var(--r3);overflow:hidden;background:#04050b;box-shadow:0 0 0 1px var(--line)}
 .geox>.art{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;background:#04050b;color-scheme:dark;color:#eef0f4}
 .gtag{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity var(--t2)}
@@ -967,7 +968,7 @@ pre .c{color:var(--ter);font-style:normal}
  <div class="in">
   <!-- centred around the globe; the last line of the heading follows the place the globe is on -->
   <div class="gh">
-   <h2><span aria-hidden="true">Match your accounts<br>to your proxies<br><span class="gwhere" id="g-wh">in <i class="bub f-us"></i><b>Los Angeles</b>.</span></span><span class="vh">Match your accounts to your proxies, wherever they are.</span></h2>
+   <h2><span aria-hidden="true">Match your accounts<br>to your proxies<span id="g-in"> in</span><br><span class="gwhere" id="g-wh"><i class="bub f-us"></i><b>Los Angeles</b>.</span></span><span class="vh">Match your accounts to your proxies, wherever they are.</span></h2>
    <p class="lede">An account that signs in from the place it was made looks like an ordinary local user, so it is far less likely to be flagged. We create accounts in 40+ countries and 500+ cities, and each one keeps that home for life, with its captchas solved from there too.</p>
   </div>
   <div class="geox">
@@ -4706,10 +4707,13 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
   const revealSel=smooth=>{KR.reveal(chipK(),smooth);const b=chipC();if(b)CR.reveal(b,smooth)};
   const time=()=>{const c=C[ci];set($('g-v2'),pr==='any'?'Local to each account':pr==='country'&&c.mz?'Several time zones':clock(c))};
   const fmtN=n=>n.toLocaleString('en-US');
+  // a long place name gets smaller before it would run onto another line
+  const fitWh=()=>{const wh=$('g-wh');if(!wh)return;wh.style.fontSize=wh.style.lineHeight='';const k=wh.closest('h2').clientWidth/wh.offsetWidth*.99;if(k<.99){wh.style.fontSize=k.toFixed(3)+'em';wh.style.lineHeight=(1.1/k).toFixed(3)}};
+  addEventListener('resize',fitWh);
   const paint=()=>{const c=C[ci],A=pr==='any';
    $('g-f').className=A?'gdot big':'bub big f-'+c.cc.toLowerCase();
    set($('g-n'),A?'Anywhere':pr==='city'?c.n:pr==='region'?c.r:c.c);
-   set($('g-s'),A?'Any country, region or city':pr==='city'?`${c.r} · ${c.c}`:pr==='region'?`Region · ${c.c}`:'Country');
+   set($('g-s'),A?'Any country, region or city':pr==='city'?(c.r===c.n?c.c:`${c.r} · ${c.c}`):pr==='region'?`Region · ${c.c}`:'Country');
    set($('g-k1'),pr==='city'?'Coordinates':'Coverage');
    set($('g-v1'),A?'40+ countries':pr==='city'?fmt(c.la,c.lo):'Anywhere in '+place(c,pr));
    time();
@@ -4730,8 +4734,8 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    crail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',(pr==='city'||pr==='region')&&+b.dataset.i===ci));setOpen(A?null:c.cc);
    seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr));
    // the section heading ends on the same place, and the new place eases in
-   const wh=$('g-wh');if(wh){const h=A?'anywhere.':`in <i class="bub f-${c.cc.toLowerCase()}"></i><b>${esc(place(c,pr))}</b>.`;
-    if(wh.innerHTML!==h){wh.innerHTML=h;if(!rm.matches){wh.classList.remove('sw');void wh.offsetWidth;wh.classList.add('sw')}}}};
+   const wh=$('g-wh');if(wh){$('g-in').hidden=A;const h=A?'anywhere.':`<i class="bub f-${c.cc.toLowerCase()}"></i><b>${esc(place(c,pr))}</b>.`;
+    if(wh.innerHTML!==h){wh.innerHTML=h;fitWh();if(!rm.matches){wh.classList.remove('sw');void wh.offsetWidth;wh.classList.add('sw')}}}};
   const pick=(i,p,user,mode)=>{const moved=i!==ci;ci=i;pr=p;if(!rm.matches){tag.classList.remove('on','acc');tagK='x'}paint();
    GEO.go(ci,pr,mode!=null?mode:moved?1:0,rm.matches);if(!busy)revealSel(1);
    if(rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
