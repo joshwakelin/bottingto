@@ -5,6 +5,9 @@
 // and this right after its header (the one with id="site"):
 //   <script>BotsAccount.header()</script>
 //
+// A button that starts with signing up can go straight to the place itself for somebody who is logged in:
+//   <a href="signup/" data-in="panel#buy">
+//
 // Visitors who never logged in cost nothing: no request is made for them. The dashboard and the account's own pages leave a small
 // note in this browser (name and picture, nothing else), which is what tells other pages to show the menu. /me then confirms it.
 (function () {
@@ -36,8 +39,15 @@
   ];
   const money = (c) => typeof c === 'number' ? '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 
+  function ways() {
+    document.querySelectorAll('a[data-in]').forEach((a) => {
+      if (!a.dataset.out) a.dataset.out = a.getAttribute('href');
+      const [k, at] = a.dataset.in.split('#'); a.setAttribute('href', me ? to(k) + (at ? '#' + at : '') : a.dataset.out);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', ways);
   function draw() {
-    mark();
+    mark(); ways();
     if (!ui) return;
     ui.box.hidden = ui.dash.hidden = !me && !app;
     const m = me || {}, bg = picture(m.picture), first = bg === 'none' && m.username ? m.username.charAt(0).toUpperCase() : '';

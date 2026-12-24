@@ -154,7 +154,7 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 @media(max-width:720px){
  .find{padding:10px 0}.cats{width:100%;margin:0 -12px}.find label{flex:1}.find input{width:100%}
  .lead{min-height:540px}.lead .tx{padding:26px 24px}.lead .t{max-width:none;font-size:32px}.lead .m{margin-top:12px}
- .cds{grid-template-columns:minmax(0,1fr);gap:36px}.cd .cover{height:210px}
+ .cds{grid-template-columns:minmax(0,1fr);gap:36px}
  .rows a{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.rows b{grid-column:1/-1}}
 
 /* ---------- a post ---------- */
