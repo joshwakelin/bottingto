@@ -1,5 +1,6 @@
 The small icons on every page are Hugeicons, free set (Stroke Rounded), from the npm package @hugeicons/core-free-icons.
 They are drawn with a heavier line than they come with: 1.9 at 18px and up, and more below that (2.2 at 16px, 2.5 at 14px), so they look equally heavy at every size.
+The five in the dashboard's bottom bar on phones are the same free outlines, filled in by us with two greys.
 Brand logos, payment marks, the arrows in our buttons and the blog's pixel icons are not from this set.
 
 MIT License
