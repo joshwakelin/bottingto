@@ -241,9 +241,13 @@ pre.foc:hover .ln{opacity:1}
 pre .k{color:var(--pink);font-style:normal}pre .s{color:var(--mint);font-style:normal}pre .c{color:var(--ter);font-style:normal}
 /* our icons */
 .hi{flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-/* callouts: the title carries the colour */
-.call{margin:28px 0;padding:18px 20px 19px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);font-size:16px;line-height:1.6}
-.prose .call>:last-child{margin-bottom:0}.call .ct{margin:0 0 4px;font-weight:600;line-height:27px}.call p{margin:0 0 12px}
+/* callouts: a window into our pixel art beside the words. art/box/*.png is 160 by 96, one pixel a cell, shown at 3px with the thin lines on top */
+.call{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:158px;margin:30px 0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r3);background:var(--panel);font-size:16px;line-height:1.6}
+.call::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath d='M0 0h3v1H1v2H0z' fill='%2302030a' fill-opacity='.38'/%3E%3C/svg%3E") 0 0/3px 3px,var(--art) -120px -66px/480px 288px no-repeat;image-rendering:pixelated;box-shadow:inset -1px 0 rgba(0,0,0,.2)}
+.call.note{--art:url(art/box/note.png)}.call.tip{--art:url(art/box/tip.png)}.call.warning{--art:url(art/box/careful.png)}.call.danger{--art:url(art/box/stop.png)}
+.call>div{align-self:center;padding:20px 26px 21px}.prose .call>div>:last-child{margin-bottom:0}.call .ct{margin:0 0 4px;font-weight:600;font-size:17px;line-height:27px}.call p{margin:0 0 12px}
+@media(min-width:521px){.call.long{grid-template-columns:262px minmax(0,1fr)}.call.long::before{height:156px;margin:21px 0 21px 22px;border-radius:var(--r2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}}
+@media(max-width:520px){.call{grid-template-columns:minmax(0,1fr);min-height:0}.call::before{height:120px;background-position:calc(50% + 1.5px) 0,50% -84px;box-shadow:inset 0 -1px rgba(0,0,0,.2)}.call>div{padding:16px 18px 18px}}
 .call.note .ct{color:light-dark(#2563c4,#7fb0ff)}.call.tip .ct{color:var(--mint)}.call.warning .ct{color:light-dark(#a35c00,#ffc061)}.call.danger .ct{color:light-dark(#b3261e,#ff8f85)}
 .steps{margin:32px 0;padding:0;list-style:none;counter-reset:st}
 .prose .steps>li{position:relative;margin:0;padding:0 0 30px 52px;counter-increment:st}
