@@ -4,7 +4,7 @@ import { CATEGORIES, postBody, byline, day } from '../pages.js'; import { FILLS,
 import { compose, missing } from '../art/compose.js'; import { SCENES } from '../art/scenes.js'; import { stop } from '../art/draw.js';
 import { blocks } from './blocks.js'; import { coverOf, sceneUrl, reveal, shareImage } from './pictures.js'; import { lasting } from './store.js';
 
-const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>', BACK = '<svg class="hi" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.4" aria-hidden="true"><path d="M15 6s-6 4.419-6 6s6 6 6 6"/></svg>';
+const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', BACK = '<svg class="hi" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.4" aria-hidden="true"><path d="M15 6s-6 4.419-6 6s6 6 6 6"/></svg>';
 const TOP = new URL('../../', import.meta.url).href;
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }, newId = () => [...crypto.getRandomValues(new Uint8Array(8))].map((x) => (x % 36).toString(36)).join(''), wait = (f, ms) => { let t; const g = (...a) => { clearTimeout(t); t = setTimeout(() => { t = 0; f(...a); }, ms); }; g.stop = () => { clearTimeout(t); t = 0; }; g.now = (...a) => { if (t) { g.stop(); return f(...a); } }; return g; };
 

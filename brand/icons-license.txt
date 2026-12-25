@@ -1,8 +1,9 @@
-The site's own glyphs are the Flag set, drawn for bots.sc: design/glyphs/flag.svg. They are ours and need no licence.
-Every glyph is one solid shape in the text colour, cut by the three bands of the Seychelles flag, which open from the bottom left corner (100%, 68% and 46%). They sit on a 20px grid. Small marks (search, close, plus, arrows) are plain 1.5px lines on a 16px grid.
+The site's own icons are drawn for bots.sc, in one style taken from the play button on the homepage: design/glyphs/play.svg. They are ours and need no licence.
+Every glyph is one solid shape in the text colour, with round corners, sides that puff out a little and round cut-outs, on a 20px grid. Every arrowhead is the play triangle. Small marks (search, close, plus, arrows) are one 2.6px round line on a 16px grid.
+The set before this one, cut by the bands of the Seychelles flag, is kept in design/glyphs/flag.svg and is not used on any page.
 
 The blog and its editor still use Hugeicons, free set (Stroke Rounded), from the npm package @hugeicons/core-free-icons, until the blog gets glyphs of its own. The licence below is for those.
-Brand logos, payment marks, and the arrows in our buttons are not from either set.
+Brand logos and payment marks are not from either set.
 
 MIT License
 

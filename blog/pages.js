@@ -10,7 +10,7 @@ export const day = (d, short) => when(d).toLocaleDateString('en-US', { month: sh
 const iso = (d) => when(d).toISOString().slice(0, 10), byDate = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id));
 const live = (P) => P.filter((p) => p.status !== 'draft').sort(byDate);
 const opts = (o = {}) => { const root = o.root ?? '../'; return { root, link: (p) => root + p.replace(/^\//, ''), asset: (p, n) => `${root}blog/${p.slug}/${n}.png`, ...o }; };
-const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // ---------- shared ----------
 const shell = (o, h, body) => `<!DOCTYPE html>
