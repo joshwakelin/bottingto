@@ -1,7 +1,8 @@
-The small icons on every page are Hugeicons, free set (Stroke Rounded), from the npm package @hugeicons/core-free-icons.
-They are drawn with a heavier line than they come with: 1.9 at 18px and up, and more below that (2.2 at 16px, 2.5 at 14px), so they look equally heavy at every size.
-The five in the dashboard's bottom bar on phones are the same free outlines, filled in by us with two greys.
-Brand logos, payment marks, and the arrows in our buttons are not from this set.
+The site's own glyphs are the Flag set, drawn for bots.sc: design/glyphs/flag.svg. They are ours and need no licence.
+Every glyph is one solid shape in the text colour, cut by the three bands of the Seychelles flag, which open from the bottom left corner (100%, 68% and 46%). They sit on a 20px grid. Small marks (search, close, plus, arrows) are plain 1.5px lines on a 16px grid.
+
+The blog and its editor still use Hugeicons, free set (Stroke Rounded), from the npm package @hugeicons/core-free-icons, until the blog gets glyphs of its own. The licence below is for those.
+Brand logos, payment marks, and the arrows in our buttons are not from either set.
 
 MIT License
 

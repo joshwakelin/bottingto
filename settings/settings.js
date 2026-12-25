@@ -214,7 +214,7 @@ class Component extends DCLogic {
     const all = s.ses || [], others = all.filter((x) => !x.current && !x.gone), gone = (ids) => this.setState({ ses: (this.state.ses || []).map((x) => ids.indexOf(x.id) >= 0 ? Object.assign({}, x, { gone: true }) : x) });
     o.ses = { ld: s.ses ? 'none' : 'block', allD: others.length > 1 ? 'inline-flex' : 'none', x: String(busy('all')),
       all: () => this.act('all', 'POST', '/me/sessions/end-others', undefined, 'log out your other devices', () => { gone(others.map((x) => x.id)); this.toast('Logged out on ' + plural(others.length, 'other device') + '.'); this.land('hs7'); }),
-      list: all.map((x) => ({ c: x.gone ? 'out' : '', ic: '#sx-' + (['phone', 'tablet'].indexOf(x.kind) >= 0 ? x.kind : 'computer'), t: x.browser + ' on ' + x.os, fl: x.location ? flag(x.location.country_code) : '',
+      list: all.map((x) => ({ c: x.gone ? 'out' : '', ic: '#g-' + (['phone', 'tablet'].indexOf(x.kind) >= 0 ? x.kind : 'computer'), t: x.browser + ' on ' + x.os, fl: x.location ? flag(x.location.country_code) : '',
         pl: x.location ? x.location.city || x.location.country : 'Unknown place', co: x.location && x.location.city ? ', ' + x.location.country : '', wh: (x.current ? 'This device' : x.gone ? 'Logged out' : 'Active ' + ago(x.last_active_at)), b: x.gone ? 'Logged out' : busy(x.id) ? 'Logging out\u2026' : 'Log out', x: String(!!x.gone),
         go: () => x.gone ? null : x.current ? this.leave() : this.act(x.id, 'POST', '/me/sessions/' + encodeURIComponent(x.id) + '/end', undefined, 'log out that device', () => { gone([x.id]); this.setState({ say: x.browser + ' on ' + x.os + ' logged out' }); }) })) };
     // emails
