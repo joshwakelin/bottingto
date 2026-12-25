@@ -239,11 +239,13 @@ pre .ln{display:block;min-height:1.7em;margin:0 -20px;padding:0 20px}
 pre.foc .ln{opacity:.42}pre.foc .ln.f{opacity:1;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 pre.foc:hover .ln{opacity:1}
 pre .k{color:var(--pink);font-style:normal}pre .s{color:var(--mint);font-style:normal}pre .c{color:var(--ter);font-style:normal}
-/* callouts: the picture carries the colour */
-.call{display:grid;grid-template-columns:27px minmax(0,1fr);gap:16px;margin:28px 0;padding:18px 20px 19px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);font-size:16px;line-height:1.6}
-.call .pi{width:27px;height:27px;margin-top:0}
+/* our icons */
+.hi{flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* callouts: the icon carries the colour */
+.call{display:grid;grid-template-columns:24px minmax(0,1fr);gap:15px;margin:28px 0;padding:18px 20px 19px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);font-size:16px;line-height:1.6}
+.call .hi{margin-top:1.5px}
 .prose .call div>:last-child{margin-bottom:0}.call .ct{margin:0 0 4px;font-weight:600;line-height:27px}.call p{margin:0 0 12px}
-.call.note .pi{color:light-dark(#2563c4,#7fb0ff)}.call.tip .pi{color:var(--mint)}.call.warning .pi{color:light-dark(#a35c00,#ffc061)}.call.danger .pi{color:light-dark(#b3261e,#ff8f85)}
+.call.note .hi{color:light-dark(#2563c4,#7fb0ff)}.call.tip .hi{color:var(--mint)}.call.warning .hi{color:light-dark(#a35c00,#ffc061)}.call.danger .hi{color:light-dark(#b3261e,#ff8f85)}
 .steps{margin:32px 0;padding:0;list-style:none;counter-reset:st}
 .prose .steps>li{position:relative;margin:0;padding:0 0 30px 52px;counter-increment:st}
 .steps>li::before{content:counter(st);position:absolute;left:0;top:-1px;width:32px;height:32px;border:1px solid var(--line2);border-radius:50%;background:var(--panel);font-size:15px;font-weight:500;line-height:30px;text-align:center}
