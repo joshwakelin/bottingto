@@ -84,7 +84,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 @media (min-width:761px) and (max-width:1120px){.g2{grid-template-columns:minmax(0,1fr)}.sum{display:none}.mbar{display:flex;margin:24px -40px -44px;padding:14px 40px}}
 .sr .tv{margin-right:-6px}.mbar .tv{margin-left:-6px;width:max-content}
 /* The sections on a phone: a bar that floats over the page, with the white buttons' finish (dark in the dark theme) and a card's corners.
-   The icons are cut from the bar's own greys and fade into it; the section you're in is darker, with a line and a faint light under it.
+   The icons are cut from the bar's own greys and fade into it; the section you're in is darker, with a line and a faint white light under it.
    --i is which one, --lit whether there is one, --tb how high the bar reaches. */
 :root{--tb:calc(64px + max(12px,env(safe-area-inset-bottom) - 6px))}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:23;left:12px;right:12px;bottom:calc(var(--tb) - 64px);max-width:440px;height:64px;margin:0 auto;padding:0 6px;box-sizing:border-box;overflow:hidden;isolation:isolate;border:1.5px solid light-dark(#d9d9d9,#000);border-radius:14px;background:linear-gradient(180deg,light-dark(#fff,#2c2c2f) 0%,light-dark(#fafafa,#17171a) 48%,light-dark(#ececec,#08080a) 100%);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.2)),inset 0 -1px 0 light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05)),0 0 0 1px light-dark(transparent,rgba(255,255,255,.1)),0 1px 2px rgba(0,0,0,.1),0 10px 26px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.3))}
@@ -93,8 +93,8 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 .tb .a{fill:var(--a)}.tb .b{fill:var(--b)}.tb .c{fill:var(--c)}.tb .k{fill:light-dark(#fafafa,#17171a)}.tb path{transition:fill .2s}
 .tb[aria-expanded=true] svg,.tabs:not(:has(.tb[aria-expanded=true])) .tb[aria-current=page] svg{--a:light-dark(#141416,#fff);--b:light-dark(#55555b,#b4b4ba);--c:light-dark(#000,#fff);--f:.85}
 .lit{position:absolute;z-index:-1;left:6px;top:0;bottom:0;width:calc((100% - 12px)/5);opacity:var(--lit);transform:translateX(calc(var(--i)*100%));transition:transform .34s cubic-bezier(.3,.9,.3,1),opacity .2s;pointer-events:none}
-.lit::before{content:"";position:absolute;left:calc(50% - 27px);bottom:1px;width:54px;height:34px;background:radial-gradient(closest-side,light-dark(rgba(6,150,95,.15),rgba(125,255,192,.16)),light-dark(rgba(6,150,95,.06),rgba(125,255,192,.06)) 50%,transparent)}
-.lit::after{content:"";position:absolute;left:calc(50% - 11px);bottom:9px;width:22px;height:3px;border-radius:1.5px;background:linear-gradient(90deg,light-dark(#0a7d50,#7dffc0),light-dark(#2fc48a,#d9ffee))}
+.lit::before{content:"";position:absolute;left:calc(50% - 31px);bottom:-4px;width:62px;height:40px;background:radial-gradient(closest-side,light-dark(#fff,rgba(255,255,255,.13)),light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05)) 50%,transparent)}
+.lit::after{content:"";position:absolute;left:calc(50% - 11px);bottom:9px;width:22px;height:3px;border-radius:1.5px;background:linear-gradient(180deg,light-dark(#444,#fff),light-dark(#050505,#dcdcdc))}
 @media (prefers-reduced-motion:reduce){.lit,.tb svg,.tb path{transition:none}.tb:active svg{transform:none}}
 @media (forced-colors:active){.lit{display:none}.tb .a,.tb .b,.tb .c{fill:ButtonText}.tb .k{fill:Canvas}:is(.tb[aria-current=page],.tb[aria-expanded=true]){outline:2px solid Highlight;outline-offset:-7px}}
 /* your picture, and the menu it opens */
