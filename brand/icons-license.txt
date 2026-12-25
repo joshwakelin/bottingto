@@ -1,5 +1,5 @@
 The site's own icons are drawn for bots.sc, in one style taken from the play button on the homepage: design/glyphs/play.svg. They are ours and need no licence.
-Every glyph is filled in the text colour, with round corners, sides that puff out a little, and wide round cut-outs and gaps, on a 20px grid. Every arrowhead is the play triangle. Small marks (search, close, plus, arrows) are one 2.6px round line on a 16px grid.
+Every glyph is one solid shape in the text colour, with round corners, sides that puff out a little and round cut-outs, on a 20px grid. Every arrowhead is the play triangle. Small marks (search, close, plus, arrows) are one 2.6px round line on a 16px grid.
 The set before this one, cut by the bands of the Seychelles flag, is kept in design/glyphs/flag.svg and is not used on any page.
 
 The blog and its editor still use Hugeicons, free set (Stroke Rounded), from the npm package @hugeicons/core-free-icons, until the blog gets glyphs of its own. The licence below is for those.
