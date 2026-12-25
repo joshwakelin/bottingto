@@ -490,6 +490,8 @@ The settings page and the account menu use the same stand-in, so load it before 
 
 ## Not wired yet
 
-- **Discord and Instagram** appear in the platform menu, Discord with its count from `/me`;
-  their dashboards are not built yet. Instagram sells likes, followers, comments and
-  views, not accounts, so it has no count of its own there.
+- **Discord and Instagram** show in the platform picker under Coming soon, from `platforms`
+  in `/me`; their dashboards are not built yet. Instagram sells likes, followers, comments
+  and views, not accounts, so it has no count of its own there. A new platform in `/me` shows
+  up the same way, with its first letter as a logo, until it gets a line in `PLAT` in
+  `index.html` and its logo next to `i-roblox`.
