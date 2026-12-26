@@ -13,17 +13,17 @@ const roblox = (from, n) => Array.from({ length: n }, (_, i) => ({ username: 'ma
 
 test('an upload is read, kept and counted, and a second copy of it is left out', async () => {
   const accounts = roblox(0, 500); assert.ok(JSON.stringify(accounts).length > 400_000);
-  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'roblox', purpose: 'sale', accounts }), 200).body, { added: 500, already: 0, action: 0 });
-  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'roblox', purpose: 'action', accounts }), 200).body, { added: 0, already: 500, action: 0 });
+  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'roblox', purpose: 'sale', accounts }), 200).body, { added: 500, updated: 0, already: 0, missing: 0, action: 0, events: 0 });
+  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'roblox', purpose: 'action', accounts }), 200).body, { added: 0, updated: 0, already: 500, missing: 0, action: 0, events: 0 });
   assert.equal(must(await admin.get('/admin/stock'), 200).body.roblox.total, 500);
   // what is kept to tell two apart is a hash, and the cookie itself is only there sealed
-  const [row] = await t.sql('SELECT * FROM accounts LIMIT 1'); assert.match(row.dedupe_key, /^[0-9a-f]{64}$/); assert.match(row.cookie_sealed, /^v1\./); assert.ok(!JSON.stringify(row).includes('WARNING'));
+  const [row] = await t.sql('SELECT * FROM accounts JOIN account_vault USING (num) LIMIT 1'); assert.equal(row.login_key.length, 16); assert.match(row.cookie_sealed, /^v1\./); assert.ok(!JSON.stringify(row).includes('WARNING'));
   assert.deepEqual(t.errors, []);
 });
 
 test('Discord tokens and Instagram cookies go in the same way, and accounts for actions are never counted as stock', async () => {
-  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'discord', accounts: [{ token: 'a.b.c' }, { token: 'a.b.d' }, {}] }), 200).body, { added: 2, already: 1, action: 0 });
-  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'instagram', purpose: 'action', accounts: [{ cookie: 'sessionid=1' }] }), 200).body, { added: 1, already: 0, action: 1 });
+  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'discord', accounts: [{ token: 'a.b.c' }, { token: 'a.b.d' }, {}] }), 200).body, { added: 2, updated: 0, already: 1, missing: 0, action: 0, events: 0 });
+  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'instagram', purpose: 'action', accounts: [{ cookie: 'sessionid=1' }] }), 200).body, { added: 1, updated: 0, already: 0, missing: 0, action: 1, events: 0 });
   const s = must(await admin.get('/admin/stock'), 200).body; assert.equal(s.discord.total, 2); assert.equal(s.instagram.total, 0);
 });
 

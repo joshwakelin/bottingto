@@ -30,7 +30,7 @@ test('npm start says what to do when the database has not been set up', async ()
 });
 
 test('npm run migrate sets the database up, and does nothing the second time', async () => {
-  const first = run('migrate.js', env); assert.equal(await first.done, 0, first.text()); assert.match(first.text(), /ran 001_accounts\.sql\nThe database is up to date\./);
+  const first = run('migrate.js', env); assert.equal(await first.done, 0, first.text()); assert.match(first.text(), /ran 001_accounts\.sql\n(ran \d+_\w+\.sql\n)*The database is up to date\./);
   const again = run('migrate.js', env); assert.equal(await again.done, 0); assert.match(again.text(), /Nothing to do/);
   const lost = run('migrate.js', { ...env, MIGRATE_DATABASE_URL: '' }); assert.equal(await lost.done, 1); assert.match(lost.text(), /Set MIGRATE_DATABASE_URL/);
   const same = run('migrate.js', { ...env, MIGRATE_DATABASE_URL: base.appUrl }); assert.equal(await same.done, 1); assert.match(same.text(), /That did not work/); assert.ok(!same.text().includes(new URL(base.appUrl).password), 'and never prints a password');

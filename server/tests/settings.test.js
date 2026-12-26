@@ -23,7 +23,7 @@ test('GET /me/settings: the whole page, in the shape the contract gives', async 
   const b = await t.signup({ email: 'shape@example.com', username: 'shape_of_it' });
   const s = must(await b.get('/me/settings'), 200).body;
   assert.deepEqual(s, {
-    id: b.id, username: 'shape_of_it', picture: s.picture, created_at: s.created_at, email: 'shape@example.com', pending_email: null, has_password: true, password_changed_at: s.created_at,
+    id: b.id, username: 'shape_of_it', admin: false, picture: s.picture, created_at: s.created_at, email: 'shape@example.com', pending_email: null, has_password: true, password_changed_at: s.created_at,
     logins: [], two_step: { on: false, codes_left: 0 }, emails: { orders: true, waitlist: true, low_balance: true, low_balance_cents: 1000, news: false },
   });
   assert.match(s.created_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/); assert.match(s.id, /^usr_/);
@@ -490,7 +490,7 @@ test('the dashboard\'s other reads: empty, because nothing exists yet', async ()
   const b = await t.signup();
   assert.deepEqual(must(await b.get('/orders?status=active&per_page=3'), 200).body, { total: 0, orders: [] });
   assert.deepEqual(must(await b.get('/roblox/accounts?page=1&per_page=4&sort=newest'), 200).body, { total: 0, page: 1, per_page: 4, accounts: [] });
-  const cat = must(await b.get('/roblox/catalog'), 200).body; assert.deepEqual(cat.locations, []); assert.equal(cat.pricing.account_cents_per_100, null);
+  const cat = must(await b.get('/roblox/catalog'), 200).body; assert.deepEqual(cat.locations, []); assert.equal(cat.pricing.followers_cents_per_100, null); assert.equal(cat.pricing.account_cents_per_100, 40);
   for (const path of ['/orders/ord_1', '/roblox/accounts/acc_1', '/roblox/accounts/acc_1/cookie', '/orders/ord_1/accounts']) assert.equal((await b.get(path)).status, 404, path);
   for (const path of ['/roblox/orders/accounts', '/orders/ord_1/cancel']) { const r = await b.post(path, { quantity: 10 }); assert.equal(r.status, 501, path); assert.equal(r.error, 'not_built'); }
   for (const path of ['/orders', '/roblox/accounts', '/roblox/catalog', '/orders/ord_1']) assert.equal((await t.browser().get(path)).status, 401, path);

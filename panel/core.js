@@ -189,6 +189,8 @@ const day = (iso, read = (x) => new Date(x)) => {
   if (sameDay(d, y)) return 'Yesterday';
   return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 };
+// "3 – 20 Dec", or "28 Nov – 3 Dec"
+const span = (a, b) => { const far = a.getFullYear() !== b.getFullYear(), o = (d, m, y) => d.toLocaleDateString('en-GB', Object.assign({ day: 'numeric' }, m ? { month: 'short' } : {}, y ? { year: 'numeric' } : {})).replace(/ /g, '\u00a0'); return o(a, far || a.getMonth() !== b.getMonth(), far) + '\u00a0\u2013 ' + o(b, true, far || b.getFullYear() !== new Date().getFullYear()); };
 const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York' });
 const ago = (iso) => {
@@ -196,6 +198,29 @@ const ago = (iso) => {
   return mi < 1 ? 'just now' : mi < 60 ? mi + ' min ago' : mi < 1440 ? Math.floor(mi / 60) + ' hr ago' : 'on ' + date(iso);
 };
 const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : l.country;
+// An account's log, newest first, by day, for the dashboard and the admin panel. The same thing three times or more in a
+// row (kept warm, mostly) is one line, and `open` says which of those show each one. A long log starts with its first lines.
+const logView = (logs, open, set, all, setAll) => {
+  const spot = (p) => p ? [p.city, p.region, p.country].filter((x, i, l) => x && l.indexOf(x) === i).join(', ') : '', runs = [], rows = [], days = [], FIRST = 12, cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const line = (x) => {
+    const w = spot(x.place), dev = x.device && x.message.indexOf(x.device.name) < 0 ? x.device.name : '', fp = x.device && x.device.fingerprint || '';
+    const sub = [x.ip ? x.ip + (w ? ', ' + w : '') : x.new_ip ? 'New IP' + (w ? ' in ' + w : '') : [dev, w].filter(Boolean).join(', '), x.outcome && x.outcome !== 'success' ? cap(x.outcome) : '', x.note || ''].filter(Boolean).join('. ');
+    return { at: x.at, tm: clock(x.at), msg: x.message, sub, subD: sub ? 'block' : 'none', id: fp, idD: fp ? 'block' : 'none', moD: 'none', moA: 'false', moT: '', mo: null };
+  };
+  (logs || []).forEach((x) => { const r = runs[runs.length - 1]; if (r && x.action && r[0].message === x.message && !x.note && !r[0].note) r.push(x); else runs.push([x]); });
+  runs.forEach((r) => {
+    const x = r[0], a = r[r.length - 1], to = day(x.at, eastern), on = !!open[x.id];
+    if (r.length > 2) {
+      const ips = new Set(r.map((y) => y.ip).filter(Boolean)).size || r.filter((y) => y.new_ip).length, at = new Set(r.map((y) => spot(y.place)).filter(Boolean));
+      const sub = [at.size > 1 ? f(at.size) + ' places' : [...at][0], ips ? f(ips) + (x.ip ? ' IP' : ' new IP') + (ips > 1 ? 's' : '') : ''].filter(Boolean).join(', ');
+      rows.push([day(a.at, eastern) === to ? to : span(eastern(a.at), eastern(x.at)), Object.assign(line(x), { tm: '', msg: x.message + ' ' + f(r.length) + ' times', sub, subD: sub ? 'block' : 'none', idD: 'none', moD: 'inline-block', moA: String(on), moT: on ? 'Hide' : 'Show each', mo: () => set(Object.assign({}, open, { [x.id]: !on })) })]);
+    }
+    if (r.length < 3 || on) r.forEach((y) => rows.push([day(y.at, eastern), line(y)]));
+  });
+  const long = rows.length >= FIRST + 4, every = all || runs.some((r) => open[r[0].id]);
+  rows.slice(0, every || !long ? rows.length : FIRST).forEach(([d, r]) => { let g = days[days.length - 1]; if (!g || g.day !== d) { g = { day: d, ev: [] }; days.push(g); } g.ev.push(r); });
+  return { days, moreD: long ? 'inline-flex' : 'none', moreA: String(every), moreT: every ? 'Show fewer' : 'Show all', more: () => { set({}); setAll(!every); } };
+};
 // what someone typed as dollars, in cents: "1,000", "12.50" and "12,50" all work
 const cents = (t) => { if (/[^0-9.,$\s]/.test(t)) return 0; const v = String(t).replace(/[^0-9.,]/g, ''), n = parseFloat(/,\d{1,2}$/.test(v) && v.indexOf('.') < 0 ? v.replace(',', '.') : v.replace(/,/g, '')); return isNaN(n) ? 0 : Math.round(n * 100); };
 const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);

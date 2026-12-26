@@ -34,7 +34,7 @@ test('signing up: a code by email, a username and a password, and you are in', a
   assert.deepEqual(made.body, { logged_in: true });
   assert.equal(await users(), before + 1);
   const me = must(await b.get('/me'), 200).body;
-  assert.deepEqual(me, { username: 'Nova_Ray', picture: me.picture, balance_cents: 0, deletes_at: null, platforms: [{ id: 'roblox', name: 'Roblox', accounts: 0 }, { id: 'discord', name: 'Discord', accounts: 0 }, { id: 'instagram', name: 'Instagram', accounts: 0 }] });
+  assert.deepEqual(me, { username: 'Nova_Ray', picture: me.picture, admin: false, balance_cents: 0, deletes_at: null, platforms: [{ id: 'roblox', name: 'Roblox', accounts: 0 }, { id: 'discord', name: 'Discord', accounts: 0 }, { id: 'instagram', name: 'Instagram', accounts: 0 }] });
   assert.ok(['tortoise', 'sailboat', 'palm', 'lighthouse', 'balloon', 'tent', 'windmill', 'iceberg'].includes(me.picture));
   assert.equal(b.cookie('pending'), null, 'the pending sign-up is used up');
   assert.equal((await b.get('/auth/pending')).status, 404);

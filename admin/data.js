@@ -31,32 +31,40 @@ const AdminData = (() => {
     // -> { roblox: Stock, discord: Stock, instagram: Stock }
     //    Stock: { total, ungrouped, countries: [{ code, name, stock, cities: [{ name, stock }] }] }
     stock: () => call('GET', '/admin/stock'),
-    // (platform, accounts, { purpose, onProgress }) -> { added, already, action }   sent in batches so a big file
-    //   isn't one request. purpose is 'sale' (whole accounts to sell, the default) or 'action' (our own
-    //   like/follow/favourite cookies — never sold, never counted as stock). The Upload screen must ask which.
+    // (platform, accounts, { purpose, onProgress }) -> { added, updated, already, missing, action, events }
+    //   sent in batches so a big file isn't one request: up to 500 accounts and about 4 MB in each. purpose is 'sale'
+    //   (whole accounts to sell, the default) or 'action' (our own like/follow/favourite cookies — never sold, never
+    //   counted as stock). The Upload screen must ask which. What each number means is in admin/FRONTEND.md.
     upload: async (platform, accounts, opts = {}) => {
       const all = Array.isArray(accounts) ? accounts : [];
       const purpose = opts.purpose === 'action' ? 'action' : 'sale';
       const onProgress = typeof opts === 'function' ? opts : opts.onProgress; // tolerate an old (…, progress) call
-      const SIZE = 500;
-      let added = 0, already = 0, action = 0;
+      const sum = { added: 0, updated: 0, already: 0, missing: 0, action: 0, events: 0 };
       if (onProgress) onProgress(0);
-      for (let i = 0; i < all.length; i += SIZE) {
-        const batch = all.slice(i, i + SIZE);
+      for (let i = 0; i < all.length;) {
+        const batch = AdminData.part(all, i);
         const r = await call('POST', '/admin/upload', { platform, purpose, accounts: batch });
-        added += r.added || 0; already += r.already || 0; action += r.action || 0;
-        if (onProgress) onProgress(Math.min(1, (i + batch.length) / (all.length || 1)));
+        for (const k in sum) sum[k] += r[k] || 0;
+        i += batch.length;
+        if (onProgress) onProgress(i / all.length);
       }
       if (onProgress) onProgress(1);
-      return { added, already, action };
+      return sum;
     },
 
+    // (accounts, i) -> what goes in one request, from the i-th on: accounts with a long history are bigger, so fewer fit
+    part: (all, i) => { let n = 0, size = 0; while (i + n < all.length && n < 500 && (!n || size < 4e6)) { size += JSON.stringify(all[i + n]).length; n++; } return all.slice(i, i + n); },
+
     // ---- the account pool (both kinds), and changing it
-    // ({ platform, purpose, status, page }) -> { accounts: [Account], total, page, per_page }
-    //    filters are optional. status is 'available' or 'sold'. Account carries no cookie/password, only has_cookie
-    //    / has_password. See admin/FRONTEND.md for the full Account shape.
+    // ({ platform, purpose, status, page, after }) -> { accounts: [Account], total, page, per_page }
+    //    filters are optional. status is 'available', 'sold' or 'held' (its customer deleted their bots.sc account).
+    //    after is the last id of the page before: with it the thousandth page is as quick as the first. Account carries
+    //    no cookie/password, only has_cookie / has_password. See admin/FRONTEND.md for the full Account shape.
     accounts: (opts) => call('GET', '/admin/accounts' + (q(opts) ? '?' + q(opts) : '')),
-    // -> { roblox: { sale: { available, sold }, action: { available, sold } }, discord: …, instagram: … }
+    // (id) -> { logs: [Log] }   everything that happened to one account, newest first, each with its IP.
+    //    Not built yet: until it is, the call is refused and the page leaves the logs out (admin/FRONTEND.md).
+    accountLogs: (id) => call('GET', '/admin/accounts/' + encodeURIComponent(id) + '/logs'),
+    // -> { roblox: { sale: { available, sold, held }, action: { available, sold, held } }, discord: …, instagram: … }
     accountsSummary: () => call('GET', '/admin/accounts/summary'),
     // (id, 'sale'|'action') -> the Account   move one between pools (only while it is still in the pool)
     accountPurpose: (id, purpose) => call('POST', '/admin/accounts/' + encodeURIComponent(id) + '/purpose', { purpose }),

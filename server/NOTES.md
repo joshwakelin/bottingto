@@ -107,18 +107,47 @@ The server cannot close these, and this work was not allowed to touch the pages.
 3. **Every refusal of a link reads "that link has run out"**, including `409 logged_in`, whose message says what to
    do. Showing the server's `message` for a `409` would be enough.
 
+## How millions of accounts are kept
+
+One row for each account and one for each thing that happened to it, not a file for each customer. The top of
+`migrations/006_activity.sql` says what each table is for. What matters when adding to it:
+
+- **Buying** is one step on top of what is here. In one transaction: take the money, write the order, then
+  `app.handOver(q, userId, { platform, country, city, quantity, order }, now)`. It takes the oldest ones for sale there,
+  never the same one twice, writes `Delivered` in their history, and gives back their ids. With too few left it throws
+  `409 out_of_stock` and nothing has happened. Their whole history goes with them, because it belongs to the account.
+- **Anything done to an account here** goes in its history with `app.did(q, ids, action, now, fields)`, in the same
+  transaction. The words for it are in `DID` in `accounts/activity.js`.
+- **Never count accounts.** `pool_counts`, `stock_counts` and `owned_counts` are kept for you by a trigger.
+- **Lists go on with `after`**, the last id of the page before, not with a page number.
+- **An account has one state**: `available` (for sale, or for our actions), `delivered` (a customer's) or `held` (its
+  customer deleted their bots.sc account). The database itself refuses to put a sold or held one back on sale.
+
 ## What is not built yet
 
-- **`/billing/*`** is skipped, as asked. The API answers nothing there (the request falls through to a `404`).
-- **Orders, stock and actions.** So that the dashboard loads for a new account, three reads answer truthfully with
-  nothing in them: `GET /orders` (no orders), `GET /roblox/accounts` (no accounts) and `GET /roblox/catalog` (no prices,
-  no stock, no locations). Every other `GET` under `/orders` and `/roblox` answers `404`, and every `POST` answers
-  `501 not_built`. All of them need a session. These stand-ins are in `accounts/notbuilt.js` and go when orders are built.
-- **Downloads** (`/roblox/accounts/export` and the per-order files) and the **profile preview** are part of orders.
-- **`GET /me`** returns `balance_cents: 0` and `accounts: 0` for `roblox`, `discord` and `instagram`. That is true
-  until the ledger and orders exist; it is not read from anywhere yet.
-- **`GET /me/export`** has `orders.json`, `payments.json` and `accounts.json` in it as empty lists for the same reason.
+- **Orders.** `GET /orders` answers truthfully with none; every other path under `/orders`, and every `POST` under
+  `/orders` and `/roblox`, is a stand-in in `accounts/notbuilt.js`. That is buying, the waitlist, followers, friend
+  requests, game likes, customizing, cancelling, and the files of one order.
+- **`/billing/*`**: adding funds. An admin can change a balance by hand.
+- **An account's history for admins** (`accountLogs` in `admin/FRONTEND.md`).
 - **`low_balance` and order emails** are settings the server stores and nothing sends yet.
+- **`GET /me/export`** has `orders.json` and `payments.json` in it as empty lists.
+
+## What the account tool and the server need from each other
+
+The tool that makes and looks after the accounts (`rbxm_*.py`) runs on its own machine, with its own files. The site
+reaches it in two ways: files going in, and work coming out.
+
+- **Files in** work now: Upload in the admin page, in the form `admin/FRONTEND.md` gives. The server is the one record
+  of who owns what. The tool should ask it, not keep a list of its own: `GET /admin/accounts?status=sold` and
+  `status=held`, going on with `after`.
+- **Work out** does not exist: when a customer orders something that is done to an account, the tool has to be told, do
+  it, and say for each account whether it worked. A table of jobs in this database is enough. The tool takes the next
+  one with `FOR UPDATE SKIP LOCKED`, and a job it never finishes goes back after a while. Each job needs an id that
+  makes doing it twice harmless, and an answer for each account, so the ones that failed can be refunded.
+- **An account that has stopped working** has no way to be taken off sale. The file needs to say so.
+- **A sold account's login** is its customer's. A file never changes it here, so if the tool renews the cookie of a sold
+  account, the customer's copy stops working and they never see the new one.
 
 ## Things the pages do that are worth knowing
 

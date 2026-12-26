@@ -24,19 +24,21 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 - `me()` → `{ id, username, picture }`. 401 = not logged in; 403 = logged in but not an admin.
 
 ### Upload
-- `upload(platform, accounts, { purpose, onProgress })` → `{ added, already, action }`.
+- `upload(platform, accounts, { purpose, onProgress })` → `{ added, updated, already, missing, action, events }`.
   - `platform`: `'roblox' | 'discord' | 'instagram'`. `accounts`: the parsed JSON array (format below).
   - `purpose`: `'sale'` (default) or `'action'` — **the two kinds of upload** (below). The admin chooses; pass it.
-  - `onProgress(fraction)` optional; sent in batches of 500 for you.
-  - `added` = newly stored, `already` = skipped (duplicate / non-`success` Roblox line), `action` = how many went to the action pool.
+  - `onProgress(fraction)` optional; sent in batches for you, up to 500 accounts and about 4 MB each.
+  - `added` = newly stored. `updated` = already here, with something new in this file (actions, a newer cookie, details). `already` = already here, nothing new. `missing` = no cookie and not here, so left out. `action` = how many of the new ones went to the action pool. `events` = actions added to histories.
+  - The same file twice changes nothing the second time. A later file may hold the whole history again or only what is new.
 
 ### Stock counts (for-sale only)
 - `stock()` → `{ roblox: Stock, discord: Stock, instagram: Stock }`, all platforms.
   `Stock = { total, ungrouped, countries: [{ code, name, stock, cities: [{ name, stock }] }] }`.
 
 ### Account pool (both kinds; changing it)
-- `accounts({ platform, purpose, status, page })` → `{ accounts: [Account], total, page, per_page }` (50/page). Filters optional; `status` is `'available'|'sold'`.
-- `accountsSummary()` → `{ roblox: { sale: { available, sold }, action: { available, sold } }, discord: …, instagram: … }`.
+- `accounts({ platform, purpose, status, page, after })` → `{ accounts: [Account], total, page, per_page }` (50/page). Filters optional; `status` is `'available'|'sold'|'held'`. `after` is the last id of the page before: with it, page 20,000 is as quick as page 1.
+- `accountLogs(id)` → `{ logs: [Log] }`, newest first, up to 1000. **Not built.** Until it is, the account opens without its logs. See Log below.
+- `accountsSummary()` → `{ roblox: { sale: { available, sold, held }, action: { available, sold, held } }, discord: …, instagram: … }`.
 - `accountPurpose(id, 'sale'|'action')` → the `Account`. Moves one between pools (only while not sold).
 - `accountRemove(id)` → `{ removed, id }`. Permanent; only while not sold.
 - `accountsBulk(ids, 'purpose'|'remove', purpose?)` → `{ changed, skipped }`. Up to 5000; sold/missing are skipped.
@@ -58,7 +60,8 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 ---
 
 ## Shapes
-**Account**: `{ id, platform, purpose:'sale'|'action', status:'available'|'sold', sold_to, country, city, region, roblox_id, birth_year, tz, device, proxy_session, has_cookie, has_password, made_at, added_at, sold_at }`
+**Account**: `{ id, platform, purpose:'sale'|'action', status:'available'|'sold'|'held', sold_to, country, city, region, roblox_id, username, birth_year, tz, device, proxy_session, has_cookie, has_password, made_at, added_at, sold_at, held_at }`. `held` = its customer deleted their bots.sc account: nobody's, and never for sale again.
+**Log**: the customer's Log (`panel/API.md`) with one more field, `ip`: `{ id, at, action, message, ip, place: { country_code, country, region, city } | null, new_ip, outcome, note }`. Everything it needs is in `account_activity` and `places`; the customer's version is in `server/accounts/activity.js`. No cookie, password or proxy session in it.
 **UserRow**: `{ id, username, email, picture, balance_cents, spent_cents, orders, suspended:bool, last_active_at }`
 **User**: `{ …UserRow fields…, created_at, logins:['Password','Google',…], two_step:bool, admin:bool, suspended: null | { at, by, note } }`
 **Order**: `{ platform, title, total_cents, status:'delivered'|'failed', location, created_at }`
@@ -76,6 +79,12 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 The admin picks one per upload (a single line may also carry its own `"purpose"` to override, but normally not).
 
 ## Upload file format (Roblox)
-An array of mint records. Fields used: `cookie` (required unless `uuid`), `uuid` (fallback dedupe), `outcome` (only
-`'success'` is taken), `country`, `city`, `region`, `roblox_id`, `birth_year`, `tz`, `proxy_session`, `device{…}`,
-`utc_created`, `password`. Discord sends `token` instead of `cookie`; Instagram sends `cookie`.
+An array of records, one for each account. What finds the account, in this order: `roblox_id`, `uuid`, then `cookie`.
+- **The login**: `cookie` (needed the first time an account is uploaded) and `password`. Both are encrypted as they are saved.
+- **The account**: `username`, `display_name`, `country`, `city`, `region`, `birth_year`, `tz`, `utc_created`, `utc_last_activity`, `proxy_session`, `device{…}`. `outcome`: only `'success'` is taken.
+- **What happened to it**: `activity`, a list of `{ utc, action, … }`. An action we already have (same account, moment and name) isn't added twice. `ip`, `city`, `region`, `country`, `outcome`, `note`, `new_name` and `rotated` are understood; anything else is kept.
+
+A record with only `roblox_id` or `uuid` and `activity` adds those actions to an account that is already here. A sold
+account gets its new actions too, but keeps the login its customer has.
+
+Discord sends `token` instead of `cookie`; Instagram sends `cookie`.

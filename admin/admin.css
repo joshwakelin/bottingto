@@ -97,6 +97,12 @@
 .mdl h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-.02em;outline:0;overflow-wrap:anywhere}.mdl .hp{margin-top:8px}.lab{display:block;margin:18px 0 8px;font-size:14px;color:var(--ter)}.mdl .ferr{margin-top:6px}
 .sdb{display:flex;gap:8px;margin-top:22px}.sdb .btn,.sdb .q{flex:1}.sdb .q{height:44px}.mdl .ferr+.sdb{margin-top:12px}
 
+.lgh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 14px}.lgh h3{margin:0;font-size:17px;font-weight:500}.lgh span{font-size:14px;color:var(--ter)}
+.lgg{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--line)}.lgd{margin:0;font-size:14px;font-weight:500;line-height:20px;color:var(--sub)}.lgl{display:grid;gap:16px;margin:0;padding:0;list-style:none}.lgl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;font-size:15px;line-height:22px}
+.lgl time{font-size:14px;color:var(--ter);white-space:nowrap;font-variant-numeric:tabular-nums}.lgl span{min-width:0;overflow-wrap:anywhere}.lgl small{grid-column:1/-1;font-size:14px;line-height:20px;color:var(--sub);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.lgl .lgx{grid-column:1/-1;justify-self:start;margin:1px 0 0 -6px;padding:3px 6px;border:0;border-radius:6px;background:none;font:inherit;font-size:14px;line-height:20px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ter);cursor:pointer}.lgl .lgx:hover{text-decoration-color:currentColor}
+.dlg{margin-top:22px;outline-offset:4px;border-radius:4px}.hdn{margin:0 0 14px}
+@media (min-width:861px){.mdl.wide{width:820px}.mdl.wide .acw{display:grid;grid-template-columns:316px minmax(0,1fr);gap:0 36px;align-items:start}.mdl.wide .dlg{max-height:min(520px,calc(100dvh - 220px));margin-top:22px;padding-right:12px;overflow:auto;overscroll-behavior:contain}}
 .mdl .fct{margin:14px 0 0;padding:0}.mdl .fct>div{min-height:42px}.mdl .fct dd{font-weight:400}.mdx{position:absolute;top:20px;right:20px;width:40px;padding:0}
 
 @media (max-width:1180px){.rgs{gap:0 36px}.rg{grid-template-columns:22px 118px minmax(0,1fr) 98px 16px;gap:0 10px}.vw{padding-left:28px;padding-right:28px}}

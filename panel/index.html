@@ -51,7 +51,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 .lgl{display:grid;gap:18px;margin:0;padding:0;list-style:none}
 .lgl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;font-size:15px;line-height:22px}
 .lgl time{font-size:14px;color:var(--ter);white-space:nowrap;font-variant-numeric:tabular-nums}
-.lgl span{min-width:0;overflow-wrap:anywhere}.lgl small{grid-column:1/-1;font-size:14px;line-height:20px;color:var(--sub);overflow-wrap:anywhere}.lgl small i{display:block;font-style:normal;color:var(--ter);font-variant-numeric:tabular-nums}
+.lgl span{min-width:0;overflow-wrap:anywhere}.lgl small{grid-column:1/-1;font-size:14px;line-height:20px;color:var(--sub);overflow-wrap:anywhere}.lgl .lt{color:var(--ter);font-variant-numeric:tabular-nums}.lgl .lgx{grid-column:1/-1;justify-self:start;margin:1px 0 0 -6px;padding:3px 6px;border:0;border-radius:6px;background:none;font:inherit;font-size:14px;line-height:20px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ter);cursor:pointer}.lgl .lgx:hover{text-decoration-color:currentColor}.fpr{overflow-wrap:anywhere}
 .lgm{margin:0 0 20px}
 .sr dd.mu{color:var(--ter)}
 .sr dd{text-align:right;min-width:0;overflow-wrap:anywhere}
@@ -262,13 +262,14 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <section class="card" style="padding: 18px 22px 12px" aria-labelledby="hadt"><h2 id="hadt" class="h2c">Details</h2>
 <dl style="margin: 8px 0 0">
 <div class="sr" style="align-items: center"><dt>Home</dt><dd style="display: inline-flex; align-items: center; gap: 8px"><i class="{{ac.fls}}" aria-hidden="true"></i>{{ac.home}}</dd></div>
-<div class="sr" style="display: {{ac.dcD}}"><dt>Device</dt><dd>{{ac.dc}}</dd></div>
 <div class="sr"><dt>Created</dt><dd>{{ac.cr}}</dd></div>
 <div class="sr"><dt>Delivered</dt><dd>{{ac.dv}}</dd></div>
 <div class="sr"><dt>Bio</dt><dd class="{{ac.bioC}}">{{ac.bio}}</dd></div>
 </dl></section>
+<section class="card" style="padding: 18px 22px 12px; display: {{ac.dcD}}" aria-labelledby="hadv"><h2 id="hadv" class="h2c">Device</h2>
+<dl style="margin: 8px 0 0"><template data-for="ac.dev" data-as="r"><div class="sr"><dt>{{r.k}}</dt><dd class="{{r.c}}">{{r.v}}</dd></div></template></dl></section>
 </div>
-<section class="card lgc" aria-labelledby="halg"><div class="lgh"><h2 id="halg" class="h2c">Logs</h2><span>Eastern time</span></div><template data-for="logs" data-as="g"><div class="lgg"><h3 class="lgd">{{g.day}}</h3><ol class="lgl"><template data-for="g.ev" data-as="l"><li><span>{{l.msg}}</span><time datetime="{{l.at}}">{{l.tm}}</time><small style="display: {{l.subD}}">{{l.sub}}<i>{{l.id}}</i></small></li></template></ol></div></template><button type="button" class="q sm lgm" style="display: {{lgMD}}" aria-expanded="{{lgMA}}" data-on-click="lgMo">{{lgMT}}</button><div role="status" style="display: {{lgL}}"><span class="vh">Loading logs</span><div class="lgg" aria-hidden="true"><i class="sk" style="width: 44px; margin-top: 6px"></i><span style="display: grid; gap: 28px; padding: 6px 0"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 34%"></i></span></div><div class="lgg" aria-hidden="true"><i class="sk" style="width: 44px; margin-top: 6px"></i><span style="display: grid; gap: 28px; padding: 6px 0"><i class="sk" style="width: 70%"></i><i class="sk" style="width: 40%"></i></span></div></div><p class="cem" style="display: {{lgE}}">No logs for this account yet.</p></section>
+<section class="card lgc" aria-labelledby="halg"><div class="lgh"><h2 id="halg" class="h2c">Logs</h2><span>Eastern time</span></div><template data-for="logs" data-as="g"><div class="lgg"><h3 class="lgd">{{g.day}}</h3><ol class="lgl"><template data-for="g.ev" data-as="l"><li><span>{{l.msg}}</span><time datetime="{{l.at}}">{{l.tm}}</time><small style="display: {{l.subD}}">{{l.sub}}</small><small class="lt" style="display: {{l.idD}}">{{l.id}}</small><button type="button" class="lgx" style="display: {{l.moD}}" aria-expanded="{{l.moA}}" data-on-click="l.mo">{{l.moT}}</button></li></template></ol></div></template><button type="button" class="q sm lgm" style="display: {{lgMD}}" aria-expanded="{{lgMA}}" data-on-click="lgMo">{{lgMT}}</button><div role="status" style="display: {{lgL}}"><span class="vh">Loading logs</span><div class="lgg" aria-hidden="true"><i class="sk" style="width: 44px; margin-top: 6px"></i><span style="display: grid; gap: 28px; padding: 6px 0"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 34%"></i></span></div><div class="lgg" aria-hidden="true"><i class="sk" style="width: 44px; margin-top: 6px"></i><span style="display: grid; gap: 28px; padding: 6px 0"><i class="sk" style="width: 70%"></i><i class="sk" style="width: 40%"></i></span></div></div><p class="cem" style="display: {{lgE}}">No logs for this account yet.</p></section>
 </div>
 </section>
 <section class="vw" aria-labelledby="hfo" style="display: {{vd.fo}}">
@@ -515,7 +516,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = Object.assign({
-      vw: 'ov', pm: false, pq: '', pi: 0, nav: false, as: false, toast: '', tsNL: false, err: '', busy: '', nd: null,
+      vw: 'ov', pm: false, pq: '', pi: 0, nav: false, as: false, toast: '', tsNL: false, lgO: {}, err: '', busy: '', nd: null,
       // buy accounts: country code and city name, '' for any
       co: '', ci: '', gq: '', qa: 100, pf: { av: false, dn: false, bio: false, rot: false }, bmp: 0, wl: false,
       g: { fo: { v: '', n: 500, d: 0 }, fr: { v: '', n: 100, d: 0 }, gl: { v: '', n: 1000, d: 0 } },
@@ -1026,7 +1027,8 @@ class Component extends DCLogic {
     const via = s.bo && this.orders[s.bo];
     o.ac = Object.assign(av(Ac), {
       bkL: via ? via.title : 'My accounts', bk: (e) => via ? show('ord', { oi: via.id, one: via, opg: s.opg }, e) : show('ac', {}, e),
-      dn: Ac ? Ac.display_name : '', un: Ac ? Ac.username : '', dc: Ac && Ac.device ? Ac.device.name : '', dcD: Ac && Ac.device ? 'flex' : 'none',
+      dn: Ac ? Ac.display_name : '', un: Ac ? Ac.username : '', dcD: Ac && Ac.device && Ac.device.name ? 'block' : 'none',
+      dev: [['Phone', 'name'], ['Android', 'android'], ['Screen', 'screen'], ['Graphics', 'graphics'], ['Fingerprint', 'fingerprint']].filter((r) => Ac && Ac.device && Ac.device[r[1]]).map((r) => ({ k: r[0], v: Ac.device[r[1]], c: r[1] === 'fingerprint' ? 'fpr' : '' })),
       cr: Ac ? date(eastern(Ac.created_at)) : '', dv: Ac && Ac.delivered_at ? date(eastern(Ac.delivered_at)) : '—',
       bio: Ac ? Ac.bio || 'None' : '', bioC: Ac && Ac.bio ? '' : 'mu',
       fls: flag(loc && loc.country_code, true), home: loc ? place(loc) : '',
@@ -1034,18 +1036,9 @@ class Component extends DCLogic {
       cz: Ac ? this.openCz(Ac, {}) : null,
       csv: cookie('csv'), txt: cookie('txt'), dlC: got('csv'), dlT: got('txt')
     });
-    // one account: its logs, newest first, by day
-    const LG = s.logs && s.logs.id === s.ai ? s.logs.logs : null, groups = [];
-    const LGN = 12, lgA = s.lgA === s.ai, lgT = LG ? LG.length : 0;
-    (LG || []).slice(0, lgA || lgT < LGN + 4 ? lgT : LGN).forEach((x) => {
-      const d = day(x.at, eastern); let g = groups[groups.length - 1];
-      if (!g || g.day !== d) { g = { day: d, ev: [] }; groups.push(g); }
-      // the device and the place under what happened, not in the middle of the sentence. Anything else is shown as it came
-      const m = /^(.+ device) (.+) \((\w{8,})\) at (.+)$/.exec(x.message);
-      g.ev.push({ at: x.at, tm: clock(x.at), msg: m ? m[1] : x.message, sub: m ? m[2] + ', ' + m[4] : '', id: m ? m[3] : '', subD: m ? 'block' : 'none' });
-    });
-    o.lgMD = lgT < LGN + 4 ? 'none' : 'inline-flex'; o.lgMA = String(lgA); o.lgMT = lgA ? 'Show fewer' : 'Show all ' + f(lgT); o.lgMo = () => this.setState({ lgA: lgA ? '' : s.ai });
-    o.logs = groups; o.lgL = LG ? 'none' : 'block'; o.lgE = LG && !LG.length ? 'block' : 'none';
+    // its log
+    const LG = s.logs && s.logs.id === s.ai ? s.logs.logs : null, lg = logView(LG, s.lgO, (lgO) => this.setState({ lgO }), s.lgA === s.ai, (v) => this.setState({ lgA: v ? s.ai : '' }));
+    o.logs = lg.days; o.lgMD = lg.moreD; o.lgMA = lg.moreA; o.lgMT = lg.moreT; o.lgMo = lg.more; o.lgL = LG ? 'none' : 'block'; o.lgE = LG && !LG.length ? 'block' : 'none';
     // orders
     for (let i = 0; i < 6; i++) { pr['f' + i] = String(s.of === i); pick['f' + i] = () => this.setState({ of: i }); }
     // the same order once more: its form, filled in

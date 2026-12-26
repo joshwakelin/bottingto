@@ -6,9 +6,16 @@
 import { Refused, oneOf } from './http.js';
 import { pick } from './secrets.js';
 import { iso } from './shared.js';
+import { nameOf, normCC } from './countries.js';
+import { entries, json, when, whole, words } from './activity.js';
+import { isDeepStrictEqual as alike } from 'node:util';
+import { createHash } from 'node:crypto';
 
 const PLATFORMS = ['roblox', 'discord', 'instagram'];
 const MOST_PER_UPLOAD = 2000;
+const UUID = /^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i;
+// The id an account was made under. One that isn't written as a uuid still always gives the same one.
+const uuidOf = (v) => { const s = words(v, 200); if (!s) return null; const h = UUID.test(s) ? s.toLowerCase().replaceAll('-', '') : createHash('sha256').update(s).digest('hex').slice(0, 32); return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'); };
 
 // Plain prices, in whole cents. A null shows as a dash on the page. Admin price-setting can come later.
 const PRICING = {
@@ -18,14 +25,9 @@ const PRICING = {
 };
 const LIMITS = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000] };
 
-// country code <-> name (lowercase alpha-2). The page has flags for a handful; the rest get a plain marker.
-const CC2NAME = { us: 'United States', gb: 'United Kingdom', ca: 'Canada', au: 'Australia', de: 'Germany', fr: 'France', es: 'Spain', it: 'Italy', nl: 'Netherlands', pl: 'Poland', br: 'Brazil', mx: 'Mexico', ar: 'Argentina', in: 'India', jp: 'Japan', kr: 'South Korea', cn: 'China', ru: 'Russia', tr: 'Turkey', id: 'Indonesia', ph: 'Philippines', th: 'Thailand', vn: 'Vietnam', my: 'Malaysia', sg: 'Singapore', se: 'Sweden', no: 'Norway', fi: 'Finland', dk: 'Denmark', ie: 'Ireland', pt: 'Portugal', be: 'Belgium', at: 'Austria', ch: 'Switzerland', cz: 'Czechia', gr: 'Greece', ro: 'Romania', hu: 'Hungary', ua: 'Ukraine', za: 'South Africa', ng: 'Nigeria', eg: 'Egypt', sa: 'Saudi Arabia', ae: 'United Arab Emirates', il: 'Israel', nz: 'New Zealand', cl: 'Chile', co: 'Colombia', pe: 'Peru' };
-const NAME2CC = Object.fromEntries(Object.entries(CC2NAME).map(([c, n]) => [n.toLowerCase(), c]));
-const nameOf = (cc) => CC2NAME[cc] || cc.toUpperCase();
-const normCC = (country) => { if (!country) return null; const s = String(country).trim(); if (/^[A-Za-z]{2}$/.test(s)) return s.toLowerCase(); return NAME2CC[s.toLowerCase()] || null; };
-
 export function stockRoutes(app) {
-  const { on, db, audit, seal, hash, ID, requireAdmin } = app;
+  const { on, db, audit, seal, open, hash, ID, requireAdmin } = app;
+  const keyOf = (secret) => hash('stock', secret).subarray(0, 16).toString('hex'); // how a login is told from another, without keeping it readable
 
   // One read of the summary, shaped per platform: total, how many have no country, and every country with its cities.
   const summary = async () => {
@@ -51,7 +53,7 @@ export function stockRoutes(app) {
 
   // ---- public: the platform cards on the homepage (counts only, no session, no account) ----
   on('GET /stock', { auth: 'none' }, async () => {
-    const rows = await db.q('SELECT platform, sum(n)::int AS n FROM stock_counts GROUP BY platform');
+    const rows = await db.q("SELECT platform, n::int AS n FROM pool_counts WHERE purpose = 'sale' AND status = 'available'");
     const out = {}; for (const p of PLATFORMS) out[p] = 0;
     for (const r of rows) if (r.platform in out) out[r.platform] = r.n;
     return out;
@@ -68,11 +70,17 @@ export function stockRoutes(app) {
 
   // ---- admin: bring accounts in from a JSON file (sent in batches by the page) ----
   // Roblox and Instagram carry a { cookie }, Discord a { token }; the rest of the Roblox record is kept for the
-  // buyer. A line already in stock, or a Roblox line that wasn't a success, is left out and counted as "already".
+  // buyer, with everything in its `activity`. A Roblox line that wasn't a success is left out.
+  //
+  // Each line finds its own account: by Roblox ID, then by uuid, then by its cookie. One we don't have is added. One
+  // we have gets the entries it is missing, and when the line is not older than what we hold, its newer cookie and
+  // details too. A sold one only gets entries: the login its buyer was given is theirs and is never written over.
+  // A line can also come without a cookie, only to add entries to an account we have.
   //
   // Two kinds come through here. By default an upload is for sale (whole accounts, sold as cookies, counted as
   // stock). Send "purpose": "action" on the upload — or on a single line — to bring them in as action accounts: kept
   // for our own likes/follows/favourites, never sold, never counted. The page sets this; a line's own `purpose` wins.
+  // An account we have stays in the pool it is in.
   on('POST /admin/upload', { body: 'any', big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
     requireAdmin(c);
     const b = c.body && typeof c.body === 'object' ? c.body : {};
@@ -81,53 +89,109 @@ export function stockRoutes(app) {
     if (list.length > MOST_PER_UPLOAD) throw new Refused(413, 'too_many', `Send up to ${MOST_PER_UPLOAD} accounts at a time.`);
     if (b.purpose !== undefined && b.purpose !== 'sale' && b.purpose !== 'action') throw new Refused(400, 'bad_purpose', 'A purpose is either "sale" or "action".');
     const forBatch = b.purpose === 'action' ? 'action' : 'sale';
-    const purposeOf = (raw) => (raw.purpose === 'action' ? 'action' : raw.purpose === 'sale' ? 'sale' : forBatch);
-    let added = 0, already = 0, asAction = 0;
+
+    const lines = list.filter((raw) => raw && typeof raw === 'object' && !(platform === 'roblox' && raw.outcome && raw.outcome !== 'success')).map((raw) => {
+      const secret = platform === 'discord' ? raw.token : raw.cookie, acts = entries(raw.activity), has = (v) => v !== undefined && v !== null && v !== '';
+      const extra = Object.fromEntries(['ip', 'lat', 'lon', 'user_agent', 'warmed_at'].filter((k) => ['string', 'number'].includes(typeof raw[k])).map((k) => [k, typeof raw[k] === 'string' ? words(raw[k], 400) : raw[k]]));
+      return {
+        secret: secret ? String(secret) : null, key: secret ? keyOf(secret) : null, password: has(raw.password) ? String(raw.password) : null,
+        purpose: raw.purpose === 'action' || raw.purpose === 'sale' ? raw.purpose : forBatch, acts,
+        last: [when(raw.utc_last_activity), ...acts.map((e) => e.at)].filter(Boolean).sort().at(-1) || null,
+        uuid: uuidOf(raw.uuid), roblox_id: platform === 'roblox' ? whole(raw.roblox_id) : null, made_at: when(raw.utc_created),
+        // what a newer line may change
+        is: {
+          username: words(raw.username), display_name: words(raw.display_name), country_code: normCC(raw.country), city: words(raw.city), region: words(raw.region), birth_year: whole(raw.birth_year, 1900), tz: words(raw.tz),
+          device: raw.device && typeof raw.device === 'object' ? JSON.parse(json(raw.device)) : null, proxy_session: words(raw.proxy_session, 400), extra: Object.keys(extra).length ? extra : null,
+        },
+      };
+    }).filter((l) => l.key || l.uuid || l.roblox_id);
+
+    let added = 0, asAction = 0, missing = 0, updated = 0, events = 0;
     await db.tx(async (q) => {
-      for (const raw of list) {
-        if (!raw || typeof raw !== 'object') { already++; continue; }
-        if (platform === 'roblox' && raw.outcome && raw.outcome !== 'success') { already++; continue; }
-        const secret = platform === 'discord' ? raw.token : raw.cookie;
-        if (!secret && !raw.uuid) { already++; continue; }
-        const key = secret ? hash('stock', secret).toString('hex') : 'uuid:' + raw.uuid;
-        const id = 'acc_' + pick(ID, 12);
-        const purpose = purposeOf(raw);
-        const row = await q.one(
-          `INSERT INTO accounts (id, platform, status, purpose, dedupe_key, country_code, city, region, roblox_id, birth_year, tz, device, cookie_sealed, password_sealed, proxy_session, made_at, created_at)
-           VALUES ($1, $2, 'available', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
-           ON CONFLICT (platform, dedupe_key) DO NOTHING RETURNING id`,
-          [id, platform, purpose, key, normCC(raw.country), (raw.city && String(raw.city).trim()) || null, raw.region || null,
-           raw.roblox_id || null, raw.birth_year || null, raw.tz || null,
-           raw.device ? JSON.stringify(raw.device) : null,
-           secret ? seal(String(secret), id) : null,
-           raw.password ? seal(String(raw.password), id) : null,
-           raw.proxy_session || null, raw.utc_created || null, c.now]);
-        if (row) { added++; if (purpose === 'action') asAction++; } else already++;
+      // One upload at a time: two that hold the same account would otherwise each think it is new.
+      await q("SELECT set_config('lock_timeout', '40s', true), set_config('statement_timeout', '40s', true)");
+      await q("SELECT pg_advisory_xact_lock(hashtext('stock upload'))");
+
+      // The accounts we have, all found at once
+      const by = { key: new Map(), uuid: new Map(), roblox_id: new Map() }, all = (k) => lines.map((l) => l[k]).filter(Boolean);
+      const file = (r) => { by.key.set(r.login_key, r); if (r.uuid) by.uuid.set(r.uuid, r); if (r.roblox_id) by.roblox_id.set(r.roblox_id, r); return r; };
+      for (const r of await q(`SELECT a.num, a.id, a.status, encode(a.login_key, 'hex') AS login_key, a.uuid, a.roblox_id::float8 AS roblox_id, a.last_activity_at, a.made_at, a.username, a.display_name, a.country_code, a.city, a.region,
+            v.cookie_sealed, v.password_sealed, v.birth_year, v.tz, v.device, v.proxy_session, v.extra FROM accounts a JOIN account_vault v USING (num)
+          WHERE a.num IN (SELECT num FROM accounts WHERE platform = $1 AND login_key = ANY(SELECT decode(k, 'hex') FROM unnest($2::text[]) k)
+            UNION SELECT num FROM accounts WHERE platform = $1 AND uuid = ANY($3::uuid[]) UNION SELECT num FROM accounts WHERE platform = $1 AND roblox_id = ANY($4::bigint[]))
+          ORDER BY a.num FOR UPDATE OF a`, [platform, all('key'), all('uuid'), all('roblox_id')])) file(r);
+
+      // Each line, in turn, against them. `made` are new, `changed` have something newer; both are written after
+      const made = [], changed = new Set(), acts = [];
+      for (const l of lines) {
+        const u = by.uuid.get(l.uuid); let r = by.roblox_id.get(l.roblox_id) || (u && !(l.roblox_id && u.roblox_id) ? u : null) || by.key.get(l.key);
+        if (!r && !l.key) { missing++; continue; }            // entries for an account that isn't here
+        if (!r) {
+          const id = 'acc_' + pick(ID, 12);
+          r = file({ id, status: 'available', purpose: l.purpose, login_key: l.key, uuid: u ? null : l.uuid, roblox_id: l.roblox_id, last_activity_at: l.last && new Date(l.last), made_at: l.made_at, ...l.is, cookie_sealed: seal(l.secret, id), password_sealed: l.password && seal(l.password, id) });
+          made.push(r);
+        } else if (r.status === 'available' && !(r.last_activity_at && !(l.last && new Date(l.last) >= r.last_activity_at))) {
+          // not older than what we hold. A place comes whole: a new city is never left under the old country
+          const x = { ...l.is }, set = {}, moved = x.country_code || x.city;
+          for (const [k, v] of Object.entries(x)) if (['country_code', 'city', 'region'].includes(k) ? moved : v !== null) set[k] = k === 'extra' ? { ...r.extra, ...v } : v;
+          if (l.roblox_id && !r.roblox_id) set.roblox_id = l.roblox_id;
+          if (l.uuid && !r.uuid && !u) set.uuid = l.uuid;
+          if (l.made_at && !r.made_at) set.made_at = l.made_at;
+          if (l.key && l.key !== r.login_key && !by.key.has(l.key)) { set.login_key = l.key; set.cookie_sealed = seal(l.secret, r.id); }
+          if (l.password && !(r.password_sealed && open(r.password_sealed, r.id).toString('utf8') === l.password)) set.password_sealed = seal(l.password, r.id);
+          for (const k of Object.keys(set)) if (alike(set[k], r[k])) delete set[k];
+          if (Object.keys(set).length) { if (r.num) changed.add(r); if (set.login_key) by.key.delete(r.login_key); }
+          if (l.last && !(r.last_activity_at && new Date(l.last) <= r.last_activity_at)) { set.last_activity_at = new Date(l.last); if (r.num) r.touched = true; }
+          file(Object.assign(r, set));
+        }
+        acts.push([r, l.acts]);
       }
-      await audit(q, c, 'stock_uploaded', { user: c.user.id, session: c.session.id, platform, added, already, action: asAction });
+
+      // Written in a few statements, however many accounts there are
+      const row = (r) => ({ ...r, extra: r.extra || null }), ACC = 'uuid uuid, roblox_id bigint, username text, display_name text, country_code text, city text, region text, last_activity_at timestamptz, made_at timestamptz, login_key text', VAULT = 'cookie_sealed text, password_sealed text, proxy_session text, birth_year integer, tz text, device jsonb, extra jsonb';
+      const names = (t) => t.split(', ').map((x) => x.split(' ')[0]), A = names(ACC), V = names(VAULT), from = (k) => (k === 'login_key' ? "decode(x.login_key, 'hex')" : 'x.' + k);
+      if (made.length) {
+        const list = json(made.map(row)), nums = new Map((await q(`INSERT INTO accounts (id, platform, status, purpose, created_at, ${A.join(', ')})
+          SELECT x.id, $2, 'available', x.purpose, $3, ${A.map(from).join(', ')} FROM ROWS FROM (jsonb_to_recordset($1::jsonb) AS (id text, purpose text, ${ACC})) WITH ORDINALITY AS x(id, purpose, ${A.join(', ')}, i) ORDER BY i
+          ON CONFLICT DO NOTHING RETURNING num, id`, [list, platform, c.now])).map((r) => [r.id, r.num]));
+        for (const r of made) { r.num = nums.get(r.id); if (r.num) { added++; if (r.purpose === 'action') asAction++; } }
+        await q(`INSERT INTO account_vault (num, ${V.join(', ')}) SELECT a.num, ${V.map(from).join(', ')} FROM jsonb_to_recordset($1::jsonb) AS x(id text, ${VAULT}) JOIN accounts a ON a.id = x.id`, [list]);
+      }
+      const old = [...new Set(by.key.values())].filter((r) => changed.has(r) || r.touched);
+      if (old.length) {
+        const list = json(old.map(row));
+        await q(`UPDATE accounts a SET ${A.map((k) => `${k} = ${from(k)}`).join(', ')} FROM jsonb_to_recordset($1::jsonb) AS x(num bigint, ${ACC}) WHERE a.num = x.num`, [list]);
+        if (changed.size) await q(`UPDATE account_vault v SET ${V.map((k) => `${k} = ${from(k)}`).join(', ')} FROM jsonb_to_recordset($1::jsonb) AS x(num bigint, ${VAULT}) WHERE v.num = x.num`, [json([...changed].map(row))]);
+      }
+      const got = await app.remember(q, acts.flatMap(([r, l]) => (r.num ? l.map((e) => ({ ...e, account: r.num })) : []))); events = got.length;
+      const mine = new Set(made.map((r) => r.num)), better = new Set([...changed].map((r) => r.num)); for (const num of got) if (!mine.has(num)) better.add(num);
+      updated = better.size;
+      await audit(q, c, 'stock_uploaded', { user: c.user.id, session: c.session.id, platform, added, updated, action: asAction, events });
     });
-    return { added, already, action: asAction };
+    // added: new accounts. updated: ones we had that got something new. already: nothing new in the line, or it can't be used.
+    // missing: only entries, for an account we don't have. events: entries added to histories, over all of them.
+    return { added, updated, already: list.length - added - updated - missing, missing, action: asAction, events };
   });
 
   // ---- admin: browse every uploaded account (both kinds), and change the pools ----
   // This is the one place the big table is read row by row, so it is admin-only, paged, and never sends a cookie or a
-  // password — only whether each is held. Filter by platform, purpose (sale/action) and status (available/sold).
-  const PER = 50;
+  // password — only whether each is held. Filter by platform, purpose (sale/action) and status (available/sold/held:
+  // held is one whose customer deleted their bots.sc account).
+  const PER = 50, STATUS = { available: 'available', sold: 'delivered', held: 'held' }, SHOWN = { available: 'available', delivered: 'sold', held: 'held' };
   // Everything the panel may show about an account, and nothing it may not: the sealed cookie and password never leave.
-  const COLS = `id, platform, purpose, status, owner_id, country_code, city, region, roblox_id, birth_year, tz, device,
-                proxy_session, (cookie_sealed IS NOT NULL) AS has_cookie, (password_sealed IS NOT NULL) AS has_password,
-                made_at, created_at, delivered_at`;
+  const COLS = `a.id, a.platform, a.purpose, a.status, a.owner_id, a.country_code, a.city, a.region, a.roblox_id, a.username, a.made_at, a.created_at, a.delivered_at, a.held_at,
+                v.birth_year, v.tz, v.device, v.proxy_session, (v.cookie_sealed IS NOT NULL) AS has_cookie, (v.password_sealed IS NOT NULL) AS has_password`;
   const accountView = (r) => ({
     id: r.id, platform: r.platform, purpose: r.purpose,
-    status: r.status === 'delivered' ? 'sold' : 'available', sold_to: r.owner_id || null,
+    status: SHOWN[r.status], sold_to: r.owner_id || null, username: r.username || null,
     country: r.country_code || null, city: r.city || null, region: r.region || null,
     roblox_id: r.roblox_id ? Number(r.roblox_id) : null, birth_year: r.birth_year || null, tz: r.tz || null,
     device: r.device || null, proxy_session: r.proxy_session || null,
     has_cookie: r.has_cookie, has_password: r.has_password,
-    made_at: iso(r.made_at), added_at: iso(r.created_at), sold_at: iso(r.delivered_at),
+    made_at: iso(r.made_at), added_at: iso(r.created_at), sold_at: iso(r.delivered_at), held_at: iso(r.held_at),
   });
   const badAcc = (id) => typeof id !== 'string' || !/^acc_[A-Za-z0-9]{6,16}$/.test(id);
-  const loadAccount = async (id) => { const r = await db.q.one(`SELECT ${COLS} FROM accounts WHERE id = $1`, [id]); return r ? accountView(r) : null; };
+  const loadAccount = async (id) => { const r = await db.q.one(`SELECT ${COLS} FROM accounts a JOIN account_vault v USING (num) WHERE a.id = $1`, [id]); return r ? accountView(r) : null; };
   // An account only in the pool (not sold) can be moved or removed; a sold one belongs to its buyer and is left alone.
   const availFor = async (id, verb) => {
     if (badAcc(id)) throw new Refused(404, 'not_found', "That account can't be found.");
@@ -137,18 +201,21 @@ export function stockRoutes(app) {
     return r;
   };
 
+  // The newest first. `after` is the last id of the page before: the list then goes on from there, so the thousandth page
+  // takes as long as the first. Without it, `page` is counted to. The total is read from the pool's own count.
   on('GET /admin/accounts', {}, async (c) => {
     requireAdmin(c);
-    const sp = c.url.searchParams;
-    const where = [], args = [];
-    const add = (sql, val) => { args.push(val); where.push(sql.replace('?', '$' + args.length)); };
-    if (PLATFORMS.includes(sp.get('platform'))) add('platform = ?', sp.get('platform'));
-    if (['sale', 'action'].includes(sp.get('purpose'))) add('purpose = ?', sp.get('purpose'));
-    if (sp.get('status') === 'available' || sp.get('status') === 'sold') add('status = ?', sp.get('status') === 'sold' ? 'delivered' : 'available');
-    const sql = where.length ? 'WHERE ' + where.join(' AND ') : '';
-    const p = Math.max(1, Math.min(100000, parseInt(sp.get('page'), 10) || 1));
-    const total = (await db.q.one(`SELECT count(*)::int AS n FROM accounts ${sql}`, args)).n;
-    const rows = await db.q(`SELECT ${COLS} FROM accounts ${sql} ORDER BY created_at DESC, id DESC LIMIT ${PER} OFFSET ${(p - 1) * PER}`, args);
+    const sp = c.url.searchParams, args = [], where = [], count = [];
+    const add = (k, v) => { args.push(v); where.push(`a.${k} = $${args.length}`); count.push(`${k} = $${args.length}`); };
+    if (PLATFORMS.includes(sp.get('platform'))) add('platform', sp.get('platform'));
+    if (['sale', 'action'].includes(sp.get('purpose'))) add('purpose', sp.get('purpose'));
+    if (Object.hasOwn(STATUS, sp.get('status') || '')) add('status', STATUS[sp.get('status')]);
+    const total = Number((await db.q.one(`SELECT coalesce(sum(n), 0) AS n FROM pool_counts ${count.length ? 'WHERE ' + count.join(' AND ') : ''}`, args)).n);
+    const p = Math.max(1, Math.min(2000, parseInt(sp.get('page'), 10) || 1)), after = sp.get('after');
+    if (after && !badAcc(after)) { args.push(after); where.push(`a.num < (SELECT num FROM accounts WHERE id = $${args.length})`); }
+    // the state is one of three words of ours, written into the query so PostgreSQL can see which pool's index answers it
+    const sql = where.map((w, i) => (w.startsWith('a.status') ? `a.status = '${args[i]}' AND $${i + 1}::text IS NOT NULL` : w)).join(' AND ');
+    const rows = await db.q(`SELECT ${COLS} FROM (SELECT * FROM accounts a ${sql ? 'WHERE ' + sql : ''} ORDER BY a.num DESC LIMIT ${PER} OFFSET ${after ? 0 : (p - 1) * PER}) a JOIN account_vault v USING (num) ORDER BY a.num DESC`, args);
     return { page: p, per_page: PER, total, accounts: rows.map(accountView) };
   });
 
@@ -190,13 +257,12 @@ export function stockRoutes(app) {
     return { changed, skipped: ids.length - changed };
   });
 
-  // How many of each kind, for sale or already sold, per platform. One grouped read — admin-only and occasional.
+  // How many of each kind in each pool, per platform. Read from the pools' own counts.
   on('GET /admin/accounts/summary', {}, async (c) => {
     requireAdmin(c);
-    const rows = await db.q('SELECT platform, purpose, status, count(*)::int AS n FROM accounts GROUP BY platform, purpose, status');
     const out = {};
-    for (const p of PLATFORMS) out[p] = { sale: { available: 0, sold: 0 }, action: { available: 0, sold: 0 } };
-    for (const r of rows) { const k = out[r.platform]; if (!k || !k[r.purpose]) continue; k[r.purpose][r.status === 'delivered' ? 'sold' : 'available'] = r.n; }
+    for (const p of PLATFORMS) out[p] = { sale: { available: 0, sold: 0, held: 0 }, action: { available: 0, sold: 0, held: 0 } };
+    for (const r of await db.q('SELECT platform, purpose, status, n FROM pool_counts')) out[r.platform][r.purpose][SHOWN[r.status]] = Number(r.n);
     return out;
   });
 }

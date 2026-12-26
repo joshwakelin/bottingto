@@ -25,7 +25,13 @@ POST /me/email/verify session   POST /me/password session        POST /me/two-st
 POST /me/two-step/codes session POST /me/two-step/off session    GET /me/sessions session         POST /me/sessions/end-others session
 POST /me/sessions/:id/end session  GET /me/export session        GET /me/deletion session         POST /me/deletion session
 POST /me/deletion/cancel session   POST /me/confirm maybe        POST /me/confirm/code session
-GET /orders session             GET /roblox/accounts session     GET /roblox/catalog session
+GET /orders session             GET /roblox/accounts session     GET /roblox/catalog session      GET /stock none
+GET /roblox/accounts/:id session   GET /roblox/accounts/:id/logs session   GET /roblox/accounts/:id/cookie session   GET /roblox/accounts/export session
+GET /admin/me session           GET /admin/admins session        POST /admin/admins session       POST /admin/admins/:id/remove session
+GET /admin/users session        GET /admin/users/:id session     GET /admin/users/:id/orders session   GET /admin/users/:id/changes session
+POST /admin/users/:id/balance session   POST /admin/users/:id/suspend session   POST /admin/users/:id/restore session
+GET /admin/stock session        GET /admin/accounts session      GET /admin/accounts/summary session   POST /admin/upload session
+POST /admin/accounts/:id/purpose session   POST /admin/accounts/:id/remove session   POST /admin/accounts/bulk session
 GET /orders/* session           POST /orders/* session           GET /roblox/* session            POST /roblox/* session
 `.match(/(GET|POST|PATCH) \S+ (none|maybe|session)/g).map((s) => { const [method, path, auth] = s.split(' '); return { method, path, auth }; });
 const at = (r) => r.path.replace(':id', 'ses_abcdefghijkl').replace('*', 'anything/at/all');
@@ -34,7 +40,7 @@ const writes = ROUTES.filter((r) => r.method !== 'GET');
 test('the list of endpoints in this file is the list the API has', () => {
   const have = t.handle.routes.map((r) => `${r.method} ${r.path} ${r.auth}`).sort(), listed = ROUTES.map((r) => `${r.method} ${r.path} ${r.auth}`).sort();
   assert.deepEqual(have, listed);
-  assert.equal(writes.length, 27);
+  assert.equal(writes.length, 36);
 });
 
 test('every write must come from our own pages: Origin is checked on each one', async () => {
@@ -89,7 +95,8 @@ test('every endpoint that needs a session answers 401 without one', async () => 
 
 test('only JSON, only so much of it, and no field we do not know: on every write', async () => {
   const someone = await t.signup();
-  for (const r of writes.filter((x) => !x.path.endsWith('*'))) {
+  const big = ['/admin/upload', '/admin/accounts/bulk'];
+  for (const r of writes.filter((x) => !x.path.endsWith('*') && !big.includes(x.path))) {
     const b = r.auth === 'session' ? someone.copy() : t.browser(), path = at(r);
     assert.equal((await b.send(r.method, path, 'a=1', { headers: { 'content-type': 'application/x-www-form-urlencoded' } })).status, 415, `${r.path}: a form`);
     assert.equal((await b.send(r.method, path, '{"a":1}', { headers: { 'content-type': 'text/plain' } })).status, 415, `${r.path}: text/plain`);
@@ -99,6 +106,11 @@ test('only JSON, only so much of it, and no field we do not know: on every write
     const unknown = await b.send(r.method, path, { is_admin: true, user_id: 'usr_someoneElse', balance_cents: 999999 });
     assert.equal(unknown.status, 400, `${r.path}: unknown fields`);
   }
+  // the two that take big files ask who it is before they look at what was sent
+  const form = 'application/x-www-form-urlencoded', send = (path, body, type) => someone.copy().send('POST', path, body, type ? { headers: { 'content-type': type } } : undefined);
+  for (const path of big) assert.equal((await send(path, 'a=1', form)).status, 403, path);
+  await t.sql('UPDATE users SET is_admin = true WHERE id = $1', [someone.id]);
+  for (const path of big) for (const [body, type, status] of [['a=1', form, 415], ['{"a":1}', 'text/plain', 415], ['{"broken":', '', 400], ['[]', '', 400]]) assert.equal((await send(path, body, type)).status, status, `${path}: ${body}`);
 });
 
 test('every answer says do not keep it, do not frame it, do not guess its type', async () => {
@@ -241,7 +253,8 @@ test('a copy of the database holds no password, cookie, code, link or two-step s
 
   // every value in every table, as text and as raw bytes
   const tables = (await t.sql("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")).map((x) => x.tablename), dump = [];
-  assert.deepEqual(tables.sort(), ['audit_log', 'devices', 'email_codes', 'limits', 'logins', 'migrations', 'oauth_states', 'pending_logins', 'pending_signups', 'recovery_codes', 'sessions', 'usernames', 'users']);
+  // the parts the history is kept in are one table to everyone else
+  assert.deepEqual(tables.filter((x) => !/^account_activity_\d\d$/.test(x)).sort(), ['account_activity', 'account_vault', 'accounts', 'audit_log', 'balance_changes', 'devices', 'email_codes', 'limits', 'logins', 'migrations', 'oauth_states', 'orders', 'owned_counts', 'pending_logins', 'pending_signups', 'places', 'pool_parts', 'recovery_codes', 'sessions', 'stock_parts', 'usernames', 'users']);
   for (const table of tables) for (const row of await t.sql(`SELECT * FROM ${table}`)) for (const v of Object.values(row)) { if (Buffer.isBuffer(v)) { dump.push(v.toString('latin1'), v.toString('hex'), v.toString('base64'), v.toString('base64url')); } else if (v !== null) dump.push(typeof v === 'object' && !(v instanceof Date) ? JSON.stringify(v) : String(v)); }
   const all = dump.join('\n');
   for (const [name, value] of secrets) assert.ok(!all.includes(value), `the database holds the ${name}`);
@@ -310,7 +323,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 001_accounts.sql']);
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

@@ -32,7 +32,10 @@ export async function scratch() {
   const at = (user, pw) => { const u = new URL(ADMIN); u.username = user; u.password = pw; u.pathname = '/' + tag; return u.href; };
   const drop = async () => {
     const c = new pg.Client({ connectionString: ADMIN }); await c.connect();
-    try { await c.query(`DROP DATABASE IF EXISTS "${tag}" WITH (FORCE)`); await c.query(`DROP ROLE IF EXISTS "${app}"`); await c.query(`DROP ROLE IF EXISTS "${owner}"`); } finally { await c.end(); }
+    try {
+      // a connection that has been told to end takes a moment to: cutting it off then is an error nobody is there to catch
+      for (let i = 0; i < 100 && (await c.query('SELECT 1 FROM pg_stat_activity WHERE datname = $1', [tag])).rowCount; i++) await new Promise((ok) => setTimeout(ok, 20));
+      await c.query(`DROP DATABASE IF EXISTS "${tag}" WITH (FORCE)`); await c.query(`DROP ROLE IF EXISTS "${app}"`); await c.query(`DROP ROLE IF EXISTS "${owner}"`); } finally { await c.end(); }
   };
   return { name: tag, app, ownerUrl: at(owner, ownerPw), appUrl: at(app, appPw), drop };
 }

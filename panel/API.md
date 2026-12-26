@@ -84,7 +84,7 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
   "avatar_url": "https://cdn.bots.sc/avatars/acc_8f2k.png",
   "bio": "",
   "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
-  "device": { "name": "Pixel 6" },
+  "device": { "name": "Pixel 8", "android": "15", "screen": "1080 × 2400", "graphics": "Mali-G715", "fingerprint": "9f3ac21e7b04d618" },
   "created_at": "2026-12-09T14:02:11Z",
   "delivered_at": "2026-12-12T18:05:42Z"
 }
@@ -94,8 +94,9 @@ Accounts are made ahead of time: `created_at` is when the account was made,
 `delivered_at` when it was delivered to this customer. My accounts shows and sorts by
 `delivered_at`.
 
-`device` is the device the account was made on, shown on the account page. Send its name
-only. It may be `null`, and then the row is left out.
+`device` is the device the account was made on, shown on the account page. `name` is what
+people call it; every other field may be `null` and is then left out. So may `device`
+itself. Never send its `android_id`, or the connection it used.
 
 `avatar_url` may be `null`; the page then shows the picture every account starts with
 (`account/photos/roblox.webp`), and does the same if the image doesn't load. Serve avatar
@@ -160,15 +161,31 @@ The page treats `queued`, `sending` and `waitlist` as active, and refreshes ever
 {
   "id": "log_31",
   "at": "2026-12-09T14:02:11Z",
-  "message": "Account attributed to device Pixel 6 (9f3ac21e7b04d618) at Los Angeles, California, United States"
+  "action": "keepwarm",
+  "message": "Kept warm",
+  "place": { "country_code": "us", "country": "United States", "region": "California", "city": "Los Angeles" },
+  "new_ip": true,
+  "outcome": null,
+  "note": null
 }
 ```
 
-Each account has a log the backend writes; the page shows `message` as it is, with
-the time to the second in Eastern time, newest first, grouped by day. `Account attributed to
-device NAME (HASH) at PLACE` is shown on three lines: what happened, the device and place, the hash. For example: `Account
-created` and `Account attributed to device … at …` with the same time, then `Delivered`, then `Cookie copied`, `Cookie downloaded as
-CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
+Everything that has happened to the account, from before it was sold and after, newest first.
+The page shows `message` as it is, with the time to the second in Eastern time, grouped by
+day. The same `message` three times in a row or more is one line that opens.
+
+| Field | Notes |
+| --- | --- |
+| `action` | The kind of entry, such as `mint`, `keepwarm`, `rotate`, `set_display`, `delivered` or `cookie_copied` |
+| `message` | What happened, in words: `Account created`, `Display name changed to Nova Ray`, `Cookie renewed`, `Delivered`, `Cookie downloaded as CSV` |
+| `place` | Where it was done from, or `null` |
+| `new_ip` | `true` when it was a different IP from the entry before. **Never send the IP itself.** `null` when none was used |
+| `outcome` | How it went, when it wasn't a plain success. `null` otherwise |
+| `note` | One more line, or `null`. Take any IP out of it |
+| `device` | Only on `device` entries: `{ name, fingerprint }` |
+
+What a customer does with an account on this site goes in the same log: a cookie copied or
+downloaded, and each change they pay for.
 
 ## Reading
 

@@ -5,7 +5,7 @@ Two things live here, and `npm start` runs both next to the site's pages:
 - **Accounts** (`accounts.js`): signing up, logging in, sessions and account settings, at `/api/v1`. It needs PostgreSQL.
 - **The blog** (`blog.js`): keeps drafts, draws the pictures and publishes posts as plain files under `/blog/`.
 
-It needs Node 22 or later. `SECURITY.md` says how accounts are protected and why. `NOTES.md` lists where `panel/API.md`
+It needs Node 22 or later, and PostgreSQL 15 or later. `SECURITY.md` says how accounts are protected and why. `NOTES.md` lists where `panel/API.md`
 and this server differ.
 
 ## Start it

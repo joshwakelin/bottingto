@@ -21,6 +21,8 @@ import { notBuiltRoutes } from './accounts/notbuilt.js';
 import { adminRoutes } from './accounts/admin.js';
 import { usersRoutes } from './accounts/users.js';
 import { stockRoutes } from './accounts/stock.js';
+import { activityRoutes } from './accounts/activity.js';
+import { ownedRoutes } from './accounts/owned.js';
 
 export { readConfig, ConfigError, wanted, clientIp };
 
@@ -54,6 +56,8 @@ export const RULES = {
   setup: [10, 600, 30, 3600],         // codes tried while setting two-step login up, inside one session
   emailChange: [5, 3600, 300, 86400],
   exportAccount: [5, 3600, 300, 3600],
+  ownedCookie: [600, 600, 60, 600],  // cookies copied, one at a time
+  ownedFile: [30, 600, 60, 3600],    // files of many
 };
 const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : seconds < 5400 ? `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 3600)} hours, then try again.`;
 
@@ -195,7 +199,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); stockRoutes(app); notBuiltRoutes(app);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -274,6 +278,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       const u = await q.one('SELECT id FROM users WHERE id = $1 AND deletes_at <= $2 FOR UPDATE', [id, at]); if (!u) return;
       // the name stays out of reach for a while, so nobody can pass for the person who had it
       await q('UPDATE usernames SET user_id = NULL, held_until = $2 WHERE user_id = $1 AND held_until IS NULL', [id, new Date(+at + TIMES.nameHold)]);
+      // what they bought is let go of first, a part at a time: it becomes nobody's ("held"), and is never for sale again
+      while ((await q('UPDATE accounts SET owner_id = NULL WHERE num IN (SELECT num FROM accounts WHERE owner_id = $1 LIMIT 5000) RETURNING num', [id])).length);
       await q('DELETE FROM users WHERE id = $1', [id]);
       await audit(q, c, 'account_deleted', { user: id });
     });
@@ -286,6 +292,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
     await db.q("UPDATE users SET two_step_setup = NULL, two_step_setup_at = NULL WHERE two_step_setup_at <= $1", [new Date(+at - TIMES.twoStepSetup)]);
     return { deleted: due.length };
   };
+  handle.app = app; // for the code beside this that isn't a route, such as buying, and for the tests
   handle.close = () => db.end();
   handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth }));
   return handle;
