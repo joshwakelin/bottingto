@@ -56,6 +56,17 @@ export function readConfig(env = process.env, { port = 4321 } = {}) {
   const mail = env.MAIL || 'console';
   if (mail !== 'console') bad.push('MAIL: only "console" is built in. Give accounts({ mail }) your own sender instead');
 
+  // Crypto payments. All four or none: with none, a real site takes no payments, and this computer practises (practice.js).
+  const pay = ['BTCPAY_URL', 'BTCPAY_STORE', 'BTCPAY_KEY', 'BTCPAY_WEBHOOK_SECRET'].map((n) => (env[n] || '').trim()); let btcpay = null;
+  if (pay.some(Boolean)) {
+    let at = null; try { at = new URL(pay[0]); } catch { /* said below */ }
+    if (!pay.every(Boolean)) bad.push('BTCPAY_URL, BTCPAY_STORE, BTCPAY_KEY and BTCPAY_WEBHOOK_SECRET go together');
+    else if (!at || at.search || at.hash || at.username || (at.protocol !== 'https:' && !(at.protocol === 'http:' && LOCAL.has(at.hostname)))) bad.push('BTCPAY_URL must be the https address of your BTCPay Server');
+    else if (!/^[A-Za-z0-9]{8,80}$/.test(pay[1])) bad.push('BTCPAY_STORE must be the store ID from the store\'s settings in BTCPay');
+    else if (pay[3].length < 16) bad.push('BTCPAY_WEBHOOK_SECRET is too short: use the one BTCPay makes');
+    else btcpay = { url: (at.origin + at.pathname).replace(/\/+$/, ''), store: pay[1], key: pay[2], secret: pay[3] };
+  }
+
   const leaked = env.LEAKED_PASSWORDS || 'hibp';
   if (leaked !== 'hibp' && leaked !== 'off' && !leaked.startsWith('file:')) bad.push('LEAKED_PASSWORDS must be hibp, off, or file:/path/to/pwned-passwords.txt');
   if (leaked === 'off' && secure) bad.push('LEAKED_PASSWORDS=off is refused on a real site');
@@ -67,6 +78,6 @@ export function readConfig(env = process.env, { port = 4321 } = {}) {
   return {
     origin: origin.origin, secure, databaseUrl: env.DATABASE_URL,
     pepper: { name: nameOf(pepper), key: pepper }, oldPeppers: old.map((key) => ({ name: nameOf(key), key })),
-    secretsKey, tokenKey, discord, google, mail, leaked, trustProxy: hops,
+    secretsKey, tokenKey, discord, google, mail, btcpay, leaked, trustProxy: hops,
   };
 }

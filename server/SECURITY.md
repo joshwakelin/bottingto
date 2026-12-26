@@ -61,6 +61,11 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 | | **Paying another price** (5) | The total is worked out here. The one the page sends is only compared |
 | | **Getting an account without paying, or paying and getting none** | The order, the accounts and the money are one transaction. The database refuses a delivered order that has no payment, a second payment for one order, and an account in two orders |
 | | **The same order twice** after a dropped connection | A key for each order, unique for each person in the database |
+| `POST /billing/hooks/:way` | **"This payment is paid"**, from someone who isn't BTCPay | The call has to carry BTCPay's signature over its exact bytes, compared in constant time. And it is not believed even then: it only makes us ask BTCPay, with our own key, what has arrived |
+| | **The same payment twice**: a repeated call, or many at once | The payment and the balance change in one transaction that holds the person's row, and the database allows one credit for each payment |
+| `POST /billing/payments` | **Paying at an old rate** once the price has fallen | The rate is promised for 30 minutes. Money that comes later counts at the lower of the two rates |
+| | **A link that runs in the page**, from a payment server that has been broken into | A wallet link is only passed on when it is a plain `coin:` address. Anything a browser would run or fetch is dropped |
+| | **Wearing BTCPay out** (9) | 20 payments started per account per 10 minutes, and a payment is asked about once in 10 seconds however many pages look |
 | `GET /orders/:id`, its accounts and files | **Reading someone else's order** (5) | Every query has the person's id from the session in it, and answers `404` otherwise. Each file of logins is limited, and is a line in the audit log and in each account's history |
 | `POST /me/email` | **Taking over by changing the email** (3) | Needs a fresh confirmation, then a code sent to the new address, entered in the same session. The old address is told. A pending change does not move where codes are sent |
 | | **Is this email registered?** (8) | Same answer either way; an address that is taken gets a note instead of a code |
@@ -308,7 +313,7 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
   the API's role has no right to, and the time on the database's own clock (`recorded`), whatever the one adding it
   asked for. So a line cannot be slipped in among older ones, dated in the past, or put on the numbers the log is
   about to use. The API's `at` (its own clock) is kept beside it. The numbers are the order lines were written in,
-  not the order they became visible: see "Still open" 11 before copying the log by number.
+  not the order they became visible: see "Still open" 12 before copying the log by number.
 - **What is in it**: every login and failure, every code sent and every wrong one, every confirmation, every change to email,
   password, two-step, connected logins and sessions, every limit reached and every refused cross-site request, with
   time, user, session, address and browser (ASVS 16.3.1, 16.3.3;
@@ -434,12 +439,14 @@ Said plainly: these are not done.
    machine as it is written (a log drain, or logical replication) before relying on it after a break-in.
 3. **Nobody is told when something looks wrong.** The audit log records limits reached and bursts of failures; nothing
    watches it yet. An alert on `limit_reached`, `session_ended_for_guessing` and `oauth_refused` counts would be a start.
-4. **Secrets are environment variables.** That is what was asked for, and they never reach the database or the logs,
+4. **Payments have not been tried with a real BTCPay Server.** They were built from its documentation, and tested against a
+   stand-in whose every request and answer was checked against its API description.
+5. **Secrets are environment variables.** That is what was asked for, and they never reach the database or the logs,
    but anyone who can read the process's environment has them. A secrets manager, and `SECRETS_KEY` in a KMS, are the
    next step, with a written way to rotate `SECRETS_KEY` (today that needs a migration).
-5. **The leak check fails open.** When Have I Been Pwned cannot be reached in 2.5 seconds, the password is accepted on
+6. **The leak check fails open.** When Have I Been Pwned cannot be reached in 2.5 seconds, the password is accepted on
    the other checks alone and a line is logged. Use `LEAKED_PASSWORDS=file:` to remove the dependency.
-6. **A determined stranger can be a nuisance without getting in.** From browsers the account has never used they can
+7. **A determined stranger can be a nuisance without getting in.** From browsers the account has never used they can
    use up the code emails for an address (5 an hour, then waits up to 4 hours), replace a pending code by asking for
    another once 30 seconds have passed, use up the day's 10 wrong passwords for a username or email, and use up the
    day's 10 wrong codes so that a typed code waits. None of these lets them in. The owner's own browsers have counts
@@ -449,48 +456,48 @@ Said plainly: these are not done.
    that lets the owner in, and that is the only way round. Separately, other accounts can keep an address from being
    the *target* of an email change, for up to 4 hours at a time, by asking to change to it themselves; that locks
    nobody out of anything they have.
-7. **Bulk attacks from very many addresses** are slowed by the limit on each username and email, not stopped: 10
+8. **Bulk attacks from very many addresses** are slowed by the limit on each username and email, not stopped: 10
    guesses a day against each, and an account has two names to guess at, its username and its email, so 20 a day.
    There is no CAPTCHA and no check of logins against breach lists as they happen. Refusing leaked passwords when
    they are set is what makes those guesses miss.
-8. **A link from an email is used without asking.** The pages post the token the moment they load. In a browser that
+9. **A link from an email is used without asking.** The pages post the token the moment they load. In a browser that
    is logged out, an attacker's own link therefore logs that browser into the attacker's account; and an attacker's
    own *sign-up* link, sent to someone who then chooses a username and password, makes an account on the attacker's
    address that the attacker can later reset. The server cannot tell these from a person opening their own email on
    another device, which the brief requires to work. The cure is in the page: show "Continue as j***@example.com?"
    and wait for a click (`NOTES.md`).
-9. **The login page's own `next` can still leave the site** after a real login (`/login/?next=/.//evil.example/x`):
+10. **The login page's own `next` can still leave the site** after a real login (`/login/?next=/.//evil.example/x`):
    the fault is in `auth/auth.js`, which this work may not change. The server's redirects are fixed. `NOTES.md` has
    the two lines.
-10. **Someone holding the live cookie when its owner confirms shares that confirmation**, for up to 10 minutes: the
+11. **Someone holding the live cookie when its owner confirms shares that confirmation**, for up to 10 minutes: the
    server cannot tell two holders of one live cookie apart. They still need the new address's inbox, the app code
    every time for two-step and deletion, and the owner is emailed about each change. Tying a session to the device
    it was made on, which browsers are only beginning to offer, is what would close this.
-11. **With SQL as the API's own role**, which no route gives, an attacker could add false lines to the audit log (not
+12. **With SQL as the API's own role**, which no route gives, an attacker could add false lines to the audit log (not
    alter or backdate them), and change that role's password, which PostgreSQL always allows and which would stop the
    server connecting. Rows they could read and write in any case. They could also write a line inside a transaction
    they keep open: it takes its number and time then, and shows up later, behind lines with higher numbers. So
    whatever copies the log elsewhere must not go by "numbers above the last one I saw" alone: read by commit time
    (`track_commit_timestamp` and `pg_xact_commit_timestamp(xmin)`), or re-read a window. And they could store settings
    on the role other than the nine the server sends; after any such break-in, drop the role and make it again.
-12. **Browsers that do not send `Sec-Fetch-Site`** (Safari before 16.4) get no protection from another site spending
+13. **Browsers that do not send `Sec-Fetch-Site`** (Safari before 16.4) get no protection from another site spending
    their allowance with `GET`s. Writes are still refused for them, by `Origin`.
-13. **The data download is given to any live session without asking again.** Today it holds only the account's own
+14. **The data download is given to any live session without asking again.** Today it holds only the account's own
    settings and history. Before it holds the accounts someone bought, it must ask for confirmation, or leave them out.
-14. **One "known browser" cookie per browser.** When a second person logs in on a shared browser, the first loses
+15. **One "known browser" cookie per browser.** When a second person logs in on a shared browser, the first loses
    that browser's standing, and is treated there as a stranger (their password count is the shared one, and a new
    login emails them) until they log in again.
-15. **Accounts made through Discord with no email** have no second proof for sensitive actions beyond a login in the
+16. **Accounts made through Discord with no email** have no second proof for sensitive actions beyond a login in the
    last 10 minutes. They cannot recover the account if they lose Discord. The page should push them to add an email.
-16. **`index.js` is a development server.** It trusts `localhost`, the blog editor is open on it, and it does not send
+17. **`index.js` is a development server.** It trusts `localhost`, the blog editor is open on it, and it does not send
    HSTS. Production needs its own front, with the headers in `README.md`.
-17. **The pages' own headers** (a content security policy for the HTML) are the static host's job and are not set here.
-18. **Usernames are compared in lower case only.** Look-alike names made from different characters (`rn` for `m`, or
+18. **The pages' own headers** (a content security policy for the HTML) are the static host's job and are not set here.
+19. **Usernames are compared in lower case only.** Look-alike names made from different characters (`rn` for `m`, or
     a `1` for an `l`) are not caught. Names are limited to ASCII letters, digits and `_`, which removes the worst of it.
     Staff words are kept back when they stand alone or between underscores (`admin_1`, `bots_support`), not when they
     are run into another word (`supportjohn`). Nothing on the site shows one person's name to another yet; when
     something does, tighten this first.
-19. **Deleting an account** removes the person's rows and keeps the audit lines, with the user id and masked address,
+20. **Deleting an account** removes the person's rows and keeps the audit lines, with the user id and masked address,
     as the record of what happened. Whether that fits the privacy law that applies is a question for the terms.
 
 ## 6. Before going live
@@ -502,6 +509,8 @@ Said plainly: these are not done.
 - [ ] `accounts({ mail })` is given a real sender that logs nothing.
 - [ ] `TRUST_PROXY` is the true number of proxies, and the outermost one overwrites `X-Forwarded-For`.
 - [ ] Discord and Google have exactly the two return addresses registered, and no others.
-- [ ] `api.sweep()` runs hourly, and `api.fill()` every minute.
+- [ ] `api.sweep()` runs hourly, and `api.fill()` and `api.collect()` every minute.
+- [ ] The BTCPay key is for one store and has only the three permissions in `README.md`, and a small real payment has gone
+      through from start to finish.
 - [ ] The audit log is copied somewhere the server cannot write.
 - [ ] Backups of the database are encrypted, and the three secrets are backed up separately from it.

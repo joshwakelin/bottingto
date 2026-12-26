@@ -56,7 +56,7 @@ test('npm start: the pages, the blog and the accounts API on one address', async
   const blog = await fetch(at + '/api/v1/blog/status'); assert.equal(blog.status, 200); assert.equal((await blog.json()).publish, true);
   // and accounts answers the rest
   const me = await fetch(at + '/api/v1/me'); assert.equal(me.status, 401); assert.deepEqual(await me.json(), { error: { code: 'signed_out', message: 'Log in to go on.' } }); assert.equal(me.headers.get('cache-control'), 'no-store');
-  assert.equal((await fetch(at + '/api/v1/billing/options')).status, 404, 'what neither has is not found');
+  assert.equal((await fetch(at + '/api/v1/nothing/here')).status, 404, 'what neither has is not found');
   const asOther = await new Promise((ok, no) => http.get({ host: '127.0.0.1', port, path: '/api/v1/me', headers: { host: 'bots.sc' } }, (r) => { r.resume(); ok(r.statusCode); }).on('error', no));
   assert.equal(asOther, 403, 'it answers to localhost and to no other name');
 });

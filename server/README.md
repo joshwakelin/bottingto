@@ -2,7 +2,7 @@
 
 Two things live here, and `npm start` runs both next to the site's pages:
 
-- **Accounts** (`accounts.js`): signing up, logging in, account settings, the stock, buying, the waitlist and orders, at
+- **Accounts** (`accounts.js`): signing up, logging in, account settings, the stock, buying, the waitlist, orders and adding funds, at
   `/api/v1`. It needs PostgreSQL.
 - **The blog** (`blog.js`): keeps drafts, draws the pictures and publishes posts as plain files under `/blog/`.
 
@@ -55,6 +55,7 @@ cp .env.example .env
 | `PASSWORD_PEPPER_OLD` | Peppers used before, separated by commas. See "Changing a secret". |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | From the Discord developer portal. Empty turns Discord login off. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google Cloud console. Empty turns Google login off. |
+| `BTCPAY_URL`, `BTCPAY_STORE`, `BTCPAY_KEY`, `BTCPAY_WEBHOOK_SECRET` | Your BTCPay Server, for crypto payments. All four or none: see "Taking payments". |
 | `LEAKED_PASSWORDS` | `hibp` (the default) asks Have I Been Pwned whether a password has leaked, sending only the first 5 characters of its hash. `file:/path/to/list` reads a downloaded list instead. `off` works on localhost only. |
 | `TRUST_PROXY` | How many proxies you run in front of the server, 0 to 5. The visitor's address is read that many steps from the end of `X-Forwarded-For`. Too high and anyone can fake their address; too low and everyone shares one. |
 
@@ -173,6 +174,7 @@ const response = await api(request, { ip: clientIp(request.headers, socket.remot
 
 setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 days are up, and expired sessions and codes
 setInterval(() => api.fill(), 60 * 1000);          // fills what is on the waitlist, and cancels what has waited 48 hours
+setInterval(() => api.collect(), 60 * 1000);       // asks about payments on their way, in case nobody told us
 ```
 
 - **Email.** There is no email sender in this repo, deliberately: the usual Node mail library had a run of
@@ -189,9 +191,26 @@ setInterval(() => api.fill(), 60 * 1000);          // fills what is on the waitl
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.
 - **`TRUST_PROXY`** must be the real number of proxies, and the outermost one must overwrite `X-Forwarded-For`.
-- **Run `api.sweep()`** every hour and **`api.fill()`** every minute, on timers in one process. Both are safe to run more
-  often, or in several.
+- **Run `api.sweep()`** every hour, and **`api.fill()`** and **`api.collect()`** every minute, on timers in one process. All
+  are safe to run more often, or in several.
 - **The blog's `isEditor`** is yours to write. Nothing here makes anyone an editor.
+
+## Taking payments
+
+Add funds takes crypto through [BTCPay Server](https://docs.btcpayserver.org/), free software that you run yourself. The
+money goes straight to your own wallet, and the wallet's keys are on neither server. On your own computer you can leave
+it out: Add funds then uses a stand-in where nothing is really paid.
+
+1. Set up BTCPay Server, make a store in it, and connect a wallet for each coin you want to take. Those are the coins the
+   page shows.
+2. In the store's settings, copy the **store ID** to `BTCPAY_STORE`. `BTCPAY_URL` is the server's own address.
+3. Under Account, Manage account, API keys, make a key **for that store only**, with these three permissions and no others:
+   `btcpay.store.cancreateinvoice`, `btcpay.store.canviewinvoices`, `btcpay.store.canviewstoresettings`. It goes in
+   `BTCPAY_KEY`. With those it can't move any money.
+4. In the store's settings, under Webhooks, make one to `https://your-site/api/v1/billing/hooks/btcpay` for the invoice
+   events. Its secret goes in `BTCPAY_WEBHOOK_SECRET`.
+
+How many confirmations a payment needs is the store's own setting in BTCPay. Try it with a small payment before you open.
 
 ## Check it
 

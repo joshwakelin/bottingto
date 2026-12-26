@@ -12,6 +12,9 @@ export const PRICING = {
   customize_cents_per_account: { avatar: 1, display_name: 1, bio: 1, rotate: 1 },
 };
 
+// Adding funds: the least, the most and the amounts to pick from. `bonus_cents` is what is given on top from that amount up.
+export const FUNDS = { min_cents: 500, max_cents: 200_000, default_cents: 2500, presets: [1000, 2500, 10_000, 50_000].map((amount_cents) => ({ amount_cents, bonus_cents: 0 })) };
+
 const per100 = (rate, n) => Math.round((rate * n) / 100);
 // What a set of changes comes to for one account. Null when the price of one of them isn't decided.
 export const eachCents = (extras) => { const l = extras.map((k) => PRICING.customize_cents_per_account[k]); return l.some((c) => c === null) ? null : l.reduce((a, c) => a + c, 0); };

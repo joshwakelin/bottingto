@@ -360,7 +360,7 @@ payment company can sit behind it.
   "message": null,
   "url": null,
   "crypto": {
-    "coin": "BTC", "network": "Bitcoin", "amount": "0.000258", "received": "0",
+    "coin": "BTC", "network": "Bitcoin", "amount": "0.000258", "received": "0", "due": "0.000258",
     "address": "...", "uri": "bitcoin:...?amount=0.000258", "expires_at": "2026-12-23T18:20:00Z"
   },
   "balance_after_cents": null,
@@ -382,7 +382,8 @@ payment company can sit behind it.
   declined. Never send a card as just "Card". Until someone has typed a card in, send
   `{ "id": "card", "name": "New card", "last4": null, "icon": "card" }`.
 - **`message`:** a plain sentence for the person, such as why a card was declined. Optional.
-- **`amount` and `received`** are strings, in the coin. Part paid shows how much is still missing.
+- **`amount`, `received` and `due`** are strings, in the coin. When part of it has arrived, `due` is what is still missing:
+  the page then asks for only that, so `uri` has to be for that amount too.
   Leave the payment `waiting` for a while after `expires_at`: transfers can arrive late.
 - **Coming back:** have the payment company return to `/add-funds/#payment/{id}`, whether or not the
   payment worked. The page reads the status from the API, never from the address.

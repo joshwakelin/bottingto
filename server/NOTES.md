@@ -91,6 +91,10 @@ All of them come with a `message` the page can show as it is.
 | `kept` | 409 | an admin moving or removing an account | It is set aside for an order on the waitlist |
 | `too_late` | 409 | `POST /orders/:id/cancel` | It was filled a moment ago |
 | `not_ready`, `bad_format` | 409, 400 | the files of an order | Nothing delivered in it; neither CSV nor TXT |
+| `payments_down` | 503 | `/billing/*` | BTCPay couldn't be reached. Nothing was charged |
+| `bad_amount`, `bad_method`, `bad_coin` | 400 | `POST /billing/payments` | Under or over what can be added; a way to pay or a coin that isn't there |
+| `not_paid` | 409 | a receipt | The payment isn't paid |
+| `bad_signature` | 401 | `POST /billing/hooks/:way` | A call that isn't from who it says |
 | `not_built` | 501 | other `POST`s under `/orders` and `/roblox` | See below |
 
 ## Three things only the pages can fix
@@ -133,10 +137,11 @@ One row for each account and one for each thing that happened to it, not a file 
 
 - **Followers, friend requests and game likes**: they have no price yet (`null` in `accounts/prices.js`), so ordering one
   answers `501 not_built`.
-- **`/billing/*`**: adding funds. An admin can change a balance by hand. A payment adds a row to `balance_changes` and moves
-  `balance_cents` in the same transaction, as `pay` in `accounts/orders.js` does the other way.
+- **Cards and other ways to pay.** Only crypto is there. Another one is a second file like `accounts/btcpay.js`; the top of
+  `accounts/payments.js` says what it has to do. The page already knows cards.
+- **Refunds.** Crypto can't be pulled back, so there is nothing that sends money back to a payer: it is sent by hand from
+  the wallet, and an admin takes it off the balance.
 - **An account's history for admins** (`accountLogs` in `admin/FRONTEND.md`).
-- **`GET /me/export`** has `payments.json` in it as an empty list, until there are payments.
 
 ## Orders and money
 
@@ -156,6 +161,20 @@ One row for each account and one for each thing that happened to it, not a file 
   can't be moved or removed.
 - **What an order costs** is worked out in `accounts/prices.js`, never taken from the page. The page sends the total it
   showed, and a different one is `409 price_changed`, so nobody pays a price they didn't see.
+
+## Adding funds
+
+- **BTCPay Server** takes the money (`accounts/btcpay.js`, `README.md` "Taking payments"). The coins on the page are the ones
+  turned on in its store. On this computer, with none set up, a stand-in answers instead: a payment made with it is
+  "paid" after 25 seconds and nothing is sent (`accounts/practice.js`). A real site never uses it, and answers `501`.
+- **A call from BTCPay is only a nudge.** It has to be signed, and even then only makes us ask BTCPay what has arrived. The
+  same is asked while the payment's page is open, and by `api.collect()` every minute, so a call that is lost, repeated
+  or out of order changes nothing. The balance goes up in the transaction that marks the payment paid, once.
+- **What arrives is what is added.** Too much is all added. Too little is added when the 30 minutes are up and the network
+  has confirmed it. Money is looked for until a day after that. Late money counts at the rate that was promised or the
+  rate now, whichever is less, so waiting for the price to fall buys nothing.
+- **A second transfer to a payment that is finished** isn't seen here. BTCPay shows it as overpaid; an admin adds it by hand.
+- **The amounts, the least and the most** are `FUNDS` in `accounts/prices.js`.
 
 ## What the account tool and the server need from each other
 

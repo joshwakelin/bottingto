@@ -126,13 +126,15 @@ const NET = window.BOTS_MOCK || {
 };
 const api = (method, path, body) => NET.request(method, path, body);
 
-// A QR code as one SVG path, made on this page so nothing about a payment is sent to another site. Bytes, level M, up to 213 of them.
+// A QR code as one SVG path, made on this page so nothing about a payment is sent to another site. Bytes, level M, up to 504 of them: a Lightning
+// address is about 300.
 const QR = {};
 function qr(text) {
   if (QR.text === text) return QR.out;
-  const B = new TextEncoder().encode(text), SIZE = [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216], FIX = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], PARTS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
-  let v = 1; while (v <= 10 && B.length + (v < 10 ? 2 : 3) > SIZE[v]) v++;
-  if (v > 10) return null;
+  const B = new TextEncoder().encode(text), SIZE = [0, 16, 28, 44, 64, 86, 108, 124, 154, 182, 216, 254, 290, 334, 365, 415, 453, 507],
+    FIX = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28], PARTS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11];
+  let v = 1; while (v <= 17 && B.length + (v < 10 ? 2 : 3) > SIZE[v]) v++;
+  if (v > 17) return null;
   // the text as bits, padded to fill the code
   const bits = [], put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >> i & 1); }, room = SIZE[v] * 8, D = [];
   put(4, 4); put(B.length, v < 10 ? 8 : 16); B.forEach((b) => put(b, 8)); put(0, Math.min(4, room - bits.length)); while (bits.length % 8) bits.push(0);
@@ -149,7 +151,7 @@ function qr(text) {
   // the fixed patterns
   const n = 17 + 4 * v, M = Array.from({ length: n }, () => new Array(n).fill(null)), set = (x, y, k) => { if (x >= 0 && y >= 0 && x < n && y < n) M[y][x] = k ? 3 : 2; };
   [[3, 3], [n - 4, 3], [3, n - 4]].forEach(([cx, cy]) => { for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const r = Math.max(Math.abs(x), Math.abs(y)); set(cx + x, cy + y, r !== 2 && r !== 4); } });
-  const last = n - 7, mid = v < 2 ? [] : v < 7 ? [6, last] : [6, (6 + last) / 2, last];
+  const last = n - 7, gaps = Math.floor(v / 7) + 1, step = Math.ceil((last - 6) / gaps / 2) * 2, mid = v < 2 ? [] : [6].concat(Array.from({ length: gaps }, (_, i) => last - (gaps - 1 - i) * step));
   mid.forEach((cy) => mid.forEach((cx) => { if ((cx === 6 && cy === 6) || (cx === 6 && cy === last) || (cx === last && cy === 6)) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(cx + x, cy + y, Math.max(Math.abs(x), Math.abs(y)) !== 1); }));
   for (let i = 8; i < n - 8; i++) { if (M[6][i] == null) set(i, 6, i % 2 === 0); if (M[i][6] == null) set(6, i, i % 2 === 0); }
   const code = (x, g, w) => { let r = x << w; const len = (q) => 32 - Math.clz32(q); while (len(r) >= len(g)) r ^= g << (len(r) - len(g)); return x << w | r; };

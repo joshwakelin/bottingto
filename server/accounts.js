@@ -25,6 +25,9 @@ import { activityRoutes } from './accounts/activity.js';
 import { ownedRoutes } from './accounts/owned.js';
 import { orderRoutes } from './accounts/orders.js';
 import { jobWork } from './accounts/jobs.js';
+import { paymentRoutes } from './accounts/payments.js';
+import { btcpay } from './accounts/btcpay.js';
+import { practice } from './accounts/practice.js';
 
 export { readConfig, ConfigError, wanted, clientIp };
 
@@ -61,10 +64,11 @@ export const RULES = {
   ownedCookie: [600, 600, 60, 600],  // cookies copied, one at a time
   ownedFile: [30, 600, 60, 3600],    // files of many
   order: [120, 600, 60, 600],        // orders placed
+  payment: [20, 600, 60, 3600],      // payments started, each of which asks the payment company for an address
 };
 const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : seconds < 5400 ? `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 3600)} hours, then try again.`;
 
-export async function accounts({ config, mail, providers, leaked, now = () => new Date(), geo = async () => null, log = console, db: givenDb } = {}) {
+export async function accounts({ config, mail, providers, leaked, now = () => new Date(), geo = async () => null, log = console, db: givenDb, payments } = {}) {
   const cfg = config || readConfig();
   if (!mail && cfg.secure) throw new ConfigError('The accounts API will not start:\n  - no email sender. accounts({ mail }) needs one on a real site: the built-in one prints codes to the log.\nSee server/README.md.');
   const db = givenDb || connect(cfg.databaseUrl);
@@ -73,6 +77,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   const pw = passwords({ pepper: cfg.pepper, oldPeppers: cfg.oldPeppers, leaked: leaked || (cfg.leaked === 'hibp' ? hibp({ log: (m) => log.warn(m) }) : cfg.leaked.startsWith('file:') ? leakedFile(cfg.leaked.slice(5)) : async () => false) });
   await pw.ready;
   const post = mail || consoleMail(), letter = letters(cfg.origin), HEAD = headers(cfg.secure);
+  // who takes payments: given, or the BTCPay Server in the settings, or on this computer a stand-in that takes nothing
+  const ways = payments || (cfg.btcpay ? [btcpay(cfg.btcpay)] : cfg.secure ? [] : [practice()]);
   const given = providers || {};
   const idps = { discord: given.discord || (cfg.discord ? discord(cfg.discord, { agent: `DiscordBot (${cfg.origin}, 1)` }) : null), google: given.google || (cfg.google ? google(cfg.google) : null) };
 
@@ -199,10 +205,12 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // on('POST /me/email', { body, auth }, fn). auth: 'session' (the default), 'maybe' or 'none'. body: the fields it takes.
   // body 'any' is not read at all, unless `big` says how many bytes and how long: that is for an admin's uploads, and is
   // handed over as the object it is, for the endpoint to check itself.
+  // `hook` is for another company's server calling us: it has no session and no Origin, and proves itself by a signature
+  // over the bytes it sent, which are in c.raw.
   // A path that ends in /* takes everything under it that no other route does.
-  const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null }); };
+  const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null, hook: !!opts.hook }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); jobWork(app); orderRoutes(app); notBuiltRoutes(app);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); jobWork(app); orderRoutes(app); notBuiltRoutes(app); paymentRoutes(app, ways);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -243,6 +251,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       // Pictures, frames and scripts on someone else's page are turned away before anything is counted, so a page
       // cannot spend a visitor's allowance for them.
       if (req.method === 'GET' && site && site !== 'same-origin' && site !== 'none' && !(req.headers.get('sec-fetch-mode') === 'navigate' && req.headers.get('sec-fetch-dest') === 'document')) throw elsewhere();
+      if (route.hook) { c.raw = await readRaw(req, 10_000, 65_536); c.now = now(); const r = await route.fn(c); for (const f of c.later) f(); return answer(c, r ? 200 : 204, r); }
       await take(c, 'address', c.who);
       // A change must come from our own pages. The browser says where a request came from, and another site cannot fake it.
       if (req.method !== 'GET' && ((site && site !== 'same-origin') || (from ? from !== cfg.origin : site !== 'same-origin'))) { await audit(db.q, c, 'other_site_refused', {}); throw elsewhere(); }
@@ -301,8 +310,10 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   };
   // Fills what is on the waitlist, and cancels what has waited too long. Run it every minute.
   handle.fill = (at = now()) => app.fill(at);
+  // Asks about payments on their way, in case nobody told us. Run it every minute.
+  handle.collect = (at = now()) => app.collect(at);
   handle.app = app; // for the code beside this that isn't a route, such as buying, and for the tests
   handle.close = async () => { await app.idle(); await db.end(); };
-  handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth }));
+  handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth, hook: r.hook }));
   return handle;
 }

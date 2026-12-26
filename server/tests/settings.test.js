@@ -495,5 +495,5 @@ test('the dashboard\'s other reads: empty, because nothing exists yet', async ()
   for (const path of ['/roblox/orders/followers', '/roblox/orders/friend_requests', '/roblox/orders/game_likes']) { const r = await b.post(path, { quantity: 10 }); assert.equal(r.status, 501, path); assert.equal(r.error, 'not_built'); }
   assert.deepEqual(cat.pricing.customize_cents_per_account, { avatar: 1, display_name: 1, bio: 1, rotate: 1 }); assert.equal((await b.post('/orders/ord_1/cancel')).status, 404);
   for (const path of ['/orders', '/roblox/accounts', '/roblox/catalog', '/orders/ord_1']) assert.equal((await t.browser().get(path)).status, 401, path);
-  assert.equal((await b.get('/billing/options')).status, 0, 'billing is not ours: the request is passed on');
+  assert.deepEqual(must(await b.get('/billing/payments'), 200).body, { total: 0, payments: [] });
 });

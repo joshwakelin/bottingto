@@ -258,7 +258,7 @@ export function meRoutes(app) {
       { name: 'account.json', data: json(mine) },
       { name: 'logins.json', data: json({ methods: [...(u.password_hash ? [{ id: 'password', since: iso(u.password_changed_at) }] : []), ...logins.map((l) => ({ id: l.provider, name: l.name, since: iso(l.created_at) }))], sessions: sessions.map((s) => ({ ...s, created_at: iso(s.created_at), last_active_at: iso(s.last_active_at) })), history: log.filter((l) => l.event === 'login' || l.event === 'signup').map((l) => ({ at: iso(l.at), ip: l.ip, via: l.detail.via })) }) },
       { name: 'logs.json', data: json(log.map((l) => ({ at: iso(l.at), event: l.event, ip: l.ip, ...l.detail }))) },
-      { name: 'orders.json', data: json(await app.ordersAll(u.id)) }, { name: 'balance.json', data: json(await app.balanceAll(u.id)) }, { name: 'payments.json', data: json([]) }, { name: 'accounts.json', data: json(await app.ownedAll(u.id)) },
+      { name: 'orders.json', data: json(await app.ordersAll(u.id)) }, { name: 'balance.json', data: json(await app.balanceAll(u.id)) }, { name: 'payments.json', data: json(await app.paymentsAll(u.id)) }, { name: 'accounts.json', data: json(await app.ownedAll(u.id)) },
     ];
     return c.file(zip(files, c.now), 'application/zip', `bots-sc-${u.username}.zip`);
   });
