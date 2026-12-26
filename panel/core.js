@@ -190,7 +190,7 @@ const day = (iso, read = (x) => new Date(x)) => {
   return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 };
 const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
-const clock = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' });
+const clock = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York' });
 const ago = (iso) => {
   const mi = Math.floor((Date.now() - new Date(iso).getTime()) / 6e4);
   return mi < 1 ? 'just now' : mi < 60 ? mi + ' min ago' : mi < 1440 ? Math.floor(mi / 60) + ' hr ago' : 'on ' + date(iso);

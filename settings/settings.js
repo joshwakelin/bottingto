@@ -2,9 +2,9 @@
 // panel/API.md). The renderer, the API client and the QR maker are the dashboard's own, in panel/core.js.
 const TABS = ['profile', 'security', 'emails'], TITLES = ['Profile', 'Login and security', 'Emails'];
 const tabNow = () => { const h = location.hash.slice(1); return TABS.indexOf(h) >= 0 ? h : TABS[0]; };
-// the pictures to pick from, and the rules a name and a password follow
-const PICS = BotsAccount.PICS, NAME = /^[A-Za-z0-9_]{3,20}$/, MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, MINPW = 10, THEMES = ['light', 'dark', 'auto'];
-const full = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), cap = (w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+// the rules a name and a password follow
+const NAME = /^[A-Za-z0-9_]{3,20}$/, MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, MINPW = 10, THEMES = ['light', 'dark', 'auto'];
+const full = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const plural = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's');
 
 class Component extends DCLogic {
@@ -179,11 +179,6 @@ class Component extends DCLogic {
     o.seSay = s.say; [0, 1, 2].forEach((i) => { o['se' + i] = st === i ? 'block' : 'none'; pr['se' + i] = st === i ? 'page' : 'false'; });
     o.seL = S ? 'none' : 'block'; o.seR = S ? 'block' : 'none';
     // profile
-    const pic = me && PICS.indexOf(me.picture) >= 0 ? me.picture : '';
-    o.pics = PICS.map((n) => ({ n: cap(n), on: String(n === pic), bg: BotsAccount.picture(n), pick: () => {
-      if (n === pic || !me) return;
-      this.save({ picture: n }, { me: Object.assign({}, me, { picture: n }), set: S && Object.assign({}, S, { picture: n }) }, () => { this.setState({ say: cap(n) + ' picture saved' }); });
-    } }));
     const typed = s.un == null ? (me ? me.username : '') : s.un.trim(), R = s.unR && s.unR.v === typed ? s.unR : null, okN = !!(R && R.ok);
     o.unV = s.un == null ? (me ? me.username : '') : s.un; o.unN = R ? R.t : ''; o.unC = R ? R.c : ''; o.unBad = R && R.c === 'bad' ? 'true' : 'false';
     o.unDis = okN && !s.busy ? 'false' : 'true'; o.unB = busy('un') ? 'Saving\u2026' : 'Save';
@@ -200,7 +195,7 @@ class Component extends DCLogic {
     const via = (S && S.logins) || [], has = (i) => via.find((x) => x.id === i), ways = (S && S.has_password ? 1 : 0) + via.length, lg = o.lg = {};
     lg.addr = S ? S.email || '' : '';
     lg.mail = !S ? '' : S.pending_email ? (S.email ? S.email + '. ' : '') + 'Waiting for the code sent to ' + S.pending_email + '.' : S.email || 'Not set'; lg.mailB = S && S.email ? 'Change' : 'Add';
-    lg.pw = !S ? '' : S.has_password ? (S.password_changed_at ? 'Last changed ' + full(S.password_changed_at) : 'Set') : 'Not set'; lg.pwB = S && S.has_password ? 'Change' : 'Add';
+    lg.pw = !S ? '' : S.has_password ? (S.password_changed_at ? 'Last changed ' + full(S.password_changed_at).replace(/ /g, '\u00a0') : 'Set') : 'Not set'; lg.pwB = S && S.has_password ? 'Change' : 'Add';
     lg.via = [['discord', 'Discord', '#i-discord', '0 0 24 24'], ['google', 'Google', '#sx-google', '0 0 48 48']].map(([i, t, ic, vb]) => {
       const c = has(i), only = !!c && ways < 2;
       return { t, ic, vb, s: c ? c.name || 'Connected' : 'Not connected', b: c ? 'Disconnect' : 'Connect', x: String(only || busy(i)), go: () => {
@@ -209,7 +204,7 @@ class Component extends DCLogic {
         this.act(i, 'POST', '/me/logins/' + i + '/connect', { next: '/settings/#security' }, 'connect ' + t, (r) => { if (r && r.url) location.href = r.url; else { this.loadSet(); this.toast(t + ' connected.'); } });
       } };
     });
-    const T = (S && S.two_step) || {}; o.two = { onD: T.on ? 'inline-flex' : 'none', offD: S && !T.on ? 'inline-flex' : 'none', s: !S ? '' : T.on ? 'On. ' + plural(T.codes_left || 0, 'recovery code') + ' left.' : 'Off' };
+    const T = (S && S.two_step) || {}; o.two = { c: T.on ? 'w' : '', onD: T.on ? 'inline-flex' : 'none', offD: S && !T.on ? 'inline-flex' : 'none', s: !S ? '' : T.on ? 'On. ' + plural(T.codes_left || 0, 'recovery code') + ' left.' : 'Off' };
     // devices: one you log out stays in the list, faded, until you come back to the page
     const all = s.ses || [], others = all.filter((x) => !x.current && !x.gone), gone = (ids) => this.setState({ ses: (this.state.ses || []).map((x) => ids.indexOf(x.id) >= 0 ? Object.assign({}, x, { gone: true }) : x) });
     o.ses = { ld: s.ses ? 'none' : 'block', allD: others.length > 1 ? 'inline-flex' : 'none', x: String(busy('all')),
@@ -272,7 +267,7 @@ const app = mount(Component, document.getElementById('app'), document.getElement
 const title = () => { document.title = TITLES[TABS.indexOf(app.state.st)] + ' · bots.sc'; };
 let seen = null;
 title();
-// the header shows a new name or picture as soon as the page does
+// the header shows a new name as soon as the page does
 app._after = () => { if (app.state.me !== seen) { seen = app.state.me; BotsAccount.remember(seen); } };
 window.addEventListener('hashchange', () => { app.setState({ st: tabNow(), sd: null, un: null, unR: null, lb: null, lbE: '' }); title(); if (scrollY > 120) scrollTo(0, 0); });
 window.addEventListener('pageshow', (e) => { if (e.persisted) app.boot(); });

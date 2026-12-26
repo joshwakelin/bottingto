@@ -97,7 +97,9 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 @media(max-width:900px){.nav,.signin{display:none}#menu{display:inline-flex}}
 
 /* ---------- hero copy ---------- */
-.main{flex:1;display:grid;align-content:start;padding:calc(var(--hh) + clamp(40px,10vh,104px)) 0 clamp(120px,18vh,180px)}
+/* the room under the buttons is beach: enough for the tortoise to walk clear of the dissolving edge, on short screens too */
+.main{flex:1;display:grid;align-content:start;padding:calc(var(--hh) + clamp(40px,10vh,104px)) 0 200px}
+@media (max-width:600px){.main{padding-bottom:300px}}
 h1,.big{margin:0;max-width:20ch;font:400 clamp(44px,6vw,76px)/1.04 Inter,system-ui,sans-serif;letter-spacing:-.028em;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .sub{margin:22px 0 0;max-width:44ch;font-size:clamp(18px,1.9vw,22px);line-height:1.45;color:rgba(255,255,255,.94);text-shadow:0 1px 12px rgba(0,0,0,.45)}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
@@ -1464,6 +1466,8 @@ function seychelles(bg,toff,onBuild){
  const TD=[-.929,-.37],TN=[-.37,.929],TPA=[4.3,9.2],TLS=2.15,TR=.55,TLA=Math.PI*.55,TLOOP=2*(TLS+TLA),TV=.075;
  const TPB=[TPA[0]+TLS*TD[0],TPA[1]+TLS*TD[1]];
  let TNAR=false;
+ // how much further up the beach the whole loop sits, so his feet stay clear of the dissolving edge (worked out from the screen in buildG)
+ let TUP=0;
   // a whole number of strides to the loop, so every lap stops on the same planted footing
  const TSTEP=TLOOP/Math.round(TLOOP/(STR*TSC)),TSTOP=(Math.floor(TLS/TSTEP)+.52)*TSTEP,TRA=1.6,THOLD=3.4,TA=TSTOP/TV-TRA/2,TPER=TLOOP/TV+TRA+THOLD;
  const ssI=x=>x*x*x-x*x*x*x/2;
@@ -1479,7 +1483,7 @@ function seychelles(bg,toff,onBuild){
   else if(sl<TLS+TLA){const a=(sl-TLS)/TR,ca=Math.cos(a),sa=Math.sin(a),cx=TPB[0]+TR*TN[0],cz=TPB[1]+TR*TN[1];px=cx+TR*(-TN[0]*ca+TD[0]*sa);pz=cz+TR*(-TN[1]*ca+TD[1]*sa);hx=TD[0]*ca+TN[0]*sa;hz=TD[1]*ca+TN[1]*sa}
   else if(sl<2*TLS+TLA){const q=sl-TLS-TLA;px=TPB[0]+2*TR*TN[0]-q*TD[0];pz=TPB[1]+2*TR*TN[1]-q*TD[1];hx=-TD[0];hz=-TD[1]}
   else{const a=(sl-2*TLS-TLA)/TR,ca=Math.cos(a),sa=Math.sin(a),cx=TPA[0]+TR*TN[0],cz=TPA[1]+TR*TN[1];px=cx+TR*(TN[0]*ca-TD[0]*sa);pz=cz+TR*(TN[1]*ca-TD[1]*sa);hx=-TD[0]*ca-TN[0]*sa;hz=-TD[1]*ca-TN[1]*sa}
-    TT.x=px+ox;TT.z=pz;TT.yw=Math.atan2(hx,hz);TT.c=Math.cos(TT.yw);TT.s=Math.sin(TT.yw);
+    TT.x=(px+ox)*(pz+TUP)/pz;TT.z=pz+TUP;TT.yw=Math.atan2(hx,hz);TT.c=Math.cos(TT.yw);TT.s=Math.sin(TT.yw);
     const ph=sl/TSTEP;tortPose(ph-Math.floor(ph),tt)};
  tortAt(0);
 
@@ -1736,6 +1740,8 @@ function seychelles(bg,toff,onBuild){
     // a shorter flagpole on phones, so the flag clears the buttons
     PHONE=narrow&&A<.7;POLE[3]=PHONE?3.0:3.5;
   hr=vh*rows;const ta=cl((A-.6)/.9);FF=narrow?rows*mix(.62,.8,cl((A-.45)/.4)):rows*mix(.85,1.05,ta);yaw=(narrow?-1:mix(13,0,ta))*D2R;cY=Math.cos(yaw);sY=Math.sin(yaw);
+  // the nearest his feet come is about 7.6 from the camera: keep them three cells above where the hero starts to dissolve
+  TUP=cr(EH*FF/Math.max(1,rows-FR-4-hr)-7.6,0,3.2);
   eTop=Math.atan(hr/FF);
   if(!CAU)yield* mkCaustics();
   skyStop(.012,HZC);mkClouds();BB=mkBoxes(false);BBM=mkBoxes(true);

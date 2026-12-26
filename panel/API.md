@@ -164,7 +164,8 @@ The page treats `queued`, `sending` and `waitlist` as active, and refreshes ever
 ```
 
 Each account has a log the backend writes; the page shows `message` as it is, with
-the time to the second in Eastern time, newest first, grouped by day. For example: `Account
+the time to the second in Eastern time, newest first, grouped by day. `Account attributed to
+device NAME (HASH) at PLACE` is shown on three lines: what happened, the device and place, the hash. For example: `Account
 created` and `Account attributed to device … at …` with the same time, then `Delivered`, then `Cookie copied`, `Cookie downloaded as
 CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
@@ -172,7 +173,7 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `picture` is one of the names under Account settings; without one the page shows the first letter. `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Instagram's are never sold: they are the pool its likes, followers, comments and views come from. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
@@ -208,7 +209,8 @@ CSV`, `Avatar randomized`, `Display name changed to Nova Ray`, `Bio changed`.
 }
 ```
 
-A `null` price shows as a dash, and that order's total is shown as a dash too.
+A `null` price shows as a dash, and that order's total is shown as a dash too. The bar at
+the bottom of a phone leaves the total out instead.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen, and Buy accounts charges the same prices for the profile
@@ -414,8 +416,9 @@ needs the three lines at the top of that file. The dashboard has the same links 
 }
 ```
 
-`picture` is `tortoise`, `sailboat`, `palm`, `lighthouse`, `balloon`, `tent`, `windmill` or
-`iceberg` (in `/account/photos/`, drawn by `account/photos.mjs`). Pick one at random at sign-up. `id` is for support: make
+Everybody has the same picture for now (`/account/photos/default.svg`): the pages show it whatever
+`picture` says, and nothing sends a new one. Later it can be `tortoise`, `sailboat`, `palm`, `lighthouse`,
+`balloon`, `tent`, `windmill` or `iceberg` again (in `/account/photos/`, drawn by `account/photos.mjs`). `id` is for support: make
 it short and keep it for good, since the username can change. `email` is `null` for someone who came
 with Discord and gave none.
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- The picture everybody has for now: head and shoulders in the finish of the site's buttons, white on black. The edge catches the light, so it holds on a dark page too. -->
+<defs>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a5e"/><stop offset=".48" stop-color="#1f1f21"/><stop offset="1" stop-color="#070708"/></linearGradient>
+<linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="15" x2="0" y2="72"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f7f7f7"/><stop offset="1" stop-color="#d6d6da"/></linearGradient>
+<linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+<filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-opacity=".35"/></filter>
+<clipPath id="c"><circle cx="36" cy="36" r="36"/></clipPath>
+</defs>
+<g clip-path="url(#c)"><path fill="url(#k)" d="M0 0h72v72H0z"/><g fill="url(#w)" filter="url(#s)"><circle cx="36" cy="27.4" r="11.8"/><path d="M10.5 76V60.5C10.5 51 17 45 26.5 45h19C55 45 61.5 51 61.5 60.5V76z"/></g></g>
+<circle cx="36" cy="36" r="35.2" fill="none" stroke="url(#e)" stroke-width="1.6"/>
+</svg>
