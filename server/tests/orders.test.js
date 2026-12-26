@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import pg from 'pg';
 import { start, must, unzip, scratch } from './kit.js';
 import { migrate } from '../accounts/db.js';
-import { quote } from '../accounts/prices.js';
 
 let t, admin, made = 0;
 before(async () => { t = await start(); admin = await t.signup(); await t.sql('UPDATE users SET is_admin = true WHERE id = $1', [admin.id]); });
@@ -44,8 +43,9 @@ test('buying takes the money and hands over the accounts, and the order says so'
   await sound();
 });
 
-test('the total is the one the page shows', () => {
-  for (const [q, cents] of [[{ quantity: 100 }, 40], [{ quantity: 100, country: 'us' }, 50], [{ quantity: 100, country: 'us', city: 'Boise' }, 60], [{ quantity: 10 }, 4], [{ quantity: 33, country: 'us' }, 16], [{ quantity: 10000, country: 'us', city: 'Boise' }, 6000], [{ quantity: 100, extras: ['bio'] }, 140], [{ quantity: 10, country: 'us', extras: ['avatar', 'rotate'] }, 25]]) assert.equal(quote(q), cents, JSON.stringify(q));
+test('the total is the one the page shows', async () => {
+  const P = await t.handle.app.prices();
+  for (const [q, cents] of [[{ quantity: 100 }, 40], [{ quantity: 100, country: 'us' }, 50], [{ quantity: 100, country: 'us', city: 'Boise' }, 60], [{ quantity: 10 }, 4], [{ quantity: 33, country: 'us' }, 16], [{ quantity: 10000, country: 'us', city: 'Boise' }, 6000], [{ quantity: 100, extras: ['bio'] }, 140], [{ quantity: 10, country: 'us', extras: ['avatar', 'rotate'] }, 25]]) assert.equal(P.accounts(q), cents, JSON.stringify(q));
 });
 
 test('an order that is refused leaves everything as it was', async () => {
@@ -200,7 +200,7 @@ test('profile options are paid for, handed out as work, and what fails is given 
   assert.deepEqual(Object.keys(work[0]).sort(), ['job', 'roblox_id', 'todo', 'username', 'uuid']); assert.deepEqual(work[0].todo, { avatar: null, display_name: null }); assert.doesNotMatch(JSON.stringify(work), /cookie/); assert.deepEqual(await jobs(), [], 'they are out');
   t.tick(HOUR); assert.equal((await jobs()).length, 10, 'nothing heard for an hour: out again');
   const at = new Date(t.time).toISOString(), l = work.map((j, i) => (i < 8 ? { job: j.job, ok: true, display_name: 'Coral ' + i, activity: [{ utc: at, action: 'set_display', new_name: 'Coral ' + i, ip: '192.0.2.44', city: 'Los Angeles', country: 'US' }] } : { job: j.job, ok: false, why: 'made-up reason' }));
-  assert.deepEqual(await report([...l, { job: 999999, ok: true }, 'nonsense']), { done: 8, failed: 2, already: 0, unknown: 2 }); assert.equal((await report(l)).already, 10); assert.equal(await balance(b), 968, 'two cents each for the two that failed'); const r = (await b.get('/orders/' + o.id)).body; assert.equal(r.refunded_cents, 4); assert.equal(r.status, 'delivered');
+  assert.deepEqual(await report([...l, { job: 999999, ok: true }, 'nonsense']), { done: 8, failed: 2, going: 0, already: 0, unknown: 2 }); assert.equal((await report(l)).already, 10); assert.equal(await balance(b), 968, 'two cents each for the two that failed'); const r = (await b.get('/orders/' + o.id)).body; assert.equal(r.refunded_cents, 4); assert.equal(r.status, 'delivered');
   const a = (await b.get('/roblox/accounts?q=Coral 0')).body.accounts[0]; assert.equal(a.display_name, 'Coral 0'); const logs = (await b.get(`/roblox/accounts/${a.id}/logs`)).body.logs; assert.equal(logs[0].message, 'Display name changed to Coral 0'); assert.equal(logs[0].place.city, 'Los Angeles'); assert.ok(!JSON.stringify(logs).includes('192.0.2.44')); await sound();
   // rotation: due in three weeks, again and again, for nothing more
   assert.equal(await t.handle.app.rotations(new Date(t.time)), 0); t.tick(21 * 24 * HOUR); admin = await t.login(admin); const back = await t.login(b); assert.equal(await t.handle.app.rotations(new Date(t.time)), 10); assert.equal(await t.handle.app.rotations(new Date(t.time)), 0); const turn = await jobs(); assert.equal(turn.length, 10); assert.equal((await report(turn.map((j) => ({ job: j.job, ok: true, display_name: 'Reef' })))).done, 10); assert.equal(await balance(back), 968); assert.equal((await back.get('/roblox/accounts?q=Reef')).body.total, 10);
@@ -227,9 +227,9 @@ test('a database with orders from before is brought up to date', async () => {
   try {
     await migrate(base.ownerUrl, base.app); await c.connect();
     // back to how it was, with one order in it
-    await c.query(`ALTER TABLE balance_changes DROP COLUMN payment_id; DROP TABLE payments; DROP TABLE jobs; DROP INDEX accounts_rotate, orders_untold; ALTER TABLE accounts DROP CONSTRAINT accounts_kept, DROP CONSTRAINT accounts_kept_for, DROP COLUMN rotate_at; ALTER TABLE account_vault DROP COLUMN bio; ALTER TABLE orders DROP COLUMN done, DROP COLUMN failed, DROP COLUMN told_at; ALTER TABLE balance_changes DROP COLUMN order_id; DROP INDEX orders_user, orders_key, orders_waiting; ALTER TABLE orders DROP CONSTRAINT orders_status, DROP CONSTRAINT orders_paid, DROP CONSTRAINT orders_refunded, DROP CONSTRAINT orders_fill_by,
+    await c.query(`ALTER TABLE balance_changes DROP COLUMN payment_id; DROP TABLE payments; DROP TABLE prices; ALTER TABLE orders DROP CONSTRAINT orders_target, DROP COLUMN target, DROP COLUMN days, DROP COLUMN each_cents; DROP TABLE jobs; DROP INDEX accounts_rotate, orders_untold; ALTER TABLE accounts DROP CONSTRAINT accounts_kept, DROP CONSTRAINT accounts_kept_for, DROP COLUMN rotate_at; ALTER TABLE account_vault DROP COLUMN bio; ALTER TABLE orders DROP COLUMN done, DROP COLUMN failed, DROP COLUMN told_at; ALTER TABLE balance_changes DROP COLUMN order_id; DROP INDEX orders_user, orders_key, orders_waiting; ALTER TABLE orders DROP CONSTRAINT orders_status, DROP CONSTRAINT orders_paid, DROP CONSTRAINT orders_refunded, DROP CONSTRAINT orders_fill_by,
       DROP COLUMN num, DROP COLUMN type, DROP COLUMN includes, DROP COLUMN paid_at, DROP COLUMN refunded_cents, DROP COLUMN finished_at, DROP COLUMN fill_by, DROP COLUMN asked_at, DROP COLUMN message, DROP COLUMN key, ADD CONSTRAINT orders_status_check CHECK (status IN ('delivered', 'failed'));
-      CREATE INDEX orders_user ON orders (user_id, created_at DESC, id); DELETE FROM migrations WHERE name IN ('007_orders.sql', '008_waitlist_and_jobs.sql', '009_payments.sql');
+      CREATE INDEX orders_user ON orders (user_id, created_at DESC, id); DELETE FROM migrations WHERE name IN ('007_orders.sql', '008_waitlist_and_jobs.sql', '009_payments.sql', '010_prices.sql');
       INSERT INTO users (id, username, username_key, picture, created_at) VALUES ('usr_before77', 'Before', 'before', 'tent', now()); INSERT INTO orders (id, user_id, platform, title, qty, total_cents, created_at) VALUES ('ord_before77', 'usr_before77', 'roblox', '10 accounts', 10, 6, now())`);
     await migrate(base.ownerUrl, base.app); const [o] = (await c.query('SELECT type, status, paid_at = created_at AS paid FROM orders')).rows; assert.deepEqual(o, { type: 'accounts', status: 'delivered', paid: true });
   } finally { await c.end().catch(() => {}); await base.drop(); }

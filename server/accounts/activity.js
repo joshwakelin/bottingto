@@ -53,7 +53,7 @@ const DID = {
 };
 // Something we have no words for is said by its own name: set_group is "Set group".
 const said = (a) => { const s = DID[a.action] || (/password/.test(a.action) ? 'Password changed' : a.action.charAt(0).toUpperCase() + a.action.slice(1).replaceAll('_', ' ')); return typeof s === 'function' ? s(a.detail || {}) : s; };
-const ADDRESS = /\b\d{1,3}(?:\.\d{1,3}){3}\b(?::\d+)?|(?<![\w:])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])/gi;
+export const ADDRESS = /\b\d{1,3}(?:\.\d{1,3}){3}\b(?::\d+)?|(?<![\w:])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])/gi;
 export const placeOf = (r) => (r.country || r.city || r.region ? { country_code: /^[a-z]{2}$/.test(r.country || '') ? r.country : null, country: r.country ? (/^[a-z]{2}$/.test(r.country) ? nameOf(r.country) : r.country) : null, region: r.region || null, city: r.city || null } : null);
 // A file's `profile` is the phone's name as people know it; its `model` can be a build name.
 export const deviceName = (d) => (d && (words(d.name) || words(d.profile) || words(d.model))) || null;

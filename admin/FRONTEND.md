@@ -43,6 +43,14 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 - `accountRemove(id)` → `{ removed, id }`. Permanent; only while not sold.
 - `accountsBulk(ids, 'purpose'|'remove', purpose?)` → `{ changed, skipped }`. Up to 5000; sold/missing are skipped.
 
+### Prices
+- `prices()` → `{ prices: [Price] }`. `Price = { id, platform, per, may_be_free, cents, selling, changed_at, changed_by }`.
+  - `id` is what is sold: `roblox.accounts`, `.country`, `.city`, `.avatar`, `.display_name`, `.bio`, `.rotate`, `.followers`, `.friend_requests`, `.game_likes`; `discord.accounts`, `.online_members`, `.offline_members`; `instagram.likes`, `.followers`, `.comments`, `.views`.
+  - `per` is how many the price is for: 100, or 1 for changes to an account. `cents` is `null` until someone sets it.
+- `price(id, { cents, selling })` → the `Price`. Send one or both. It counts from the next order on, and is in the audit log.
+  `400 bad_price` for one it can't have, `409 no_price` when it is put on sale without one.
+- The customer's pages follow by themselves: what is off sale leaves the dashboard's menus and the homepage.
+
 ### Users
 - `users({ q, sort, page })` → `{ users: [UserRow], total, page, per_page }` (25/page). `sort`: `'newest'|'active'|'spent'`; `q` matches username + email.
 - `user(id)` → `User`.

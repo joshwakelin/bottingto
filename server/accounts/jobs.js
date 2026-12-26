@@ -3,13 +3,38 @@
 // came of each coming back (`npm run jobs`, NOTES.md). A job is only ever counted once, however often its result is sent.
 import { Refused } from './http.js';
 import { pick } from './secrets.js';
-import { entries, json, words } from './activity.js';
+import { entries, json, words, ADDRESS } from './activity.js';
+import { SENT } from './prices.js';
 
-const HOUR = 3_600_000, WEEKS = 21 * 24 * HOUR; // "every few weeks"
+const HOUR = 3_600_000, DAY = 24 * HOUR, WEEKS = 21 * DAY; // "every few weeks"
 const DONE = { avatar: ['set_avatar'], display_name: ['set_display', 'new_name'], bio: ['set_bio'] }; // what each is called in the history
 
 export function jobWork(app) {
   const { db, ID } = app;
+
+  // Puts money back for what couldn't be done
+  const payBack = async (q, u, o, back, now) => {
+    if (!back) return;
+    await q('UPDATE users SET balance_cents = balance_cents + $2 WHERE id = $1', [u.id, back]);
+    await q('INSERT INTO balance_changes (id, user_id, cents, title, note, order_id, created_at) VALUES ($1, $2, $3, $4, $5, $5, $6)', ['bch_' + pick(ID, 12), u.id, back, 'Refund', o.id, now]);
+  };
+  // How far an order that is sent over days has got, or that it is over. What wasn't sent is paid back
+  const sent = async (q, u, o, r, num, now, out) => {
+    if (!(await q.one("SELECT 1 AS yes FROM jobs WHERE num = $1 AND state IN ('waiting', 'out') FOR UPDATE", [num]))) { out.already++; return; }
+    const n = Math.min(o.qty, Math.max(o.done, Number.isSafeInteger(r.sent) ? r.sent : r.ok ? o.qty : 0)), over = typeof r.ok === 'boolean' || n === o.qty;
+    if (!over) { out.going++; await q("UPDATE jobs SET state = 'out', out_at = $2 WHERE num = $1", [num, now]); await q("UPDATE orders SET done = $2, status = 'sending' WHERE id = $1", [o.id, n]); return; }
+    const left = o.qty - n, back = Math.round((Number(o.total_cents) * left) / o.qty), why = (words(r.why, 160) || '').replace(ADDRESS, 'an IP').replace(/[.\s]+$/, '');
+    out[n ? 'done' : 'failed']++; await payBack(q, u, o, back, now);
+    await q('UPDATE jobs SET state = $2, done_at = $3, why = $4 WHERE num = $1', [num, n ? 'done' : 'failed', now, why || null]);
+    await q('UPDATE orders SET done = $2, failed = $3, refunded_cents = $4, status = $5, finished_at = $6, message = $7 WHERE id = $1', [o.id, n, left, back || null, n ? 'sent' : 'failed', now,
+      !left ? null : `${why ? why + '. ' : ''}${n ? `${n.toLocaleString('en-US')} of ${o.qty.toLocaleString('en-US')} were sent. What you paid for the rest is back on your balance.` : 'What you paid is back on your balance.'}`]);
+    await app.audit(q, { now, ip: null }, 'work_reported', { user: u.id, order: o.id, done: n, failed: left, back });
+  };
+  // Work nobody has finished a week after it should have been is over, and paid back. Nobody's money waits for ever.
+  app.jobsLate = async (now) => {
+    const late = await db.q("SELECT j.num::float8 AS job FROM jobs j LEFT JOIN orders o ON o.id = j.order_id WHERE j.state IN ('waiting', 'out') AND j.created_at <= $1::timestamptz - interval '7 days' AND j.created_at + make_interval(days => coalesce(o.days, 0) + 7) <= $1 ORDER BY j.created_at LIMIT 20000", [now]);
+    return late.length ? app.jobsIn(late.map((j) => ({ job: j.job, ok: false, why: "It couldn't be done in time" })), now) : null;
+  };
 
   // Writes a job for every account `from` finds: SQL for after FROM, with the accounts as `a`, and its values. `todo` is
   // what to change; `number` is a name to give them all, with a number after it. Turning rotation on is ours to do, so with
@@ -22,26 +47,31 @@ export function jobWork(app) {
       SELECT ${p(1)}, a.num, ${p(2)}::jsonb || CASE WHEN ${p(3)}::text IS NULL THEN '{}' ELSE jsonb_build_object('display_name', ${p(3)}::text || ' ' || row_number() OVER (ORDER BY a.num)) END, ${p(4)}, ${p(5)}, ${p(6)}, ${p(7)} FROM ${from}`, [...args, order, json(todo), number, cents, now, work ? 'waiting' : 'done', work ? null : now]);
   };
 
-  // The next jobs, oldest first. They are the caller's for an hour, and are then given out again.
+  // The next jobs, oldest first. One about an account is the caller's for an hour, and one that is sent over days for a day
+  // after each word about it; then they are given out again. `sent` is how far such a one had got.
   app.jobsOut = async (now, most = 5000) => db.tx(async (q) => {
-    const rows = await q(`WITH next AS MATERIALIZED (SELECT j.num FROM jobs j JOIN accounts a ON a.num = j.account AND a.status = 'delivered' WHERE j.state = 'waiting' OR (j.state = 'out' AND j.out_at <= $2) ORDER BY j.num LIMIT $3 FOR UPDATE OF j SKIP LOCKED)
-      UPDATE jobs j SET state = 'out', out_at = $1 FROM next, accounts a WHERE j.num = next.num AND a.num = j.account RETURNING j.num::float8 AS job, j.order_id, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, j.todo`, [now, new Date(+now - HOUR), most]);
+    const nums = (await q(`WITH next AS MATERIALIZED (SELECT j.num FROM jobs j LEFT JOIN accounts a ON a.num = j.account WHERE (j.account IS NULL OR a.status = 'delivered')
+          AND (j.state = 'waiting' OR (j.state = 'out' AND j.out_at <= CASE WHEN j.account IS NULL THEN $3::timestamptz ELSE $2::timestamptz END)) ORDER BY j.num LIMIT $4 FOR UPDATE OF j SKIP LOCKED)
+      UPDATE jobs j SET state = 'out', out_at = $1 FROM next WHERE j.num = next.num RETURNING j.num::text AS num`, [now, new Date(+now - HOUR), new Date(+now - DAY), most])).map((r) => r.num);
+    const rows = await q(`SELECT j.num::float8 AS job, j.order_id, j.account, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, j.todo, o.done AS sent FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE j.num = ANY($1::bigint[]) ORDER BY j.num`, [nums]);
     const orders = [...new Set(rows.map((r) => r.order_id).filter(Boolean))].sort();
     if (orders.length) await q("UPDATE orders SET status = 'sending' WHERE id = ANY($1) AND status = 'queued'", [orders]);
-    return rows.sort((x, y) => x.job - y.job).map(({ order_id, ...r }) => r);
+    return rows.map((r) => (r.account ? { job: r.job, uuid: r.uuid, roblox_id: r.roblox_id, username: r.username, todo: r.todo } : { job: r.job, todo: r.todo, sent: r.sent }));
   });
 
-  // What came of them: [{ job, ok, display_name, bio, why, activity }]. `activity` is what the tool wrote down while doing
-  // it, in the form of an uploaded file, so its place and time are right and a later file doesn't add it twice. Without
-  // it, the change is put in the account's history as done now.
+  // What came of them. About an account: [{ job, ok, display_name, bio, why, activity }]. `activity` is what the tool wrote
+  // down while doing it, in the form of an uploaded file, so its place and time are right and a later file doesn't add it
+  // twice. Without it, the change is put in the account's history as done now. About followers and the like:
+  // [{ job, sent }] as it goes, with `sent` counted from the start, then { job, ok, sent, why } when it is over.
   app.jobsIn = async (list, now) => {
-    const said = new Map(); for (const r of Array.isArray(list) ? list : []) if (r && Number.isSafeInteger(r.job) && typeof r.ok === 'boolean') said.set(r.job, r);
-    const out = { done: 0, failed: 0, already: 0, unknown: (Array.isArray(list) ? list.length : 0) - said.size };
-    const found = await db.q('SELECT num::float8 AS num, order_id, state FROM jobs WHERE num = ANY($1::bigint[]) ORDER BY num', [[...said.keys()]]); out.unknown += said.size - found.length;
-    const groups = new Map(); for (const j of found) { if (j.state === 'done' || j.state === 'failed') { out.already++; continue; } groups.set(j.order_id, [...(groups.get(j.order_id) || []), j.num]); }
+    const said = new Map(); for (const r of Array.isArray(list) ? list : []) if (r && Number.isSafeInteger(r.job) && (typeof r.ok === 'boolean' || (r.ok === undefined && Number.isSafeInteger(r.sent)))) said.set(r.job, r);
+    const out = { done: 0, failed: 0, going: 0, already: 0, unknown: (Array.isArray(list) ? list.length : 0) - said.size };
+    const found = await db.q('SELECT num::float8 AS num, order_id, state, account IS NULL AS sends FROM jobs WHERE num = ANY($1::bigint[]) ORDER BY num', [[...said.keys()]]); out.unknown += said.size - found.length;
+    const groups = new Map(); for (const j of found) { if (j.state === 'done' || j.state === 'failed') { out.already++; continue; } if (!j.sends && said.get(j.num).ok === undefined) { out.unknown++; continue; } const k = j.order_id || ''; groups.set(k, [...(groups.get(k) || []), j.num]); }
     for (const [order, nums] of groups) await db.tx(async (q) => {
       // the person first, then the order, then the jobs: the order everything here is held in
       const who = order && (await q.one('SELECT user_id FROM orders WHERE id = $1', [order])), u = who && (await app.hold(q, who.user_id)), o = who && (await q.one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [order]));
+      if (o && SENT.includes(o.type)) return sent(q, u, o, said.get(nums[0]), nums[0], now, out);
       const rows = await q(`SELECT j.num::float8 AS num, j.todo, j.cents, j.account, a.id FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.num = ANY($1::bigint[]) AND j.state IN ('waiting', 'out') ORDER BY j.num FOR UPDATE OF j`, [nums]);
       const good = rows.filter((j) => said.get(j.num).ok), bad = rows.filter((j) => !said.get(j.num).ok);
       if (good.length) {
@@ -61,10 +91,7 @@ export function jobWork(app) {
       if (!o || !rows.length) return;
       // what couldn't be done isn't paid for
       const back = bad.reduce((n, j) => n + j.cents, 0), done = o.done + good.length, failed = o.failed + bad.length, over = o.type === 'customize' && done + failed >= o.qty;
-      if (back) {
-        await q('UPDATE users SET balance_cents = balance_cents + $2 WHERE id = $1', [u.id, back]);
-        await q('INSERT INTO balance_changes (id, user_id, cents, title, note, order_id, created_at) VALUES ($1, $2, $3, $4, $5, $5, $6)', ['bch_' + pick(ID, 12), u.id, back, 'Refund', o.id, now]);
-      }
+      await payBack(q, u, o, back, now);
       await q(`UPDATE orders SET done = $2, failed = $3, refunded_cents = nullif(coalesce(refunded_cents, 0) + $4, 0), status = CASE WHEN $5 THEN $6 ELSE status END, finished_at = CASE WHEN $5 THEN $7 ELSE finished_at END, message = CASE WHEN $5 THEN $8 ELSE message END WHERE id = $1`,
         [o.id, done, failed, back, over, done ? 'done' : 'failed', now, !failed ? null : done ? `${failed === 1 ? "1 account couldn't" : failed.toLocaleString('en-US') + " accounts couldn't"} be changed. What you paid for ${failed === 1 ? 'it' : 'them'} is back on your balance.` : "None of these could be changed. What you paid is back on your balance."]);
       await app.audit(q, { now, ip: null }, 'work_reported', { user: u.id, order: o.id, done: good.length, failed: bad.length, back });

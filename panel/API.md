@@ -138,7 +138,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `location` | Accounts orders only: `{ country_code, country, city }`. `city` may be `null` (whole country). `null` means any location |
 | `note` | Optional line under the title, for example `Place is private. Refunded to your balance.` |
 | `status` | `queued`, `sending`, `delivered`, `sent`, `done`, `failed`, `waitlist` or `cancelled` |
-| `progress` | `{ done, total }` while `queued` or `sending`, otherwise `null` |
+| `progress` | `{ done, total }` while `queued` or `sending`, and when followers and the like are over with only part of them sent. Otherwise `null` |
 | `downloadable` | `true` shows CSV and TXT buttons (delivered accounts orders) |
 | `cancellable` | `true` shows Cancel (waitlist orders) |
 | `target` | Username or place ID for followers, friend requests and game likes; used by Send again and Try again |
@@ -150,7 +150,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
 | `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
 | `refunded_cents` | What went back to the balance, or `null` |
-| `message` | On the order's page, for `failed` and `cancelled`, and for a `waitlist` order that has some accounts set aside or needs more balance: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
+| `message` | On the order's page, for `failed` and `cancelled`, for one that could only be done in part, and for a `waitlist` order that has some accounts set aside or needs more balance: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
 
 The page treats `queued`, `sending` and `waitlist` as active, and refreshes every
 5 seconds while any order is active.
@@ -191,8 +191,9 @@ downloaded, and each change they pay for.
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, selling, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale for Roblox: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate`, `followers`, `friend_requests` and `game_likes`. What isn't there leaves the menus. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Instagram's are never sold: they are the pool its likes, followers, comments and views come from. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
+| `GET /prices` | `{ "roblox.accounts": 40, "discord.accounts": 35, "discord.online_members": 85, … }`, in cents | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
 | `GET /roblox/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
@@ -210,9 +211,9 @@ downloaded, and each change they pay for.
     "account_cents_per_100": 40,
     "country_cents_per_100": 10,
     "city_cents_per_100": 20,
-    "followers_cents_per_100": null,
-    "friend_requests_cents_per_100": null,
-    "game_likes_cents_per_100": null,
+    "followers_cents_per_100": 100,
+    "friend_requests_cents_per_100": 100,
+    "game_likes_cents_per_100": 100,
     "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 }
   },
   "limits": {
@@ -227,9 +228,9 @@ downloaded, and each change they pay for.
 }
 ```
 
-A `null` price is one that hasn't been decided. For followers, friend requests and game likes it
-shows as a dash, and so does the total; the bar at the bottom of a phone leaves the total out instead.
-A change to an account with no price isn't offered on Buy accounts.
+A `null` price is something that isn't for sale. For accounts, followers, friend requests and game likes
+their page says so instead of showing the form. With no country price there is no choice of place, and with no city
+price only countries can be picked. A change to an account that has none isn't offered. `0` is free.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen, and Buy accounts charges the same prices for the profile
@@ -267,9 +268,9 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 | Method and path | Body |
 | --- | --- |
 | `POST /roblox/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist, total_cents, key }` |
-| `POST /roblox/orders/followers` | `{ target, quantity, spread }` |
-| `POST /roblox/orders/friend_requests` | `{ target, quantity, spread }` |
-| `POST /roblox/orders/game_likes` | `{ place, quantity, spread }` |
+| `POST /roblox/orders/followers` | `{ target, quantity, spread, total_cents, key }` |
+| `POST /roblox/orders/friend_requests` | `{ target, quantity, spread, total_cents, key }` |
+| `POST /roblox/orders/game_likes` | `{ place, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/customize` | `{ account_ids, all, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
 | `POST /orders/{id}/cancel` | none |
 
@@ -281,13 +282,14 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
-- **`key` and `total_cents`** (accounts and customize): `key` is made by the page, once for each order, and is the same when that
+- **`key` and `total_cents`** (all five): `key` is made by the page, once for each order, and is the same when that
   order is sent again because the answer never came. Answer a key you have seen with the order it made, and
   charge nothing. `total_cents` is the total that was on the screen: when it isn't yours, answer `409` with
-  code `price_changed` and buy nothing. After that, `out_of_stock` and `bad_place` the page gets the catalog again.
+  code `price_changed` and buy nothing. Answer `409` with code `not_for_sale` for something that was taken off sale. After those, `out_of_stock` and `bad_place` the page gets the catalog again.
 - **Followers, friend requests, game likes:** for any Roblox profile or game. `target`
   is a username (no `@`) or a profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
-  `30d`.
+  `30d`. The order is `queued`, then `sending` with its `progress`, then `sent`. What couldn't be sent is refunded; when
+  nothing was, it is `failed`.
 - **Customize:** send `account_ids`, or `all: true` for every
   account. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.

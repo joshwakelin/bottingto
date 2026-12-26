@@ -1,6 +1,6 @@
 // Everything the admin panel asks for, in one place. Each function says what it is given and what the page expects
-// back. All of it goes to the API at /api/v1 (server/accounts/admin.js, users.js and stock.js): who the admin is,
-// the stock, the upload, the list of admins, and the customer management — every user, one in full, their orders
+// back. All of it goes to the API at /api/v1 (server/accounts/admin.js, users.js, stock.js and prices.js): who the admin
+// is, the stock, the upload, the prices, the list of admins, and the customer management — every user, one in full, their orders
 // and balance changes, and crediting, suspending and restoring them.
 //
 // On trouble a call rejects with { status, code, message }. A 401 sends the page to sign in; a 403 from me() shows
@@ -72,6 +72,13 @@ const AdminData = (() => {
     accountRemove: (id) => call('POST', '/admin/accounts/' + encodeURIComponent(id) + '/remove'),
     // (ids[], 'purpose'|'remove', purpose?) -> { changed, skipped }   the same to many; sold/missing are skipped
     accountsBulk: (ids, op, purpose) => call('POST', '/admin/accounts/bulk', { ids, op, purpose }),
+
+    // ---- prices
+    // -> { prices: [{ id, platform, per, may_be_free, cents, selling, changed_at, changed_by }] }
+    //    id is what is sold, such as 'roblox.accounts'; per is how many the price is for, 100 or 1. cents is null until decided.
+    prices: () => call('GET', '/admin/prices'),
+    // ('roblox.accounts', { cents, selling }) -> that price, as above   a new price, or on or off sale. Send one or both.
+    price: (id, change) => call('POST', '/admin/prices', Object.assign({ id }, change)),
 
     // ---- users
     // ({ q, sort, page }) -> { users: [{ id, username, email, picture, balance_cents, spent_cents, orders, suspended, last_active_at }], total, page, per_page }

@@ -1,9 +1,9 @@
 // The admin panel: Upload (one platform at a time, with what's in stock by region), Accounts (every account held, to sell or for
-// actions), All users and All admins. What it asks for is in data.js; the renderer is the dashboard's own, in ../panel/core.js.
+// actions), Prices (what each thing costs, and whether it is for sale), All users and All admins. What it asks for is in data.js; the renderer is the dashboard's own, in ../panel/core.js.
 //
 // Cookies and tokens are logins. A file is read here, on this page, only to count it and leave out what can't be used. No login is
 // ever shown, kept in the browser or written to the console, and the page forgets them as soon as they are sent.
-const TITLES = ['Upload', 'All users', 'All admins', 'Accounts'], many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
+const TITLES = ['Upload', 'All users', 'All admins', 'Accounts', 'Prices'], many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
 const OVER = matchMedia('(max-width:1339px)'); // no room for an account beside the list: it opens over it
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 0 ? '\u2212' : '+') + money(Math.abs(c));
 
@@ -49,8 +49,19 @@ const phone = (d) => d && [d.name, d.profile, d.model].find((x) => typeof x === 
 // what has happened to an account, in its line of a file, and what tells it apart from the others
 const acts = (a) => a && typeof a === 'object' && Array.isArray(a.activity) ? a.activity.length : 0, whoIs = (a, v) => a && typeof a === 'object' && (a.roblox_id && 'r' + a.roblox_id || typeof a.uuid === 'string' && a.uuid && 'u' + a.uuid.toLowerCase()) || v && 'c' + v || '';
 
+// What is sold, as the Prices page shows it: [title, what a price is for, [[id, name, a line under it], ...]]. The prices are the API's.
+const SOLD = {
+  roblox: [['Buying accounts', 'Per 100 accounts', [['accounts', 'Accounts', ''], ['country', 'Country targeting', 'Added to the price'], ['city', 'City targeting', "Added in place of the country's"]]],
+    ['Changing accounts', 'Per account', [['avatar', 'Random avatar', ''], ['display_name', 'Display name', ''], ['bio', 'Bio', ''], ['rotate', 'Rotating profile', 'A new avatar and name every three weeks']]],
+    ['Actions', 'Per 100', [['followers', 'Followers', ''], ['friend_requests', 'Friend requests', ''], ['game_likes', 'Game likes', '']]]],
+  discord: [['Accounts and members', 'Per 100', [['accounts', 'Account cookies', ''], ['online_members', 'Online server members', ''], ['offline_members', 'Offline Discord bots', '']]]],
+  instagram: [['Engagement', 'Per 100', [['likes', 'Likes', ''], ['followers', 'Followers', ''], ['comments', 'Comments', ''], ['views', 'Views', '']]]]
+};
+// what was typed as a price, in cents: null when it isn't one
+const priceOf = (t) => { const v = String(t).trim(); return /^\$?0*([.,]0*)?$/.test(v) && /0/.test(v) ? 0 : cents(v) || null; };
+
 // #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/usr_1, #admins
-const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', sell: 'sale' }[c] || (SELLS(pf) ? 'sale' : 'action') }; } return a === 'users' ? { tab: 1, uid: b ? decodeURIComponent(b) : '' } : a === 'admins' ? { tab: 2, uid: '' } : { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' }; };
+const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', sell: 'sale' }[c] || (SELLS(pf) ? 'sale' : 'action') }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; return a === 'users' ? { tab: 1, uid: b ? decodeURIComponent(b) : '' } : a === 'admins' ? { tab: 2, uid: '' } : { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' }; };
 
 class Component extends DCLogic {
   constructor(p) {
@@ -61,6 +72,7 @@ class Component extends DCLogic {
       stk: null, stE: null, few: false, order: [], open: {}, was: null, rise: false,   // was: a platform's stock before the last upload, for the +120 beside each region
       at: null, dl: null, dlO: {}, dlA: false, // the account open beside the list, and what happened to it
       sum: null, kd: 'sale', ac: null, acE: null, acB: false, ap: 1, sel: {}, // how many there are of each kind; the list open on Accounts, its page, and what is ticked
+      prs: null, prE: null, pv: {}, pe: {}, pb: '',      // the prices; what is being typed over one, what is wrong with it, and the one being saved
       q: '', sort: 'newest', pg: 1, us: null, usE: null, usB: false,    // the users, and whether another page is on its way
       u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null,        // the open user, then their orders or balance changes
       ads: null, adE: null, pf: 'roblox'
@@ -88,7 +100,7 @@ class Component extends DCLogic {
   // what the page in view needs, asked for when it is opened
   show() {
     const s = this.state;
-    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 2) this.loadAds(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); }
+    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 2) this.loadAds(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4) this.loadPrs();
   }
   go() {
     const r = route(), from = this.state;
@@ -193,6 +205,18 @@ class Component extends DCLogic {
   }
   leave() { this.dn++; const b = this.row; this.setState({ at: null }); setTimeout(() => { (b && b.isConnected && b.offsetParent ? b : document.getElementById('content')).focus({ preventScroll: true }); }, 30); }
 
+  // ---- prices. A switch counts at once. A price has to be saved, so nothing half typed is ever charged
+  // what the page writes in a field counts even while someone is in it, unlike everything else drawn while they type
+  fill(id) { const el = document.getElementById('pr-' + id.split('.')[1]); if (el) el._commit = true; return el; }
+  loadPrs() { this.setState({ prE: null }); return AdminData.prices().then((r) => this.setState({ prs: r.prices }), (prE) => this.setState({ prE: prE || {} })); }
+  setPrice(id, change, say, undo) {
+    if (this.state.pb) return; this.setState({ pb: id, pe: {} });
+    return AdminData.price(id, change).then((r) => {
+      const pv = Object.assign({}, this.state.pv); if (change.cents != null) { delete pv[id]; this.fill(id); }
+      this.setState({ pb: '', pv, prs: (this.state.prs || []).map((x) => (x.id === id ? r : x)) }); this.toast(say(r), undo ? () => { this.toast(''); this.setPrice(id, undo, say); } : null);
+    }, (e) => this.setState({ pb: '', pe: { [id]: oops(e) } }));
+  }
+
   // ---- users
   loadUs(patch) {
     this.setState(Object.assign({ usE: null, usB: true }, patch));
@@ -247,7 +271,7 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), acD: on(s.tab === 3), cu: { up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
+    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
       noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
 
@@ -314,6 +338,31 @@ class Component extends DCLogic {
         .filter((x) => x[1]).map(([k, v, fl, h]) => ({ k, v: h ? '' : String(v), a: h ? v : '', fl: fl || '', flD: fl ? '' : 'none', h: h || '#accounts', hD: h ? '' : 'none', vD: h ? 'none' : '' })),
       lgD: on(lg.days.length), logs: lg.days, moreD: lg.moreD, moreA: lg.moreA, moreT: lg.moreT, more: lg.more,
       ftD: fx(at && !gone), rm: () => this.ask('ra', [at.id]), mvD: btn(canMove), mvL: other, mv: () => this.move([at.id])
+    };
+
+    // prices: one platform at a time
+    const all = s.prs || [], price = (id) => all.find((x) => x.id === id), sells = (k) => all.filter((x) => x.platform === k && x.selling).length, tag = (x) => (x.cents ? money(x.cents) : 'free') + (x.per === 1 ? ' each' : ' per 100');
+    o.prs = PFS.map((k) => ({ href: '#prices' + (k === 'roblox' ? '' : '/' + k), on: String(k === pf), tl: k, ic: '#i-' + k, name: PF[k].name, n: !s.prs ? '' : sells(k) ? f(sells(k)) + ' for sale' : '0 for sale' }));
+    o.pp = {
+      okD: s.prs ? 'grid' : 'none', ldD: !s.prs && !s.prE ? 'grid' : 'none', erD: fx(!s.prs && s.prE), er: s.prE ? oops(s.prE) : '', again: () => this.loadPrs(),
+      noteD: on(pf !== 'roblox'), note: 'These show on the homepage. ' + P.name + " isn't in the dashboard yet, so nobody can order them there.",
+      groups: !s.prs ? [] : SOLD[pf].map(([t, per, rows]) => ({ t, per, rows: rows.map(([k, name, line]) => {
+        const id = pf + '.' + k, x = price(id); if (!x) return null;
+        const typed = s.pv[id], shown = x.cents == null ? '' : (x.cents / 100).toFixed(2), dirty = typed != null && typed.trim() !== shown, no = pf === 'roblox' && k === 'city' && x.selling && !price('roblox.country').selling, er = s.pe[id] || '', say = (n) => name + (/s$/.test(name) ? ' are ' : ' is ') + n;
+        const wrong = (m) => { this.setState({ pe: { [id]: m } }); const el = document.getElementById('pr-' + k); if (el) el.focus(); }, field = (v) => this.setState({ pv: Object.assign({}, s.pv, { [id]: v }), pe: {} });
+        // what is in the field, if it can be a price
+        const read = () => { const c = priceOf(typed); if (c == null) return wrong('Enter a price, like 0.40.'); if (!c && !x.may_be_free) return wrong('This one needs a price of at least $0.01.'); if (c > 1e6) return wrong('The most is $10,000.'); return c; };
+        const save = () => { if (!dirty) return; const c = read(); if (c === undefined) return; if (c === x.cents) { this.fill(id); return field(shown); } this.setPrice(id, { cents: c }, (r) => say(tag(r) + ' now.'), x.cents == null ? null : { cents: x.cents }); };
+        return {
+          id: 'pr-' + k, t: name, nm: name.toLowerCase(), s: !x.selling ? 'Not for sale' : no ? 'Not for sale while countries are off' : line, off: String(!x.selling || no), lab: name + ', price in dollars ' + (x.per === 1 ? 'for each account' : 'per 100'),
+          v: typed != null ? typed : shown, c: er ? 'bad' : '', bad: String(!!er), er, erI: 'pe-' + k, erD: on(er), saD: fx(dirty), undo: () => { const el = this.fill(id); field(shown); if (el) el.focus(); }, dis: String(s.pb === id), sell: String(x.selling),
+          on: (e) => field(e.target.value), save: (e) => { e.preventDefault(); save(); }, key: (e) => { if (e.key === 'Escape' && dirty) { e.stopPropagation(); this.fill(id); field(shown); } }, out: () => { if (typed != null && !dirty) { const pv = Object.assign({}, this.state.pv); delete pv[id]; this.setState({ pv }); } },
+          tgl: () => {
+            const go = !x.selling; let more = {}; if (go && (dirty || x.cents == null)) { if (!dirty) return wrong('Set a price first.'); const c = read(); if (c === undefined) return; more = { cents: c }; }
+            this.setPrice(id, Object.assign({ selling: go }, more), (r) => say(r.selling ? 'for sale at ' + tag(r).replace(/^free/, 'no charge') + '.' : 'off sale.'), Object.assign({ selling: !go }, more.cents != null && x.cents != null ? { cents: x.cents } : {}));
+          }
+        };
+      }).filter(Boolean) }))
     };
 
     // all users

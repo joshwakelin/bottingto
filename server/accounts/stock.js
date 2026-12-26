@@ -8,7 +8,7 @@ import { pick } from './secrets.js';
 import { iso } from './shared.js';
 import { nameOf, normCC } from './countries.js';
 import { entries, json, when, whole, words } from './activity.js';
-import { PRICING, LIMITS } from './prices.js';
+import { LIMITS } from './prices.js';
 import { isDeepStrictEqual as alike } from 'node:util';
 import { createHash } from 'node:crypto';
 
@@ -57,7 +57,7 @@ export function stockRoutes(app) {
   // have a waitlist. Still no account.
   on('GET /roblox/catalog', {}, async () => {
     const s = shape((await summary(true)).roblox);
-    return { pricing: PRICING, limits: LIMITS, locations: s.countries.map((c) => ({ code: c.code, name: c.name, cities: c.cities })) };
+    return { pricing: await app.pricing(), limits: LIMITS, locations: s.countries.map((c) => ({ code: c.code, name: c.name, cities: c.cities })) };
   });
 
   // ---- admin: the whole stock by platform ----

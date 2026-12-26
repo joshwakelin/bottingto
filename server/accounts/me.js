@@ -32,7 +32,7 @@ export function meRoutes(app) {
   };
 
   // The balance, and how many accounts they have on each platform
-  on('GET /me', {}, async (c) => { const own = await app.owns(c.user.id); return { username: c.user.username, picture: c.user.picture, admin: !!c.user.is_admin, balance_cents: Number(c.user.balance_cents), deletes_at: iso(c.user.deletes_at), platforms: PLATFORMS.map(([id, name]) => ({ id, name, accounts: own[id] || 0 })) }; });
+  on('GET /me', {}, async (c) => { const own = await app.owns(c.user.id); return { username: c.user.username, picture: c.user.picture, admin: !!c.user.is_admin, balance_cents: Number(c.user.balance_cents), deletes_at: iso(c.user.deletes_at), selling: (await app.prices()).on, platforms: PLATFORMS.map(([id, name]) => ({ id, name, accounts: own[id] || 0 })) }; });
   on('GET /me/settings', {}, (c) => settings(c));
 
   // One thing at a time: a picture, a username, or which emails to get.

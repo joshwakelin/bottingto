@@ -58,9 +58,11 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 | | **Framing a page to trick a click** | `frame-ancestors 'none'` and `X-Frame-Options: DENY` on every answer |
 | Every `/me/...` endpoint | **Reading or changing someone else's data** (5) | There are no user ids in any address or body. Every query takes the user id from the session. The one id that appears, a session id, is looked up together with the owner's id and answers `404` otherwise |
 | `POST /roblox/orders/accounts` | **Buying more than the balance covers**, by sending many orders at the same moment (5) | Every order holds the person's row first, so theirs are taken one at a time, and the money is taken with "only if there is enough" in the same statement. The database refuses a balance below zero |
-| | **Paying another price** (5) | The total is worked out here. The one the page sends is only compared |
+| | **Paying another price** (5) | The total is worked out here. The one the page sends is only compared. The same goes for every other order |
 | | **Getting an account without paying, or paying and getting none** | The order, the accounts and the money are one transaction. The database refuses a delivered order that has no payment, a second payment for one order, and an account in two orders |
 | | **The same order twice** after a dropped connection | A key for each order, unique for each person in the database |
+| `POST /admin/prices` | **Someone changing what things cost** (5) | Admins only, checked in the database for each request. One thing at a time, between nothing and $10,000, and what is sold whole can't cost nothing. Who, what, from and to are in the audit log. The API's role can't add or remove a price |
+| `GET /prices` | **Learning what isn't out yet** | Only what is for sale is in it |
 | `POST /billing/hooks/:way` | **"This payment is paid"**, from someone who isn't BTCPay | The call has to carry BTCPay's signature over its exact bytes, compared in constant time. And it is not believed even then: it only makes us ask BTCPay, with our own key, what has arrived |
 | | **The same payment twice**: a repeated call, or many at once | The payment and the balance change in one transaction that holds the person's row, and the database allows one credit for each payment |
 | `POST /billing/payments` | **Paying at an old rate** once the price has fallen | The rate is promised for 30 minutes. Money that comes later counts at the lower of the two rates |

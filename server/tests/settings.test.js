@@ -490,9 +490,9 @@ test('the dashboard\'s other reads: empty, because nothing exists yet', async ()
   const b = await t.signup();
   assert.deepEqual(must(await b.get('/orders?status=active&per_page=3'), 200).body, { total: 0, orders: [] });
   assert.deepEqual(must(await b.get('/roblox/accounts?page=1&per_page=4&sort=newest'), 200).body, { total: 0, page: 1, per_page: 4, accounts: [] });
-  const cat = must(await b.get('/roblox/catalog'), 200).body; assert.deepEqual(cat.locations, []); assert.equal(cat.pricing.followers_cents_per_100, null); assert.equal(cat.pricing.account_cents_per_100, 40);
+  const cat = must(await b.get('/roblox/catalog'), 200).body; assert.deepEqual(cat.locations, []); assert.equal(cat.pricing.followers_cents_per_100, 100); assert.equal(cat.pricing.account_cents_per_100, 40);
   for (const path of ['/orders/ord_1', '/roblox/accounts/acc_1', '/roblox/accounts/acc_1/cookie', '/orders/ord_1/accounts']) assert.equal((await b.get(path)).status, 404, path);
-  for (const path of ['/roblox/orders/followers', '/roblox/orders/friend_requests', '/roblox/orders/game_likes']) { const r = await b.post(path, { quantity: 10 }); assert.equal(r.status, 501, path); assert.equal(r.error, 'not_built'); }
+  assert.equal((await b.post('/roblox/orders/followers', { target: 'builderman', quantity: 100, spread: '1d' })).status, 402);
   assert.deepEqual(cat.pricing.customize_cents_per_account, { avatar: 1, display_name: 1, bio: 1, rotate: 1 }); assert.equal((await b.post('/orders/ord_1/cancel')).status, 404);
   for (const path of ['/orders', '/roblox/accounts', '/roblox/catalog', '/orders/ord_1']) assert.equal((await t.browser().get(path)).status, 401, path);
   assert.deepEqual(must(await b.get('/billing/payments'), 200).body, { total: 0, payments: [] });

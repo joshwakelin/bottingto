@@ -230,10 +230,10 @@ const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);
 // The four things that can go on an account, as the dashboard keeps them and as the API names them
 const PK = { av: 'avatar', dn: 'display_name', bio: 'bio', rot: 'rotate' };
 // What an accounts order comes to, and how many are ready for it. `q` holds the quantity (qa), the place (co and ci: a country code
-// and a city name, '' for any) and what goes on each account (pf), each of which costs the same as changing it later; one with no price isn't sold yet and is left out. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
+// and a city name, '' for any) and what goes on each account (pf), each of which costs the same as changing it later; what has no price isn't for sale, and is left out. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
 function quote(cat, q) {
   const P = (cat && cat.pricing) || {}, L = (cat && cat.locations) || [], ready = (c) => c.cities.reduce((n, k) => n + (k.stock || 0), 0);
-  const C = (q.co && L.find((c) => c.code === q.co)) || null, K = (C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
+  const C = (P.country_cents_per_100 != null && q.co && L.find((c) => c.code === q.co)) || null, K = (P.city_cents_per_100 != null && C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
   const rate = tier === 1 ? P.country_cents_per_100 : tier === 2 ? P.city_cents_per_100 : 0, base = per100(P.account_cents_per_100, q.qa), extra = tier ? per100(rate, q.qa) : 0;
   const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k] && CZ[PK[k]] != null), prof = on.reduce((n, k) => n + CZ[PK[k]], 0) * q.qa;
   return { C, K, tier, rate, base, extra, prof, on, total: base == null || extra == null ? null : base + extra + prof, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };

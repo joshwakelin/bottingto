@@ -86,7 +86,9 @@ All of them come with a `message` the page can show as it is.
 | `wrong_username` | 400 | `POST /me/deletion` | What was typed is not the account's username |
 | `insufficient_balance`, `out_of_stock`, `price_changed` | 402, 409, 409 | `POST /roblox/orders/accounts` | As `panel/API.md` says. Nothing was bought |
 | `busy` | 409 | `POST /roblox/orders/accounts` | So many people are taking the last ones there that its turn didn't come within 3 seconds. Sending it again works |
-| `bad_quantity`, `bad_place`, `no_price`, `key_used` | 400, 400, 409, 409 | placing an order | Fewer than 10 or more than 10,000 (50,000 to customize); a place we never had accounts in; something with no price; a key used for another order |
+| `not_for_sale` | 409 | placing an order | An admin has taken it, or part of it, off sale |
+| `bad_quantity`, `bad_place`, `bad_target`, `key_used` | 400, 400, 400, 409 | placing an order | Under or over what one order can have; a place we never had accounts in; not a username, profile link, game link or place ID; a key used for another order |
+| `bad_price`, `no_price` | 400, 409 | `POST /admin/prices` | Not a price it can have; put on sale before it has one |
 | `nothing_to_change`, `long_name`, `bad_bio` | 400 | `POST /roblox/orders/customize` | Nothing chosen; a name that is over 20 letters with its number after it; a bio over 1,000 |
 | `kept` | 409 | an admin moving or removing an account | It is set aside for an order on the waitlist |
 | `too_late` | 409 | `POST /orders/:id/cancel` | It was filled a moment ago |
@@ -135,8 +137,7 @@ One row for each account and one for each thing that happened to it, not a file 
 
 ## What is not built yet
 
-- **Followers, friend requests and game likes**: they have no price yet (`null` in `accounts/prices.js`), so ordering one
-  answers `501 not_built`.
+- **Ordering for Discord and Instagram.** They have prices, for the homepage. Nothing sells them yet.
 - **Cards and other ways to pay.** Only crypto is there. Another one is a second file like `accounts/btcpay.js`; the top of
   `accounts/payments.js` says what it has to do. The page already knows cards.
 - **Refunds.** Crypto can't be pulled back, so there is nothing that sends money back to a payer: it is sent by hand from
@@ -161,6 +162,14 @@ One row for each account and one for each thing that happened to it, not a file 
   can't be moved or removed.
 - **What an order costs** is worked out in `accounts/prices.js`, never taken from the page. The page sends the total it
   showed, and a different one is `409 price_changed`, so nobody pays a price they didn't see.
+- **Prices are in the table `prices`**, with a switch for whether each thing is for sale. Admins change both on the Prices
+  page, and each change is in the audit log (`price_changed`: who, what, from, to). It counts from the next order on.
+  Followers, friend requests and game likes start at $1.00 per 100, which is only a first guess.
+- **What is off sale** is left out of `selling` in `/me`, and is `null` in the catalog, and ordering it is `409 not_for_sale`.
+  A city can't be sold while countries aren't. While accounts are off, nobody on the waitlist is sold any either, and their
+  48 hours go on. Orders already paid for are finished as usual.
+- **Followers, friend requests and game likes** are paid for when they are ordered, and are one job for the tool. The server
+  never asks Roblox whether a profile or game exists: what can't be sent is paid back.
 
 ## Adding funds
 
@@ -204,6 +213,20 @@ reaches it in two ways: files going in, and work coming out.
   file; without it, the change goes in the account's history as done now. A job that isn't answered within an hour is
   given out again, so doing one twice has to be harmless. A result sent twice counts once. What failed goes back on the
   customer's balance by itself.
+- **Followers, friend requests and game likes** are in the same file, one job for each order, and about no account of a
+  customer's:
+
+  ```json
+  [{ "job": 14, "todo": { "followers": { "target": "PlumOtter1", "quantity": 500, "days": 3 } }, "sent": 0 }]
+  ```
+
+  `target` is a username, `roblox.com/users/…` or, for `game_likes`, a place ID. The `quantity` is to be sent over that many
+  days, by the accounts kept for actions; how it is spread is up to the tool. Say how far it has got as it goes, and at
+  least once a day, counting from the start: `{ "job": 14, "sent": 180 }`. The customer sees it on the order. At the full
+  number it is over. If it can't go on, `{ "job": 14, "ok": false, "sent": 400, "why": "The profile is private" }` ends it, and
+  the rest is paid back. After a day without a word it is given out again, with `sent` at how far it had got.
+- **`why` is shown to the customer**, so write it for them. An address in it is taken out.
+- **Nothing waits for ever.** A job nobody has finished a week after it should have been is over, and paid back.
 - **An account that has stopped working** has no way to be taken off sale. The file needs to say so.
 - **A sold account's login** is its customer's. A file never changes it here, so if the tool renews the cookie of a sold
   account, the customer's copy stops working and they never see the new one.

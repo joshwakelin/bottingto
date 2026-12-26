@@ -17,9 +17,9 @@ import { shared } from './accounts/shared.js';
 import { authRoutes } from './accounts/auth.js';
 import { oauthRoutes, discord, google } from './accounts/oauth.js';
 import { meRoutes } from './accounts/me.js';
-import { notBuiltRoutes } from './accounts/notbuilt.js';
 import { adminRoutes } from './accounts/admin.js';
 import { usersRoutes } from './accounts/users.js';
+import { priceRoutes } from './accounts/prices.js';
 import { stockRoutes } from './accounts/stock.js';
 import { activityRoutes } from './accounts/activity.js';
 import { ownedRoutes } from './accounts/owned.js';
@@ -210,7 +210,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null, hook: !!opts.hook }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); jobWork(app); orderRoutes(app); notBuiltRoutes(app); paymentRoutes(app, ways);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); jobWork(app); orderRoutes(app); paymentRoutes(app, ways);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -286,7 +286,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   // Clears out what has run its course, and deletes accounts whose time is up. Run it every hour or so.
   handle.sweep = async (at = now()) => {
-    await app.fill(at); await app.rotations(at);
+    await app.fill(at); await app.rotations(at); await app.jobsLate(at);
     const due = await db.q('SELECT id FROM users WHERE deletes_at <= $1', [at]), c = { now: at, ip: null };
     for (const { id } of due) await db.tx(async (q) => {
       const u = await q.one('SELECT id FROM users WHERE id = $1 AND deletes_at <= $2 FOR UPDATE', [id, at]); if (!u) return;

@@ -588,6 +588,7 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 @keyframes gin{from{opacity:0;transform:translateY(-3px)}}
 .gtph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ter);pointer-events:none}
 .gtph[hidden]{display:none}
+ [data-price][hidden],div[hidden]:has(>[data-price]){display:none!important}
 .gdot{display:inline-block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.8' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-dasharray='0 2.7646'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.8' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-dasharray='0 2.7646'/%3E%3C/svg%3E") center/contain no-repeat}
 .gany .gdot{width:24px;height:24px;opacity:.42}
 .grail .gchip.gany{padding-left:4px}
@@ -798,7 +799,7 @@ pre .c{color:var(--ter);font-style:normal}
      <span class="holder"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span>
      <h3>Roblox accounts</h3>
      <p>Custom avatars and display names in the regions you choose, ready for QA, load tests and automated play.</p>
-     <div class="pb-m"><p data-stock="roblox" hidden></p><p data-draft>From <b>$0.40</b> per 100</p></div>
+     <div class="pb-m"><p data-stock="roblox" hidden></p><p data-price="roblox.accounts" hidden></p></div>
     </div>
     <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
@@ -808,7 +809,7 @@ pre .c{color:var(--ter);font-style:normal}
      <span class="holder"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span>
      <h3>Discord accounts</h3>
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches to your stack.</p>
-     <div class="pb-m"><p data-stock="discord" hidden></p><p>From <b>$0.35</b> per 100</p></div>
+     <div class="pb-m"><p data-stock="discord" hidden></p><p data-price="discord.accounts" hidden></p></div>
     </div>
     <div class="pcv"><div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-discord" aria-label="Discord accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
@@ -849,7 +850,7 @@ pre .c{color:var(--ter);font-style:normal}
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
-      <div data-draft><dt>Accounts</dt><dd><span class="fr">From</span> $0.40<span class="per">/100</span></dd></div>
+      <div hidden><dt>Accounts</dt><dd data-price="roblox.accounts"></dd></div>
       <div><dt>Geotargeting</dt><dd>Country, region or city</dd></div>
       <div class="czr"><dt>Customizations</dt><dd><ul class="czl" aria-label="Avatar, display name, bio and dynamic rotation">
        <li class="on" data-k="pfp"><i class="cav rav" data-p="rh" aria-hidden="true"><b class="pc rh1"></b></i>Avatar</li>
@@ -861,7 +862,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>LA_0421</code><em>Ready</em></li><li><code>LA_0422</code><em>Ready</em></li><li><code>LA_0423</code><em>Ready</em></li><li class="more">+247 more</li></ul></div>
   </div>
-  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small>From $0.35 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small data-price="discord.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
 </dialog>
 <dialog class="pdlg" id="pd-discord" aria-labelledby="pdh-discord">
@@ -881,9 +882,9 @@ pre .c{color:var(--ter);font-style:normal}
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
-      <div><dt>Account cookies</dt><dd><span class="fr">From</span> $0.35<span class="per">/100</span></dd></div>
-      <div><dt>Online server members</dt><dd>$0.85<span class="per">/100</span></dd></div>
-      <div><dt>Offline Discord bots</dt><dd><span class="fr">From</span> $0.45<span class="per">/100</span></dd></div>
+      <div hidden><dt>Account cookies</dt><dd data-price="discord.accounts"></dd></div>
+      <div hidden><dt>Online server members</dt><dd data-price="discord.online_members"></dd></div>
+      <div hidden><dt>Offline Discord bots</dt><dd data-price="discord.offline_members"></dd></div>
       <div class="czr"><dt>Customizations</dt><dd><ul class="czl" aria-label="Profile picture, status, bio and dynamic rotation">
        <li class="on" data-k="pfp"><i class="cav" aria-hidden="true"><b class="pc pf1"></b></i>Profile picture</li>
        <li data-k="st"><i class="cst" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#st-on"/></svg></i>Status</li>
@@ -894,7 +895,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>tor.0187</code><em>Ready</em></li><li><code>tor.0188</code><em>Ready</em></li><li><code>tor.0189</code><em>Ready</em></li><li class="more">+497 more</li></ul></div>
   </div>
-  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small>From $0.40 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small data-price="roblox.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
 </dialog>
 <dialog class="pdlg" id="pd-instagram" aria-labelledby="pdh-instagram">
@@ -914,15 +915,15 @@ pre .c{color:var(--ter);font-style:normal}
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>What you can order</h3>
 <dl class="spec">
-      <div><dt>Likes</dt><dd>Posts and reels</dd></div>
-      <div><dt>Followers</dt><dd>Public profiles</dd></div>
-      <div><dt>Comments</dt><dd>Posts and reels</dd></div>
-      <div><dt>Views</dt><dd>Reels</dd></div>
+      <div><dt>Likes</dt><dd>Posts and reels<span data-price="instagram.likes" hidden></span></dd></div>
+      <div><dt>Followers</dt><dd>Public profiles<span data-price="instagram.followers" hidden></span></dd></div>
+      <div><dt>Comments</dt><dd>Posts and reels<span data-price="instagram.comments" hidden></span></dd></div>
+      <div><dt>Views</dt><dd>Reels<span data-price="instagram.views" hidden></span></dd></div>
      </dl>
    </div>
    <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li>Likes<b>1,000</b></li><li>Followers<b>250</b></li><li>Comments<b>40</b></li><li>Views<b>5,000</b></li></ul></div>
   </div>
-  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small>From $0.40 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small>From $0.35 per 100</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+  <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small data-price="roblox.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small data-price="discord.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
 </dialog>
 
@@ -4638,6 +4639,12 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
  (window.BOTS_MOCK?window.BOTS_MOCK.request('GET','/stock'):fetch((C.api||'/api/v1')+'/stock',{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null)).then(s=>{
   if(s)document.querySelectorAll('[data-stock]').forEach(e=>{const k=e.dataset.stock,n=s[k];if(!Number.isInteger(n)||n<1)return;
    e.innerHTML=say[k](n.toLocaleString('en-US'));e.hidden=false;if(e.parentNode.matches('.pb-m'))e.parentNode.classList.add('has')})}).catch(()=>{})}
+// ---------- what things cost (GET /prices): only what is for sale has a price, and with no answer the lines stay hidden ----------
+{const C=window.BOTS_CONFIG||{};
+ (window.BOTS_MOCK?window.BOTS_MOCK.request('GET','/prices'):fetch((C.api||'/api/v1')+'/prices',{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null)).then(p=>{
+  if(p)document.querySelectorAll('[data-price]').forEach(e=>{const k=e.dataset.price,c=p[k],m='$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),line=e.tagName==='P',from=/\.(accounts|offline_members)$/.test(k);
+   if(!Number.isInteger(c)){if(line){e.textContent='Not for sale right now';e.hidden=false}return}
+   e.innerHTML=line?`From <b>${m}</b> per 100`:e.tagName==='SMALL'?`From ${m} per 100`:e.tagName==='SPAN'?`, ${m}<span class="per">/100</span>`:`${from?'<span class="fr">From</span> ':''}${m}<span class="per">/100</span>`;e.hidden=false;if(e.tagName==='DD')e.parentNode.hidden=false})}).catch(()=>{})}
 // ---------- geotargeting: the target panel drives the globe ----------
 {const sec=document.getElementById('geo'),art=sec&&sec.querySelector('[data-scene=globe]');
  if(sec&&art&&typeof GEO!=='undefined'){
