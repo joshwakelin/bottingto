@@ -16,6 +16,7 @@ if (wanted(process.env)) {
   try {
     const config = readConfig(process.env, { port: PORT }); hops = config.trustProxy; api = await accounts({ config });
     const sweep = () => api.sweep().catch((e) => console.error('sweep:', e.code || e.message)); sweep(); setInterval(sweep, 3_600_000).unref();
+    setInterval(() => api.fill().catch((e) => console.error('waitlist:', e.code || e.message)), 60_000).unref();
   } catch (e) { console.error(e instanceof ConfigError ? e.message : `The accounts API will not start: ${e.message}
 See server/README.md.`); process.exit(1); }
 }

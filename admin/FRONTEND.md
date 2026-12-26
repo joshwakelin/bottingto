@@ -64,10 +64,10 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 **Log**: the customer's Log (`panel/API.md`) with one more field, `ip`: `{ id, at, action, message, ip, place: { country_code, country, region, city } | null, new_ip, outcome, note }`. Everything it needs is in `account_activity` and `places`; the customer's version is in `server/accounts/activity.js`. No cookie, password or proxy session in it.
 **UserRow**: `{ id, username, email, picture, balance_cents, spent_cents, orders, suspended:bool, last_active_at }`
 **User**: `{ …UserRow fields…, created_at, logins:['Password','Google',…], two_step:bool, admin:bool, suspended: null | { at, by, note } }`
-**Order**: `{ platform, title, total_cents, status:'delivered'|'failed', location, created_at }`
+**Order**: `{ platform, title, total_cents, status:'delivered'|'waitlist'|'cancelled'|'queued'|'sending'|'sent'|'done'|'failed', location, created_at }`. `total_cents` is `null` until it is paid: one on the waitlist, or cancelled there, never was.
 **Change**: `{ title, note, cents (signed), created_at }`
 
-> `orders` / `spent_cents` are real reads but stay `0`/empty until the Buy flow exists (no one has bought yet).
+> `orders` counts every order; `spent_cents` only what was paid for, without what was given back.
 > `balance_cents` and balance `changes` are live now — an admin credit shows immediately.
 
 ---

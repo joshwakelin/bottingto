@@ -96,8 +96,8 @@ class Component extends DCLogic {
   buy(order, Q) {
     if (this.state.busy) return;
     this.setState({ busy: 'buy' });
-    api('POST', '/roblox/orders/accounts', orderBody(order, Q, order.pf || {}, false)).then((r) => { bag.put({ g: order.g }); location.href = PANEL + (r && r.id ? '#order/' + encodeURIComponent(r.id) : '#orders'); })
-      .catch((e) => { if (e && e.code === 'out_of_stock') this.loadCat(); if (e && e.code === 'insufficient_balance') this.loadMe(); this.sorry(e); });
+    api('POST', '/roblox/orders/accounts', orderBody(order, Q, false)).then((r) => { orderBody.sent(); bag.put({ g: order.g }); location.href = PANEL + (r && r.id ? '#order/' + encodeURIComponent(r.id) : '#orders'); })
+      .catch((e) => { if (e && ['out_of_stock', 'price_changed', 'bad_place'].indexOf(e.code) >= 0) this.loadCat(); if (e && e.code === 'insufficient_balance') this.loadMe(); this.sorry(e); });
   }
   renderVals() {
     const s = this.state, me = s.me, cat = s.cat, o = {}, busy = (k) => s.busy === k;

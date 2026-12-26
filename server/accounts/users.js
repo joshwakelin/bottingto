@@ -11,6 +11,8 @@ import { iso } from './shared.js';
 const PER = 25;        // users a page
 const HPER = 20;       // history rows a page
 const SORTS = ['newest', 'active', 'spent'];
+// What orders came to: only the ones that were paid for, without what was given back.
+const SPENT = 'coalesce(sum(total_cents - coalesce(refunded_cents, 0)) FILTER (WHERE paid_at IS NOT NULL), 0)::bigint';
 const MAX_ADJUST = 1_000_000_00;   // a single credit or charge is at most $1,000,000
 
 // A signed amount of cents: a whole number, not zero, within range. Positive credits, negative charges.
@@ -36,7 +38,7 @@ export function usersRoutes(app) {
   // One person in full, as the user page shows them. Spent and the order count are real reads from `orders`
   // (empty until the Buy flow), the balance is the column, and the logins are the ways they can get in.
   const view = async (u) => {
-    const agg = await db.q.one('SELECT coalesce(sum(total_cents), 0)::bigint AS spent, count(*)::int AS n FROM orders WHERE user_id = $1', [u.id]);
+    const agg = await db.q.one(`SELECT ${SPENT} AS spent, count(*)::int AS n FROM orders WHERE user_id = $1`, [u.id]);
     const la = await db.q.one('SELECT max(last_active_at) AS t FROM sessions WHERE user_id = $1', [u.id]);
     const oa = await db.q('SELECT provider FROM logins WHERE user_id = $1 ORDER BY provider', [u.id]);
     const logins = [...(u.password_hash ? ['Password'] : []), ...oa.map((l) => (l.provider === 'google' ? 'Google' : 'Discord'))];
@@ -68,7 +70,7 @@ export function usersRoutes(app) {
       `SELECT u.id, u.username, u.email, u.picture, u.balance_cents, u.suspended_at,
               coalesce(o.spent, 0)::bigint AS spent, coalesce(o.cnt, 0)::int AS orders, la.t AS last_active_at
        FROM users u
-       LEFT JOIN (SELECT user_id, sum(total_cents) AS spent, count(*) AS cnt FROM orders GROUP BY user_id) o ON o.user_id = u.id
+       LEFT JOIN (SELECT user_id, ${SPENT} AS spent, count(*) AS cnt FROM orders GROUP BY user_id) o ON o.user_id = u.id
        LEFT JOIN (SELECT user_id, max(last_active_at) AS t FROM sessions GROUP BY user_id) la ON la.user_id = u.id
        ${where}
        ORDER BY ${order}
@@ -90,8 +92,8 @@ export function usersRoutes(app) {
   on('GET /admin/users/:id/orders', {}, async (c) => {
     requireAdmin(c); const u = await load(c.params.id); const p = page(c.url.searchParams);
     const total = (await db.q.one('SELECT count(*)::int AS n FROM orders WHERE user_id = $1', [u.id])).n;
-    const rows = await db.q(`SELECT platform, title, total_cents, status, location, created_at FROM orders WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT ${HPER} OFFSET ${(p - 1) * HPER}`, [u.id]);
-    return { page: p, per_page: HPER, total, orders: rows.map((r) => ({ platform: r.platform, title: r.title, total_cents: Number(r.total_cents), status: r.status, location: r.location || null, created_at: iso(r.created_at) })) };
+    const rows = await db.q(`SELECT platform, title, CASE WHEN paid_at IS NOT NULL THEN total_cents END AS total_cents, status, location, created_at FROM orders WHERE user_id = $1 ORDER BY num DESC LIMIT ${HPER} OFFSET ${(p - 1) * HPER}`, [u.id]);
+    return { page: p, per_page: HPER, total, orders: rows.map((r) => ({ platform: r.platform, title: r.title, total_cents: r.total_cents === null ? null : Number(r.total_cents), status: r.status, location: r.location || null, created_at: iso(r.created_at) })) };
   });
 
   // What has moved their balance, newest first.

@@ -16,7 +16,7 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 | | What | Why someone wants it |
 | --- | --- | --- |
 | A | **The balance** on an account | Money already paid in. Spend it on orders for yourself |
-| B | **The accounts people bought** (their login cookies) | They can be resold. They arrive with orders, next, but whoever holds the bots.sc account will hold them |
+| B | **The accounts people bought** (their login cookies) | They can be resold. Whoever holds the bots.sc account holds them |
 | C | **The bots.sc account itself** | Leads to A and B. Also a password that may work on the owner's email or bank |
 | D | **Who the customers are**: email addresses, devices, places, what they bought | Phishing lists, blackmail, and for a rival |
 | E | **The server's secrets**: pepper, keys, Discord and Google client secrets, database password | Each one undoes a protection below |
@@ -57,6 +57,11 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 | Any write | **Forged requests from another site** (4) | `SameSite=Lax` cookies, and every `POST` and `PATCH` must carry this site's `Origin` (or `Sec-Fetch-Site: same-origin`). Bodies must be JSON, which a plain form cannot send. No `GET` changes anything except finishing a login that the same browser started. A `GET` that another site's page makes (a picture, a frame, a script) is refused before it is counted, so a page cannot spend a visitor's allowance |
 | | **Framing a page to trick a click** | `frame-ancestors 'none'` and `X-Frame-Options: DENY` on every answer |
 | Every `/me/...` endpoint | **Reading or changing someone else's data** (5) | There are no user ids in any address or body. Every query takes the user id from the session. The one id that appears, a session id, is looked up together with the owner's id and answers `404` otherwise |
+| `POST /roblox/orders/accounts` | **Buying more than the balance covers**, by sending many orders at the same moment (5) | Every order holds the person's row first, so theirs are taken one at a time, and the money is taken with "only if there is enough" in the same statement. The database refuses a balance below zero |
+| | **Paying another price** (5) | The total is worked out here. The one the page sends is only compared |
+| | **Getting an account without paying, or paying and getting none** | The order, the accounts and the money are one transaction. The database refuses a delivered order that has no payment, a second payment for one order, and an account in two orders |
+| | **The same order twice** after a dropped connection | A key for each order, unique for each person in the database |
+| `GET /orders/:id`, its accounts and files | **Reading someone else's order** (5) | Every query has the person's id from the session in it, and answers `404` otherwise. Each file of logins is limited, and is a line in the audit log and in each account's history |
 | `POST /me/email` | **Taking over by changing the email** (3) | Needs a fresh confirmation, then a code sent to the new address, entered in the same session. The old address is told. A pending change does not move where codes are sent |
 | | **Is this email registered?** (8) | Same answer either way; an address that is taken gets a note instead of a code |
 | Two-step | **Guessing codes** | Whoever is guessing already has the password. 10 wrong codes a day per account from unknown browsers, then single tries between waits that double from 5 minutes to a day (at most 13 in the first hour, 18 on the first day, 10 a day after). The owner is emailed when the day's tries are used up. A code works once: the time step it was for is recorded |
@@ -275,7 +280,8 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 
 - **Two roles** ([PostgreSQL privileges](https://www.postgresql.org/docs/16/ddl-priv.html), ASVS 13.2.2). The owner
   runs migrations. The API's role has `SELECT, INSERT, UPDATE, DELETE` on its tables, `INSERT` and `SELECT` on the
-  audit log, and may run one function. `CREATE` on the schema and `TEMPORARY` on the database are revoked from `PUBLIC`
+  audit log, and may run one function. On `balance_changes`, the record of every move of money, it has only `INSERT` and
+  `SELECT`, and it cannot delete an order. `CREATE` on the schema and `TEMPORARY` on the database are revoked from `PUBLIC`
   (schema `CREATE` is already off by default since PostgreSQL 15).
 - **Checked at start-up**: the server refuses to run as a role with anything beyond that. Superuser, `CREATEROLE`,
   `CREATEDB`, `BYPASSRLS` or `REPLICATION`; membership of any other role (the built-in ones read files and run
@@ -496,6 +502,6 @@ Said plainly: these are not done.
 - [ ] `accounts({ mail })` is given a real sender that logs nothing.
 - [ ] `TRUST_PROXY` is the true number of proxies, and the outermost one overwrites `X-Forwarded-For`.
 - [ ] Discord and Google have exactly the two return addresses registered, and no others.
-- [ ] `api.sweep()` runs hourly.
+- [ ] `api.sweep()` runs hourly, and `api.fill()` every minute.
 - [ ] The audit log is copied somewhere the server cannot write.
 - [ ] Backups of the database are encrypted, and the three secrets are backed up separately from it.

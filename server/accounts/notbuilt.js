@@ -1,13 +1,12 @@
-// Orders are the next piece of the API. Until they exist, a logged-in person has none: this answers exactly that, so
-// the dashboard opens and shows itself empty. Everything else under /orders and /roblox says it isn't there yet.
-// Stock, prices and places are in stock.js, and the accounts somebody owns in owned.js.
+// What isn't sold yet: followers, friend requests, game likes, and changes to accounts someone has. Each of those is
+// done to an account, and there is no way to hand that work out yet (NOTES.md). Until there is, ordering one says so.
+// Buying accounts is in orders.js.
 import { Refused } from './http.js';
 
 export function notBuiltRoutes(app) {
   const { on } = app;
-  on('GET /orders', {}, async () => ({ total: 0, orders: [] }));
   for (const top of ['orders', 'roblox']) {
     on(`GET /${top}/*`, {}, async () => { throw new Refused(404, 'not_found', "That wasn't found."); });
-    on(`POST /${top}/*`, { body: 'any' }, async () => { throw new Refused(501, 'not_built', "Orders aren't open yet."); });
+    on(`POST /${top}/*`, { body: 'any' }, async () => { throw new Refused(501, 'not_built', "That isn't open yet."); });
   }
 }

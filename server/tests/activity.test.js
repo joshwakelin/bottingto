@@ -90,7 +90,7 @@ test('a sale never waits for an upload, or for another sale', async () => {
 });
 
 test('an account knows the order it was bought in, and can only be in one of its own buyer\u2019s', async () => {
-  const order = async (u) => { const id = 'ord_' + Math.random().toString(36).slice(2, 12).padEnd(10, '0'); await t.sql(`INSERT INTO orders (id, user_id, platform, title, qty, total_cents, created_at) VALUES ($1, $2, 'roblox', '3 accounts', 3, 1, $3)`, [id, u.id, new Date(t.time)]); return id; };
+  const order = async (u) => { const id = 'ord_' + Math.random().toString(36).slice(2, 12).padEnd(10, '0'); await t.sql(`INSERT INTO orders (id, user_id, platform, title, qty, total_cents, created_at, paid_at) VALUES ($1, $2, 'roblox', '3 accounts', 3, 1, $3, $3)`, [id, u.id, new Date(t.time)]); return id; };
   const mine = await order(buyer), theirs = await order(other), got = await give(3, buyer, { order: mine });
   assert.deepEqual((await t.sql('SELECT id FROM accounts WHERE order_id = $1', [mine])).map((r) => r.id).sort(), [...got].sort());
   await assert.rejects(give(3, buyer, { order: theirs }), /accounts_in_order/);
@@ -167,7 +167,7 @@ test('a database that already has accounts in it is brought up to date, with not
       SELECT 'acc_early' || lpad(i::text, 6, '0'), 'roblox', CASE WHEN i % 5 = 0 THEN 'delivered' ELSE 'available' END, CASE WHEN i % 5 <> 0 AND i % 7 = 0 THEN 'action' ELSE 'sale' END, CASE WHEN i % 5 = 0 THEN 'usr_early1' END, CASE WHEN i % 5 = 0 THEN now() END,
         CASE WHEN i % 2 = 0 THEN encode(sha256(i::text::bytea), 'hex') ELSE 'uuid:' || i END, CASE WHEN i % 11 <> 0 THEN 'us' END, CASE WHEN i % 11 <> 0 THEN 'City ' || i % 4 END, CASE WHEN i % 3 <> 0 THEN 7000000000 + i END, 2001, '{"name":"Pixel 6"}', 'sealed ' || i, 'sealed too', 'made up', now() + i * interval '1 second' FROM generate_series(1, 3000) i`);
     await c.query("UPDATE accounts SET roblox_id = 7100000001 WHERE id IN ('acc_early000005', 'acc_early000008')"); await c.query("UPDATE accounts SET roblox_id = 7100000002 WHERE id IN ('acc_early000011', 'acc_early000013')"); await c.query("UPDATE accounts SET roblox_id = 7100000003 WHERE id IN ('acc_early000010', 'acc_early000020')");
-    const ran = []; await migrate(d.ownerUrl, d.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 006_activity.sql']);
+    const ran = []; await migrate(d.ownerUrl, d.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 006_activity.sql', 'ran 007_orders.sql']);
     const one = async (sql) => (await c.query(sql)).rows, ids = (n) => one(`SELECT id, status FROM accounts WHERE roblox_id = ${n}`);
     assert.deepEqual(await one('SELECT count(*)::int AS n, count(v.num)::int AS v, count(*) FILTER (WHERE v.cookie_sealed = \'sealed \' || right(a.id, 6)::int)::int AS same FROM accounts a LEFT JOIN account_vault v USING (num)'), [{ n: 2998, v: 2998, same: 2998 }]);
     assert.deepEqual(await ids(7100000001), [{ id: 'acc_early000005', status: 'delivered' }], 'the sold one stays'); assert.deepEqual(await ids(7100000002), [{ id: 'acc_early000013', status: 'available' }], 'the newest stays'); assert.deepEqual(await ids(7100000003), [{ id: 'acc_early000020', status: 'delivered' }]);

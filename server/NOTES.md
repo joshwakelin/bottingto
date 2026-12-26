@@ -84,7 +84,13 @@ All of them come with a `message` the page can show as it is.
 | `already_on`, `not_on` | 409 | two-step | Nothing to do |
 | `too_soon` | 400 | `PATCH /me/settings` | The username was changed in the last 14 days |
 | `wrong_username` | 400 | `POST /me/deletion` | What was typed is not the account's username |
-| `not_built` | 501 | `POST /orders/*`, `POST /roblox/*` | See below |
+| `insufficient_balance`, `out_of_stock`, `price_changed` | 402, 409, 409 | `POST /roblox/orders/accounts` | As `panel/API.md` says. Nothing was bought |
+| `busy` | 409 | `POST /roblox/orders/accounts` | So many people are taking the last ones there that its turn didn't come within 3 seconds. Sending it again works |
+| `bad_quantity`, `bad_place`, `not_for_sale`, `key_used` | 400, 400, 409, 409 | `POST /roblox/orders/accounts` | Fewer than 10 or more than 10,000; a place we never had accounts in; a profile option that isn't sold yet; a key used for another order |
+| `too_many_waiting` | 409 | `POST /roblox/orders/accounts` | 20 orders on the waitlist already |
+| `too_late` | 409 | `POST /orders/:id/cancel` | It was filled a moment ago |
+| `not_ready`, `bad_format` | 409, 400 | the files of an order | Nothing delivered in it; neither CSV nor TXT |
+| `not_built` | 501 | other `POST`s under `/orders` and `/roblox` | See below |
 
 ## Three things only the pages can fix
 
@@ -112,10 +118,9 @@ The server cannot close these, and this work was not allowed to touch the pages.
 One row for each account and one for each thing that happened to it, not a file for each customer. The top of
 `migrations/006_activity.sql` says what each table is for. What matters when adding to it:
 
-- **Buying** is one step on top of what is here. In one transaction: take the money, write the order, then
-  `app.handOver(q, userId, { platform, country, city, quantity, order }, now)`. It takes the oldest ones for sale there,
-  never the same one twice, writes `Delivered` in their history, and gives back their ids. With too few left it throws
-  `409 out_of_stock` and nothing has happened. Their whole history goes with them, because it belongs to the account.
+- **Buying** is `accounts/orders.js`. In one transaction it holds the person's row, writes the order, takes the accounts
+  with `app.handOver` and takes the money, so none of those is ever there without the others. An account's whole history
+  goes with it, because it belongs to the account.
 - **Anything done to an account here** goes in its history with `app.did(q, ids, action, now, fields)`, in the same
   transaction. The words for it are in `DID` in `accounts/activity.js`.
 - **Never count accounts.** `pool_counts`, `stock_counts` and `owned_counts` are kept for you by a trigger.
@@ -125,13 +130,30 @@ One row for each account and one for each thing that happened to it, not a file 
 
 ## What is not built yet
 
-- **Orders.** `GET /orders` answers truthfully with none; every other path under `/orders`, and every `POST` under
-  `/orders` and `/roblox`, is a stand-in in `accounts/notbuilt.js`. That is buying, the waitlist, followers, friend
-  requests, game likes, customizing, cancelling, and the files of one order.
-- **`/billing/*`**: adding funds. An admin can change a balance by hand.
+- **Orders that are done to an account**: followers, friend requests, game likes, customizing accounts someone has, and
+  the four profile options on Buy accounts. Ordering one answers `501 not_built`, or `409 not_for_sale` for a profile
+  option. All of them wait for "Work out" below. Their prices are `null` in `accounts/prices.js` until then, which is
+  how the pages know not to sell them; the profile options were going to be one cent each.
+- **`/billing/*`**: adding funds. An admin can change a balance by hand. A payment adds a row to `balance_changes` and moves
+  `balance_cents` in the same transaction, as `pay` in `accounts/orders.js` does the other way.
 - **An account's history for admins** (`accountLogs` in `admin/FRONTEND.md`).
-- **`low_balance` and order emails** are settings the server stores and nothing sends yet.
-- **`GET /me/export`** has `orders.json` and `payments.json` in it as empty lists.
+- **`GET /me/export`** has `payments.json` in it as an empty list, until there are payments.
+
+## Orders and money
+
+- **The balance is what `balance_changes` adds up to.** The API's role can add to that table and not change or remove a
+  line. The database lets an order be paid for once, and lets nothing be delivered that wasn't paid for.
+- **Sent twice, bought once.** Each order comes with a `key` the page made for it (`panel/API.md`). A key we have seen
+  gives back the order it made. The same key with something else in it is `409 key_used`.
+- **The last few of a place.** Buying passes over accounts someone else is taking at that moment. When that leaves a
+  person short though there were enough, it tries once more and takes its turn, so the last one is always sold.
+- **The waitlist** is filled by `api.fill()`, every minute in `index.js`. Whoever has waited longest goes first. An order is
+  filled whole or passed over, and one that is passed over keeps its place. Nothing is paid until then, at the price it
+  was ordered for. When the accounts are there and the balance is too low, they are told once, and it is tried again
+  every minute. After 48 hours it is cancelled. Someone can have 20 waiting.
+- **Someone can still buy what a waiting order needs**, in the minute before it is filled. Nothing is kept aside.
+- **What an order costs** is worked out in `accounts/prices.js`, never taken from the page. The page sends the total it
+  showed, and a different one is `409 price_changed`, so nobody pays a price they didn't see.
 
 ## What the account tool and the server need from each other
 

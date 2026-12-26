@@ -25,7 +25,9 @@ POST /me/email/verify session   POST /me/password session        POST /me/two-st
 POST /me/two-step/codes session POST /me/two-step/off session    GET /me/sessions session         POST /me/sessions/end-others session
 POST /me/sessions/:id/end session  GET /me/export session        GET /me/deletion session         POST /me/deletion session
 POST /me/deletion/cancel session   POST /me/confirm maybe        POST /me/confirm/code session
-GET /orders session             GET /roblox/accounts session     GET /roblox/catalog session      GET /stock none
+GET /orders session             GET /orders/export session       GET /orders/:id session          GET /orders/:id/accounts session
+GET /orders/:id/cookies session  POST /orders/:id/cancel session  POST /roblox/orders/accounts session
+GET /roblox/accounts session     GET /roblox/catalog session      GET /stock none
 GET /roblox/accounts/:id session   GET /roblox/accounts/:id/logs session   GET /roblox/accounts/:id/cookie session   GET /roblox/accounts/export session
 GET /admin/me session           GET /admin/admins session        POST /admin/admins session       POST /admin/admins/:id/remove session
 GET /admin/users session        GET /admin/users/:id session     GET /admin/users/:id/orders session   GET /admin/users/:id/changes session
@@ -40,7 +42,7 @@ const writes = ROUTES.filter((r) => r.method !== 'GET');
 test('the list of endpoints in this file is the list the API has', () => {
   const have = t.handle.routes.map((r) => `${r.method} ${r.path} ${r.auth}`).sort(), listed = ROUTES.map((r) => `${r.method} ${r.path} ${r.auth}`).sort();
   assert.deepEqual(have, listed);
-  assert.equal(writes.length, 36);
+  assert.equal(writes.length, 38);
 });
 
 test('every write must come from our own pages: Origin is checked on each one', async () => {
@@ -189,7 +191,7 @@ test('one person using every endpoint changes nothing of another person\'s, and 
   // A: uses every endpoint, with B's identifiers wherever one could go
   const A = await t.signup({ email: 'actor@example.com', username: 'Actor' }), seen = [];
   const see = (r) => { seen.push(r.raw ? r.raw.toString('latin1') : ''); seen.push(JSON.stringify([...r.headers])); return r; };
-  for (const path of ['/me', '/me/settings', '/me/sessions', '/me/deletion', '/orders', '/roblox/accounts', '/roblox/catalog', `/me?user_id=${B.id}`, `/me/settings?id=${B.id}&username=bystander`, `/me/sessions?user_id=${B.id}`, `/me/export?user=${B.id}`, '/auth/pending', '/auth/username?name=actor']) see(await A.get(path));
+  for (const path of ['/me', '/me/settings', '/me/sessions', '/me/deletion', '/orders', '/orders/export', `/orders?user_id=${B.id}`, '/roblox/accounts', '/roblox/catalog', `/me?user_id=${B.id}`, `/me/settings?id=${B.id}&username=bystander`, `/me/sessions?user_id=${B.id}`, `/me/export?user=${B.id}`, '/auth/pending', '/auth/username?name=actor']) see(await A.get(path));
   must(await A.post('/me/confirm', { password: PASSWORD }), 204);
   for (const id of bSessions) { const r = see(await A.post(`/me/sessions/${id}/end`)); assert.equal(r.status, 404, 'someone else\'s session is not found'); assert.equal(r.error, 'not_found'); }
   see(must(await A.post('/me/sessions/end-others'), 204));
@@ -323,7 +325,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity'].map((f) => `ran ${f}.sql`));
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

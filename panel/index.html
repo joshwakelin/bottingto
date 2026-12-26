@@ -197,7 +197,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div style="display: {{trD}}; margin-top: 14px"><span class="lab">{{cityL}}</span>
 <div class="tray"><div class="rw"><button type="button" class="arr" aria-label="Scroll cities back" data-on-click="scr.l"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 3.4 5.6 8l4.6 4.6"></path></svg></button><div class="rail" role="group" aria-label="City"><button type="button" class="pl" aria-pressed="{{pr.ka}}" data-on-click="pick.ka" style="display: {{anyK}}"><span class="gdot" aria-hidden="true"></span><span><b>Any city</b><small>{{anyN}}</small></span></button><template data-for="city" data-as="k"><button type="button" class="pl" aria-pressed="{{k.pr}}" data-on-click="k.pick" data-out="{{k.out}}"><i class="{{k.fls}}" aria-hidden="true" style="display: {{kf}}"></i><span><b>{{k.name}}</b><small>{{k.n}}</small></span></button></template></div><button type="button" class="arr" aria-label="Scroll cities forward" data-on-click="scr.r"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.8 3.4 10.4 8l-4.6 4.6"></path></svg></button></div></div></div>
 <div class="avl {{avC}}" aria-live="polite"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px; display: {{avI2}}"><use href="#g-waiting"></use></svg><span>{{avT}}</span></div></div>
-<div class="stp"><div class="sh"><span class="sn">3</span><h2>Profile</h2><span class="nt">Priced per account</span></div><div class="pfo" role="group" aria-label="Include on each account"><button type="button" class="chip" aria-pressed="{{ck.av}}" data-on-click="tg.av">Randomized avatar<span class="cpr">{{pp.av}}</span></button><button type="button" class="chip" aria-pressed="{{ck.dn}}" data-on-click="tg.dn">Display name<span class="cpr">{{pp.dn}}</span></button><button type="button" class="chip" aria-pressed="{{ck.bio}}" data-on-click="tg.bio">Bio<span class="cpr">{{pp.bio}}</span></button><button type="button" class="chip" aria-pressed="{{ck.rot}}" data-on-click="tg.rot">Rotating profile<span class="cpr">{{pp.rot}}</span></button></div><p class="pfn" aria-live="polite">{{profS}}</p></div>
+<div class="stp" style="display: {{prfD}}"><div class="sh"><span class="sn">3</span><h2>Profile</h2><span class="nt">Priced per account</span></div><div class="pfo" role="group" aria-label="Include on each account"><button type="button" class="chip" style="display: {{pd.av}}" aria-pressed="{{ck.av}}" data-on-click="tg.av">Randomized avatar<span class="cpr">{{pp.av}}</span></button><button type="button" class="chip" style="display: {{pd.dn}}" aria-pressed="{{ck.dn}}" data-on-click="tg.dn">Display name<span class="cpr">{{pp.dn}}</span></button><button type="button" class="chip" style="display: {{pd.bio}}" aria-pressed="{{ck.bio}}" data-on-click="tg.bio">Bio<span class="cpr">{{pp.bio}}</span></button><button type="button" class="chip" style="display: {{pd.rot}}" aria-pressed="{{ck.rot}}" data-on-click="tg.rot">Rotating profile<span class="cpr">{{pp.rot}}</span></button></div><p class="pfn" aria-live="polite">{{profS}}</p></div>
 </div>
 <aside class="card sum" aria-labelledby="hsum">
 <h2 id="hsum" class="h2c">Order summary</h2>
@@ -205,8 +205,8 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <dl style="margin: 0">
 <div class="sr"><dt>{{qaS}} accounts</dt><dd>{{baseT}}</dd></div>
 <div class="sr"><dt><i class="{{locC}}" aria-hidden="true"></i><span>{{geoL1}}<small>{{geoL2}}</small></span></dt><dd>{{geoP}}</dd></div>
-<div class="sr"><dt><span>Profile<small>{{profL}}</small></span></dt><dd>{{profP}}</dd></div>
-<div class="sr"><dt><span>Delivery<small>Cookies, as CSV or TXT</small></span></dt><dd>Instant</dd></div>
+<div class="sr" style="display: {{prfS}}"><dt><span>Profile<small>{{profL}}</small></span></dt><dd>{{profP}}</dd></div>
+<div class="sr"><dt><span>Delivery<small>Cookies, as CSV or TXT</small></span></dt><dd>{{dlvT}}</dd></div>
 </dl>
 <div class="dash"></div>
 <div class="sr" aria-live="polite"><span style="color: var(--ink); font-weight: 500">Total</span><span class="tv {{bmC}}" style="font-size: 24px; font-weight: 500; letter-spacing: -.02em">{{totA}}</span></div>
@@ -688,7 +688,7 @@ class Component extends DCLogic {
       .catch((e) => {
         this.setState({ busy: '' });
         if (e && e.status === 401) return;
-        if (e && e.code === 'out_of_stock') this.loadCat();
+        if (e && ['out_of_stock', 'price_changed', 'bad_place', 'not_for_sale'].indexOf(e.code) >= 0) this.loadCat();
         if (e && e.code === 'insufficient_balance') this.loadMe();
         this.toast(e && e.status && e.message ? e.message : e && e.status ? "That didn't go through. Try again." : OFFLINE, { wl: false }, e && e.code === 'insufficient_balance' ? 'funds' : true);
       });
@@ -696,7 +696,7 @@ class Component extends DCLogic {
   // An order went through. It gets a screen of its own, which opens the order by itself a few seconds later. The form it came from
   // is gone, and emptied by the patch, so it can't be sent twice. The address is the order's from the start.
   placed(r, patch) {
-    if (!(r && r.id)) return this.toast('Order placed.', patch);
+    orderBody.sent(); if (!(r && r.id)) return this.toast('Order placed.', patch);
     this.orders[r.id] = r; this.paid = this.state.me;
     this.setState(Object.assign({ vw: 'ord', oi: r.id, one: r, oacc: null, opg: 1, just: r.id, stay: false, toast: '', wl: false }, patch)); this.onward();
   }
@@ -865,7 +865,7 @@ class Component extends DCLogic {
     const where = !C ? 'any location' : tier === 1 ? C.name : K.name, inW = !C ? 'across all locations' : 'in ' + where;
     o.stockS = f(stock); o.avC = short ? 'low' : 'vh'; o.avI2 = short ? 'inline-block' : 'none';
     o.avT = !cat ? 'Checking what is ready now' : !short ? f(stock) + ' ready now ' + inW + ', delivered instantly' : stock ? 'Only ' + f(stock) + ' ready now ' + inW + '. Lower the amount or join the waitlist.' : 'None ready now ' + inW + '. You can still join the waitlist.';
-    o.lowD = short ? 'block' : 'none'; o.lowT = stock ? 'Only ' + f(stock) + ' ready ' + inW + '.' : 'None ready ' + inW + '.';
+    o.dlvT = short ? 'Within 48 hours' : 'Instant'; o.lowD = short ? 'block' : 'none'; o.lowT = stock ? 'Only ' + f(stock) + ' ready ' + inW + '.' : 'None ready ' + inW + '.';
     o.bsD = short && stock >= aMin ? 'block' : 'none'; o.buyStock = () => this.bump({ qa: this.clamp(stock, aMin, aMax) });
     const lowBal = !short && tot != null && bal != null && tot > bal, need = lowBal ? tot - bal : 0;
     o.payT = short && tot != null && bal != null ? 'Paid from your balance when it’s filled.' + (tot > bal ? ' You have ' + money(bal) + ', so add ' + money(tot - bal) + ' before then.' : '') : bal == null ? 'Paid from your balance.' : lowBal ? 'Your balance is ' + money(bal) + '.' : tot == null ? 'Paid from your balance.' : 'Paid from your balance. ' + money(bal - tot) + ' left after.';
@@ -881,21 +881,23 @@ class Component extends DCLogic {
       if (!cat || !me || s.busy) return;
       if (short) { this.setState({ wl: true }); return; }
       if (lowBal) return toAf();
-      this.send('buy', '/roblox/orders/accounts', orderBody(s, Q, s.pf, false), (r) => this.placed(r));
+      this.send('buy', '/roblox/orders/accounts', orderBody(s, Q, false), (r) => this.placed(r));
     };
     o.wlD = s.wl && s.vw === 'buy' ? 'block' : 'none'; o.wsD = o.wlD; o.wlX = () => this.setState({ wl: false });
     o.wlP = (stock ? 'Only ' + f(stock) + ' accounts are' : 'No accounts are') + ' ready ' + inW + ' right now.';
     o.wlLoc = tier === 2 ? K.name + ', ' + C.name : C ? C.name : 'Any location';
     o.wlDis = String(!!s.busy);
-    o.wlGo = () => this.send('wl', '/roblox/orders/accounts', orderBody(s, Q, s.pf, true), (r) => this.placed(r, { wl: false }));
+    o.wlGo = () => this.send('wl', '/roblox/orders/accounts', orderBody(s, Q, true), (r) => this.placed(r, { wl: false }));
     o.mbOn = String(!!cat); o.mbS = f(s.qa) + ' accounts' + (tier ? ', ' + (tier === 1 ? 'country ' : 'city ') + o.geoP : ', any location') + (prof ? ', profile +' + money(prof) : '');
     // buy accounts: profile options
     const ck = {}, tg = {}, PN = { av: 'randomized avatar', dn: 'display name', bio: 'bio', rot: 'rotating' };
     Object.keys(PN).forEach((k) => { ck[k] = String(!!s.pf[k]); tg[k] = () => this.bump({ pf: Object.assign({}, s.pf, { [k]: !s.pf[k] }) }); });
-    const pl = Object.keys(PN).filter((k) => s.pf[k]).map((k) => PN[k]);
+    const pl = Q.on.map((k) => PN[k]);
     o.profL = pl.length ? pl.join(', ').replace(/^./, (c) => c.toUpperCase()) : 'Roblox default';
-    o.pp = {}; Object.keys(PN).forEach((k) => { o.pp[k] = CZ[PK[k]] == null ? '' : money(CZ[PK[k]]); });
-    o.profP = !pl.length ? 'Free' : prof == null ? '—' : '+' + money(prof);
+    // an option with no price isn't sold yet, so it isn't offered; with none of them, neither is the step
+    o.pp = {}; o.pd = {}; Object.keys(PN).forEach((k) => { o.pp[k] = CZ[PK[k]] == null ? '' : money(CZ[PK[k]]); o.pd[k] = CZ[PK[k]] == null ? 'none' : ''; });
+    const anyP = Object.keys(PN).some((k) => !o.pd[k]); o.prfD = anyP ? 'block' : 'none'; o.prfS = anyP ? '' : 'none';
+    o.profP = !pl.length ? 'Free' : '+' + money(prof);
     o.ck = ck; o.tg = tg;
     // said only when it isn't clear from the options themselves
     o.profS = ((s.pf.av || s.pf.dn || s.pf.bio ? '' : "Each account starts with Roblox's default avatar, and its username as its display name. ") + (s.pf.rot ? 'Avatar and name change every few weeks.' : '')).trim();

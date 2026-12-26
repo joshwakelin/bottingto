@@ -2,7 +2,8 @@
 
 Two things live here, and `npm start` runs both next to the site's pages:
 
-- **Accounts** (`accounts.js`): signing up, logging in, sessions and account settings, at `/api/v1`. It needs PostgreSQL.
+- **Accounts** (`accounts.js`): signing up, logging in, account settings, the stock, buying, the waitlist and orders, at
+  `/api/v1`. It needs PostgreSQL.
 - **The blog** (`blog.js`): keeps drafts, draws the pictures and publishes posts as plain files under `/blog/`.
 
 It needs Node 22 or later, and PostgreSQL 15 or later. `SECURITY.md` says how accounts are protected and why. `NOTES.md` lists where `panel/API.md`
@@ -171,6 +172,7 @@ const api = await accounts({
 const response = await api(request, { ip: clientIp(request.headers, socket.remoteAddress, config.trustProxy) });
 
 setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 days are up, and expired sessions and codes
+setInterval(() => api.fill(), 60 * 1000);          // fills what is on the waitlist, and cancels what has waited 48 hours
 ```
 
 - **Email.** There is no email sender in this repo, deliberately: the usual Node mail library had a run of
@@ -187,7 +189,8 @@ setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.
 - **`TRUST_PROXY`** must be the real number of proxies, and the outermost one must overwrite `X-Forwarded-For`.
-- **Run `api.sweep()`** on a timer in one process. It is safe to run more often, or in several.
+- **Run `api.sweep()`** every hour and **`api.fill()`** every minute, on timers in one process. Both are safe to run more
+  often, or in several.
 - **The blog's `isEditor`** is yours to write. Nothing here makes anyone an editor.
 
 ## Check it

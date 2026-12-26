@@ -254,17 +254,17 @@ export function meRoutes(app) {
     const log = await db.q('SELECT at, event, host(ip) AS ip, detail FROM audit_log WHERE user_id = $1 ORDER BY id', [u.id]);
     await audit(db.q, c, 'export', { user: u.id, session: c.session.id });
     const files = [
-      { name: 'README.txt', data: `A copy of the bots.sc account ${u.username} (${u.id}), made ${iso(c.now)}.\n\naccount.json    your profile and settings\nlogins.json     the ways you can log in, where you are logged in, and every login\nlogs.json       the security record of your account\norders.json     your orders\npayments.json   your payments\naccounts.json   the accounts you bought\n\nPasswords, two-step secrets and recovery codes are never in a copy.\n` },
+      { name: 'README.txt', data: `A copy of the bots.sc account ${u.username} (${u.id}), made ${iso(c.now)}.\n\naccount.json    your profile and settings\nlogins.json     the ways you can log in, where you are logged in, and every login\nlogs.json       the security record of your account\norders.json     your orders\nbalance.json    every time your balance changed\npayments.json   your payments\naccounts.json   the accounts you bought\n\nPasswords, two-step secrets and recovery codes are never in a copy.\n` },
       { name: 'account.json', data: json(mine) },
       { name: 'logins.json', data: json({ methods: [...(u.password_hash ? [{ id: 'password', since: iso(u.password_changed_at) }] : []), ...logins.map((l) => ({ id: l.provider, name: l.name, since: iso(l.created_at) }))], sessions: sessions.map((s) => ({ ...s, created_at: iso(s.created_at), last_active_at: iso(s.last_active_at) })), history: log.filter((l) => l.event === 'login' || l.event === 'signup').map((l) => ({ at: iso(l.at), ip: l.ip, via: l.detail.via })) }) },
       { name: 'logs.json', data: json(log.map((l) => ({ at: iso(l.at), event: l.event, ip: l.ip, ...l.detail }))) },
-      { name: 'orders.json', data: json([]) }, { name: 'payments.json', data: json([]) }, { name: 'accounts.json', data: json(await app.ownedAll(u.id)) },
+      { name: 'orders.json', data: json(await app.ordersAll(u.id)) }, { name: 'balance.json', data: json(await app.balanceAll(u.id)) }, { name: 'payments.json', data: json([]) }, { name: 'accounts.json', data: json(await app.ownedAll(u.id)) },
     ];
     return c.file(zip(files, c.now), 'application/zip', `bots-sc-${u.username}.zip`);
   });
 
   // ---- deleting the account
-  on('GET /me/deletion', {}, async (c) => ({ balance_cents: Number(c.user.balance_cents), accounts: Object.values(await app.owns(c.user.id)).reduce((a, n) => a + n, 0), active_orders: 0, grace_days: GRACE_DAYS }));
+  on('GET /me/deletion', {}, async (c) => ({ balance_cents: Number(c.user.balance_cents), accounts: Object.values(await app.owns(c.user.id)).reduce((a, n) => a + n, 0), active_orders: await app.activeOrders(c.user.id), grace_days: GRACE_DAYS }));
   on('POST /me/deletion', { body: { username: text(40) } }, async (c) => {
     if (c.body.username.toLowerCase() !== c.user.username_key) throw new Refused(400, 'wrong_username', "That isn't your username.");
     if (c.user.deletes_at) return { deletes_at: iso(c.user.deletes_at) };

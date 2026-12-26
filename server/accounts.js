@@ -23,6 +23,7 @@ import { usersRoutes } from './accounts/users.js';
 import { stockRoutes } from './accounts/stock.js';
 import { activityRoutes } from './accounts/activity.js';
 import { ownedRoutes } from './accounts/owned.js';
+import { orderRoutes } from './accounts/orders.js';
 
 export { readConfig, ConfigError, wanted, clientIp };
 
@@ -58,6 +59,7 @@ export const RULES = {
   exportAccount: [5, 3600, 300, 3600],
   ownedCookie: [600, 600, 60, 600],  // cookies copied, one at a time
   ownedFile: [30, 600, 60, 3600],    // files of many
+  order: [120, 600, 60, 600],        // orders placed
 };
 const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : seconds < 5400 ? `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 3600)} hours, then try again.`;
 
@@ -199,7 +201,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); notBuiltRoutes(app);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); orderRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -223,6 +225,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       setCookie(name, value, seconds) { this.out = this.out.filter((s) => !s.startsWith(cookieName(cfg.secure, name) + '=')); this.out.push(cookie(cfg.secure, name, value, seconds)); },
       dropCookie(name) { this.setCookie(name, '', 0); },
       redirect(to) { return answer(this, 303, null, { location: to }); },
+      made(body) { return answer(this, 201, body); },
       file(bytes, type, name) { return answer(this, 200, bytes, { 'content-type': type, 'content-disposition': `attachment; filename="${name}"` }); },
     };
     if (c.who === 'unknown' && !handle.warned) { handle.warned = true; log.warn('api: a request arrived with no address that can be read, so it shares one allowance with every other such request. Check TRUST_PROXY and how the server is mounted (server/README.md).'); }
@@ -273,6 +276,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   // Clears out what has run its course, and deletes accounts whose time is up. Run it every hour or so.
   handle.sweep = async (at = now()) => {
+    await app.fill(at);
     const due = await db.q('SELECT id FROM users WHERE deletes_at <= $1', [at]), c = { now: at, ip: null };
     for (const { id } of due) await db.tx(async (q) => {
       const u = await q.one('SELECT id FROM users WHERE id = $1 AND deletes_at <= $2 FOR UPDATE', [id, at]); if (!u) return;
@@ -292,6 +296,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
     await db.q("UPDATE users SET two_step_setup = NULL, two_step_setup_at = NULL WHERE two_step_setup_at <= $1", [new Date(+at - TIMES.twoStepSetup)]);
     return { deleted: due.length };
   };
+  // Fills what is on the waitlist, and cancels what has waited too long. Run it every minute.
+  handle.fill = (at = now()) => app.fill(at);
   handle.app = app; // for the code beside this that isn't a route, such as buying, and for the tests
   handle.close = () => db.end();
   handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth }));

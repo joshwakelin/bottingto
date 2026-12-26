@@ -15,8 +15,12 @@ export function ownedRoutes(app) {
   // city, a country, or anywhere. Two people buying at once never get the same one and never wait for each other: an
   // account someone else is taking is passed over. Too few left is refused, and the transaction leaves all of them where
   // they were. Buying calls this in the transaction that takes the money. Gives the ids.
-  app.handOver = async (q, userId, { platform = 'roblox', country = null, city = null, quantity, order = null }, now) => {
-    const got = await q(`WITH next AS MATERIALIZED (SELECT num FROM accounts WHERE platform = $1 AND status = 'available' AND purpose = 'sale' ${country ? 'AND country_code = $6' : ''} ${country && city ? 'AND city = $7' : ''} ORDER BY num LIMIT $2 FOR UPDATE SKIP LOCKED)
+  //
+  // When several people go for the last ones at once, each can find the others holding some, and all come away short
+  // though there were enough. `wait` is for the second try after that: it takes its turn, in one order for everybody.
+  app.handOver = async (q, userId, { platform = 'roblox', country = null, city = null, quantity, order = null, wait = false }, now) => {
+    if (wait) await q("SELECT set_config('lock_timeout', '3s', true)");
+    const got = await q(`WITH next AS MATERIALIZED (SELECT num FROM accounts WHERE platform = $1 AND status = 'available' AND purpose = 'sale' ${country ? 'AND country_code = $6' : ''} ${country && city ? 'AND city = $7' : ''} ORDER BY num LIMIT $2 FOR UPDATE ${wait ? '' : 'SKIP LOCKED'})
       UPDATE accounts a SET status = 'delivered', owner_id = $3, delivered_at = $4, order_id = $5 FROM next WHERE a.num = next.num RETURNING a.id`, [platform, quantity, userId, now, order, ...(country ? [country] : []), ...(country && city ? [city] : [])]);
     if (got.length < quantity) throw new Refused(409, 'out_of_stock', 'There are fewer accounts left there than that now.');
     const ids = got.map((r) => r.id); await app.did(q, ids, 'delivered', now);
@@ -42,6 +46,12 @@ export function ownedRoutes(app) {
   });
 
   // All of theirs, for the copy of everything they can ask for. No cookies in it: those have files of their own
+  // The ones that came in one order, a page at a time
+  app.ownedIn = async (userId, order, per, skip) => {
+    const { n } = await db.q.one('SELECT count(*)::int AS n FROM accounts WHERE order_id = $1 AND owner_id = $2', [order, userId]);
+    const rows = n ? await db.q(`SELECT ${LISTED} ${FROM} WHERE a.order_id = $1 AND a.owner_id = $2 ORDER BY a.num LIMIT ${per} OFFSET ${skip}`, [order, userId]) : [];
+    return { total: n, accounts: rows.map(app.ownedView) };
+  };
   app.ownedAll = async (userId) => (await db.q(`SELECT ${LISTED} ${FROM} WHERE a.owner_id = $1 ORDER BY a.delivered_at DESC, a.num DESC LIMIT ${MOST_FILE}`, [userId])).map(app.ownedView);
 
   // What the list, its search and its files are about: all of theirs, some by id, or the ones a search finds
@@ -61,18 +71,22 @@ export function ownedRoutes(app) {
 
   // ---- the logins. Each time one is copied or downloaded, it is in the account's history
   const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; }; // and never a formula, in a spreadsheet
+  app.csv = (rows) => rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
   const fileOf = (c, rows, format, name) => {
     const all = rows.map((r) => [r.display_name || r.username || r.id, r.username || r.id, r.city || '', r.country ? placeOf(r).country : '', r.cookie_sealed ? open(r.cookie_sealed, r.id).toString('utf8') : '']);
-    const text = format === 'txt' ? all.map(([dn, un, city, , cookie]) => [un, dn, city, cookie].join(' | ')).join('\n') + '\n' : [['display_name', 'username', 'city', 'country', 'cookie'], ...all].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+    const text = format === 'txt' ? all.map(([dn, un, city, , cookie]) => [un, dn, city, cookie].join(' | ')).join('\n') + '\n' : app.csv([['display_name', 'username', 'city', 'country', 'cookie'], ...all]);
     return c.file(Buffer.from(text, 'utf8'), format === 'txt' ? 'text/plain; charset=utf-8' : 'text/csv; charset=utf-8', `${name}.${format}`);
   };
   const formatOf = (c) => { const f = c.url.searchParams.get('format'); if (f !== null && f !== 'csv' && f !== 'txt') throw new Refused(400, 'bad_format', 'A file is either CSV or TXT.'); return f; };
-  on('GET /roblox/accounts/export', {}, async (c) => {
-    const format = formatOf(c) || 'csv', { args, sql } = which(c); await take(c, 'ownedFile', c.user.id);
-    const rows = await db.q(`SELECT ${LISTED}, v.cookie_sealed ${FROM} ${sql} ORDER BY a.delivered_at DESC, a.num DESC LIMIT ${MOST_FILE}`, args);
+  // A file of many logins, and a line in the history of each account in it
+  const loginsFile = async (c, name, sql, args) => {
+    const format = formatOf(c) || 'csv'; await take(c, 'ownedFile', c.user.id);
+    const rows = await db.q(`SELECT ${LISTED}, v.cookie_sealed ${FROM} ${sql} LIMIT ${MOST_FILE}`, args);
     await db.tx(async (q) => { await app.did(q, rows.map((r) => r.id), 'cookie_downloaded', c.now, { format }); await audit(q, c, 'cookies_downloaded', { user: c.user.id, session: c.session.id, count: rows.length }); });
-    return fileOf(c, rows, format, 'accounts');
-  });
+    return fileOf(c, rows, format, name);
+  };
+  on('GET /roblox/accounts/export', {}, async (c) => { const { args, sql } = which(c); return loginsFile(c, 'accounts', `${sql} ORDER BY a.delivered_at DESC, a.num DESC`, args); });
+  app.cookiesOf = (c, order) => loginsFile(c, order, `WHERE ${MINE} AND a.order_id = $2 ORDER BY a.num`, [c.user.id, order]);
   on('GET /roblox/accounts/:id/cookie', {}, async (c) => {
     const format = formatOf(c), r = await app.owned(c, LISTED + ', v.cookie_sealed'); await take(c, 'ownedCookie', c.user.id);
     await app.did(db.q, [r.id], format ? 'cookie_downloaded' : 'cookie_copied', c.now, format ? { format } : {});

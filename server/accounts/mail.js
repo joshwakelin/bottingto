@@ -9,7 +9,7 @@ const NOT_YOU = "If this wasn't you, change your password now and check where yo
 const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export function letters(origin) {
-  const at = (p) => origin + p, mine = at('/settings/#security'), m = (subject, text) => ({ subject, text: text + FOOT });
+  const at = (p) => origin + p, mine = at('/settings/#security'), m = (subject, text) => ({ subject, text: text + FOOT }), less = `\n\nChoose which emails you get: ${at('/settings/#emails')}`;
   return {
     signup: ({ code, token }) => m(`${code} is your bots.sc code`, `Your code is ${code}\n\nEnter it on the sign-up page, or open this link:\n${at('/signup/?token=' + token)}\n\nThe code works for 10 minutes and the link for 15, once. If you didn't ask for this, ignore this email: nothing has been made.`),
     // asked to sign up with an address that already has an account
@@ -36,6 +36,12 @@ export function letters(origin) {
     twoStepMissed: () => m('Someone has your bots.sc password', `Someone just got past the first step of logging in to your bots.sc account, then got the code from your authenticator app wrong several times. Two-step login kept them out.\n\nIf this wasn't you, change your password now: ${mine}`),
     deletion: ({ on }) => m('Your bots.sc account will be deleted', `You asked us to delete your bots.sc account. It will be deleted on ${day(on)}.\n\nTo keep it, log in before then and choose Keep my account: ${at('/settings/')}\n\nIf this wasn't you, log in now, keep the account and change your password.`),
     deletionCancelled: () => m("Your bots.sc account won't be deleted", `Your bots.sc account is no longer set to be deleted.\n\nIf you didn't do this, someone else is in your account. Log in, log out every other device and change your password: ${mine}`),
+    // orders. No login is ever in an email
+    delivered: ({ id, title, place, total }) => m(`Your ${title} are ready`, `${title} (${place}) were delivered to your bots.sc account.\n\nTotal: ${total}, from your balance\nOrder: ${id}\n\nSee them and download the cookies:\n${at('/panel/#order/' + id)}${less}`),
+    filled: ({ id, title, place, total }) => m('Your waitlist order was filled', `The ${title} (${place}) you were waiting for came into stock, and are in your bots.sc account now.\n\nTotal: ${total}, from your balance\nOrder: ${id}\n\nSee them and download the cookies:\n${at('/panel/#order/' + id)}${less}`),
+    waitingForFunds: ({ id, title, place, total, has, more, by }) => m('Your waitlist order needs more balance', `The ${title} (${place}) you're waiting for are in stock. They come to ${total}, and your balance is ${has}.\n\nAdd ${more} and we'll fill the order, if they're still there, until ${day(by)} at ${new Date(by).toISOString().slice(11, 16)} UTC:\n${at('/add-funds/')}\n\nOrder: ${id}\nYou haven't been charged.${less}`),
+    ranOut: ({ id, title, place, why }) => m('Your waitlist order was cancelled', `Your order for ${title} (${place}) was cancelled. ${why}\n\nOrder: ${id}\n\nTo order again:\n${at('/panel/#buy')}${less}`),
+    lowBalance: ({ has, low }) => m('Your bots.sc balance is low', `Your balance is ${has}, which is below the ${low} you asked us to tell you about.\n\nAdd funds:\n${at('/add-funds/')}${less}`),
     usernameChanged: ({ from, to }) => m('Your bots.sc username was changed', `The username on your bots.sc account was changed from ${from} to ${to}. Your old name is kept for you for 30 days, and you can change back to it at any time until then.\n\nIf this wasn't you, someone else is in your account. Log in, change the name back, log out every other device and change your password: ${mine}`),
   };
 }

@@ -8,6 +8,7 @@ import { pick } from './secrets.js';
 import { iso } from './shared.js';
 import { nameOf, normCC } from './countries.js';
 import { entries, json, when, whole, words } from './activity.js';
+import { PRICING, LIMITS } from './prices.js';
 import { isDeepStrictEqual as alike } from 'node:util';
 import { createHash } from 'node:crypto';
 
@@ -17,21 +18,14 @@ const UUID = /^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i;
 // The id an account was made under. One that isn't written as a uuid still always gives the same one.
 const uuidOf = (v) => { const s = words(v, 200); if (!s) return null; const h = UUID.test(s) ? s.toLowerCase().replaceAll('-', '') : createHash('sha256').update(s).digest('hex').slice(0, 32); return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'); };
 
-// Plain prices, in whole cents. A null shows as a dash on the page. Admin price-setting can come later.
-const PRICING = {
-  account_cents_per_100: 40, country_cents_per_100: 10, city_cents_per_100: 20,
-  followers_cents_per_100: null, friend_requests_cents_per_100: null, game_likes_cents_per_100: null,
-  customize_cents_per_account: { avatar: 1, display_name: 1, bio: 1, rotate: 1 },
-};
-const LIMITS = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000] };
-
 export function stockRoutes(app) {
   const { on, db, audit, seal, open, hash, ID, requireAdmin } = app;
   const keyOf = (secret) => hash('stock', secret).subarray(0, 16).toString('hex'); // how a login is told from another, without keeping it readable
 
   // One read of the summary, shaped per platform: total, how many have no country, and every country with its cities.
-  const summary = async () => {
-    const rows = await db.q("SELECT platform, cc, city, n FROM stock_counts WHERE n > 0");
+  // `empty` keeps the places that have run out.
+  const summary = async (empty = false) => {
+    const rows = await db.q(`SELECT platform, cc, city, n FROM stock_counts WHERE n ${empty ? '>=' : '>'} 0`);
     const out = {}; for (const p of PLATFORMS) out[p] = { total: 0, ungrouped: 0, countries: new Map() };
     for (const r of rows) {
       const s = out[r.platform]; if (!s) continue;
@@ -59,9 +53,10 @@ export function stockRoutes(app) {
     return out;
   });
 
-  // The Buy page: prices, amount limits, and how many are ready in each place. Still no account.
+  // The Buy page: prices, amount limits, and how many are ready in each place, with the ones that have run out, which
+  // have a waitlist. Still no account.
   on('GET /roblox/catalog', {}, async () => {
-    const s = shape((await summary()).roblox);
+    const s = shape((await summary(true)).roblox);
     return { pricing: PRICING, limits: LIMITS, locations: s.countries.map((c) => ({ code: c.code, name: c.name, cities: c.cities })) };
   });
 

@@ -426,9 +426,9 @@ test('GET /me/export: a zip of everything, with no secrets in it', async () => {
   const r = must(await b.get('/me/export'), 200);
   assert.equal(r.headers.get('content-type'), 'application/zip'); assert.equal(r.headers.get('content-disposition'), 'attachment; filename="bots-sc-exporter.zip"'); assert.equal(r.headers.get('cache-control'), 'no-store');
   const files = Object.fromEntries(unzip(r.raw).map((f) => [f.name, f.data]));
-  assert.deepEqual(Object.keys(files).sort(), ['README.txt', 'account.json', 'accounts.json', 'logins.json', 'logs.json', 'orders.json', 'payments.json']);
+  assert.deepEqual(Object.keys(files).sort(), ['README.txt', 'account.json', 'accounts.json', 'balance.json', 'logins.json', 'logs.json', 'orders.json', 'payments.json']);
   const account = JSON.parse(files['account.json']); assert.equal(account.id, b.id); assert.equal(account.email, 'exporter@example.com'); assert.equal(account.two_step.on, true);
-  assert.deepEqual(JSON.parse(files['orders.json']), []); assert.deepEqual(JSON.parse(files['payments.json']), []); assert.deepEqual(JSON.parse(files['accounts.json']), []);
+  assert.deepEqual(JSON.parse(files['orders.json']), []); assert.deepEqual(JSON.parse(files['balance.json']), []); assert.deepEqual(JSON.parse(files['payments.json']), []); assert.deepEqual(JSON.parse(files['accounts.json']), []);
   const logins = JSON.parse(files['logins.json']); assert.deepEqual(logins.methods.map((m) => m.id), ['password']); assert.equal(logins.sessions.length, 1); assert.equal(logins.history[0].via, 'email');
   assert.ok(JSON.parse(files['logs.json']).some((l) => l.event === 'two_step_on'));
   const all = Object.values(files).join('\n'), row = await t.user('exporter');
@@ -492,7 +492,8 @@ test('the dashboard\'s other reads: empty, because nothing exists yet', async ()
   assert.deepEqual(must(await b.get('/roblox/accounts?page=1&per_page=4&sort=newest'), 200).body, { total: 0, page: 1, per_page: 4, accounts: [] });
   const cat = must(await b.get('/roblox/catalog'), 200).body; assert.deepEqual(cat.locations, []); assert.equal(cat.pricing.followers_cents_per_100, null); assert.equal(cat.pricing.account_cents_per_100, 40);
   for (const path of ['/orders/ord_1', '/roblox/accounts/acc_1', '/roblox/accounts/acc_1/cookie', '/orders/ord_1/accounts']) assert.equal((await b.get(path)).status, 404, path);
-  for (const path of ['/roblox/orders/accounts', '/orders/ord_1/cancel']) { const r = await b.post(path, { quantity: 10 }); assert.equal(r.status, 501, path); assert.equal(r.error, 'not_built'); }
+  for (const path of ['/roblox/orders/followers', '/roblox/orders/friend_requests', '/roblox/orders/game_likes', '/roblox/orders/customize']) { const r = await b.post(path, { quantity: 10 }); assert.equal(r.status, 501, path); assert.equal(r.error, 'not_built'); }
+  assert.deepEqual(cat.pricing.customize_cents_per_account, { avatar: null, display_name: null, bio: null, rotate: null }); assert.equal((await b.post('/orders/ord_1/cancel')).status, 404);
   for (const path of ['/orders', '/roblox/accounts', '/roblox/catalog', '/orders/ord_1']) assert.equal((await t.browser().get(path)).status, 401, path);
   assert.equal((await b.get('/billing/options')).status, 0, 'billing is not ours: the request is passed on');
 });

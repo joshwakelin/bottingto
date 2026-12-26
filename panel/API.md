@@ -150,7 +150,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
 | `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
 | `refunded_cents` | What went back to the balance, or `null` |
-| `message` | On the order's page, for `failed` and `cancelled`: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
+| `message` | On the order's page, for `failed` and `cancelled`, and for a `waitlist` order that only needs more balance: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
 
 The page treats `queued`, `sending` and `waitlist` as active, and refreshes every
 5 seconds while any order is active.
@@ -227,14 +227,17 @@ downloaded, and each change they pay for.
 }
 ```
 
-A `null` price shows as a dash, and that order's total is shown as a dash too. The bar at
-the bottom of a phone leaves the total out instead.
+A `null` price is something that isn't sold yet. For followers, friend requests and game likes it
+shows as a dash, and so does the total; the bar at the bottom of a phone leaves the total out instead.
+For a change to an account in `customize_cents_per_account`, Buy accounts doesn't offer it, and with
+all four `null` the Profile step isn't there.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen, and Buy accounts charges the same prices for the profile
 options picked there. None is picked until the buyer picks it.
 `stock` is how many accounts are ready now. Buy accounts shows it on every country and
-city, the ones with the most first; a place with none shows Waitlist.
+city, the ones with the most first; a place with none shows Waitlist. So keep a place in the list when
+it runs out.
 
 ## Downloads
 
@@ -264,7 +267,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 
 | Method and path | Body |
 | --- | --- |
-| `POST /roblox/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist }` |
+| `POST /roblox/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist, total_cents, key }` |
 | `POST /roblox/orders/followers` | `{ target, quantity, spread }` |
 | `POST /roblox/orders/friend_requests` | `{ target, quantity, spread }` |
 | `POST /roblox/orders/game_likes` | `{ place, quantity, spread }` |
@@ -279,6 +282,10 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
+- **`key` and `total_cents`** (accounts): `key` is made by the page, once for each order, and is the same when that
+  order is sent again because the answer never came. Answer a key you have seen with the order it made, and
+  charge nothing. `total_cents` is the total that was on the screen: when it isn't yours, answer `409` with
+  code `price_changed` and buy nothing. After that, `out_of_stock` and `bad_place` the page gets the catalog again.
 - **Followers, friend requests, game likes:** for any Roblox profile or game. `target`
   is a username (no `@`) or a profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
   `30d`.
