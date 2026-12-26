@@ -65,6 +65,9 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 .oal{border-top:1px solid var(--line)}.oar{display:flex;align-items:center;gap:16px;padding:11px 20px 11px 24px;border-top:1px solid var(--line)}.oar:first-of-type{border-top:0}.oar .anm{flex:1.3;min-width:0}.oar .anm>span:last-child{min-width:0}.oar .anm b,.oar .anm small{overflow:hidden;text-overflow:ellipsis}.oar .oloc{flex:1;font-size:15px;color:var(--sub)}.oar .q{min-width:106px}
 .oop{padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer}.oop::after{content:"";position:absolute;inset:0}.oop:focus-visible{outline:0}.oop:focus-visible::after{outline:2px solid var(--focus);outline-offset:-3px;border-radius:12px}.orow,.prow{position:relative}.orow:not(.hd):has(.oop):hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.tdt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.dtl.oop{font:400 14px Inter,system-ui,sans-serif;line-height:inherit;color:var(--sub);white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}:is(.prow,.orow,.rcr):hover .dtl{color:var(--ink);text-decoration-color:currentColor}.orow .oact{position:relative;z-index:1;pointer-events:none}.orow .oact>*{pointer-events:auto}
 @media (max-width:760px){.odh h1{font-size:26px}.odh>div:first-child{flex-basis:100%}.oda{width:100%}.oda>*{flex:1 1 auto}.odc{margin-top:20px}.ods{padding:18px 16px 18px}.odd{display:block;padding:8px 16px}.odd>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0}.odd dt{flex:none;font-size:15px;color:var(--sub)}.odd dd{margin:0;text-align:right}.oar{gap:12px;padding:11px 16px}.oar .oloc{display:none!important}.oar .q{height:40px}}
+/* an order just went through: what it was, then on to the order itself */
+.okv{box-sizing:border-box;min-height:100%;align-content:center;justify-items:center}.okc{width:100%;max-width:400px;text-align:center}.oki{display:block;width:52px;height:52px;margin:0 auto 18px;fill:currentColor;animation:apop .42s cubic-bezier(.3,1.3,.5,1) .06s backwards}.okc h1{margin:0;font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.15;outline:0;text-wrap:balance}.okc .oks{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--sub)}.okd{margin:24px 0 0;padding:8px 20px;text-align:left}.okd>div{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:9px 0;font-size:15px;line-height:1.4}.okd dt{flex:none;color:var(--sub)}.okd dd{display:flex;align-items:baseline;gap:8px;min-width:0;margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.okd dd i{flex:none;align-self:center}.okb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.okb .q{height:auto;min-height:44px;font-size:15px}.okn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin:10px 0 0;font-size:14px;color:var(--sub)}
+@media (max-width:760px){.okv{min-height:calc(100svh - 232px)}.okc h1{font-size:26px}.okd{padding:6px 16px}}@media (prefers-reduced-motion:reduce){.oki{animation:none}}
 @media (max-width:350px){.oda>*{padding:0 10px;gap:6px}.oar .q{min-width:0;padding:0 9px}}
 @media (min-width:761px) and (max-width:920px){.oar .anm{flex:0 0 190px}}
 @media (prefers-reduced-motion:reduce){.pbar>span,.pbar>span::after{animation:none!important}}
@@ -367,6 +370,13 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="tw"><div class="orow hd" aria-hidden="true" style="display: {{ohD}}"><span>Order</span><span>Status</span><span>Date</span><span></span></div>
 <template data-for="ord" data-as="o"><div class="orow" style="display: grid"><div class="ot"><span class="lic"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="{{o.ic}}"></use></svg></span><span class="ott"><span class="tdt"><span>{{o.t}}</span> <button type="button" class="oop dtl" aria-label="Details: {{o.full}}" data-on-click="o.op">Details</button></span><small style="display: {{o.subD}}"><i class="{{o.fl}}" aria-hidden="true" style="display: {{o.flD}}"></i>{{o.sub}}</small></span></div><div class="ost"><span class="{{o.stC}}" style="display: {{o.fD}}">{{o.st}}</span><div style="display: {{o.rD}}"><div class="osr"><span>{{o.st}}</span><span class="osn" style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</span></div><div class="pbar {{o.bc}}"><span style="--w: {{o.w}}"></span></div></div></div><span class="odt">{{o.dt}}</span><span class="oact"><a class="q sm" href="{{o.csv}}" download style="display: {{o.dlD}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>CSV</a><a class="q sm" href="{{o.txt}}" download style="display: {{o.dlD}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>TXT</a><button type="button" class="lk" style="display: {{o.cxD}}" data-on-click="o.cx">Cancel</button><button type="button" class="q sm" style="display: {{o.rtD}}" data-on-click="o.rt">Try again</button></span></div></template><div role="status" style="display: {{ordL}}"><span class="vh">Loading orders</span><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 22px; height: 22px; border-radius: 7px"></i><i class="sk" style="width: 190px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 22px; height: 22px; border-radius: 7px"></i><i class="sk" style="width: 150px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 22px; height: 22px; border-radius: 7px"></i><i class="sk" style="width: 210px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div><div class="orow" style="display: grid"><div class="ot"><i class="sk" style="width: 22px; height: 22px; border-radius: 7px"></i><i class="sk" style="width: 170px"></i></div><i class="sk" style="width: 90px"></i><i class="sk" style="width: 48px"></i><span></span></div></div><div class="emp" style="display: {{o0D}}"><span class="lic lg"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-orders"></use></svg></span><h2 class="h2c" style="margin-top: 14px">{{o0T}}</h2><p class="hp">{{o0P}}</p><button type="button" class="btn white" style="margin-top: 18px; display: {{o0B}}" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div></div>
 </section>
+<section class="vw okv" aria-labelledby="hok" style="display: {{ok.D}}">
+<div class="okc"><svg class="oki" viewBox="0 0 20 20" aria-hidden="true"><use href="{{ok.ic}}"></use></svg>
+<h1 id="hok" tabindex="-1">{{ok.t}}</h1><p class="oks" style="display: {{ok.sD}}">{{ok.s}}</p>
+<dl class="card okd"><template data-for="okRows" data-as="r"><div><dt>{{r.k}}</dt><dd><i class="{{r.fl}}" aria-hidden="true" style="display: {{r.flD}}"></i>{{r.v}}</dd></div></template></dl>
+<div class="okb"><button type="button" class="btn black" data-on-click="ok.go">View order</button><button type="button" class="q" data-on-click="ok.more">{{ok.moreL}}</button></div>
+<p class="okn"><span>{{ok.n}}</span><button type="button" class="lk" style="display: {{ok.nD}}" data-on-click="ok.stay">Stay here</button></p></div>
+</section>
 <section class="vw" aria-labelledby="hod" style="display: {{vd.ord}}">
 <button type="button" class="bk" data-on-click="go.or"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 3.4 5.6 8l4.6 4.6"></path></svg>Orders</button>
 <div class="odh"><div><h1 id="hod" tabindex="-1">{{od.t}}</h1><p style="display: {{od.lcD}}"><i class="{{od.fl}}" aria-hidden="true"></i>{{od.lc}}</p></div>
@@ -516,7 +526,9 @@ class Component extends DCLogic {
       me: null, cat: null, accs: null, acc: null, logs: null, ord: null, act: null, rco: null, newest: null, pv: null,
       rec: { fo: null, fr: null, gl: null }, am: false,
       // one order, and a page of the accounts in it; bo: the order an account was opened from
-      one: null, oacc: null, opg: 1, bo: ''
+      one: null, oacc: null, opg: 1, bo: '',
+      // the order that was placed a moment ago, and whether to wait on its confirmation
+      just: '', stay: false
     }, INIT);
     // back from Add funds: what was filled in before is still there
     const b = bag.get(); FORMS.forEach((k) => { if (b[k] != null) this.state[k] = b[k]; }); bag.drop();
@@ -562,7 +574,7 @@ class Component extends DCLogic {
     this.boot();
   }
   componentWillUnmount() {
-    clearInterval(this.pt); clearTimeout(this.ct); window.removeEventListener('pageshow', this.op); clearTimeout(this.tt); clearTimeout(this.ft); clearTimeout(this.ht);
+    clearInterval(this.pt); clearTimeout(this.ct); clearTimeout(this.mt); window.removeEventListener('pageshow', this.op); clearTimeout(this.tt); clearTimeout(this.ft); clearTimeout(this.ht);
     Object.keys(this.keys).forEach((k) => clearTimeout(this['w_' + k]));
     document.removeEventListener('click', this.oc); document.removeEventListener('keydown', this.ok); document.removeEventListener('keydown', this.ot);
   }
@@ -585,6 +597,7 @@ class Component extends DCLogic {
   componentDidUpdate() {
     this.minded();
     const s = this.state, k = this.keys;
+    if (s.just && (s.vw !== 'ord' || s.oi !== s.just)) { clearTimeout(this.mt); return this.setState({ just: '' }); }
     if (s.vw !== this.lastVw) { this.lastVw = s.vw; this.keys = {}; return this.componentDidUpdate(); }
     const want = (name, key, fn, wait) => {
       if (k[name] === key) return;
@@ -603,7 +616,7 @@ class Component extends DCLogic {
       if (hasAcc(x)) want('oacc', [s.oi, s.opg, x.status].join('|'), () => this.loadOacc());
     }
     // one order: start at its top
-    const od = s.vw === 'ord' ? s.oi : ''; if (od !== this.lastOi) { this.lastOi = od; if (od) this.top('hod'); }
+    const od = s.vw === 'ord' ? s.oi + (s.just ? ' placed' : '') : ''; if (od !== this.lastOi) { this.lastOi = od; if (od) this.top(s.just ? 'hok' : 'hod'); }
   }
   top(id) {
     const el = document.getElementById(id), sc = document.querySelector('.scroll');
@@ -678,6 +691,22 @@ class Component extends DCLogic {
         if (e && e.code === 'insufficient_balance') this.loadMe();
         this.toast(e && e.status && e.message ? e.message : e && e.status ? "That didn't go through. Try again." : OFFLINE, { wl: false }, e && e.code === 'insufficient_balance' ? 'funds' : true);
       });
+  }
+  // An order went through. It gets a screen of its own, which opens the order by itself a few seconds later. The form it came from
+  // is gone, and emptied by the patch, so it can't be sent twice. The address is the order's from the start.
+  placed(r, patch) {
+    if (!(r && r.id)) return this.toast('Order placed.', patch);
+    this.orders[r.id] = r; this.paid = this.state.me;
+    this.setState(Object.assign({ vw: 'ord', oi: r.id, one: r, oacc: null, opg: 1, just: r.id, stay: false, toast: '', wl: false }, patch)); this.onward();
+  }
+  onward() {
+    clearTimeout(this.mt);
+    this.mt = setTimeout(() => {
+      const s = this.state; if (!s.just || s.stay) return;
+      if (document.hidden || s.pm || s.am || s.as || s.nav) return this.onward();
+      // someone on the keyboard has reached a button: let them press it
+      this.setState(document.querySelector('.okv button:focus-visible') ? { stay: true } : { just: '' });
+    }, 7000);
   }
   // the account itself: logging out, and changing your mind about deleting it
   leave() { if (this.state.busy) return; this.setState({ busy: 'out' }); BotsAccount.leave().then(() => { location.href = CONFIG.signIn; }, () => { this.setState({ busy: '' }); this.toast("That didn't go through. Try again.", {}, true); }); }
@@ -851,14 +880,13 @@ class Component extends DCLogic {
       if (!cat || !me || s.busy) return;
       if (short) { this.setState({ wl: true }); return; }
       if (lowBal) return toAf();
-      this.send('buy', '/roblox/orders/accounts', orderBody(s, Q, s.pf, false), (r) => this.toast(r && r.status === 'delivered' ? f(s.qa) + ' accounts delivered.' : 'Order placed for ' + f(s.qa) + ' accounts.', {}, r));
+      this.send('buy', '/roblox/orders/accounts', orderBody(s, Q, s.pf, false), (r) => this.placed(r));
     };
     o.wlD = s.wl && s.vw === 'buy' ? 'block' : 'none'; o.wsD = o.wlD; o.wlX = () => this.setState({ wl: false });
     o.wlP = (stock ? 'Only ' + f(stock) + ' accounts are' : 'No accounts are') + ' ready ' + inW + ' right now.';
     o.wlLoc = tier === 2 ? K.name + ', ' + C.name : C ? C.name : 'Any location';
     o.wlDis = String(!!s.busy);
-    o.wlGo = () => this.send('wl', '/roblox/orders/accounts', orderBody(s, Q, s.pf, true), (r) =>
-      this.toast("You're on the waitlist for " + where + '.', { wl: false }, r));
+    o.wlGo = () => this.send('wl', '/roblox/orders/accounts', orderBody(s, Q, s.pf, true), (r) => this.placed(r, { wl: false }));
     o.mbOn = String(!!cat); o.mbS = f(s.qa) + ' accounts' + (tier ? ', ' + (tier === 1 ? 'country ' : 'city ') + o.geoP : ', any location') + (prof ? ', profile +' + money(prof) : '');
     // buy accounts: profile options
     const ck = {}, tg = {}, PN = { av: 'randomized avatar', dn: 'display name', bio: 'bio', rot: 'rotating' };
@@ -897,7 +925,7 @@ class Component extends DCLogic {
       o[t + 'Go'] = () => {
         if (!v) { this.toast(need + ' first.', {}, true); const el = document.getElementById('t' + t); if (el) el.focus(); return; }
         const body = G.game ? { place: v, quantity: st.n, spread: SPREAD[st.d] } : { target: un, quantity: st.n, spread: SPREAD[st.d] };
-        this.send(t, '/roblox/orders/' + G.type, body, (r) => this.toast('Sending ' + f(st.n) + ' ' + G.unit + ' to ' + (lk || (G.game ? 'place ' + v : '@' + un)) + '.', {}, r));
+        this.send(t, '/roblox/orders/' + G.type, body, (r) => this.placed(r, { g: Object.assign({}, this.state.g, { [t]: { v: '', n: st.n, d: st.d } }) }));
       };
       const rl = s.rec[t];
       o.rec[t] = (rl || []).map(prow); o.recL[t] = rl ? 'none' : 'block'; o.recE[t] = rl && !rl.length ? 'block' : 'none';
@@ -1064,6 +1092,30 @@ class Component extends DCLogic {
     const list = (X && X.includes || []).map((k) => PART[k]).filter(Boolean);
     const file = (fmt) => () => NET.opened(fileOf(X, fmt)), bar = going || (ended && sends);
     const AL = X && s.oacc && s.oacc.id === X.id && s.oacc.page === s.opg ? s.oacc : null, aN = AL ? AL.total : 0;
+    // the order that was just placed
+    const J = s.vw === 'ord' && s.just && s.just === s.oi ? this.orders[s.oi] || X : null, wait = J && J.status === 'waitlist';
+    const JT = J && { followers: 'fo', friend_requests: 'fr', game_likes: 'gl' }[J.type], jt = J ? String(J.target || '') : '', jq = J ? f(J.quantity) + ' ' + (JT ? GR[JT].unit : 'account' + (J.quantity === 1 ? '' : 's')) : '';
+    const jp = J && J.includes || [];
+    if (J) vd.ord = 'none';
+    o.okRows = !J ? [] : [
+      JT ? ['To', link(jt) || (J.type === 'game_likes' ? 'Place ' : '@') + jt] : null,
+      JT ? ['Delivery', (DL[SPREAD.indexOf(J.spread)] || 'Gradually') + (J.finishes_at ? ', finishes ' + soon(J.finishes_at) : '')] : null,
+      wait ? ['Accounts', f(J.quantity)] : null,
+      JT ? null : ['Location', J.location ? place(J.location) : 'Any location', J.location],
+      jp.length ? ['Profile', jp.map((k) => PART[k]).filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase())] : null,
+      wait && J.fill_by ? ['Filled by', soon(J.fill_by).replace(/^t/, 'T') + ' at ' + hm(J.fill_by)] : null,
+      J.total_cents != null ? [wait ? 'Total if filled' : 'Total', money(J.total_cents)] : null,
+      // from /me, once it has answered with the order taken off
+      J.total_cents != null && !wait ? ['Balance left', me && me !== this.paid ? money(me.balance_cents) : '\u2014'] : null
+    ].filter(Boolean).map(([k, v, l]) => ({ k, v, flD: l ? 'inline-block' : 'none', fl: l ? flag(l.country_code, true) : 'gdot' }));
+    o.ok = {
+      D: J ? 'grid' : 'none', ic: '#g-' + (wait ? 'waiting' : J && OIC[J.type] || 'buy'),
+      t: !J ? '' : wait ? "You're on the waitlist" : JT ? jq + ' on the way' : jq + (J.status === 'delivered' ? ' delivered' : ' ordered'),
+      sD: wait ? 'block' : 'none', s: wait ? "You only pay if it's filled." : '',
+      go: () => { clearTimeout(this.mt); this.setState({ just: '' }); }, moreL: JT ? 'Send more' : 'Buy more',
+      more: (e) => { show(JT || 'buy', {}, e); setTimeout(() => { const el = document.getElementById(JT ? 't' + JT : 'hbuy'); if (el && JT && !window.matchMedia('(hover: none)').matches) el.focus(); }, 60); },
+      n: s.stay ? '' : 'Opening your order', nD: s.stay ? 'none' : 'inline', stay: () => { clearTimeout(this.mt); this.setState({ stay: true }); const h = document.getElementById('hok'); if (h) h.focus({ preventScroll: true }); }
+    };
     o.odRows = !X ? [] : [
       X.finished_at && !bar && !bad && st !== 'cancelled' ? [X.type === 'accounts' ? 'Delivered' : 'Finished', at(X.finished_at)] : ['Ordered', at(X.created_at)],
       list.length ? [X.type === 'customize' ? 'Changed' : 'Profile', (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]).replace(/^./, (c) => c.toUpperCase())] : null,

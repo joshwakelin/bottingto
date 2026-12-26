@@ -239,6 +239,12 @@ CSV columns: `display_name,username,city,country,cookie`. TXT lines:
 Each returns `201` with the new `Order`, or an error. After a success the page
 reloads `/me` (balance), the orders lists and whatever view is open.
 
+After accounts, followers, friend requests and game likes the page leaves the form, empties who
+it was for, and shows a confirmation: what was ordered, who or where it's for, when it finishes,
+the total and the balance left. It's made from the `Order` in the answer (`id`, `type`, `status`,
+`quantity`, `target`, `spread`, `location`, `includes`, `finishes_at`, `fill_by`, `total_cents`) and
+from `/me`, so answer with the whole order. Seven seconds later it opens the order's page.
+
 | Method and path | Body |
 | --- | --- |
 | `POST /roblox/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist }` |
