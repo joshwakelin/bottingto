@@ -181,9 +181,11 @@ const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_
     const sx = (art.pic.width - W) >> 1; sea = []; x.drawImage(art.map, -sx, 0); let map; try { map = x.getImageData(0, 0, W, H).data; } catch { map = null; }
     x.clearRect(0, 0, W, H); x.drawImage(art.pic, -sx, 0); if (!map) return; im = x.getImageData(0, 0, W, H); px = new Uint32Array(im.data.buffer);
     const N = art.night, mix = (p, c, t) => (255 << 24 | Math.round((p >> 16 & 255) * (1 - t) + c[2] * t) << 16 | Math.round((p >> 8 & 255) * (1 - t) + c[1] * t) << 8 | Math.round((p & 255) * (1 - t) + c[0] * t)) >>> 0;
-    const LIT = N ? [150, 205, 222] : [240, 255, 244], DEEP = N ? [6, 26, 38] : [30, 140, 146], WET = N ? [52, 68, 80] : [196, 170, 138], FOAM = N ? [150, 184, 200] : [255, 255, 252], THIN = N ? [58, 92, 108] : [196, 232, 220];
+    const LIT = N ? [112, 176, 222] : [240, 255, 244], DEEP = N ? [4, 14, 32] : [30, 140, 146], WET = N ? [58, 72, 98] : [196, 170, 138], FOAM = N ? [186, 206, 232] : [255, 255, 252], THIN = N ? [64, 98, 132] : [196, 232, 220], MOON = [214, 230, 252];
     for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const i = r * W + c, v = map[i * 4]; if (!v || !(px[i] >>> 24)) continue; const s = (v - 1) / 254 * 15 - .95, p = px[i], t = N ? .6 : 1;
-      sea.push({ i, s, X: (c - W / 2) * art.m[0], Z: r * art.m[1], d: BY[(r & 3) * 4 + (c & 3)], n: c * 7 + r * 13, k: Math.min(1, Math.max(0, (s - .15) / 1.6)), up: s < 1.6, c: [mix(p, DEEP, .17 * t), p, mix(p, LIT, .20 * t), mix(p, LIT, .44 * t), mix(p, LIT, .72 * t)], wet: mix(p, WET, s > 0 ? .8 : .45), thin: mix(p, THIN, .55), foam: mix(p, FOAM, N ? .62 : .94) }); }
+      sea.push({ i, s, X: (c - W / 2) * art.m[0], Z: r * art.m[1], d: BY[(r & 3) * 4 + (c & 3)], n: c * 7 + r * 13, k: Math.min(1, Math.max(0, (s - .15) / 1.6)), up: s < 1.6,
+        // how much of the moon's path lies on this bit of water: narrow by the beach, wider towards you
+        g: N ? Math.exp(-((((c - W / 2) * art.m[0] - 1.2) / (2.6 + Math.max(0, s) * .55)) ** 2)) * Math.min(1, Math.max(0, (s - .3) / 1.2)) : 0, moon: mix(p, MOON, .8), pale: mix(p, MOON, .34), c: [mix(p, DEEP, .17 * t), p, mix(p, LIT, .20 * t), mix(p, LIT, .44 * t), mix(p, LIT, .72 * t)], wet: mix(p, WET, s > 0 ? .8 : .45), thin: mix(p, THIN, .55), foam: mix(p, FOAM, N ? .62 : .94) }); }
     draw(still.matches ? 3 : performance.now() / 1000);
   }
   function draw(t) {
@@ -196,6 +198,8 @@ const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_
       const u = X * 1.9 + .35 * S(Z * .9 + t * .3), v = Z * 1.55, n1 = S(u + 1.5 * S(v * .8 + t * .75) + t * .35), n2 = S(v * 1.15 + 1.5 * S(u * .72 - t * .62) - t * .28), n3 = S((u + v) * .62 + 1.2 * S(u * .5 - v * .4 + t * .5));
       let q = 1 - Math.min(Math.abs(n1), Math.abs(n2), Math.abs(n3) + .12); q = q * q * q; q = q * q; const l = 1 + a.k * (q * 2.5 - .75) + a.d * .85;
       px[a.i] = a.c[l < 0 ? 0 : l > 3 ? 3 : Math.round(l)];
+      // the moon on the water: short bright dashes that come and go on the backs of the ripples
+      if (a.g > .04) { const r = .5 + .5 * S(X * 1.9 + 2.2 * S(Z * 2.6 + t * .8) - t * .7 + 1.4 * S(X * .7 - Z * 1.9 + t * .45)), e = r * (.55 + .75 * a.g) + a.d * .16 - (1.12 - a.g * .42); if (e > 0) { px[a.i] = e > .1 ? a.moon : a.pale; continue; } }
       if (q > .9 && Math.imul(a.n + B * 31, 2654435761) >>> 24 > 246) px[a.i] = a.c[4]; }
     x.putImageData(im, 0, 0);
   }

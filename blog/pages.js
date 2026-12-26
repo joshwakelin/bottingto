@@ -65,9 +65,8 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
 const art = (o, p, kind, eager) => { const load = eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'; const m = p.cover && p.cover.scene && !p.cover.ready ? ` data-shape="${kind}" data-scene="${esc(JSON.stringify(p.cover.scene))}"` : ''; return `<div class="cells"${m}>${kind === 'card' ? `<img src="${esc(o.asset(p, 'card'))}" alt=""${load}>` : `<picture><source media="(max-width:720px)" srcset="${esc(o.asset(p, 'tall'))}"><img src="${esc(o.asset(p, 'hero'))}" alt=""${load}></picture>`}<i class="dots"></i></div><i class="veil"></i>`; };
 // Words in a title with a colour on need a little more dark behind them than white ones do
 const dark = (p) => { const t = (p.cover && p.cover.tone) || {}; const lift = (v) => Math.round(((+v || 0) + (sane(p.title, p.fills).length ? 0.08 : 0)) * 100) / 100; return `style="--shade:${lift(t.shade)};--top:${lift(t.top)}"`; };
-// who wrote it: { username, picture, role, bio }. Somebody without a picture gets one of ours, always the same one
-const face = (o, a) => { let h = 7; for (const c of a.username) h = (h * 31 + c.charCodeAt(0)) >>> 0; return a.picture || `${o.root}blog/people/${(h % 6) + 1}.png`; };
-const pic = (o, a, size) => `<span class="av${size ? ' ' + size : ''}${a.picture ? ' own' : ''}"><img src="${esc(face(o, a))}" alt="" width="48" height="48"></span>`;
+// who wrote it: { username, picture, role, bio }. Somebody without a picture gets the one everybody starts with
+const pic = (o, a, size) => `<span class="av${size ? ' ' + size : ''}"><img src="${esc(a.picture || o.root + 'account/photos/default.svg')}" alt="" width="48" height="48"></span>`;
 // changed on a later day than it came out
 const edited = (p) => (p.updated && iso(p.updated) > [iso(p.date), p.first ? iso(p.first) : ''].sort()[1] ? p.updated : null);
 // the line under the picture. The editor shows the same one

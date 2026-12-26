@@ -97,7 +97,8 @@ Accounts are made ahead of time: `created_at` is when the account was made,
 `device` is the device the account was made on, shown on the account page. Send its name
 only. It may be `null`, and then the row is left out.
 
-`avatar_url` may be `null`; the page then shows a plain silhouette. Serve avatar
+`avatar_url` may be `null`; the page then shows the picture every account starts with
+(`account/photos/roblox.webp`), and does the same if the image doesn't load. Serve avatar
 images from your own servers or CDN: the page never calls Roblox itself.
 
 ### Order

@@ -1,7 +1,7 @@
 /* sign-up and login. Tokens, buttons and wordmark are the homepage's own. */
 :root{color-scheme:light dark;
  --bg:light-dark(#fafafa,#08090d);--panel:light-dark(#fff,#111319);--elev:light-dark(#f4f4f5,#0c0e13);
- --line:light-dark(#e4e4e7,#1f222b);--line2:light-dark(#d4d4d8,#2c303b);
+ --line:light-dark(#dadade,#2a2e3a);--line2:light-dark(#c4c4ca,#3d4251);
  --ink:light-dark(#141416,#eef0f4);--sub:light-dark(#52525b,#a8aebb);--ter:light-dark(#6b6b73,#868c9b);
  --mint:light-dark(#06754a,#7dffc0);--bad:light-dark(#c42b1c,#ff8a7a);--focus:light-dark(#141416,#9dffd0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

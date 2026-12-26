@@ -7,7 +7,6 @@
 | `markdown.js` | Markdown and our own blocks. The editor and the published pages both use it |
 | `pages.js`, `page.js`, `blog.css` | The pages, what they do, and how they look |
 | `title.js` | Words in a title that wear a colour |
-| `people/` | Default pictures for authors, drawn by `art/people.mjs` |
 | `art/` | The pixel painter and everything it can draw |
 | `../server/` | Drafts, publishing and the call to Claude. See `server/README.md` |
 
@@ -87,7 +86,7 @@ sails, wheels and lamps. Its first picture is the still, but for a few cells at 
 or `seychelles`. In the editor, select words in the title to give them one.
 
 `author` is set by the server from whoever is logged in when the post is first saved; what the page sends is ignored. Only
-`username` is needed. With no `picture`, the username picks one of the six in `people/`, always the same one. `role` and `bio`
+`username` is needed. With no `picture`, the page shows the one everybody starts with, `account/photos/default.svg`. `role` and `bio`
 show at the end of the post. A post with no author shows none, and search engines are told it is by bots.sc. "Updated" shows
 when a post was published again on a later day than it came out.
 

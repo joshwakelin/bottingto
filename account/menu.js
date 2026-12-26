@@ -18,6 +18,8 @@
   const app = HTML.hasAttribute('data-app');
   // everybody has the same picture for now, whatever the account says
   const picture = () => 'url("' + ROOT + 'account/photos/default.svg")';
+  // and so does every account we sell that has none of its own: Roblox's plain head, or the one people have on the other platforms
+  const face = (platform) => ROOT + 'account/photos/' + (platform === 'roblox' ? 'roblox.webp' : 'default.svg');
   // unlike the dashboard's requests, a 401 here only means nobody is logged in
   const ask = (method, path) => window.BOTS_MOCK ? window.BOTS_MOCK.request(method, path) : fetch(API + path, { method, credentials: 'include', headers: { Accept: 'application/json' } })
     .then((r) => r.ok ? r.json().catch(() => null) : Promise.reject(Object.assign(new Error(''), { status: r.status })));
@@ -100,5 +102,5 @@
   addEventListener('storage', (e) => { if (e.key === THEME) paint(); if (e.key === ME) { const m = note(); me = m && Object.assign({}, me, m); draw(); } });
   addEventListener('pageshow', (e) => { if (!e.persisted) return; paint(); me = note() && Object.assign({}, me, note()); draw(); if (me && ui && !app) check(); });
 
-  window.BotsAccount = { header, remember, forget, leave, picture, link: to, theme: (t) => { if (t) { write(THEME, t); paint(); if (!theme()) HTML.dataset.theme = t; } return theme(); } };
+  window.BotsAccount = { header, remember, forget, leave, picture, face, link: to, theme: (t) => { if (t) { write(THEME, t); paint(); if (!theme()) HTML.dataset.theme = t; } return theme(); } };
 })();
