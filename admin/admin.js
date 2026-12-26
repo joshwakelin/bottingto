@@ -225,7 +225,7 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), nook: s.tab === 2 && !s.no ? 'watch' : '', acD: on(s.tab === 3), cu: { up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
+    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), acD: on(s.tab === 3), cu: { up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
       noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
 
