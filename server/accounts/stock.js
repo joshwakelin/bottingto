@@ -125,7 +125,7 @@ export function stockRoutes(app) {
           const id = 'acc_' + pick(ID, 12);
           r = file({ id, status: 'available', purpose: l.purpose, login_key: l.key, uuid: u ? null : l.uuid, roblox_id: l.roblox_id, last_activity_at: l.last && new Date(l.last), made_at: l.made_at, ...l.is, cookie_sealed: seal(l.secret, id), password_sealed: l.password && seal(l.password, id) });
           made.push(r);
-        } else if (r.status === 'available' && !(r.last_activity_at && !(l.last && new Date(l.last) >= r.last_activity_at))) {
+        } else if ((r.status === 'available' || r.status === 'kept') && !(r.last_activity_at && !(l.last && new Date(l.last) >= r.last_activity_at))) {
           // not older than what we hold. A place comes whole: a new city is never left under the old country
           const x = { ...l.is }, set = {}, moved = x.country_code || x.city;
           for (const [k, v] of Object.entries(x)) if (['country_code', 'city', 'region'].includes(k) ? moved : v !== null) set[k] = k === 'extra' ? { ...r.extra, ...v } : v;
@@ -161,6 +161,7 @@ export function stockRoutes(app) {
       const got = await app.remember(q, acts.flatMap(([r, l]) => (r.num ? l.map((e) => ({ ...e, account: r.num })) : []))); events = got.length;
       const mine = new Set(made.map((r) => r.num)), better = new Set([...changed].map((r) => r.num)); for (const num of got) if (!mine.has(num)) better.add(num);
       updated = better.size;
+      if (platform === 'roblox') c.later.push(() => app.fill(c.now).catch((e) => app.log.error('waitlist:', e.code || e.message))); // what is new goes to whoever is waiting
       await audit(q, c, 'stock_uploaded', { user: c.user.id, session: c.session.id, platform, added, updated, action: asAction, events });
     });
     // added: new accounts. updated: ones we had that got something new. already: nothing new in the line, or it can't be used.
@@ -172,7 +173,7 @@ export function stockRoutes(app) {
   // This is the one place the big table is read row by row, so it is admin-only, paged, and never sends a cookie or a
   // password — only whether each is held. Filter by platform, purpose (sale/action) and status (available/sold/held:
   // held is one whose customer deleted their bots.sc account).
-  const PER = 50, STATUS = { available: 'available', sold: 'delivered', held: 'held' }, SHOWN = { available: 'available', delivered: 'sold', held: 'held' };
+  const PER = 50, STATUS = { available: 'available', sold: 'delivered', held: 'held' }, SHOWN = { available: 'available', kept: 'available', delivered: 'sold', held: 'held' }; // kept: set aside for an order on the waitlist, and still ours
   // Everything the panel may show about an account, and nothing it may not: the sealed cookie and password never leave.
   const COLS = `a.id, a.platform, a.purpose, a.status, a.owner_id, a.country_code, a.city, a.region, a.roblox_id, a.username, a.made_at, a.created_at, a.delivered_at, a.held_at,
                 v.birth_year, v.tz, v.device, v.proxy_session, (v.cookie_sealed IS NOT NULL) AS has_cookie, (v.password_sealed IS NOT NULL) AS has_password`;
@@ -192,6 +193,7 @@ export function stockRoutes(app) {
     if (badAcc(id)) throw new Refused(404, 'not_found', "That account can't be found.");
     const r = await db.q.one('SELECT id, status FROM accounts WHERE id = $1', [id]);
     if (!r) throw new Refused(404, 'not_found', "That account can't be found.");
+    if (r.status === 'kept') throw new Refused(409, 'kept', `That account is set aside for an order on the waitlist, so it can't be ${verb}.`);
     if (r.status !== 'available') throw new Refused(409, 'sold', `That account is sold, so it can't be ${verb}.`);
     return r;
   };
@@ -205,12 +207,14 @@ export function stockRoutes(app) {
     if (PLATFORMS.includes(sp.get('platform'))) add('platform', sp.get('platform'));
     if (['sale', 'action'].includes(sp.get('purpose'))) add('purpose', sp.get('purpose'));
     if (Object.hasOwn(STATUS, sp.get('status') || '')) add('status', STATUS[sp.get('status')]);
-    const total = Number((await db.q.one(`SELECT coalesce(sum(n), 0) AS n FROM pool_counts ${count.length ? 'WHERE ' + count.join(' AND ') : ''}`, args)).n);
-    const p = Math.max(1, Math.min(2000, parseInt(sp.get('page'), 10) || 1)), after = sp.get('after');
+    const ours = args.includes('available') && where.some((w) => w.startsWith('a.status')), counted = count.map((w) => (ours && w.startsWith('status') ? `(${w} OR status = 'kept')` : w));
+    const total = Number((await db.q.one(`SELECT coalesce(sum(n), 0) AS n FROM pool_counts ${counted.length ? 'WHERE ' + counted.join(' AND ') : ''}`, args)).n);
+    const p = Math.max(1, Math.min(2000, parseInt(sp.get('page'), 10) || 1)), after = sp.get('after'), skip = after ? 0 : (p - 1) * PER;
     if (after && !badAcc(after)) { args.push(after); where.push(`a.num < (SELECT num FROM accounts WHERE id = $${args.length})`); }
-    // the state is one of three words of ours, written into the query so PostgreSQL can see which pool's index answers it
-    const sql = where.map((w, i) => (w.startsWith('a.status') ? `a.status = '${args[i]}' AND $${i + 1}::text IS NOT NULL` : w)).join(' AND ');
-    const rows = await db.q(`SELECT ${COLS} FROM (SELECT * FROM accounts a ${sql ? 'WHERE ' + sql : ''} ORDER BY a.num DESC LIMIT ${PER} OFFSET ${after ? 0 : (p - 1) * PER}) a JOIN account_vault v USING (num) ORDER BY a.num DESC`, args);
+    // the state is one of our own words, written into the query so PostgreSQL can see which pool's index answers it. The
+    // ones set aside for the waitlist are still ours: they are a list of their own, and the newest of the two are shown
+    const some = (state) => { const sql = where.map((w, i) => (w.startsWith('a.status') ? `a.status = '${state || args[i]}' AND $${i + 1}::text IS NOT NULL` : w)).join(' AND '); return `(SELECT * FROM accounts a ${sql ? 'WHERE ' + sql : ''} ORDER BY a.num DESC LIMIT ${PER + skip})`; };
+    const rows = await db.q(`SELECT ${COLS} FROM (SELECT * FROM (${ours ? some('available') + ' UNION ALL ' + some('kept') : some()}) x ORDER BY num DESC LIMIT ${PER} OFFSET ${skip}) a JOIN account_vault v USING (num) ORDER BY a.num DESC`, args);
     return { page: p, per_page: PER, total, accounts: rows.map(accountView) };
   });
 
@@ -257,7 +261,7 @@ export function stockRoutes(app) {
     requireAdmin(c);
     const out = {};
     for (const p of PLATFORMS) out[p] = { sale: { available: 0, sold: 0, held: 0 }, action: { available: 0, sold: 0, held: 0 } };
-    for (const r of await db.q('SELECT platform, purpose, status, n FROM pool_counts')) out[r.platform][r.purpose][SHOWN[r.status]] = Number(r.n);
+    for (const r of await db.q('SELECT platform, purpose, status, n FROM pool_counts')) out[r.platform][r.purpose][SHOWN[r.status]] += Number(r.n);
     return out;
   });
 }

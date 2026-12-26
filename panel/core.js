@@ -236,15 +236,19 @@ function quote(cat, q) {
   const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k] && CZ[PK[k]] != null), prof = on.reduce((n, k) => n + CZ[PK[k]], 0) * q.qa;
   return { C, K, tier, rate, base, extra, prof, on, total: base == null || extra == null ? null : base + extra + prof, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
 }
-// The same order as the API takes it, with the total that was on the screen. It has a key of its own, which stays the same for as long
-// as the order does: if the answer never came and the button is pressed again, the API knows it for the one it has. `sent` forgets it.
+// An order gets a key of its own, which stays the same for as long as the order does: if the answer never came and the button is
+// pressed again, the API knows it for the one it has. `sent` forgets it.
+const once = (b) => {
+  const was = JSON.stringify(b); if (was !== once.was) { once.was = was; once.key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join(''); }
+  return Object.assign({}, b, { key: once.key });
+};
+once.sent = () => { once.was = ''; };
+// The same order as the API takes it, with the total that was on the screen
 const orderBody = (q, { C, K, on, total }, waitlist) => {
   const b = { quantity: q.qa, location: C ? { country_code: C.code, city: K ? K.name : null } : null, profile: Object.fromEntries(Object.keys(PK).map((k) => [PK[k], on.indexOf(k) >= 0])), waitlist };
   if (total != null) b.total_cents = total;
-  const was = JSON.stringify(b); if (was !== orderBody.was) { orderBody.was = was; orderBody.key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join(''); }
-  return Object.assign(b, { key: orderBody.key });
+  return once(b);
 };
-orderBody.sent = () => { orderBody.was = ''; };
 
 // What goes along to Add funds and back, in this tab only: the page someone came from, the accounts order that was waiting for money
 // (pend), and whatever was filled in.

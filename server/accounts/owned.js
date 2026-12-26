@@ -4,7 +4,7 @@ import { Refused } from './http.js';
 import { iso } from './shared.js';
 import { deviceName, placeOf, words } from './activity.js';
 
-const LISTED = 'a.id, a.username, a.display_name, a.country_code AS country, a.region, a.city, a.made_at, a.delivered_at, v.device, v.tz';
+const LISTED = 'a.id, a.username, a.display_name, a.country_code AS country, a.region, a.city, a.made_at, a.delivered_at, v.device, v.tz, v.bio';
 const MOST_FILE = 50_000; // accounts in one file
 
 export function ownedRoutes(app) {
@@ -40,7 +40,7 @@ export function ownedRoutes(app) {
   const size = (d) => { const m = /(\d{3,5})\s*x\s*(\d{3,5})/i.exec(d.screen || ''); return m ? `${m[1]} \u00d7 ${m[2]}` : null; };
   const device = (d) => (deviceName(d) ? { name: deviceName(d), android: words(d.android_release, 20), screen: size(d), graphics: words(d.gl_renderer), fingerprint: words(d.fp, 64) } : null);
   app.ownedView = (r) => ({
-    id: r.id, username: r.username || r.id, display_name: r.display_name || r.username || r.id, avatar_url: null, bio: '',
+    id: r.id, username: r.username || r.id, display_name: r.display_name || r.username || r.id, avatar_url: null, bio: r.bio || '',
     location: (({ country_code, country, city }) => ({ country_code, country, city }))(placeOf(r) || { country_code: null, country: null, city: null }),
     device: device(r.device), tz: r.tz || null, created_at: iso(r.made_at), delivered_at: iso(r.delivered_at),
   });
@@ -50,6 +50,12 @@ export function ownedRoutes(app) {
   app.ownedIn = async (userId, order, per, skip) => {
     const { n } = await db.q.one('SELECT count(*)::int AS n FROM accounts WHERE order_id = $1 AND owner_id = $2', [order, userId]);
     const rows = n ? await db.q(`SELECT ${LISTED} ${FROM} WHERE a.order_id = $1 AND a.owner_id = $2 ORDER BY a.num LIMIT ${per} OFFSET ${skip}`, [order, userId]) : [];
+    return { total: n, accounts: rows.map(app.ownedView) };
+  };
+  // The ones an order changed
+  app.changedIn = async (userId, order, per, skip) => {
+    const { n } = await db.q.one('SELECT count(*)::int AS n FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.order_id = $1 AND a.owner_id = $2', [order, userId]);
+    const rows = n ? await db.q(`SELECT ${LISTED} ${FROM} JOIN jobs j ON j.account = a.num WHERE j.order_id = $1 AND a.owner_id = $2 ORDER BY a.num LIMIT ${per} OFFSET ${skip}`, [order, userId]) : [];
     return { total: n, accounts: rows.map(app.ownedView) };
   };
   app.ownedAll = async (userId) => (await db.q(`SELECT ${LISTED} ${FROM} WHERE a.owner_id = $1 ORDER BY a.delivered_at DESC, a.num DESC LIMIT ${MOST_FILE}`, [userId])).map(app.ownedView);

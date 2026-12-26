@@ -24,6 +24,7 @@ import { stockRoutes } from './accounts/stock.js';
 import { activityRoutes } from './accounts/activity.js';
 import { ownedRoutes } from './accounts/owned.js';
 import { orderRoutes } from './accounts/orders.js';
+import { jobWork } from './accounts/jobs.js';
 
 export { readConfig, ConfigError, wanted, clientIp };
 
@@ -201,7 +202,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); orderRoutes(app); notBuiltRoutes(app);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); jobWork(app); orderRoutes(app); notBuiltRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -276,12 +277,14 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   // Clears out what has run its course, and deletes accounts whose time is up. Run it every hour or so.
   handle.sweep = async (at = now()) => {
-    await app.fill(at);
+    await app.fill(at); await app.rotations(at);
     const due = await db.q('SELECT id FROM users WHERE deletes_at <= $1', [at]), c = { now: at, ip: null };
     for (const { id } of due) await db.tx(async (q) => {
       const u = await q.one('SELECT id FROM users WHERE id = $1 AND deletes_at <= $2 FOR UPDATE', [id, at]); if (!u) return;
       // the name stays out of reach for a while, so nobody can pass for the person who had it
       await q('UPDATE usernames SET user_id = NULL, held_until = $2 WHERE user_id = $1 AND held_until IS NULL', [id, new Date(+at + TIMES.nameHold)]);
+      // what was set aside for an order of theirs goes back on sale
+      await q("UPDATE accounts SET status = 'available', order_id = NULL WHERE status = 'kept' AND order_id IN (SELECT id FROM orders WHERE user_id = $1)", [id]);
       // what they bought is let go of first, a part at a time: it becomes nobody's ("held"), and is never for sale again
       while ((await q('UPDATE accounts SET owner_id = NULL WHERE num IN (SELECT num FROM accounts WHERE owner_id = $1 LIMIT 5000) RETURNING num', [id])).length);
       await q('DELETE FROM users WHERE id = $1', [id]);
@@ -299,7 +302,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // Fills what is on the waitlist, and cancels what has waited too long. Run it every minute.
   handle.fill = (at = now()) => app.fill(at);
   handle.app = app; // for the code beside this that isn't a route, such as buying, and for the tests
-  handle.close = () => db.end();
+  handle.close = async () => { await app.idle(); await db.end(); };
   handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth }));
   return handle;
 }

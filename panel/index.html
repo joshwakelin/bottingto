@@ -688,7 +688,7 @@ class Component extends DCLogic {
       .catch((e) => {
         this.setState({ busy: '' });
         if (e && e.status === 401) return;
-        if (e && ['out_of_stock', 'price_changed', 'bad_place', 'not_for_sale'].indexOf(e.code) >= 0) this.loadCat();
+        if (e && ['out_of_stock', 'price_changed', 'bad_place'].indexOf(e.code) >= 0) this.loadCat();
         if (e && e.code === 'insufficient_balance') this.loadMe();
         this.toast(e && e.status && e.message ? e.message : e && e.status ? "That didn't go through. Try again." : OFFLINE, { wl: false }, e && e.code === 'insufficient_balance' ? 'funds' : true);
       });
@@ -696,7 +696,7 @@ class Component extends DCLogic {
   // An order went through. It gets a screen of its own, which opens the order by itself a few seconds later. The form it came from
   // is gone, and emptied by the patch, so it can't be sent twice. The address is the order's from the start.
   placed(r, patch) {
-    orderBody.sent(); if (!(r && r.id)) return this.toast('Order placed.', patch);
+    once.sent(); if (!(r && r.id)) return this.toast('Order placed.', patch);
     this.orders[r.id] = r; this.paid = this.state.me;
     this.setState(Object.assign({ vw: 'ord', oi: r.id, one: r, oacc: null, opg: 1, just: r.id, stay: false, toast: '', wl: false }, patch)); this.onward();
   }
@@ -1013,11 +1013,11 @@ class Component extends DCLogic {
     o.czGo = () => {
       if (!ch.length || !czN) return;
       if (czLow) return toAf();
-      this.send('cz', '/roblox/orders/customize', {
+      this.send('cz', '/roblox/orders/customize', once({
         account_ids: every ? [] : selIds, all: every, avatar: s.czAv ? 'randomize' : 'keep',
         display_name: { mode: ['keep', 'randomize', 'set'][s.czDn === 2 && !nm ? 0 : s.czDn], value: s.czDn === 2 && nm ? nm : null },
-        bio: s.czBio.trim() || null, rotate: !!s.czRot
-      }, (r) => this.toast(solo ? 'Updating ' + solo.display_name + '.' : 'Customizing ' + f(czN) + ' account' + pl3 + '.', { cz: false, czAll: false, sel: {}, allP: false }, r));
+        bio: s.czBio.trim() || null, rotate: !!s.czRot, ...(czTot == null ? {} : { total_cents: czTot })
+      }), (r) => { once.sent(); this.toast(solo ? 'Updating ' + solo.display_name + '.' : 'Customizing ' + f(czN) + ' account' + pl3 + '.', { cz: false, czAll: false, sel: {}, allP: false }, r); });
     };
     // toast
     o.tsD = s.toast ? 'flex' : 'none'; o.tsT = s.toast; o.tsLD = s.tsNL === true ? 'none' : 'inline-flex'; o.tsL = s.tsNL === 'funds' ? 'Add funds' : s.tsNL && s.tsNL.id ? 'View order' : 'View orders'; o.tsX = () => this.setState({ toast: '' });

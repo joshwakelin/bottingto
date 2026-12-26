@@ -86,8 +86,9 @@ All of them come with a `message` the page can show as it is.
 | `wrong_username` | 400 | `POST /me/deletion` | What was typed is not the account's username |
 | `insufficient_balance`, `out_of_stock`, `price_changed` | 402, 409, 409 | `POST /roblox/orders/accounts` | As `panel/API.md` says. Nothing was bought |
 | `busy` | 409 | `POST /roblox/orders/accounts` | So many people are taking the last ones there that its turn didn't come within 3 seconds. Sending it again works |
-| `bad_quantity`, `bad_place`, `not_for_sale`, `key_used` | 400, 400, 409, 409 | `POST /roblox/orders/accounts` | Fewer than 10 or more than 10,000; a place we never had accounts in; a profile option that isn't sold yet; a key used for another order |
-| `too_many_waiting` | 409 | `POST /roblox/orders/accounts` | 20 orders on the waitlist already |
+| `bad_quantity`, `bad_place`, `no_price`, `key_used` | 400, 400, 409, 409 | placing an order | Fewer than 10 or more than 10,000 (50,000 to customize); a place we never had accounts in; something with no price; a key used for another order |
+| `nothing_to_change`, `long_name`, `bad_bio` | 400 | `POST /roblox/orders/customize` | Nothing chosen; a name that is over 20 letters with its number after it; a bio over 1,000 |
+| `kept` | 409 | an admin moving or removing an account | It is set aside for an order on the waitlist |
 | `too_late` | 409 | `POST /orders/:id/cancel` | It was filled a moment ago |
 | `not_ready`, `bad_format` | 409, 400 | the files of an order | Nothing delivered in it; neither CSV nor TXT |
 | `not_built` | 501 | other `POST`s under `/orders` and `/roblox` | See below |
@@ -130,10 +131,8 @@ One row for each account and one for each thing that happened to it, not a file 
 
 ## What is not built yet
 
-- **Orders that are done to an account**: followers, friend requests, game likes, customizing accounts someone has, and
-  the four profile options on Buy accounts. Ordering one answers `501 not_built`, or `409 not_for_sale` for a profile
-  option. All of them wait for "Work out" below. Their prices are `null` in `accounts/prices.js` until then, which is
-  how the pages know not to sell them; the profile options were going to be one cent each.
+- **Followers, friend requests and game likes**: they have no price yet (`null` in `accounts/prices.js`), so ordering one
+  answers `501 not_built`.
 - **`/billing/*`**: adding funds. An admin can change a balance by hand. A payment adds a row to `balance_changes` and moves
   `balance_cents` in the same transaction, as `pay` in `accounts/orders.js` does the other way.
 - **An account's history for admins** (`accountLogs` in `admin/FRONTEND.md`).
@@ -147,11 +146,14 @@ One row for each account and one for each thing that happened to it, not a file 
   gives back the order it made. The same key with something else in it is `409 key_used`.
 - **The last few of a place.** Buying passes over accounts someone else is taking at that moment. When that leaves a
   person short though there were enough, it tries once more and takes its turn, so the last one is always sold.
-- **The waitlist** is filled by `api.fill()`, every minute in `index.js`. Whoever has waited longest goes first. An order is
-  filled whole or passed over, and one that is passed over keeps its place. Nothing is paid until then, at the price it
-  was ordered for. When the accounts are there and the balance is too low, they are told once, and it is tried again
-  every minute. After 48 hours it is cancelled. Someone can have 20 waiting.
-- **Someone can still buy what a waiting order needs**, in the minute before it is filled. Nothing is kept aside.
+- **The waitlist goes first.** Accounts that come into stock are set aside for whoever has waited longest (`status = 'kept'`)
+  before anyone else can buy them, in the place they asked for. The order is delivered and paid for once it has all it
+  asked for, at the price it was ordered for. That happens after every upload, before every sale while someone is
+  waiting, and every minute (`api.fill()` in `index.js`). Accounts are only set aside for an order its owner's balance
+  covers, so nobody can hold stock back from others without the money for it; someone whose balance is too low when
+  there are enough is told once. After 48 hours the order is cancelled and what was set aside goes to the next.
+- **To an admin, an account that is set aside is still ours**: it is in the list and the count of the ones for sale, and it
+  can't be moved or removed.
 - **What an order costs** is worked out in `accounts/prices.js`, never taken from the page. The page sends the total it
   showed, and a different one is `409 price_changed`, so nobody pays a price they didn't see.
 
@@ -163,10 +165,26 @@ reaches it in two ways: files going in, and work coming out.
 - **Files in** work now: Upload in the admin page, in the form `admin/FRONTEND.md` gives. The server is the one record
   of who owns what. The tool should ask it, not keep a list of its own: `GET /admin/accounts?status=sold` and
   `status=held`, going on with `after`.
-- **Work out** does not exist: when a customer orders something that is done to an account, the tool has to be told, do
-  it, and say for each account whether it worked. A table of jobs in this database is enough. The tool takes the next
-  one with `FOR UPDATE SKIP LOCKED`, and a job it never finishes goes back after a while. Each job needs an id that
-  makes doing it twice harmless, and an answer for each account, so the ones that failed can be refunded.
+- **Work out** is a table of jobs: one for each account that has a change paid for (Buy accounts' profile options and
+  Customize), or whose rotation is due (every three weeks). `npm run --silent jobs -- out > jobs.json` gives the next
+  5,000, oldest first:
+
+  ```json
+  [{ "job": 12, "uuid": "…", "roblox_id": 7700000001, "username": "PlumOtter1", "todo": { "avatar": null, "display_name": "Nova 1", "bio": null } }]
+  ```
+
+  A key in `todo` is something to do, and `null` means "choose one at random". `npm run --silent jobs -- in results.json`
+  says what came of them:
+
+  ```json
+  [{ "job": 12, "ok": true, "display_name": "Nova 1", "bio": "…", "activity": [{ "utc": "…", "action": "set_display", "new_name": "Nova 1", "ip": "…", "city": "…", "country": "US" }] },
+   { "job": 13, "ok": false, "why": "…" }]
+  ```
+
+  `display_name` and `bio` are what was chosen, when it was at random. `activity` is optional, in the form of an uploaded
+  file; without it, the change goes in the account's history as done now. A job that isn't answered within an hour is
+  given out again, so doing one twice has to be harmless. A result sent twice counts once. What failed goes back on the
+  customer's balance by itself.
 - **An account that has stopped working** has no way to be taken off sale. The file needs to say so.
 - **A sold account's login** is its customer's. A file never changes it here, so if the tool renews the cookie of a sold
   account, the customer's copy stops working and they never see the new one.

@@ -18,13 +18,14 @@ const someone = async (cents = 0) => { const b = await t.signup(); if (cents) aw
 const buy = (b, quantity, location = null, o = {}) => b.post('/roblox/orders/accounts', { quantity, location, ...o });
 const balance = async (b) => (await b.get('/me')).body.balance_cents;
 const has = async (b) => (await b.get('/roblox/accounts')).body.total;
-const fill = () => t.handle.fill();
-// Whatever has happened: what is on a balance is what its record adds up to, each paid order was paid for once, and a
-// delivered order has as many accounts as it says.
+const fill = () => t.handle.fill(), NOTHING = { filled: 0, kept: 0, asked: 0, cancelled: 0 };
+// Whatever has happened: what is on a balance is what its record adds up to, each paid order was paid for once and got back
+// what it says, a delivered order has as many accounts as it asked for, and a waiting one as many set aside as it says.
 const sound = async () => {
   assert.deepEqual(await t.sql('SELECT u.id FROM users u WHERE balance_cents <> (SELECT coalesce(sum(cents), 0) FROM balance_changes b WHERE b.user_id = u.id)'), []);
-  assert.deepEqual(await t.sql("SELECT o.id FROM orders o WHERE (paid_at IS NOT NULL) <> (coalesce((SELECT sum(-cents) FROM balance_changes b WHERE b.order_id = o.id), 0) = total_cents AND total_cents > 0)"), []);
+  assert.deepEqual(await t.sql("SELECT o.id FROM orders o WHERE CASE WHEN paid_at IS NULL THEN 0 ELSE total_cents - coalesce(refunded_cents, 0) END <> coalesce((SELECT sum(-cents) FROM balance_changes b WHERE b.order_id = o.id), 0)"), []);
   assert.deepEqual(await t.sql("SELECT o.id FROM orders o WHERE (CASE status WHEN 'delivered' THEN qty ELSE 0 END) <> (SELECT count(*) FROM accounts a WHERE a.order_id = o.id AND a.owner_id = o.user_id)"), []);
+  assert.deepEqual(await t.sql("SELECT o.id FROM orders o WHERE (CASE status WHEN 'waitlist' THEN done ELSE 0 END) <> (SELECT count(*) FROM accounts a WHERE a.order_id = o.id AND a.status = 'kept')"), []);
   assert.equal((await t.sql("SELECT coalesce(sum(n), 0)::int AS n FROM stock_counts"))[0].n, (await t.sql("SELECT count(*)::int AS n FROM accounts WHERE status = 'available' AND purpose = 'sale'"))[0].n);
 };
 
@@ -44,7 +45,7 @@ test('buying takes the money and hands over the accounts, and the order says so'
 });
 
 test('the total is the one the page shows', () => {
-  for (const [q, cents] of [[{ quantity: 100 }, 40], [{ quantity: 100, country: 'us' }, 50], [{ quantity: 100, country: 'us', city: 'Boise' }, 60], [{ quantity: 10 }, 4], [{ quantity: 33, country: 'us' }, 16], [{ quantity: 10000, country: 'us', city: 'Boise' }, 6000], [{ quantity: 100, extras: ['bio'] }, null]]) assert.equal(quote(q), cents, JSON.stringify(q));
+  for (const [q, cents] of [[{ quantity: 100 }, 40], [{ quantity: 100, country: 'us' }, 50], [{ quantity: 100, country: 'us', city: 'Boise' }, 60], [{ quantity: 10 }, 4], [{ quantity: 33, country: 'us' }, 16], [{ quantity: 10000, country: 'us', city: 'Boise' }, 6000], [{ quantity: 100, extras: ['bio'] }, 140], [{ quantity: 10, country: 'us', extras: ['avatar', 'rotate'] }, 25]]) assert.equal(quote(q), cents, JSON.stringify(q));
 });
 
 test('an order that is refused leaves everything as it was', async () => {
@@ -52,7 +53,7 @@ test('an order that is refused leaves everything as it was', async () => {
   for (const [body, status, code] of [
     [[20, LA], 402, 'insufficient_balance'], [[500, LA], 409, 'out_of_stock'], [[9, LA], 400, 'bad_quantity'], [[10001, null], 400, 'bad_quantity'], [['10', null], 400, 'bad_quantity'], [[10.5, null], 400, 'bad_quantity'],
     [[10, { country_code: 'zz', city: null }], 400, 'bad_place'], [[10, { country_code: 'us', city: 'Nowhere' }], 400, 'bad_place'], [[10, { country_code: 'US', city: null }], 400, 'bad_request'], [[10, 'us'], 400, 'bad_request'], [[10, { country_code: 'us', city: null, x: 1 }], 400, 'bad_request'],
-    [[10, null, { total_cents: 3 }], 409, 'price_changed'], [[10, null, { profile: { avatar: true } }], 409, 'not_for_sale'], [[10, null, { profile: { hat: true } }], 400, 'bad_request'], [[10, null, { key: 'short' }], 400, 'bad_request'], [[10, null, { status: 'delivered' }], 400, 'bad_request'],
+    [[10, null, { total_cents: 3 }], 409, 'price_changed'], [[10, null, { profile: { hat: true } }], 400, 'bad_request'], [[10, null, { key: 'short' }], 400, 'bad_request'], [[10, null, { status: 'delivered' }], 400, 'bad_request'],
   ]) { const r = await buy(b, ...body); assert.equal(r.status, status, JSON.stringify(body)); assert.equal(r.error, code, JSON.stringify(body)); }
   assert.deepEqual([await balance(b), await has(b)], before); assert.equal((await b.get('/orders')).body.total, 0);
   // the pool still says they are there, but someone else is taking them at this moment: nothing is paid
@@ -84,18 +85,33 @@ test('eight people after the last forty: four get ten each, nobody gets the same
   assert.equal((await Promise.all(people.map(balance))).filter((n) => n === 94).length, 4); await sound();
 });
 
-test('the waitlist: nothing is paid until it is filled, whoever waited longest goes first, and an order is filled whole', async () => {
-  await stock(10, OSLO); const [a, b, c] = [await someone(1000), await someone(1000), await someone(1000)];
-  must(await buy(a, 10, OSLO), 201); assert.deepEqual((await a.get('/roblox/catalog')).body.locations.find((l) => l.code === 'no').cities, [{ name: 'Oslo', stock: 0 }], 'a place that has run out is still shown');
+test('the waitlist: what comes in goes to whoever has waited longest, is kept for them, and is paid for when the order is whole', async () => {
+  await stock(10, OSLO); const [a, b, c, late] = [await someone(1000), await someone(1000), await someone(1000), await someone(1000)], see = async (p, o) => (await p.get('/orders/' + o.id)).body, oslo = async () => (await a.get('/roblox/catalog')).body.locations.find((l) => l.code === 'no').cities;
+  must(await buy(a, 10, OSLO), 201); assert.deepEqual(await oslo(), [{ name: 'Oslo', stock: 0 }], 'a place that has run out is still shown');
   assert.equal((await buy(a, 40, OSLO)).error, 'out_of_stock');
-  const big = must(await buy(a, 40, OSLO, { waitlist: true }), 201).body; assert.equal(big.status, 'waitlist'); assert.equal(big.fill_by, new Date(t.time + 48 * HOUR).toISOString().replace('.000', '')); assert.equal(big.cancellable, true); assert.equal(big.downloadable, false); assert.equal(big.total_cents, 24);
+  const big = must(await buy(a, 40, OSLO, { waitlist: true }), 201).body; assert.equal(big.status, 'waitlist'); assert.equal(big.fill_by, new Date(t.time + 48 * HOUR).toISOString().replace('.000', '')); assert.equal(big.cancellable, true); assert.equal(big.downloadable, false); assert.equal(big.total_cents, 24); assert.equal(big.message, null);
   t.tick(1000); const small = must(await buy(b, 10, OSLO, { waitlist: true }), 201).body; t.tick(1000); const last = must(await buy(c, 20, { country_code: 'no', city: null }, { waitlist: true }), 201).body;
-  assert.equal(await balance(a), 994); assert.equal((await a.get('/orders?status=active')).body.total, 1); assert.deepEqual(await fill(), { filled: 0, asked: 0, cancelled: 0 });
-  // not enough for the first, enough for the second; the first keeps its place
-  await stock(15, OSLO); assert.deepEqual(await fill(), { filled: 1, asked: 0, cancelled: 0 }); assert.equal((await b.get('/orders/' + small.id)).body.status, 'delivered'); assert.equal(await balance(b), 994); assert.equal(await has(b), 10);
-  assert.equal(t.letter(b.email).subject, 'Your waitlist order was filled'); assert.equal((await b.get(`/orders/${small.id}/accounts`)).body.total, 10);
-  await stock(55, OSLO); assert.equal((await fill()).filled, 2); const d = (await a.get('/orders/' + big.id)).body; assert.equal(d.status, 'delivered'); assert.equal(d.message, null); assert.ok(d.finished_at > d.created_at); assert.equal((await c.get('/orders/' + last.id)).body.total_cents, 10); assert.equal(await balance(c), 990);
-  assert.equal((await a.get('/orders?status=active')).body.total, 0); await sound();
+  assert.equal(await balance(a), 994); assert.equal((await a.get('/orders?status=active')).body.total, 1); assert.deepEqual(await fill(), NOTHING);
+  // fifteen come in: they are the first one's, and nobody can buy them, not even all of them at once
+  await stock(15, OSLO); assert.equal((await buy(late, 10, OSLO)).error, 'out_of_stock'); assert.equal((await buy(late, 15, null, { total_cents: 6 })).status, 201, 'other places are still for sale'); await t.handle.app.idle();
+  assert.match((await see(a, big)).message, /^15 of 40 are set aside for you\./); assert.equal((await see(b, small)).status, 'waitlist'); assert.deepEqual(await oslo(), [{ name: 'Oslo', stock: 0 }]); assert.equal(await has(a), 10); assert.equal(await balance(a), 994); await sound();
+  // the admin still sees the ones set aside as ours, and can't sell or remove them another way
+  const kept = (await t.sql("SELECT id FROM accounts WHERE status = 'kept' LIMIT 1"))[0].id, all = (await admin.get('/admin/accounts?platform=roblox&purpose=sale&status=available')).body; assert.ok(all.accounts.some((x) => x.id === kept && x.status === 'available')); assert.equal(all.total, (await admin.get('/admin/accounts/summary')).body.roblox.sale.available);
+  assert.equal((await admin.post(`/admin/accounts/${kept}/remove`)).error, 'kept'); assert.equal((await admin.post(`/admin/accounts/${kept}/purpose`, { purpose: 'action' })).error, 'kept');
+  // thirty more: the first is whole and paid, and the five over go to the next
+  await stock(30, OSLO); await t.handle.app.idle(); const d = await see(a, big); assert.equal(d.status, 'delivered'); assert.equal(d.message, null); assert.ok(d.finished_at > d.created_at); assert.equal(await balance(a), 970); assert.equal(t.letter(a.email).subject, 'Your waitlist order was filled'); assert.equal((await a.get(`/orders/${big.id}/accounts`)).body.total, 40);
+  assert.match((await see(b, small)).message, /^5 of 10 /); await stock(26, OSLO); await t.handle.app.idle(); assert.equal((await see(b, small)).status, 'delivered'); assert.equal((await see(c, last)).total_cents, 10); assert.equal((await see(c, last)).status, 'delivered'); assert.equal(await balance(c), 990);
+  assert.deepEqual(await oslo(), [{ name: 'Oslo', stock: 1 }], 'the one nobody was waiting for is for sale'); assert.equal((await a.get('/orders?status=active')).body.total, 0); await sound();
+});
+
+test('what is set aside goes back when its order is cancelled, or its owner can no longer pay for it', async () => {
+  const BERGEN = { country_code: 'no', city: 'Bergen' }, ready = async () => (await admin.get('/roblox/catalog')).body.locations.find((l) => l.code === 'no').cities.find((x) => x.name === 'Bergen').stock; await stock(10, BERGEN); must(await buy(await someone(100), 10, BERGEN), 201);
+  const a = await someone(100), b = await someone(12), x = (await buy(a, 20, BERGEN, { waitlist: true })).body, y = (await buy(b, 20, BERGEN, { waitlist: true })).body;
+  await stock(15, BERGEN); await t.handle.app.idle(); assert.equal(await ready(), 0); must(await a.post(`/orders/${x.id}/cancel`), 200); assert.equal(await ready(), 15); await fill(); assert.equal(await ready(), 0); assert.match((await b.get('/orders/' + y.id)).body.message, /^15 of 20/);
+  must(await buy(b, 20, { country_code: 'us', city: 'Los Angeles' }, {}), 201); await fill(); assert.equal(await ready(), 15, 'the money for it went on something else'); assert.equal((await b.get('/orders/' + y.id)).body.message, null); await sound();
+  must(await b.post(`/orders/${y.id}/cancel`), 200);
+  // nobody without the money can hold anything back from others
+  const poor = await someone(), z = (await buy(poor, 20, BERGEN, { waitlist: true })).body; await fill(); assert.equal(await ready(), 15); must(await buy(a, 15, BERGEN), 201); must(await poor.post(`/orders/${z.id}/cancel`), 200); await sound();
 });
 
 test('joining the waitlist when there are enough after all buys them now', async () => {
@@ -105,16 +121,15 @@ test('joining the waitlist when there are enough after all buys them now', async
 
 test('a waiting order whose balance is too low says so once, and is filled when the money comes', async () => {
   const PARIS = { country_code: 'fr', city: 'Paris' }; await stock(10, PARIS); const first = await someone(100), b = await someone(2); must(await buy(first, 10, PARIS), 201);
-  const o = must(await buy(b, 10, PARIS, { waitlist: true }), 201).body; assert.equal(o.message, null); await stock(10, PARIS); const n = t.inbox(b.email).length;
-  assert.deepEqual(await fill(), { filled: 0, asked: 1, cancelled: 0 }); assert.deepEqual(await fill(), { filled: 0, asked: 0, cancelled: 0 }); assert.equal(t.inbox(b.email).length, n + 1);
+  const o = must(await buy(b, 10, PARIS, { waitlist: true }), 201).body; assert.equal(o.message, null); const n = t.inbox(b.email).length; await stock(10, PARIS); await t.handle.app.idle(); assert.deepEqual(await fill(), NOTHING); assert.equal(t.inbox(b.email).length, n + 1);
   assert.equal(t.letter(b.email).subject, 'Your waitlist order needs more balance'); assert.match(t.letter(b.email).text, /Add \$0\.04 and we'll fill the order/); assert.match((await b.get('/orders/' + o.id)).body.message, /Add \$0\.04/);
   await credit(b, 4); assert.equal((await b.get('/orders/' + o.id)).body.message, null); assert.equal((await fill()).filled, 1); assert.equal(await balance(b), 0); await sound();
 });
 
 test('two waiting orders of one person and money for one: the older is filled', async () => {
   const LYON = { country_code: 'fr', city: 'Lyon' }; await stock(10, LYON); must(await buy(await someone(100), 10, LYON), 201);
-  const b = await someone(8), x = (await buy(b, 10, LYON, { waitlist: true })).body, y = (await buy(b, 10, LYON, { waitlist: true })).body; await stock(20, LYON);
-  assert.deepEqual(await fill(), { filled: 1, asked: 1, cancelled: 0 }); assert.equal((await b.get('/orders/' + x.id)).body.status, 'delivered'); assert.equal((await b.get('/orders/' + y.id)).body.status, 'waitlist'); assert.equal(await balance(b), 2); await sound();
+  const b = await someone(8), x = (await buy(b, 10, LYON, { waitlist: true })).body, y = (await buy(b, 10, LYON, { waitlist: true })).body; await stock(20, LYON); await t.handle.app.idle(); assert.deepEqual(await fill(), NOTHING); assert.match(t.letter(b.email).text, /Add \$0\.04 /);
+  assert.equal((await b.get('/orders/' + x.id)).body.status, 'delivered'); assert.equal((await b.get('/orders/' + y.id)).body.status, 'waitlist'); assert.equal(await balance(b), 2); await sound();
   must(await b.post(`/orders/${y.id}/cancel`), 200);
 });
 
@@ -124,19 +139,19 @@ test('after 48 hours, or when its owner says so, a waiting order is cancelled an
   assert.equal((await other.post(`/orders/${x.id}/cancel`)).status, 404);
   const gone = must(await b.post(`/orders/${x.id}/cancel`), 200).body; assert.equal(gone.status, 'cancelled'); assert.equal(gone.cancellable, false); assert.match(gone.message, /weren't charged/); assert.deepEqual(must(await b.post(`/orders/${x.id}/cancel`), 200).body, gone);
   await t.sql("UPDATE orders SET asked_at = created_at WHERE id = $1", [z.id]);
-  t.tick(47 * HOUR); assert.equal((await fill()).cancelled, 0); t.tick(HOUR); await stock(5, NICE); assert.equal((await fill()).cancelled, 2);
+  t.tick(47 * HOUR); assert.equal((await fill()).cancelled, 0); t.tick(HOUR); await t.sql("UPDATE orders SET fill_by = $2 WHERE id = $1", [x.id, new Date(t.time)]); assert.equal((await fill()).cancelled, 2);
   const late = (await b.get('/orders/' + y.id)).body; assert.equal(late.status, 'cancelled'); assert.match(late.message, /within 48 hours/); assert.match((await poor.get('/orders/' + z.id)).body.message, /balance was too low/); assert.equal(t.letter(b.email).subject, 'Your waitlist order was cancelled');
   const paid = must(await buy(b, 10, { country_code: 'us', city: null }), 201).body; assert.equal((await b.post(`/orders/${paid.id}/cancel`)).error, 'too_late'); assert.equal((await b.get('/orders')).body.total, 3); await sound();
 });
 
-test('someone suspended or on their way out is not sold anything, and nobody waits for more than twenty', async () => {
+test('someone suspended or on their way out is not sold anything, and there is no limit on how many orders wait', async () => {
   const CANNES = { country_code: 'fr', city: 'Cannes' }; await stock(10, CANNES); must(await buy(await someone(100), 10, CANNES), 201); const a = await someone(100), b = await someone(1000);
   const x = (await buy(a, 10, CANNES, { waitlist: true })).body; must(await admin.post(`/admin/users/${a.id}/suspend`, {}), 200); assert.equal((await a.get('/orders')).status, 401);
-  const w = (await buy(b, 10, CANNES, { waitlist: true })).body; await t.sql("UPDATE users SET deletes_at = $2 WHERE id = $1", [b.id, new Date(t.time + 14 * 24 * HOUR)]); await stock(20, CANNES); assert.equal((await fill()).filled, 0);
+  const w = (await buy(b, 10, CANNES, { waitlist: true })).body; await t.sql("UPDATE users SET deletes_at = $2 WHERE id = $1", [b.id, new Date(t.time + 14 * 24 * HOUR)]); await stock(20, CANNES); assert.equal((await fill()).filled, 0); await t.handle.app.idle();
   assert.equal((await b.get('/me/deletion')).body.active_orders, 1); await t.sql('UPDATE users SET deletes_at = NULL WHERE id = $1', [b.id]); assert.equal((await fill()).filled, 1); assert.equal((await b.get('/orders/' + w.id)).body.status, 'delivered');
   assert.equal((await t.sql('SELECT status FROM orders WHERE id = $1', [x.id]))[0].status, 'waitlist'); await t.sql("UPDATE orders SET fill_by = created_at WHERE id = $1", [x.id]); await fill();
-  for (let i = 0; i < 20; i++) must(await buy(b, 1000, CANNES, { waitlist: true }), 201); assert.equal((await buy(b, 1000, CANNES, { waitlist: true })).error, 'too_many_waiting');
-  await t.sql("UPDATE orders SET fill_by = created_at WHERE status = 'waitlist'"); assert.equal((await fill()).cancelled, 20); await sound();
+  for (let i = 0; i < 30; i++) must(await buy(b, 1000, CANNES, { waitlist: true }), 201); assert.equal((await b.get('/orders?status=waitlist')).body.total, 30);
+  await t.sql("UPDATE orders SET fill_by = created_at WHERE status = 'waitlist'"); assert.equal((await fill()).cancelled, 30); await sound();
 });
 
 test('emails can be turned off, and a low balance is told once', async () => {
@@ -175,14 +190,46 @@ test('the database itself keeps the money honest', async () => {
   await refused("INSERT INTO orders (id, user_id, platform, title, qty, total_cents, status, created_at) VALUES ('ord_forfree', $1, 'roblox', 'free', 10, 6, 'delivered', now())", [b.id], '23514');
 });
 
+// ---- changing accounts
+const jobs = () => t.handle.app.jobsOut(new Date(t.time)), report = (list) => t.handle.app.jobsIn(list, new Date(t.time));
+const change = (b, o) => b.post('/roblox/orders/customize', { account_ids: [], all: false, avatar: 'keep', display_name: { mode: 'keep', value: null }, bio: null, rotate: false, ...o });
+
+test('profile options are paid for, handed out as work, and what fails is given back', async () => {
+  await stock(20, LA); const b = await someone(1000), o = must(await buy(b, 10, LA, { profile: { avatar: true, display_name: true, bio: false, rotate: true }, total_cents: 36 }), 201).body;
+  assert.equal(o.status, 'delivered'); assert.deepEqual(o.includes, ['avatar', 'display_name', 'rotate']); assert.equal(await balance(b), 964); const work = (await jobs()); assert.equal(work.length, 10);
+  assert.deepEqual(Object.keys(work[0]).sort(), ['job', 'roblox_id', 'todo', 'username', 'uuid']); assert.deepEqual(work[0].todo, { avatar: null, display_name: null }); assert.doesNotMatch(JSON.stringify(work), /cookie/); assert.deepEqual(await jobs(), [], 'they are out');
+  t.tick(HOUR); assert.equal((await jobs()).length, 10, 'nothing heard for an hour: out again');
+  const at = new Date(t.time).toISOString(), l = work.map((j, i) => (i < 8 ? { job: j.job, ok: true, display_name: 'Coral ' + i, activity: [{ utc: at, action: 'set_display', new_name: 'Coral ' + i, ip: '192.0.2.44', city: 'Los Angeles', country: 'US' }] } : { job: j.job, ok: false, why: 'made-up reason' }));
+  assert.deepEqual(await report([...l, { job: 999999, ok: true }, 'nonsense']), { done: 8, failed: 2, already: 0, unknown: 2 }); assert.equal((await report(l)).already, 10); assert.equal(await balance(b), 968, 'two cents each for the two that failed'); const r = (await b.get('/orders/' + o.id)).body; assert.equal(r.refunded_cents, 4); assert.equal(r.status, 'delivered');
+  const a = (await b.get('/roblox/accounts?q=Coral 0')).body.accounts[0]; assert.equal(a.display_name, 'Coral 0'); const logs = (await b.get(`/roblox/accounts/${a.id}/logs`)).body.logs; assert.equal(logs[0].message, 'Display name changed to Coral 0'); assert.equal(logs[0].place.city, 'Los Angeles'); assert.ok(!JSON.stringify(logs).includes('192.0.2.44')); await sound();
+  // rotation: due in three weeks, again and again, for nothing more
+  assert.equal(await t.handle.app.rotations(new Date(t.time)), 0); t.tick(21 * 24 * HOUR); admin = await t.login(admin); const back = await t.login(b); assert.equal(await t.handle.app.rotations(new Date(t.time)), 10); assert.equal(await t.handle.app.rotations(new Date(t.time)), 0); const turn = await jobs(); assert.equal(turn.length, 10); assert.equal((await report(turn.map((j) => ({ job: j.job, ok: true, display_name: 'Reef' })))).done, 10); assert.equal(await balance(back), 968); assert.equal((await back.get('/roblox/accounts?q=Reef')).body.total, 10);
+});
+
+test('customizing accounts: some or all, named and numbered, and the order moves with the work', async () => {
+  await stock(30, LA); const b = await someone(1000), other = await someone(100); must(await buy(b, 10, LA), 201); must(await buy(other, 10, LA), 201); const mine = (await b.get('/roblox/accounts')).body.accounts.map((a) => a.id), theirs = (await other.get('/roblox/accounts')).body.accounts[0].id, was = await balance(b), key = 'c'.repeat(24);
+  for (const [o, status, code] of [[{ account_ids: mine }, 400, 'nothing_to_change'], [{ account_ids: [mine[0], theirs], rotate: true }, 404, 'not_found'], [{ account_ids: [], rotate: true }, 404, 'not_found'], [{ all: true, display_name: { mode: 'set', value: 'A name of 20 letters' } }, 400, 'long_name'], [{ all: true, display_name: { mode: 'set', value: 'ab' } }, 400, 'bad_request'], [{ all: true, bio: 'x'.repeat(1001) }, 400, 'bad_bio'], [{ all: true, avatar: 'steal' }, 400, 'bad_request'], [{ all: true, rotate: true, total_cents: 1 }, 409, 'price_changed']]) { const r = await change(b, o); assert.equal(r.status, status, JSON.stringify(o)); assert.equal(r.error, code, JSON.stringify(o)); }
+  assert.equal(await balance(b), was); assert.equal((await change(await someone(), { all: true, rotate: true })).status, 404);
+  const o = must(await change(b, { all: true, avatar: 'randomize', display_name: { mode: 'set', value: 'Nova' }, bio: 'Hello there', total_cents: 30, key }), 201).body; assert.equal(o.title, 'Customize 10 accounts'); assert.equal(o.status, 'queued'); assert.deepEqual(o.progress, { done: 0, total: 10 }); assert.equal(must(await change(b, { all: true, avatar: 'randomize', display_name: { mode: 'set', value: 'Nova' }, bio: 'Hello there', key }), 201).body.id, o.id); assert.equal(await balance(b), was - 30);
+  const work = await jobs(); assert.deepEqual(work.map((j) => j.todo.display_name), Array.from({ length: 10 }, (_, i) => 'Nova ' + (i + 1))); assert.equal(work[0].todo.bio, 'Hello there'); assert.equal((await b.get('/orders/' + o.id)).body.status, 'sending'); assert.equal((await b.get(`/orders/${o.id}/accounts`)).body.total, 10);
+  t.tick(1000); await report(work.slice(0, 4).map((j) => ({ job: j.job, ok: true }))); assert.deepEqual((await b.get('/orders/' + o.id)).body.progress, { done: 4, total: 10 }); await report(work.slice(4).map((j, i) => ({ job: j.job, ok: i > 0 }))); const d = (await b.get('/orders/' + o.id)).body; assert.equal(d.status, 'done'); assert.equal(d.refunded_cents, 3); assert.match(d.message, /^1 account couldn't be changed/); assert.equal(await balance(b), was - 27);
+  const a = (await b.get('/roblox/accounts?q=Nova 1')).body.accounts.find((x) => x.display_name === 'Nova 1'); assert.equal(a.bio, 'Hello there'); assert.deepEqual((await b.get(`/roblox/accounts/${a.id}/logs`)).body.logs.slice(0, 3).map((x) => x.message).sort(), ['Avatar changed', 'Bio changed', 'Display name changed to Nova 1']);
+  await fill(); assert.equal(t.letter(b.email).subject, 'Your accounts have been changed'); const n = t.inbox(b.email).length; await fill(); assert.equal(t.inbox(b.email).length, n);
+  // one account keeps its name as it was typed; turning rotation on is done at once
+  const one = must(await change(b, { account_ids: [mine[0]], display_name: { mode: 'set', value: 'Just Me' } }), 201).body; assert.equal(one.title, 'Customize 1 account'); assert.equal((await jobs())[0].todo.display_name, 'Just Me'); const rot = must(await change(b, { account_ids: [mine[1]], rotate: true }), 201).body; assert.equal(rot.status, 'done'); assert.equal((await b.get(`/orders/${rot.id}/accounts`)).body.accounts[0].id, mine[1]); assert.equal((await b.get(`/roblox/accounts/${mine[1]}/logs`)).body.logs[0].message, 'Rotation turned on');
+  assert.equal((await other.get('/orders/' + o.id)).status, 404); await sound();
+  // none of them worked: all of it goes back
+  const bad = must(await change(b, { account_ids: mine.slice(0, 2), avatar: 'randomize' }), 201).body, before = await balance(b); await report((await jobs()).map((j) => ({ job: j.job, ok: false }))); assert.equal((await b.get('/orders/' + bad.id)).body.status, 'failed'); assert.equal(await balance(b), before + 2); await sound();
+});
+
 test('a database with orders from before is brought up to date', async () => {
   const base = await scratch(), c = new pg.Client({ connectionString: base.ownerUrl });
   try {
     await migrate(base.ownerUrl, base.app); await c.connect();
     // back to how it was, with one order in it
-    await c.query(`ALTER TABLE balance_changes DROP COLUMN order_id; DROP INDEX orders_user, orders_key, orders_waiting; ALTER TABLE orders DROP CONSTRAINT orders_status, DROP CONSTRAINT orders_paid, DROP CONSTRAINT orders_refunded, DROP CONSTRAINT orders_fill_by,
+    await c.query(`DROP TABLE jobs; DROP INDEX accounts_rotate, orders_untold; ALTER TABLE accounts DROP CONSTRAINT accounts_kept, DROP CONSTRAINT accounts_kept_for, DROP COLUMN rotate_at; ALTER TABLE account_vault DROP COLUMN bio; ALTER TABLE orders DROP COLUMN done, DROP COLUMN failed, DROP COLUMN told_at; ALTER TABLE balance_changes DROP COLUMN order_id; DROP INDEX orders_user, orders_key, orders_waiting; ALTER TABLE orders DROP CONSTRAINT orders_status, DROP CONSTRAINT orders_paid, DROP CONSTRAINT orders_refunded, DROP CONSTRAINT orders_fill_by,
       DROP COLUMN num, DROP COLUMN type, DROP COLUMN includes, DROP COLUMN paid_at, DROP COLUMN refunded_cents, DROP COLUMN finished_at, DROP COLUMN fill_by, DROP COLUMN asked_at, DROP COLUMN message, DROP COLUMN key, ADD CONSTRAINT orders_status_check CHECK (status IN ('delivered', 'failed'));
-      CREATE INDEX orders_user ON orders (user_id, created_at DESC, id); DELETE FROM migrations WHERE name = '007_orders.sql';
+      CREATE INDEX orders_user ON orders (user_id, created_at DESC, id); DELETE FROM migrations WHERE name IN ('007_orders.sql', '008_waitlist_and_jobs.sql');
       INSERT INTO users (id, username, username_key, picture, created_at) VALUES ('usr_before77', 'Before', 'before', 'tent', now()); INSERT INTO orders (id, user_id, platform, title, qty, total_cents, created_at) VALUES ('ord_before77', 'usr_before77', 'roblox', '10 accounts', 10, 6, now())`);
     await migrate(base.ownerUrl, base.app); const [o] = (await c.query('SELECT type, status, paid_at = created_at AS paid FROM orders')).rows; assert.deepEqual(o, { type: 'accounts', status: 'delivered', paid: true });
   } finally { await c.end().catch(() => {}); await base.drop(); }

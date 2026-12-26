@@ -46,7 +46,7 @@ export const entries = (list) => {
 
 // ---- telling a customer
 const DID = {
-  mint: 'Account created', keepwarm: 'Kept warm', cookie_recovered: 'Cookie recovered', set_avatar: 'Avatar changed', set_bio: 'Bio changed', rotate: 'Cookie renewed', buy_items: 'Free items added',
+  mint: 'Account created', keepwarm: 'Kept warm', cookie_recovered: 'Cookie recovered', set_avatar: 'Avatar changed', set_bio: 'Bio changed', rotate: 'Cookie renewed', buy_items: 'Free items added', rotation_on: 'Rotation turned on',
   set_display: (d) => 'Display name changed' + (d.new_name ? ' to ' + d.new_name : ''),
   // done here
   display_name_changed: (d) => DID.set_display(d), cookie_downloaded: (d) => 'Cookie downloaded' + (d.format ? ' as ' + String(d.format).toUpperCase() : ''),

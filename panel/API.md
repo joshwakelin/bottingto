@@ -150,7 +150,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
 | `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
 | `refunded_cents` | What went back to the balance, or `null` |
-| `message` | On the order's page, for `failed` and `cancelled`, and for a `waitlist` order that only needs more balance: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
+| `message` | On the order's page, for `failed` and `cancelled`, and for a `waitlist` order that has some accounts set aside or needs more balance: what happened, what to do about it and where the money is, in plain words. `note` is the short version for the list |
 
 The page treats `queued`, `sending` and `waitlist` as active, and refreshes every
 5 seconds while any order is active.
@@ -227,10 +227,9 @@ downloaded, and each change they pay for.
 }
 ```
 
-A `null` price is something that isn't sold yet. For followers, friend requests and game likes it
+A `null` price is one that hasn't been decided. For followers, friend requests and game likes it
 shows as a dash, and so does the total; the bar at the bottom of a phone leaves the total out instead.
-For a change to an account in `customize_cents_per_account`, Buy accounts doesn't offer it, and with
-all four `null` the Profile step isn't there.
+A change to an account with no price isn't offered on Buy accounts.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen, and Buy accounts charges the same prices for the profile
@@ -271,7 +270,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 | `POST /roblox/orders/followers` | `{ target, quantity, spread }` |
 | `POST /roblox/orders/friend_requests` | `{ target, quantity, spread }` |
 | `POST /roblox/orders/game_likes` | `{ place, quantity, spread }` |
-| `POST /roblox/orders/customize` | `{ account_ids, all, avatar, display_name: { mode, value }, bio, rotate }` |
+| `POST /roblox/orders/customize` | `{ account_ids, all, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
 | `POST /orders/{id}/cancel` | none |
 
 - **Accounts:** `location.city` is `null` for a whole country; `location` is `null`
@@ -282,7 +281,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
-- **`key` and `total_cents`** (accounts): `key` is made by the page, once for each order, and is the same when that
+- **`key` and `total_cents`** (accounts and customize): `key` is made by the page, once for each order, and is the same when that
   order is sent again because the answer never came. Answer a key you have seen with the order it made, and
   charge nothing. `total_cents` is the total that was on the screen: when it isn't yours, answer `409` with
   code `price_changed` and buy nothing. After that, `out_of_stock` and `bad_place` the page gets the catalog again.
@@ -293,7 +292,9 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   account. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.
   `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.
-  Charge the prices in `customize_cents_per_account`, and log each change on each account.
+  Charge the prices in `customize_cents_per_account`, and log each change on each account. The order is
+  `queued`, then `sending` with its `progress`, then `done`. What couldn't be changed is refunded; when none
+  could, it is `failed`.
 
 ## Adding funds
 

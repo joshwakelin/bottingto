@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env index.js",
     "migrate": "node --env-file-if-exists=.env migrate.js",
+    "jobs": "node --env-file-if-exists=.env jobs.js",
     "test": "node --env-file-if-exists=.env --test"
   },
   "dependencies": {
