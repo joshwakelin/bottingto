@@ -209,25 +209,19 @@ const outlines = (then) => {
   const css = document.querySelector('link[href$="account/places.css"]'); if (window.BOTS_SHAPES || outlines.asked || !css) return; outlines.asked = true;
   const s = document.createElement('script'); s.src = new URL('shapes.js', css.href).href; s.onload = then; s.onerror = () => { outlines.asked = false; s.remove(); }; document.head.append(s);
 };
-// A drawing the lists use by its id: [[class, path, how soft, kept inside], …], the first at the back. `how soft` is in the
-// drawing's own units, and the last one keeps what is drawn inside the path itself
+// A drawing the lists use by its id: [[class, path], …], the first at the back
 const shape = (id, paths) => {
-  const el = (t, o, ...inner) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); Object.keys(o).forEach((k) => { if (o[k]) e.setAttribute(k, o[k]); }); e.append(...inner); return e; }, g = el('g', { id }); let box = document.getElementById('shapes');
-  if (!box) { box = el('svg', { id: 'shapes', 'aria-hidden': 'true', style: 'position:absolute;width:0;height:0' }, el('defs', {})); document.body.append(box); } const defs = box.firstChild;
-  paths.forEach(([c, d, soft, within], i) => {
-    if (!d) return; const f = soft && 'soft-' + String(soft).replace('.', '-'), k = within && id + '-' + i;
-    if (f && !document.getElementById(f)) defs.append(el('filter', { id: f, filterUnits: 'userSpaceOnUse', x: '-12', y: '-12', width: '88', height: '88' }, el('feGaussianBlur', { stdDeviation: soft })));
-    if (k) defs.append(el('clipPath', { id: k }, el('path', { d })));
-    const p = el('path', { class: c, d, filter: f && 'url(#' + f + ')' }); g.append(k ? el('g', { 'clip-path': 'url(#' + k + ')' }, p) : p);
-  }); defs.append(g); return g;
+  const el = (t, o, ...inner) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); Object.keys(o).forEach((k) => { if (o[k]) e.setAttribute(k, o[k]); }); e.append(...inner); return e; }; let box = document.getElementById('shapes');
+  if (!box) { box = el('svg', { id: 'shapes', 'aria-hidden': 'true', style: 'position:absolute;width:0;height:0' }, el('defs', {})); document.body.append(box); }
+  const g = el('g', { id }, ...paths.filter((p) => p[1]).map(([c, d]) => el('path', { class: c, d }))); box.firstChild.append(g); return g;
 };
-// The cities' own maps, soft like a photo from above: a shade where the roads are, the roads, and the water over them, lighter at the shore. Each is asked for once, when its row is in sight or nearly.
+// The cities' own maps: their parks and streets, and the water over them, so that a street ends at the shore. Each is asked for once, when its row is in sight or nearly.
 const cities = { id: {}, asked: {}, n: 0, look(then) {
   const l = [...document.querySelectorAll('.pll')].find((e) => e.offsetWidth); if (!l) return; const b = l.getBoundingClientRect();
   const want = [...new Set([...l.querySelectorAll('.pli')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.bottom > b.top - 200 && r.top < b.bottom + 400; }).map((e) => e.dataset.c))].filter((k) => k && !cities.id[k] && !cities.asked[k]).slice(0, 60); if (!want.length) return;
   want.forEach((k) => { cities.asked[k] = 1; });
   api('GET', '/places/maps?' + want.map((k) => 'city=' + encodeURIComponent(k)).join('&')).then((j) => {
-    (j.maps || []).forEach((x) => { const k = x.country + ':' + x.city, m = x.map; if (!m || cities.id[k]) return; const id = 'cty-' + ++cities.n; shape(id, [['cg', m.road, 2.4], ['cr', m.road], ['cw', m.water], ['cs', m.water, 1.1, true]]); cities.id[k] = id; }); then();
+    (j.maps || []).forEach((x) => { const k = x.country + ':' + x.city, m = x.map; if (!m || cities.id[k]) return; const id = 'cty-' + ++cities.n; shape(id, [['cp', m.park], ['cr', m.road], ['cw', m.water]]); cities.id[k] = id; }); then();
   }).catch(() => { want.forEach((k) => { delete cities.asked[k]; }); });
 } };
 // Where a city is on its country's outline, in a box of 32: { id, x, y }, or null when that isn't known. A country can have a
