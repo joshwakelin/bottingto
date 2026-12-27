@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { start, must } from './kit.js';
 
 let t, admin, n = 0;
-before(async () => { t = await start(); admin = await t.signup(); await t.sql('UPDATE users SET is_admin = true WHERE id = $1', [admin.id]); });
+// two that nobody has set a price for, as with anything new
+before(async () => { t = await start(); admin = await t.signup(); await t.sql('UPDATE users SET is_admin = true WHERE id = $1', [admin.id]); await t.sql("UPDATE prices SET cents = NULL WHERE id IN ('instagram.likes', 'instagram.views')"); });
 after(async () => { await t.close(); });
 const HOUR = 3_600_000, DAY = 24 * HOUR, now = () => new Date(t.time);
 const set = (id, o, who = admin) => who.post('/admin/prices', { id, ...o }), was = async (id, o) => must(await set(id, o), 200).body;
@@ -52,7 +53,7 @@ test('an account costs $0.018: parts of a cent add up, and only an order is made
 });
 
 test('what is off sale is refused, and the pages are told', async () => {
-  await stock(50); const b = await someone(5000), sells = async () => (await b.get('/me')).body.selling, off = (id) => was('roblox.' + id, { selling: false }), on = (id) => was('roblox.' + id, { selling: true });
+  await stock(50); const b = await someone(5000), sells = async () => (await b.get('/me')).body.platforms[0].selling, off = (id) => was('roblox.' + id, { selling: false }), on = (id) => was('roblox.' + id, { selling: true });
   assert.deepEqual((await sells()).sort(), ['accounts', 'avatar', 'bio', 'city', 'country', 'display_name', 'followers', 'friend_requests', 'game_likes', 'rotate']);
   await off('followers'); let r = await send(b, 'followers'); assert.equal(r.status, 409); assert.equal(r.error, 'not_for_sale'); assert.equal(r.body.error.message, "Followers aren't for sale right now."); assert.ok(!(await sells()).includes('followers')); assert.equal((await b.get('/roblox/catalog')).body.pricing.followers_cents_per_100, null); must(await send(b, 'friend_requests'), 201); await on('followers'); must(await send(b, 'followers'), 201);
   await off('bio'); assert.equal((await buy(b, 10, null, { profile: { bio: true } })).error, 'not_for_sale'); must(await buy(b, 10, null, { profile: { avatar: true } }), 201); assert.equal((await b.post('/roblox/orders/customize', { account_ids: [], all: true, avatar: 'keep', display_name: { mode: 'keep', value: null }, bio: 'Hi there', rotate: false })).error, 'not_for_sale'); await on('bio');
@@ -71,7 +72,7 @@ test('followers are ordered, sent over days and finished by the tool', async () 
   await report((await jobs()).map((j) => ({ job: j.job, ok: true }))); const b = await someone(), key = 'f'.repeat(20), o = must(await send(b, 'followers', { total_cents: 500, key }), 201).body, soon = new Date(t.time + 3 * DAY).toISOString().replace('.000', '');
   assert.deepEqual(o, { id: o.id, type: 'followers', title: '500 followers to @builderman', location: null, note: null, status: 'queued', progress: { done: 0, total: 500 }, created_at: o.created_at, downloadable: false, cancellable: false, target: 'builderman', quantity: 500, spread: '3d', finishes_at: soon, finished_at: null, fill_by: null, includes: null, total_cents: 500, refunded_cents: null, message: null });
   assert.equal(must(await send(b, 'followers', { key }), 201).body.id, o.id); assert.equal((await send(b, 'followers', { key, quantity: 600 })).error, 'key_used'); assert.equal(await balance(b), 500);
-  const [j, ...rest] = await jobs(); assert.equal(rest.length, 0); assert.deepEqual(j, { job: j.job, todo: { followers: { target: 'builderman', quantity: 500, days: 3 } }, sent: 0 }); assert.equal((await one(b, o)).status, 'sending');
+  const [j, ...rest] = await jobs(); assert.equal(rest.length, 0); assert.deepEqual(j, { job: j.job, platform: 'roblox', todo: { followers: { target: 'builderman', quantity: 500, days: 3 } }, sent: 0 }); assert.equal((await one(b, o)).status, 'sending');
   t.tick(HOUR); assert.deepEqual(await report([{ job: j.job, sent: 40 }]), { done: 0, failed: 0, going: 1, already: 0, unknown: 0 }); await report([{ job: j.job, sent: 40 }, { job: j.job, sent: 30 }]); assert.deepEqual((await one(b, o)).progress, { done: 40, total: 500 }, 'said twice or out of order, it never goes back');
   t.tick(23 * HOUR); assert.deepEqual(await jobs(), []); t.tick(HOUR); assert.equal((await jobs())[0].sent, 40, 'a day without a word: given out again, with how far it got'); t.tick(3 * DAY); assert.equal((await one(b, o)).finishes_at, null, 'running late, no day is promised');
   await report([{ job: j.job, sent: 500 }]); const d = await one(b, o); assert.equal(d.status, 'sent'); assert.equal(d.progress, null); assert.equal(d.refunded_cents, null); assert.equal(await balance(b), 500); assert.equal((await report([{ job: j.job, ok: false }])).already, 1); await t.handle.fill(); assert.equal(t.letter(b.email).subject, 'Your order has been sent'); await sound();

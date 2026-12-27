@@ -96,7 +96,7 @@ class Component extends DCLogic {
     });
     OVER.addEventListener('change', () => this.setState({}));
     placePicker.watch(() => this.state.lc.open, () => this.setState({ lc: Object.assign({}, this.state.lc, { open: false }) }), () => this.setState({}));
-    placePicker.watch(() => this.state.pfo, () => this.setState({ pfo: false }), () => {});
+    placePicker.watch(() => this.state.pfo, () => this.setState({ pfo: false }), () => {}, '.pfk');
     // a person's menu closes when anything else is pressed or the page moves under it
     const off = (e) => { const m = this.state.mn; if (m && !(e.target.closest && e.target.closest('#mnu')) && !(e.type === 'pointerdown' && m.b.contains(e.target))) this.setState({ mn: null }); };
     document.addEventListener('pointerdown', off, true); document.addEventListener('scroll', off, true); addEventListener('resize', off);
@@ -237,6 +237,14 @@ class Component extends DCLogic {
     }, (e) => this.setState({ pb: '', pe: { [id]: oops(e) } }));
   }
 
+  // Everything of a platform on or off, one after the other. Undo puts back only what this changed
+  setAll(pf, go, only) {
+    if (this.state.pb) return; const l = (this.state.prs || []).filter((x) => x.platform === pf && x.selling !== go && (!go || x.cents != null) && (!only || only.indexOf(x.id) >= 0)).map((x) => x.id); if (!l.length) return;
+    this.setState({ pb: 'all', pe: {} }); const got = {}, done = (say, undo) => { this.setState({ pb: '', prs: this.state.prs.map((x) => got[x.id] || x) }); this.toast(say, undo); };
+    l.reduce((p, id) => p.then(() => AdminData.price(id, { selling: go })).then((r) => { got[id] = r; }), Promise.resolve())
+      .then(() => done(only ? 'Put back as it was.' : PF[pf].name + (go ? ' is on sale.' : ' is off sale.'), only ? null : () => { this.toast(''); this.setAll(pf, !go, l); }), (e) => done(oops(e)));
+  }
+
   // ---- users
   loadUs(patch) {
     this.setState(Object.assign({ usE: null, usB: true }, patch));
@@ -308,7 +316,7 @@ class Component extends DCLogic {
 
     // the platforms, each with how many accounts it has: to sell and for actions
     const has = (x, k) => s.sum && s.sum[x] ? k === 'sold' || k === 'held' || k === 'retired' ? (s.sum[x].sale[k] || 0) + (s.sum[x].action[k] || 0) : s.sum[x][k].available : null, held = (x) => s.sum && s.sum[x] ? has(x, 'sale') + has(x, 'action') : s.stk ? s.stk[x].total : null, tabs = (to) => PFS.map((x) => ({ href: to(x), on: String(x === pf), tl: x, ic: '#i-' + x, name: PF[x].name, n: s.up[x].k === 'send' ? 'Uploading\u2026' : held(x) == null ? '\u2014' : f(held(x)) }));
-    o.pfs = tabs((x) => '#upload' + (x === 'roblox' ? '' : '/' + x)); o.acs = tabs((x) => toList(x, FIRST(x)));
+    o.pfs = tabs((x) => '#upload' + (x === 'roblox' ? '' : '/' + x)); 
     o.all = s.sum || s.stk ? many(PFS.reduce((t, x) => t + held(x), 0), 'account') : '';
 
     // the upload box
@@ -376,13 +384,15 @@ class Component extends DCLogic {
 
     // prices: one platform at a time
     const all = s.prs || [], price = (id) => all.find((x) => x.id === id), sells = (k) => all.filter((x) => x.platform === k && x.selling).length, tag = (x) => (!x.cents ? 'free' : x.per === 1 ? rateOf(x.cents) : money(x.cents)) + (x.per === 1 ? ' per account' : ' per 100');
-    // which platform, as a choice with a search, so that there can be many
-    const pw = s.pfq.trim().toLowerCase(), pn = (k) => !s.prs ? '' : sells(k) ? f(sells(k)) + ' for sale' : 'Switched off', pk = PFS.filter((k) => (' ' + PF[k].name.toLowerCase()).indexOf(' ' + pw) >= 0);
-    o.pq = { open: String(s.pfo), D: on(s.pfo), q: s.pfq, on: (e) => this.setState({ pfq: e.target.value }), say: 'Platform: ' + P.name, tl: pf, ic: '#i-' + pf, name: P.name, n: pn(pf), tgl: () => { const open = !this.state.pfo; this.setState({ pfo: open, pfq: '' }); if (open) setTimeout(placePicker.enter, 30); },
-      rows: pk.map((k) => ({ tl: k, ic: '#i-' + k, name: PF[k].name, n: pn(k), on: String(k === pf), go: () => { this.setState({ pfo: false, pfq: '' }); location.hash = 'prices' + (k === 'roblox' ? '' : '/' + k); placePicker.back(); } })), noD: on(!pk.length), no: 'No platform called \u201c' + s.pfq.trim() + '\u201d.' };
+    // which platform, as a choice with a search, so that there can be many. Prices and Accounts have the same one
+    const pw = s.pfq.trim().toLowerCase(), pk = PFS.filter((k) => (' ' + PF[k].name.toLowerCase()).indexOf(' ' + pw) >= 0), choice = (n, to) => ({ open: String(s.pfo), D: on(s.pfo), q: s.pfq, on: (e) => this.setState({ pfq: e.target.value }), say: 'Platform: ' + P.name, tl: pf, ic: '#i-' + pf, name: P.name,
+      tgl: () => { const open = !this.state.pfo; this.setState({ pfo: open, pfq: '' }); if (open) setTimeout(placePicker.enter, 30); }, noD: on(!pk.length), no: 'No platform called \u201c' + s.pfq.trim() + '\u201d.',
+      rows: pk.map((k) => ({ tl: k, ic: '#i-' + k, name: PF[k].name, n: n(k), on: String(k === pf), go: () => { this.setState({ pfo: false, pfq: '' }); location.hash = to(k); placePicker.back('.pfk'); } })) });
+    o.pq = choice((k) => (!s.prs ? '' : sells(k) ? f(sells(k)) + ' on sale' : 'Off'), (k) => 'prices' + (k === 'roblox' ? '' : '/' + k)); o.pa = choice((k) => (held(k) == null ? '' : f(held(k))), (k) => toList(k, FIRST(k)).slice(1));
     o.pp = {
       okD: s.prs ? 'grid' : 'none', ldD: !s.prs && !s.prE ? 'grid' : 'none', erD: fx(!s.prs && s.prE), er: s.prE ? oops(s.prE) : '', again: () => this.loadPrs(),
-      noteD: on(pf !== 'roblox' && s.prs), note: sells(pf) ? P.name + " isn't in the dashboard yet, so nobody can order these there. The homepage shows the prices." : 'Everything for ' + P.name + ' is switched off. Turn on what you want to sell.',
+      // the whole platform at once. With nothing on, it isn't in the dashboard
+      allD: fx(s.prs), all: String(sells(pf) > 0), allL: 'Sell on ' + P.name, allT: () => this.setAll(pf, !sells(pf)), allX: String(s.pb === 'all'),
       groups: !s.prs ? [] : SOLD[pf].map(([t, per, rows]) => ({ t, per, rows: rows.map(([k, name, line]) => {
         const id = pf + '.' + k, x = price(id); if (!x) return null;
         const typed = s.pv[id], one = x.per === 1, shown = x.cents == null ? '' : typedAs(x.cents), dirty = typed != null && typed.trim() !== shown, no = k === 'city' && x.selling && !price(pf + '.country').selling, er = s.pe[id] || '', say = (n) => name + (/s$/.test(name) ? ' are ' : ' is ') + n;
@@ -391,7 +401,7 @@ class Component extends DCLogic {
         const read = () => { const c = priceOf(typed, one); if (c == null) return wrong('Enter a price, like ' + (one ? '0.018.' : '1.25.')); if (!c && !x.may_be_free) return wrong('This one needs a price.'); if (Math.round(c * (one ? 100 : 1)) / (one ? 100 : 1) !== c) return wrong(one ? 'Use up to four decimals, like 0.0185.' : 'Use whole cents, like 1.25.'); if (c > 1e6) return wrong('The most is $10,000.'); return c; };
         const save = () => { if (!dirty) return; const c = read(); if (c === undefined) return; if (c === x.cents) { this.fill(id); return field(shown); } this.setPrice(id, { cents: c }, (r) => say(tag(r) + ' now.'), x.cents == null ? null : { cents: x.cents }); };
         return {
-          id: 'pr-' + k, t: name, nm: name.toLowerCase(), s: !x.selling ? 'Not for sale' : no ? 'Not for sale while countries are off' : line, off: String(!x.selling || no), lab: name + ', price in dollars ' + (one ? 'for each account' : 'per 100'),
+          id: 'pr-' + k, t: name, nm: name.toLowerCase(), s: no ? 'Needs country targeting on' : line, lab: name + ', price in dollars ' + (one ? 'for each account' : 'per 100'),
           v: typed != null ? typed : shown, c: er ? 'bad' : '', bad: String(!!er), er, erI: 'pe-' + k, erD: on(er), saD: fx(dirty), undo: () => { const el = this.fill(id); field(shown); if (el) el.focus(); }, dis: String(s.pb === id), sell: String(x.selling),
           on: (e) => field(e.target.value), save: (e) => { e.preventDefault(); save(); }, key: (e) => { if (e.key === 'Escape' && dirty) { e.stopPropagation(); this.fill(id); field(shown); } }, out: () => { if (typed != null && !dirty) { const pv = Object.assign({}, this.state.pv); delete pv[id]; this.setState({ pv }); } },
           tgl: () => {

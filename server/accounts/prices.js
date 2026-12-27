@@ -4,17 +4,19 @@
 import { Refused, wrong, text, bool } from './http.js';
 import { iso } from './shared.js';
 
-export const LIMITS = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000] };
+export const PLATFORMS = ['roblox', 'discord', 'instagram'];
+export const LIMITS = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000], online_members: [10, 10000], offline_members: [10, 10000], likes: [100, 100000], comments: [10, 10000], views: [100, 1000000] };
 // Adding funds: the least, the most and the amounts to pick from. `bonus_cents` is what is given on top from that amount up.
 export const FUNDS = { min_cents: 500, max_cents: 200_000, default_cents: 2500, presets: [1000, 2500, 10_000, 50_000].map((amount_cents) => ({ amount_cents, bonus_cents: 0 })) };
 
 // Changes made to an account itself, each for one account. The tool that looks after the accounts makes them (jobs.js)
 export const EXTRAS = ['avatar', 'display_name', 'bio', 'rotate'];
-// Sent to a profile or a game over some days
-export const SENT = ['followers', 'friend_requests', 'game_likes'];
+// Each platform's own actions: sent to a profile, a game, a server or a post over some days. SENDS is all of them
+export const SENT = { roblox: ['followers', 'friend_requests', 'game_likes'], discord: ['online_members', 'offline_members'], instagram: ['likes', 'followers', 'comments', 'views'] };
+export const SENDS = [...new Set(Object.values(SENT).flat())];
 // About an account itself, on every platform: priced for each account. A platform's own actions are priced for a hundred
 const EACH = ['accounts', 'country', 'city', ...EXTRAS];
-const NAMES = { accounts: 'Accounts', country: 'Country targeting', city: 'City targeting', avatar: 'Random avatars', display_name: 'Display names', bio: 'Bios', rotate: 'Rotating profiles', followers: 'Followers', friend_requests: 'Friend requests', game_likes: 'Game likes' };
+const NAMES = { accounts: 'Accounts', country: 'Country targeting', city: 'City targeting', avatar: 'Random avatars', display_name: 'Display names', bio: 'Bios', rotate: 'Rotating profiles', followers: 'Followers', friend_requests: 'Friend requests', game_likes: 'Game likes', online_members: 'Online members', offline_members: 'Offline members', likes: 'Likes', comments: 'Comments', views: 'Views' };
 // `per` is how many the price is for. One that is added to another's price may be nothing; the rest can't be
 const PER = (id) => (EACH.includes(id.split('.')[1]) ? 1 : 100), FREE = (id) => ['country', 'city', ...EXTRAS].includes(id.split('.')[1]);
 
@@ -29,7 +31,7 @@ export function priceRoutes(app) {
 
   // The prices as they are this moment. at('followers') is what it costs, or null when it isn't for sale. A city is a
   // place in a country, so it can't be picked when countries can't.
-  app.prices = async (q = db.q, platform = 'roblox') => {
+  app.prices = async (q, platform) => {
     const all = new Map((await q('SELECT id, cents::float8 AS cents, selling FROM prices WHERE starts_with(id, $1) ORDER BY id', [platform + '.'])).map((r) => [r.id.slice(platform.length + 1), r.selling ? r.cents : null]));
     const at = (what) => (what === 'city' && all.get('country') === null ? null : all.get(what) ?? null), need = (what) => { const c = at(what); if (c === null) throw closed(what); return c; };
     return {
@@ -41,10 +43,13 @@ export function priceRoutes(app) {
       sent: (what, quantity) => Math.max(1, per100(need(what), quantity)),
     };
   };
-  app.pricing = async () => { const { at } = await app.prices(); return {
+  app.pricing = async (platform) => { const { at } = await app.prices(db.q, platform); return {
     account_cents: at('accounts'), country_cents: at('country'), city_cents: at('city'),
-    ...Object.fromEntries(SENT.map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])),
+    ...Object.fromEntries(SENT[platform].map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])),
   }; };
+
+  // What is for sale on each platform. One that has anything is open in the dashboard, and one that has nothing isn't in it
+  app.selling = async () => Object.fromEntries(await Promise.all(PLATFORMS.map(async (p) => [p, (await app.prices(db.q, p)).on])));
 
   // For the homepage: what is for sale and its price, and nothing else. No session, as with /stock
   on('GET /prices', { auth: 'none' }, async () => Object.fromEntries((await db.q('SELECT id, cents::float8 AS cents FROM prices WHERE selling ORDER BY id')).map((r) => [r.id, r.cents])));
@@ -67,7 +72,7 @@ export function priceRoutes(app) {
       await audit(q, c, 'price_changed', { user: c.user.id, session: c.session.id, what: b.id, from: was.cents, to: now.cents, selling: now.selling });
       return q.one('UPDATE prices SET cents = $2, selling = $3, changed_at = $4, changed_by = $5 WHERE id = $1 RETURNING *', [b.id, now.cents, now.selling, c.now, c.user.username]);
     });
-    if (b.id === 'roblox.accounts' && r.selling) app.fill(c.now).catch((e) => app.log.error('waitlist:', e.code || e.message)); // whoever waited while it was off
+    if (b.id.endsWith('.accounts') && r.selling) app.fill(c.now).catch((e) => app.log.error('waitlist:', e.code || e.message)); // whoever waited while it was off
     return view(r);
   });
 }

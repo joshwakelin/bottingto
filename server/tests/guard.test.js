@@ -38,6 +38,14 @@ GET /billing/options session    GET /billing/payments session    POST /billing/p
 GET /billing/payments/:id/receipt session   POST /billing/hooks/:way none
 GET /roblox/accounts/places session   GET /places/maps session        GET /prices none                GET /admin/prices session        POST /admin/prices session
 POST /roblox/orders/followers session   POST /roblox/orders/friend_requests session   POST /roblox/orders/game_likes session
+GET /discord/catalog session   GET /discord/accounts session   GET /discord/accounts/places session
+GET /discord/accounts/export session   GET /discord/accounts/:id session   GET /discord/accounts/:id/logs session
+GET /discord/accounts/:id/cookie session   POST /discord/orders/accounts session   POST /discord/orders/customize session
+POST /discord/orders/online_members session   POST /discord/orders/offline_members session   GET /instagram/catalog session
+GET /instagram/accounts session   GET /instagram/accounts/places session   GET /instagram/accounts/export session
+GET /instagram/accounts/:id session   GET /instagram/accounts/:id/logs session   GET /instagram/accounts/:id/cookie session
+POST /instagram/orders/accounts session   POST /instagram/orders/customize session   POST /instagram/orders/likes session
+POST /instagram/orders/followers session   POST /instagram/orders/comments session   POST /instagram/orders/views session
 `.match(/(GET|POST|PATCH) \S+ (none|maybe|session)/g).map((s) => { const [method, path, auth] = s.split(' '); return { method, path, auth }; });
 const at = (r) => r.path.replace(':id', 'ses_abcdefghijkl').replace('*', 'anything/at/all');
 // a payment company's own server calls that one: a signature takes the place of Origin (payments.test.js)
@@ -46,7 +54,7 @@ const HOOK = '/billing/hooks/:way', writes = ROUTES.filter((r) => r.method !== '
 test('the list of endpoints in this file is the list the API has', () => {
   const have = t.handle.routes.map((r) => `${r.method} ${r.path} ${r.auth}`).sort(), listed = ROUTES.map((r) => `${r.method} ${r.path} ${r.auth}`).sort();
   assert.deepEqual(have, listed); assert.deepEqual(t.handle.routes.filter((r) => r.hook).map((r) => r.path), [HOOK]);
-  assert.equal(writes.length, 42);
+  assert.equal(writes.length, 52);
 });
 
 test('every write must come from our own pages: Origin is checked on each one', async () => {
@@ -329,7 +337,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each'].map((f) => `ran ${f}.sql`));
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each', '014_every_platform'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

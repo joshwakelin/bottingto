@@ -251,21 +251,21 @@ const placePicker = (s, d, set) => {
     go: () => { const more = !ci && cc && !words.length && ((L.find((c) => c.code === cc) || {}).cities || []).length > 1; if (more) cities.turn = !cities.turn; set({ cc, cn, ci, q: '', open: !!more }); if (more) placePicker.show(true); else placePicker.back(); } }, dot(cc)); };
   const rows = !d ? [] : words.length ? L.flatMap((c) => (hit(c.name) ? [row(c.name, c.n, c.code, c.name, '')] : []).concat(c.cities.filter((k) => hit(k.name) || hit(k.name + ' ' + c.name) && !hit(c.name)).map((k, i) => row(k.name, k.n, c.code, c.name, k.name, c.name, k.at, i)))).slice(0, 60)
     : [row('Any location', d.total, '', '', '')].concat(...L.map((c) => { const l = [row(c.name, c.n, c.code, c.name, '')].concat(c.code === s.cc ? c.cities.map((k, i) => row(k.name, k.n, c.code, c.name, k.name, '', k.at, i)) : []); if (l.length > 1) { l[0].k += ' has'; l[l.length - 1].k += ' end'; } return l; }));
-  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.pll'); if (l) l.scrollTop = 0; }, rows, ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
+  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.plk:not(.pfk) .pll'); if (l) l.scrollTop = 0; }, rows, ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
     tgl: () => { if (!s.open) { cities.turn = !cities.turn; cities.asked = {}; } set({ open: !s.open, q: '' }); if (!s.open) { outlines(() => set({})); placePicker.show(); } if (!s.open) setTimeout(() => { placePicker.enter(); }, 30); } }, dot(s.cc));
 };
 // the country that was picked goes to the top of the list, with its cities under it
-placePicker.show = (glide) => setTimeout(() => { const l = document.querySelector('.pll'), b = l && l.querySelector('.pli.co'); if (b) l.scrollTo({ top: l.scrollTop + b.getBoundingClientRect().top - l.getBoundingClientRect().top, behavior: glide && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }, 40);
+placePicker.show = (glide) => setTimeout(() => { const l = document.querySelector('.plk:not(.pfk) .pll'), b = l && l.querySelector('.pli.co'); if (b) l.scrollTo({ top: l.scrollTop + b.getBoundingClientRect().top - l.getBoundingClientRect().top, behavior: glide && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }, 40);
 // opened, the search has the cursor; on a touch screen it waits for a tap, so that the keyboard doesn't cover the list
 placePicker.enter = () => { const m = [...document.querySelectorAll('.plm')].find((e) => e.offsetWidth), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); };
-placePicker.back = () => setTimeout(() => { const b = [...document.querySelectorAll('.plb')].find((e) => e.offsetWidth); if (b) b.focus({ preventScroll: true }); }, 30);
-// pressing elsewhere or Escape closes it, and the arrows go through it
-placePicker.watch = (open, close, again) => {
+placePicker.back = (box) => setTimeout(() => { const b = [...document.querySelectorAll((box || '.plk:not(.pfk)') + ' .plb')].find((e) => e.offsetWidth); if (b) b.focus({ preventScroll: true }); }, 30);
+// pressing elsewhere or Escape closes it, and the arrows go through it. `box` is for a choice of something else (the admin's platforms)
+placePicker.watch = (open, close, again, box) => {
   let t = 0; document.addEventListener('scroll', (e) => { if (open() && e.target.matches && e.target.matches('.pll')) { clearTimeout(t); t = setTimeout(() => cities.look(again), 80); } }, true);
-  document.addEventListener('pointerdown', (e) => { if (open() && !e.target.closest('.plk')) close(); }, true);
+  document.addEventListener('pointerdown', (e) => { if (open() && !e.target.closest(box || '.plk:not(.pfk)')) close(); }, true);
   document.addEventListener('keydown', (e) => {
     if (!open()) return; const l = [...document.querySelectorAll('.plm input, .plm .pli')].filter((x) => x.offsetWidth), i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -9;
-    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); placePicker.back(); } else if (l[to]) { e.preventDefault(); l[to].focus(); } else if (e.key === 'Tab' && (e.shiftKey ? i <= 0 : i === l.length - 1)) close();
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); placePicker.back(box); } else if (l[to]) { e.preventDefault(); l[to].focus(); } else if (e.key === 'Tab' && (e.shiftKey ? i <= 0 : i === l.length - 1)) close();
   }, true);
 };
 

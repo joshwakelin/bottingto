@@ -84,12 +84,12 @@ All of them come with a `message` the page can show as it is.
 | `already_on`, `not_on` | 409 | two-step | Nothing to do |
 | `too_soon` | 400 | `PATCH /me/settings` | The username was changed in the last 14 days |
 | `wrong_username` | 400 | `POST /me/deletion` | What was typed is not the account's username |
-| `insufficient_balance`, `out_of_stock`, `price_changed` | 402, 409, 409 | `POST /roblox/orders/accounts` | As `panel/API.md` says. Nothing was bought |
-| `busy` | 409 | `POST /roblox/orders/accounts` | So many people are taking the last ones there that its turn didn't come within 3 seconds. Sending it again works |
+| `insufficient_balance`, `out_of_stock`, `price_changed` | 402, 409, 409 | `POST /{platform}/orders/accounts` | As `panel/API.md` says. Nothing was bought |
+| `busy` | 409 | `POST /{platform}/orders/accounts` | So many people are taking the last ones there that its turn didn't come within 3 seconds. Sending it again works |
 | `not_for_sale` | 409 | placing an order | An admin has taken it, or part of it, off sale |
 | `bad_quantity`, `bad_place`, `bad_target`, `key_used` | 400, 400, 400, 409 | placing an order | Under or over what one order can have; a place we never had accounts in; not a username, profile link, game link or place ID; a key used for another order |
 | `bad_price`, `no_price` | 400, 409 | `POST /admin/prices` | Not a price it can have; put on sale before it has one |
-| `nothing_to_change`, `long_name`, `bad_bio` | 400 | `POST /roblox/orders/customize` | Nothing chosen; a name that is over 20 letters with its number after it; a bio over 1,000 |
+| `nothing_to_change`, `long_name`, `bad_bio` | 400 | `POST /{platform}/orders/customize` | Nothing chosen; a name that is over 20 letters with its number after it; a bio over 1,000 |
 | `kept` | 409 | an admin moving or removing an account | It is set aside for an order on the waitlist |
 | `too_late` | 409 | `POST /orders/:id/cancel` | It was filled a moment ago |
 | `not_ready`, `bad_format` | 409, 400 | the files of an order | Nothing delivered in it; neither CSV nor TXT |
@@ -146,7 +146,8 @@ One row for each account and one for each thing that happened to it, not a file 
 
 ## What is not built yet
 
-- **Ordering for Discord and Instagram.** They have prices, for the homepage. Nothing sells them yet.
+- **Discord's and Instagram's work.** Their orders are taken, paid for and handed out as jobs like Roblox's, each with its
+  `platform`. A tool that only knows Roblox should leave the others alone, and say nothing about them.
 - **Cards and other ways to pay.** Only crypto is there. Another one is a second file like `accounts/btcpay.js`; the top of
   `accounts/payments.js` says what it has to do. The page already knows cards.
 - **Refunds.** Crypto can't be pulled back, so there is nothing that sends money back to a payer: it is sent by hand from
@@ -174,12 +175,15 @@ One row for each account and one for each thing that happened to it, not a file 
 - **Prices are in the table `prices`**, with a switch for whether each thing is for sale. Admins change both on the Prices
   page, and each change is in the audit log (`price_changed`: who, what, from, to). It counts from the next order on.
   Anything about an account is priced for each account, to a hundredth of a cent ($0.018 is `1.8`), and an order's total is
-  in whole cents. Actions are priced for 100, and Roblox's start at $1.00, which is only a first guess.
+  in whole cents. Actions are priced for 100, and Roblox's and Instagram's start at $1.00, which is only a first guess.
+- **Which platforms are open** follows from that: `/me` gives each one `open`, which is true while anything of it is for sale,
+  and for someone with accounts or orders there. `PLATFORMS`, `SENT` and `LIMITS` at the top of `accounts/prices.js`, and `TO` in
+  `accounts/orders.js` (what an action may be sent to), are where a new platform goes, with its prices in a migration.
 - **What is off sale** is left out of `selling` in `/me`, and is `null` in the catalog, and ordering it is `409 not_for_sale`.
   A city can't be sold while countries aren't. While accounts are off, nobody on the waitlist is sold any either, and their
   48 hours go on. Orders already paid for are finished as usual.
-- **Followers, friend requests and game likes** are paid for when they are ordered, and are one job for the tool. The server
-  never asks Roblox whether a profile or game exists: what can't be sent is paid back.
+- **Actions** (followers, likes, server members and the rest) are paid for when they are ordered, and are one job for the tool.
+  The server never asks a platform whether a profile, game, server or post exists: what can't be sent is paid back.
 
 ## Adding funds
 
@@ -208,7 +212,7 @@ reaches it in two ways: files going in, and work coming out.
   5,000, oldest first:
 
   ```json
-  [{ "job": 12, "uuid": "…", "roblox_id": 7700000001, "username": "PlumOtter1", "todo": { "avatar": null, "display_name": "Nova 1", "bio": null } }]
+  [{ "job": 12, "platform": "roblox", "uuid": "…", "roblox_id": 7700000001, "username": "PlumOtter1", "todo": { "avatar": null, "display_name": "Nova 1", "bio": null } }]
   ```
 
   A key in `todo` is something to do, and `null` means "choose one at random". `npm run --silent jobs -- in results.json`
@@ -227,7 +231,7 @@ reaches it in two ways: files going in, and work coming out.
   customer's:
 
   ```json
-  [{ "job": 14, "todo": { "followers": { "target": "PlumOtter1", "quantity": 500, "days": 3 } }, "sent": 0 }]
+  [{ "job": 14, "platform": "roblox", "todo": { "followers": { "target": "PlumOtter1", "quantity": 500, "days": 3 } }, "sent": 0 }]
   ```
 
   `target` is a username, `roblox.com/users/…` or, for `game_likes`, a place ID. The `quantity` is to be sent over that many

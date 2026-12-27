@@ -250,8 +250,8 @@ class Component extends DCLogic {
     d.reD = mail ? 'inline-block' : 'none'; d.reT = D.wait > 0 ? 'Resend code in ' + D.wait + 's' : 'Resend code'; d.re = () => { if (D.wait > 0) return; this.sdSet({ wait: 30, bad: '', msg: '' }); if (conf) this.mailCode('/me/confirm/code'); else this.mailCode('/me/email', { email: D.to }); };
     d.qrD = k === 'two' ? 'grid' : 'none'; const Q = k === 'two' && D.uri ? qr(D.uri) : null; d.qv = Q ? Q.v : '0 0 1 1'; d.qd = Q ? Q.d : ''; d.uri = D.uri || '#'; d.keyL = ph ? 'Key' : 'Or type this key'; d.key = (D.key || '').replace(/(.{4})(?=.)/g, '$1 ');
     d.cpK = () => this.copyText('key', D.key); d.cpKL = s.cp === 'key' ? 'Copied' : 'Copy';
-    d.lsD = k === 'del' ? 'block' : 'none'; d.dwD = k === 'del' && I.accounts ? 'block' : 'none';
-    d.exU = NET.file('/roblox/accounts/export?format=csv');
+    d.lsD = k === 'del' ? 'block' : 'none'; d.dwD = k === 'del' && I.accounts ? 'flex' : 'none';
+    const own = ((me && me.platforms) || []).filter((p) => p.accounts); d.exs = own.map((p) => ({ u: NET.file('/' + p.id + '/accounts/export?format=csv'), n: p.id + '-accounts.csv', t: own.length > 1 ? 'Download your ' + p.name + ' accounts' : 'Download your accounts first' }));
     d.ls = k !== 'del' ? [] : [['Balance', money(I.balance_cents)], ['Accounts', f(I.accounts)], ['Orders in progress', f(I.active_orders)]].map(([a, b]) => ({ k: a, v: b }));
     d.rcD = k === 'codes' ? 'grid' : 'none'; d.rc = D.codes || []; d.cpR = () => this.copyText('codes', d.rc.join('\n')); d.cpRL = s.cp === 'codes' ? 'Copied' : 'Copy all';
     d.dlR = () => { const u = URL.createObjectURL(new Blob(['bots.sc recovery codes for ' + (me ? me.username : '') + '\nEach one works once.\n\n' + d.rc.join('\n') + '\n'], { type: 'text/plain' })); this.download(u, 'bots-sc-recovery-codes.txt'); setTimeout(() => URL.revokeObjectURL(u), 4000); };

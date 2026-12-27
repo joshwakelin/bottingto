@@ -9,6 +9,7 @@
 import net from 'node:net';
 import { iso } from './shared.js';
 import { nameOf, normCC } from './countries.js';
+import { PLATFORMS } from './prices.js';
 
 // ---- reading what a file says, whatever it says
 const LOGIN = /_\|WARNING|[A-Za-z0-9_+/=%-]{60,}/;                        // a cookie or a token, wherever it turns up
@@ -98,8 +99,8 @@ export function activityRoutes(app) {
   };
 
   // ---- the Logs on an account's page, for the person who bought it. Anyone else's account isn't there.
-  on('GET /roblox/accounts/:id/logs', {}, async (c) => {
-    const a = await app.owned(c, `a.num, a.made_at, a.delivered_at, a.country_code AS country, a.city, a.region, v.device`);
+  for (const platform of PLATFORMS) on(`GET /${platform}/accounts/:id/logs`, {}, async (c) => {
+    const a = await app.owned(c, platform, `a.num, a.made_at, a.delivered_at, a.country_code AS country, a.city, a.region, v.device`);
     const list = (await db.q(`SELECT x.at, x.action, x.n, host(x.ip) AS ip, x.outcome, x.detail, p.country, p.region, p.city
       FROM (SELECT * FROM account_activity WHERE account = $1 ORDER BY account DESC, at DESC, action DESC, n DESC LIMIT $2) x LEFT JOIN places p ON p.id = x.place ORDER BY x.at, x.action, x.n`, [a.num, MOST]));
     let last = null;

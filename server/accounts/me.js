@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { Refused, wrong, text, oneOf, bool, whole, email as emailField, emailKey, maskEmail } from './http.js';
 import { broke } from './db.js';
 import { PICTURES, iso } from './shared.js';
+import { PLATFORMS } from './prices.js';
 import { newSecret, base32, otpauth, isAppCode, stepFor, newRecoveryCodes, tidyRecovery } from './twostep.js';
 import { zip } from './zip.js';
 
@@ -14,7 +15,7 @@ const mails = (v) => {
   const keys = Object.keys(v); if (!keys.length || keys.some((k) => !Object.hasOwn(MAILS, k))) throw wrong('"emails" is not valid.');
   return Object.fromEntries(keys.map((k) => [k, MAILS[k](v[k], k)]));
 };
-const PLATFORMS = [['roblox', 'Roblox'], ['discord', 'Discord'], ['instagram', 'Instagram']];
+const NAMES = { roblox: 'Roblox', discord: 'Discord', instagram: 'Instagram' };
 const GRACE_DAYS = 14;
 
 export function meRoutes(app) {
@@ -31,8 +32,9 @@ export function meRoutes(app) {
     throw loggedOut('Too many wrong tries, so this device has been logged out. Log in again.');
   };
 
-  // The balance, and how many accounts they have on each platform
-  on('GET /me', {}, async (c) => { const own = await app.owns(c.user.id); return { username: c.user.username, picture: c.user.picture, admin: !!c.user.is_admin, balance_cents: Number(c.user.balance_cents), deletes_at: iso(c.user.deletes_at), selling: (await app.prices()).on, platforms: PLATFORMS.map(([id, name]) => ({ id, name, accounts: own[id] || 0 })) }; });
+  // The balance, and each platform: what is for sale there, how many accounts they have, and whether it is open to them. One
+  // that has been switched off stays open to whoever has accounts or orders there
+  on('GET /me', {}, async (c) => { const [own, on, had] = await Promise.all([app.owns(c.user.id), app.selling(), app.orderedOn(c.user.id)]); return { username: c.user.username, picture: c.user.picture, admin: !!c.user.is_admin, balance_cents: Number(c.user.balance_cents), deletes_at: iso(c.user.deletes_at), platforms: PLATFORMS.map((id) => ({ id, name: NAMES[id], accounts: own[id] || 0, selling: on[id], open: !!(on[id].length || own[id] || had.includes(id)) })) }; });
   on('GET /me/settings', {}, (c) => settings(c));
 
   // One thing at a time: a picture, a username, or which emails to get.

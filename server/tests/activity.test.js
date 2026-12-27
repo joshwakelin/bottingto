@@ -23,7 +23,7 @@ const rec = (i, o = {}) => ({
 const send = async (accounts, o = {}) => must(await admin.post('/admin/upload', { platform: 'roblox', accounts, ...o }), 200).body;
 const one = async (i) => (await t.sql('SELECT * FROM accounts JOIN account_vault USING (num) WHERE roblox_id = $1', [7700000000 + i]))[0];
 const acts = async (num) => (await t.sql('SELECT x.*, host(ip) AS ip, p.country, p.region, p.city FROM account_activity x LEFT JOIN places p ON p.id = place WHERE account = $1 ORDER BY at, action, n', [num]));
-const give = (n, who = buyer, o = {}) => t.handle.app.db.tx((q) => t.handle.app.handOver(q, who.id, { quantity: n, ...o }, new Date(t.time)));
+const give = (n, who = buyer, o = {}) => t.handle.app.db.tx((q) => t.handle.app.handOver(q, who.id, { platform: 'roblox', quantity: n, ...o }, new Date(t.time)));
 // the counts are kept, not counted: this counts, and they have to agree
 const agree = async () => {
   assert.deepEqual(await t.sql('SELECT platform, purpose, status, n::int FROM pool_counts WHERE n > 0 ORDER BY 1, 2, 3'), await t.sql('SELECT platform, purpose, status, count(*)::int AS n FROM accounts GROUP BY 1, 2, 3 ORDER BY 1, 2, 3'));
@@ -82,7 +82,7 @@ test('a bought account leaves the pool, and two people buying at once never get 
 });
 
 test('a sale never waits for an upload, or for another sale', async () => {
-  await send(Array.from({ length: 6 }, (_, i) => rec(200 + i))); const { db, handOver } = t.handle.app, now = new Date(t.time), one = (q, who) => handOver(q, who.id, { quantity: 2 }, now);
+  await send(Array.from({ length: 6 }, (_, i) => rec(200 + i))); const { db, handOver } = t.handle.app, now = new Date(t.time), one = (q, who) => handOver(q, who.id, { platform: 'roblox', quantity: 2 }, now);
   // three at the same time, none of them finished until all of them have been through
   let go, ready = 0; const all = new Promise((ok) => { go = ok; }), meet = async () => { if (++ready === 3) go(); await all; };
   const got = await Promise.all([buyer, other, buyer].map((who, i) => db.tx(async (q) => { const ids = i === 1 ? (await q(`UPDATE accounts SET purpose = 'action' WHERE num = (SELECT max(num) FROM accounts) RETURNING id`)).map((r) => r.id) : await one(q, i ? other : buyer); await meet(); return ids; })));
@@ -167,7 +167,7 @@ test('a database that already has accounts in it is brought up to date, with not
       SELECT 'acc_early' || lpad(i::text, 6, '0'), 'roblox', CASE WHEN i % 5 = 0 THEN 'delivered' ELSE 'available' END, CASE WHEN i % 5 <> 0 AND i % 7 = 0 THEN 'action' ELSE 'sale' END, CASE WHEN i % 5 = 0 THEN 'usr_early1' END, CASE WHEN i % 5 = 0 THEN now() END,
         CASE WHEN i % 2 = 0 THEN encode(sha256(i::text::bytea), 'hex') ELSE 'uuid:' || i END, CASE WHEN i % 11 <> 0 THEN 'us' END, CASE WHEN i % 11 <> 0 THEN 'City ' || i % 4 END, CASE WHEN i % 3 <> 0 THEN 7000000000 + i END, 2001, '{"name":"Pixel 6"}', 'sealed ' || i, 'sealed too', 'made up', now() + i * interval '1 second' FROM generate_series(1, 3000) i`);
     await c.query("UPDATE accounts SET roblox_id = 7100000001 WHERE id IN ('acc_early000005', 'acc_early000008')"); await c.query("UPDATE accounts SET roblox_id = 7100000002 WHERE id IN ('acc_early000011', 'acc_early000013')"); await c.query("UPDATE accounts SET roblox_id = 7100000003 WHERE id IN ('acc_early000010', 'acc_early000020')");
-    const ran = []; await migrate(d.ownerUrl, d.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 006_activity.sql', 'ran 007_orders.sql', 'ran 008_waitlist_and_jobs.sql', 'ran 009_payments.sql', 'ran 010_prices.sql', 'ran 011_places_and_retired.sql', 'ran 012_city_points.sql', 'ran 013_prices_each.sql']);
+    const ran = []; await migrate(d.ownerUrl, d.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 006_activity.sql', 'ran 007_orders.sql', 'ran 008_waitlist_and_jobs.sql', 'ran 009_payments.sql', 'ran 010_prices.sql', 'ran 011_places_and_retired.sql', 'ran 012_city_points.sql', 'ran 013_prices_each.sql', 'ran 014_every_platform.sql']);
     const one = async (sql) => (await c.query(sql)).rows, ids = (n) => one(`SELECT id, status FROM accounts WHERE roblox_id = ${n}`);
     assert.deepEqual(await one('SELECT count(*)::int AS n, count(v.num)::int AS v, count(*) FILTER (WHERE v.cookie_sealed = \'sealed \' || right(a.id, 6)::int)::int AS same FROM accounts a LEFT JOIN account_vault v USING (num)'), [{ n: 2998, v: 2998, same: 2998 }]);
     assert.deepEqual(await ids(7100000001), [{ id: 'acc_early000005', status: 'delivered' }], 'the sold one stays'); assert.deepEqual(await ids(7100000002), [{ id: 'acc_early000013', status: 'available' }], 'the newest stays'); assert.deepEqual(await ids(7100000003), [{ id: 'acc_early000020', status: 'delivered' }]);

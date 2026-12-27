@@ -4,7 +4,7 @@
 import { Refused } from './http.js';
 import { pick } from './secrets.js';
 import { entries, json, words, ADDRESS } from './activity.js';
-import { SENT, forAll } from './prices.js';
+import { SENDS, forAll } from './prices.js';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, WEEKS = 21 * DAY; // "every few weeks"
 const DONE = { avatar: ['set_avatar'], display_name: ['set_display', 'new_name'], bio: ['set_bio'] }; // what each is called in the history
@@ -48,15 +48,15 @@ export function jobWork(app) {
   };
 
   // The next jobs, oldest first. One about an account is the caller's for an hour, and one that is sent over days for a day
-  // after each word about it; then they are given out again. `sent` is how far such a one had got.
+  // after each word about it; then they are given out again. `sent` is how far such a one had got, and `platform` where it is.
   app.jobsOut = async (now, most = 5000) => db.tx(async (q) => {
     const nums = (await q(`WITH next AS MATERIALIZED (SELECT j.num FROM jobs j LEFT JOIN accounts a ON a.num = j.account WHERE (j.account IS NULL OR a.status = 'delivered')
           AND (j.state = 'waiting' OR (j.state = 'out' AND j.out_at <= CASE WHEN j.account IS NULL THEN $3::timestamptz ELSE $2::timestamptz END)) ORDER BY j.num LIMIT $4 FOR UPDATE OF j SKIP LOCKED)
       UPDATE jobs j SET state = 'out', out_at = $1 FROM next WHERE j.num = next.num RETURNING j.num::text AS num`, [now, new Date(+now - HOUR), new Date(+now - DAY), most])).map((r) => r.num);
-    const rows = await q(`SELECT j.num::float8 AS job, j.order_id, j.account, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, j.todo, o.done AS sent FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE j.num = ANY($1::bigint[]) ORDER BY j.num`, [nums]);
+    const rows = await q(`SELECT j.num::float8 AS job, coalesce(a.platform, o.platform) AS platform, j.order_id, j.account, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, j.todo, o.done AS sent FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE j.num = ANY($1::bigint[]) ORDER BY j.num`, [nums]);
     const orders = [...new Set(rows.map((r) => r.order_id).filter(Boolean))].sort();
     if (orders.length) await q("UPDATE orders SET status = 'sending' WHERE id = ANY($1) AND status = 'queued'", [orders]);
-    return rows.map((r) => (r.account ? { job: r.job, uuid: r.uuid, roblox_id: r.roblox_id, username: r.username, todo: r.todo } : { job: r.job, todo: r.todo, sent: r.sent }));
+    return rows.map((r) => (r.account ? { job: r.job, platform: r.platform, uuid: r.uuid, roblox_id: r.roblox_id, username: r.username, todo: r.todo } : { job: r.job, platform: r.platform, todo: r.todo, sent: r.sent }));
   });
 
   // What came of them. About an account: [{ job, ok, display_name, bio, why, activity }]. `activity` is what the tool wrote
@@ -71,7 +71,7 @@ export function jobWork(app) {
     for (const [order, nums] of groups) await db.tx(async (q) => {
       // the person first, then the order, then the jobs: the order everything here is held in
       const who = order && (await q.one('SELECT user_id FROM orders WHERE id = $1', [order])), u = who && (await app.hold(q, who.user_id)), o = who && (await q.one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [order]));
-      if (o && SENT.includes(o.type)) return sent(q, u, o, said.get(nums[0]), nums[0], now, out);
+      if (o && SENDS.includes(o.type)) return sent(q, u, o, said.get(nums[0]), nums[0], now, out);
       const rows = await q(`SELECT j.num::float8 AS num, j.todo, j.cents::float8 AS cents, j.account, a.id FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.num = ANY($1::bigint[]) AND j.state IN ('waiting', 'out') ORDER BY j.num FOR UPDATE OF j`, [nums]);
       const good = rows.filter((j) => said.get(j.num).ok), bad = rows.filter((j) => !said.get(j.num).ok);
       if (good.length) {

@@ -10,10 +10,10 @@ import { Refused, wrong, bool, text } from './http.js';
 import { pick } from './secrets.js';
 import { iso } from './shared.js';
 import { nameOf } from './countries.js';
-import { EXTRAS, LIMITS, SENT, dollars, forAll } from './prices.js';
+import { EXTRAS, LIMITS, PLATFORMS, SENDS, SENT, dollars, forAll } from './prices.js';
 
 const HOUR = 3_600_000, WAIT = 48 * HOUR;
-const TYPES = ['accounts', ...SENT, 'customize'], DAY = 24 * HOUR, UNIT = { followers: 'followers', friend_requests: 'friend requests', game_likes: 'game likes' }, SPREAD = { '1d': 1, '3d': 3, '7d': 7, '30d': 30 };
+const TYPES = ['accounts', ...SENDS, 'customize'], DAY = 24 * HOUR, UNIT = { followers: 'followers', friend_requests: 'friend requests', game_likes: 'game likes', online_members: 'online members', offline_members: 'offline members', likes: 'likes', comments: 'comments', views: 'views' }, ON = { game_likes: 'on place ', likes: 'on ', comments: 'on ', views: 'on ' }, SPREAD = { '1d': 1, '3d': 3, '7d': 7, '30d': 30 };
 const STATES = ['queued', 'sending', 'delivered', 'sent', 'done', 'failed', 'waitlist', 'cancelled'], ACTIVE = ['queued', 'sending', 'waitlist'];
 const MOST_LISTED = 50_000, MOST_CHANGED = 50_000; // accounts customized in one order
 
@@ -31,10 +31,16 @@ const accIds = (v, name) => { if (!Array.isArray(v) || v.some((x) => typeof x !=
 const avatarOf = (v, name) => { if (v !== 'keep' && v !== 'randomize') throw wrong(`"${name}" is not valid.`); return v; };
 const nameOfAll = (v, name) => { only(v, name, ['mode', 'value']); if (!['keep', 'randomize', 'set'].includes(v.mode)) throw wrong(`"${name}" is not valid.`); return { mode: v.mode, value: v.mode === 'set' ? text(20, { least: 3 })(v.value, name) : null }; };
 const bioOf = (v) => { if (v === null) return null; if (typeof v !== 'string' || !v.trim() || [...v].length > 1000 || !v.isWellFormed() || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(v)) throw wrong('A bio is up to 1,000 characters.', 'bad_bio'); return v.trim(); };
-// Who or what something is sent to, as short as it can be written: a username, a place ID, or the number in a link. Roblox is
+// Who or what something is sent to, as short as it can be written: a username, a place ID, or what is in a link. The platform is
 // never asked whether it exists: the tool that sends it finds out, and what can't be sent is paid back.
 const whom = (v) => { const t = typeof v === 'string' ? v.trim().replace(/^@/, '') : '', m = /^(?:https?:\/\/)?(?:www\.|web\.)?roblox\.com\/(?:[a-z]{2}\/)?users\/(\d{1,19})(?:[/?#].*)?$/i.exec(t); if (m) return `roblox.com/users/${m[1]}`; if (!/^[A-Za-z0-9_]{3,20}$/.test(t)) throw wrong("That isn't a Roblox username or a link to a profile.", 'bad_target'); return t; };
 const game = (v) => { const t = typeof v === 'string' ? v.trim() : '', m = /^(?:https?:\/\/)?(?:www\.|web\.)?roblox\.com\/(?:[a-z]{2}\/)?games\/(\d{1,19})(?:[/?#].*)?$/i.exec(t) || /^(\d{1,19})$/.exec(t); if (!m) throw wrong("That isn't a Roblox game link or a place ID.", 'bad_target'); return m[1]; };
+const invite = (v) => { const m = /^(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|(?:ptb\.|canary\.)?discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,32})(?:[/?#].*)?$/i.exec(typeof v === 'string' ? v.trim() : ''); if (!m) throw wrong("That isn't an invite link to a Discord server.", 'bad_target'); return 'discord.gg/' + m[1]; };
+const IG = '^(?:https?:\\/\\/)?(?:www\\.|m\\.)?instagram\\.com\\/';
+const insta = (v) => { const t = typeof v === 'string' ? v.trim() : '', m = new RegExp(IG + '([A-Za-z0-9._]{1,30})\\/?(?:[?#].*)?$', 'i').exec(t) || /^@?([A-Za-z0-9._]{1,30})$/.exec(t); if (!m || /^(p|reel|reels|tv|explore|stories|accounts)$/i.test(m[1])) throw wrong("That isn't an Instagram username or a link to a profile.", 'bad_target'); return m[1]; };
+const post = (v) => { const m = new RegExp(IG + '(?:[A-Za-z0-9._]{1,30}\\/)?(p|reels?|tv)\\/([A-Za-z0-9_-]{5,40})(?:[/?#].*)?$', 'i').exec(typeof v === 'string' ? v.trim() : ''); if (!m) throw wrong("That isn't a link to an Instagram post or reel.", 'bad_target'); return `instagram.com/${/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()}/${m[2]}`; };
+// What each action is sent to
+const TO = { roblox: { followers: whom, friend_requests: whom, game_likes: game }, discord: { online_members: invite, offline_members: invite }, instagram: { likes: post, followers: insta, comments: post, views: post } };
 const overDays = (v, name) => { if (typeof v !== 'string' || !Object.hasOwn(SPREAD, v)) throw wrong(`"${name}" is not valid.`); return SPREAD[v]; };
 const cents = (v, name) => { if (!Number.isSafeInteger(v) || v < 0) throw wrong(`"${name}" is not valid.`); return v; };
 const keyed = (v, name) => { if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(v)) throw wrong(`"${name}" is not valid.`); return v; };
@@ -52,7 +58,7 @@ export function orderRoutes(app) {
     const total = Number(r.total_cents), waits = r.status === 'waitlist', short = waits && r.asked_at && balance !== null ? total - balance : 0, going = r.status === 'queued' || r.status === 'sending', n = (v) => v.toLocaleString('en-US');
     const ends = r.days && going ? new Date(+r.created_at + r.days * DAY) : null; // when it is running late, nothing is promised
     return {
-      id: r.id, type: r.type, title: r.title, location: r.location || null, note: r.days && r.status === 'failed' ? r.message : null, status: r.status, progress: going ? { done: r.done + r.failed, total: r.qty } : r.days && r.done && r.failed ? { done: r.done, total: r.qty } : null, // over, and only part of it could be sent
+      id: r.id, platform: r.platform, type: r.type, title: r.title, location: r.location || null, note: r.days && r.status === 'failed' ? r.message : null, status: r.status, progress: going ? { done: r.done + r.failed, total: r.qty } : r.days && r.done && r.failed ? { done: r.done, total: r.qty } : null, // over, and only part of it could be sent
       created_at: iso(r.created_at),
       downloadable: r.type === 'accounts' && r.status === 'delivered', cancellable: r.status === 'waitlist',
       target: r.target, quantity: r.qty, spread: r.days ? r.days + 'd' : null, finishes_at: ends && !(now && ends < now) ? iso(ends) : null, finished_at: iso(r.finished_at), fill_by: iso(r.fill_by),
@@ -65,6 +71,7 @@ export function orderRoutes(app) {
   const mine = async (c, q = db.q, more = '') => { const r = /^ord_[A-Za-z0-9]{6,16}$/.test(c.params.id) && (await q.one(`SELECT * FROM orders WHERE id = $2 AND user_id = $1 ${more}`, [c.user.id, c.params.id])); if (!r) throw gone(); return r; };
   // For the settings page and the copy of everything
   app.activeOrders = async (userId) => (await db.q.one('SELECT count(*)::int AS n FROM orders WHERE user_id = $1 AND status = ANY($2)', [userId, ACTIVE])).n;
+  app.orderedOn = async (userId) => (await db.q('SELECT DISTINCT platform FROM orders WHERE user_id = $1', [userId])).map((r) => r.platform);
   app.ordersAll = async (userId) => (await db.q(`SELECT * FROM orders WHERE user_id = $1 ORDER BY num DESC LIMIT ${MOST_LISTED}`, [userId])).map((r) => view(r));
   app.balanceAll = async (userId) => (await db.q(`SELECT cents, title, note, order_id, created_at FROM balance_changes WHERE user_id = $1 ORDER BY created_at DESC, id LIMIT ${MOST_LISTED}`, [userId])).map((r) => ({ at: iso(r.created_at), cents: Number(r.cents), title: r.title, note: r.note, order: r.order_id }));
 
@@ -80,22 +87,22 @@ export function orderRoutes(app) {
     u.balance_cents = left.balance_cents;
     return u.mail_low_balance && has < low && has + total >= low ? [() => send(u.email, letter.lowBalance({ has: dollars(has), low: dollars(low) }))] : [];
   };
-  const theirs = (o) => ({ country: o.location ? o.location.country_code : null, city: o.location ? o.location.city : null, quantity: o.qty, order: o.id });
+  const theirs = (o) => ({ platform: o.platform, country: o.location ? o.location.country_code : null, city: o.location ? o.location.city : null, quantity: o.qty, order: o.id });
   // What was to go on each account of an order that has just been delivered
   const extrasFor = (q, o, now) => o.includes && o.includes.length ? app.giveWork(q, { order: o.id, todo: Object.fromEntries(o.includes.filter((k) => k !== 'rotate').map((k) => [k, null])), rotate: o.includes.includes('rotate'), cents: Number(o.each_cents || 0), now, from: 'accounts a WHERE a.order_id = $1', args: [o.id] }) : null;
   // Gives back what was set aside for an order that won't be having it
   const letGo = (q, id) => q("UPDATE accounts SET status = 'available', order_id = NULL WHERE order_id = $1 AND status = 'kept'", [id]);
   const told = (o) => ({ id: o.id, title: o.title, place: placeName(o.location), total: dollars(Number(o.total_cents)) });
 
-  // How many are ready in each place, and whether it is a place we have ever had.
-  const stock = async (q) => {
+  // How many of a platform's are ready in each place, and whether it is a place we have ever had.
+  const stock = async (q, platform) => {
     const at = new Map(); let any = 0; const add = (k, n) => at.set(k, (at.get(k) || 0) + n);
-    for (const r of await q("SELECT cc, city, n FROM stock_counts WHERE platform = 'roblox'")) { any += r.n; if (r.cc) { add(r.cc, r.n); if (r.city) add(r.cc + ' ' + r.city, r.n); } }
+    for (const r of await q('SELECT cc, city, n FROM stock_counts WHERE platform = $1', [platform])) { any += r.n; if (r.cc) { add(r.cc, r.n); if (r.city) add(r.cc + ' ' + r.city, r.n); } }
     return (l) => (l ? at.get(l.city ? l.country_code + ' ' + l.city : l.country_code) : any);
   };
 
   // ---- buying
-  on('POST /roblox/orders/accounts', { body: { quantity: howMany('accounts', 'accounts'), location: where, 'profile?': extrasOf, 'waitlist?': bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
+  for (const platform of PLATFORMS) on(`POST /${platform}/orders/accounts`, { body: { quantity: howMany('accounts', 'accounts'), location: where, 'profile?': extrasOf, 'waitlist?': bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
     await take(c, 'order', c.user.id);
     // whoever is waiting has what they are waiting for first
     if (await db.q.one("SELECT 1 AS yes FROM orders WHERE status = 'waitlist' LIMIT 1")) await app.fill(c.now).catch((e) => app.log.error('waitlist:', e.code || e.message));
@@ -107,18 +114,18 @@ export function orderRoutes(app) {
       const waiting = how === 'later';
       const had = b.key && (await q.one('SELECT * FROM orders WHERE user_id = $1 AND key = $2', [c.user.id, b.key]));
       if (had) {
-        if (had.qty !== b.quantity || JSON.stringify(where(had.location && { country_code: had.location.country_code, city: had.location.city }, 'location')) !== JSON.stringify(l) || (had.includes || []).join() !== extras.join()) throw otherOrder();
+        if (had.platform !== platform || had.type !== 'accounts' || had.qty !== b.quantity || JSON.stringify(where(had.location && { country_code: had.location.country_code, city: had.location.city }, 'location')) !== JSON.stringify(l) || (had.includes || []).join() !== extras.join()) throw otherOrder();
         return had;
       }
-      const P = await app.prices(q), total = P.accounts({ quantity: b.quantity, country: l && l.country_code, city: l && l.city, extras }), work = P.each(extras.filter((k) => k !== 'rotate'));
+      const P = await app.prices(q, platform), total = P.accounts({ quantity: b.quantity, country: l && l.country_code, city: l && l.city, extras }), work = P.each(extras.filter((k) => k !== 'rotate'));
       if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
-      const ready = (await stock(q))(l);
+      const ready = (await stock(q, platform))(l);
       if (ready === undefined) throw new Refused(400, 'bad_place', "We don't have accounts there.");
       crowded = !waiting && ready >= b.quantity; if (!waiting && !crowded) throw out();
       if (!waiting && balanceOf(c) < total) throw poor();
       const o = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, location, includes, created_at, paid_at, finished_at, fill_by, key, each_cents)
-        VALUES ($1, $2, 'roblox', 'accounts', $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13) RETURNING *`,
-      ['ord_' + pick(ID, 12), c.user.id, title, b.quantity, total, waiting ? 'waitlist' : 'delivered', l && JSON.stringify(l), extras.length ? extras : null, c.now, waiting ? null : c.now, waiting ? new Date(+c.now + WAIT) : null, b.key || null, work]);
+        VALUES ($1, $2, $14, 'accounts', $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13) RETURNING *`,
+      ['ord_' + pick(ID, 12), c.user.id, title, b.quantity, total, waiting ? 'waitlist' : 'delivered', l && JSON.stringify(l), extras.length ? extras : null, c.now, waiting ? null : c.now, waiting ? new Date(+c.now + WAIT) : null, b.key || null, work, platform]);
       await audit(q, c, 'order_placed', { user: c.user.id, session: c.session.id, order: o.id, type: o.type, quantity: o.qty, cents: total, status: o.status });
       if (waiting) return o;
       await app.handOver(q, c.user.id, { ...theirs(o), wait: how === 'turn' }, c.now);
@@ -136,21 +143,21 @@ export function orderRoutes(app) {
   });
 
   // ---- changing accounts they have: the money now, the work as jobs, and back what couldn't be done (jobs.js)
-  on('POST /roblox/orders/customize', { body: { account_ids: accIds, all: bool, 'location?': where, avatar: avatarOf, display_name: nameOfAll, bio: bioOf, rotate: bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
+  for (const platform of PLATFORMS) on(`POST /${platform}/orders/customize`, { body: { account_ids: accIds, all: bool, 'location?': where, avatar: avatarOf, display_name: nameOfAll, bio: bioOf, rotate: bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
     await take(c, 'order', c.user.id);
     const b = c.body, dn = b.display_name, extras = [b.avatar === 'randomize' && 'avatar', dn.mode !== 'keep' && 'display_name', b.bio && 'bio', b.rotate && 'rotate'].filter(Boolean);
     if (!extras.length) throw wrong('Choose something to change.', 'nothing_to_change');
     const o = await write(c, async (q) => {
       const had = b.key && (await q.one('SELECT * FROM orders WHERE user_id = $1 AND key = $2', [c.user.id, b.key]));
-      if (had) { if (had.type !== 'customize' || (had.includes || []).join() !== extras.join()) throw otherOrder(); return had; }
-      const l = b.all && b.location, from = `accounts a WHERE a.owner_id = $1 AND a.platform = 'roblox'${b.all ? '' : ' AND a.id = ANY($2)'}${l ? ' AND a.country_code = $2' : ''}${l && l.city ? ' AND a.city = $3' : ''}`, args = [c.user.id, ...(!b.all ? [b.account_ids] : !l ? [] : l.city ? [l.country_code, l.city] : [l.country_code])], { n } = await q.one(`SELECT count(*)::int AS n FROM ${from}`, args);
+      if (had) { if (had.platform !== platform || had.type !== 'customize' || (had.includes || []).join() !== extras.join()) throw otherOrder(); return had; }
+      const l = b.all && b.location, from = `accounts a WHERE a.owner_id = $1 AND a.platform = '${platform}'${b.all ? '' : ' AND a.id = ANY($2)'}${l ? ' AND a.country_code = $2' : ''}${l && l.city ? ' AND a.city = $3' : ''}`, args = [c.user.id, ...(!b.all ? [b.account_ids] : !l ? [] : l.city ? [l.country_code, l.city] : [l.country_code])], { n } = await q.one(`SELECT count(*)::int AS n FROM ${from}`, args);
       if (!n || (!b.all && n < b.account_ids.length)) throw new Refused(404, 'not_found', b.all ? `You don't have any accounts ${l ? 'there ' : ''}to change.` : "One of those accounts can't be found.");
       if (n > MOST_CHANGED) throw new Refused(400, 'bad_quantity', `Change up to ${MOST_CHANGED.toLocaleString('en-US')} accounts at a time.`);
       const several = dn.mode === 'set' && n > 1; if (several && [...dn.value].length + 1 + String(n).length > 20) throw wrong('That name is too long with a number after it. Use a shorter one.', 'long_name');
-      const P = await app.prices(q), total = forAll(P.each(extras), n); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
+      const P = await app.prices(q, platform), total = forAll(P.each(extras), n); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
       const todo = { ...(b.avatar === 'randomize' ? { avatar: null } : {}), ...(dn.mode !== 'keep' ? { display_name: several ? null : dn.value } : {}), ...(b.bio ? { bio: b.bio } : {}) }, work = Object.keys(todo).length > 0;
       const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, includes, created_at, paid_at, finished_at, told_at, done, key)
-        VALUES ($1, $2, 'roblox', 'customize', $3, $4, $5, $6, $7, $8, $8, $9, $9, $10, $11) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, `Customize ${n.toLocaleString('en-US')} account${n === 1 ? '' : 's'}`, n, total, work ? 'queued' : 'done', extras, c.now, work ? null : c.now, work ? 0 : n, b.key || null]);
+        VALUES ($1, $2, $12, 'customize', $3, $4, $5, $6, $7, $8, $8, $9, $9, $10, $11) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, `Customize ${n.toLocaleString('en-US')} account${n === 1 ? '' : 's'}`, n, total, work ? 'queued' : 'done', extras, c.now, work ? null : c.now, work ? 0 : n, b.key || null, platform]);
       await app.giveWork(q, { order: r.id, todo, number: several ? dn.value : null, rotate: b.rotate, list: true, cents: P.each(extras.filter((k) => k !== 'rotate')), now: c.now, from, args });
       if (b.rotate) await app.did(q, (await q(`SELECT a.id FROM ${from}`, args)).map((x) => x.id), 'rotation_on', c.now);
       c.later.push(...(await pay(q, c.user, r, c.now)));
@@ -160,16 +167,16 @@ export function orderRoutes(app) {
     return c.made(view(o, balanceOf(c)));
   });
 
-  // ---- followers, friend requests and game likes: one job each, for the tool to send over the days that were picked
-  for (const type of SENT) on(`POST /roblox/orders/${type}`, { body: { [type === 'game_likes' ? 'place' : 'target']: type === 'game_likes' ? game : whom, quantity: howMany(type, UNIT[type]), spread: overDays, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
+  // ---- a platform's own actions: one job each, for the tool to send over the days that were picked
+  for (const platform of PLATFORMS) for (const type of SENT[platform]) on(`POST /${platform}/orders/${type}`, { body: { [type === 'game_likes' ? 'place' : 'target']: TO[platform][type], quantity: howMany(type, UNIT[type]), spread: overDays, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
     await take(c, 'order', c.user.id);
     const b = c.body, target = b.target || b.place, o = await write(c, async (q) => {
       const had = b.key && (await q.one('SELECT * FROM orders WHERE user_id = $1 AND key = $2', [c.user.id, b.key]));
-      if (had) { if (had.type !== type || had.target !== target || had.qty !== b.quantity || had.days !== b.spread) throw otherOrder(); return had; }
-      const total = (await app.prices(q)).sent(type, b.quantity); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
+      if (had) { if (had.platform !== platform || had.type !== type || had.target !== target || had.qty !== b.quantity || had.days !== b.spread) throw otherOrder(); return had; }
+      const total = (await app.prices(q, platform)).sent(type, b.quantity); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
       if (balanceOf(c) < total) throw poor();
       const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, target, days, created_at, paid_at, key)
-        VALUES ($1, $2, 'roblox', $3, $4, $5, $6, 'queued', $7, $8, $9, $9, $10) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, type, `${b.quantity.toLocaleString('en-US')} ${UNIT[type]} ${type === 'game_likes' ? 'on place ' + target : 'to ' + (target.includes('/') ? target : '@' + target)}`, b.quantity, total, target, b.spread, c.now, b.key || null]);
+        VALUES ($1, $2, $11, $3, $4, $5, $6, 'queued', $7, $8, $9, $9, $10) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, type, `${b.quantity.toLocaleString('en-US')} ${UNIT[type]} ${ON[type] || 'to '}${target.includes('/') || type === 'game_likes' ? target : '@' + target}`, b.quantity, total, target, b.spread, c.now, b.key || null, platform]);
       await q('INSERT INTO jobs (order_id, todo, cents, created_at) VALUES ($1, $2, $3, $4)', [r.id, JSON.stringify({ [type]: { target, quantity: b.quantity, days: b.spread } }), total, c.now]);
       c.later.push(...(await pay(q, c.user, r, c.now)));
       await audit(q, c, 'order_placed', { user: c.user.id, session: c.session.id, order: r.id, type, quantity: b.quantity, cents: total, status: r.status });
@@ -216,16 +223,16 @@ export function orderRoutes(app) {
       });
       if (mail) { const [u, o, why] = mail; did.cancelled++; if (u.mail_waitlist) send(u.email, letter.ranOut({ ...told(o), why })); }
     }
-    const open = (await app.prices()).at('accounts') !== null; // while accounts aren't for sale nobody is sold any: whoever waits, waits
-    let left = open ? await stock(db.q) : () => 0; const has = new Map(); // what is left of each person's balance, after the orders of theirs before
-    for (let from = 0, rows; (rows = await db.q(`SELECT o.num::float8 AS num, o.id, o.user_id, o.qty, o.done, o.location, o.total_cents, o.asked_at, u.balance_cents, (u.suspended_at IS NOT NULL OR u.deletes_at IS NOT NULL) AS off
+    // while a platform's accounts aren't for sale nobody is sold any: whoever waits, waits
+    const open = {}, left = {}; for (const p of PLATFORMS) { open[p] = (await app.prices(db.q, p)).at('accounts') !== null; left[p] = open[p] ? await stock(db.q, p) : () => 0; } const has = new Map(); // what is left of each person's balance, after the orders of theirs before
+    for (let from = 0, rows; (rows = await db.q(`SELECT o.num::float8 AS num, o.id, o.platform, o.user_id, o.qty, o.done, o.location, o.total_cents, o.asked_at, u.balance_cents, (u.suspended_at IS NOT NULL OR u.deletes_at IS NOT NULL) AS off
         FROM orders o JOIN users u ON u.id = o.user_id WHERE o.status = 'waitlist' AND o.num > $1 ORDER BY o.num LIMIT 5000`, [from])).length; from = rows.at(-1).num) for (const r of rows) {
-      const total = Number(r.total_cents), money = has.get(r.user_id) ?? Number(r.balance_cents), ready = left(r.location) || 0; let short = money < total;
+      const total = Number(r.total_cents), money = has.get(r.user_id) ?? Number(r.balance_cents), ready = left[r.platform](r.location) || 0; let short = money < total;
       has.set(r.user_id, short || r.off ? money : money - total);
       if (!short && !r.off && ready > 0) {
         try {
           const got = await each(r, async (q, u, o) => {
-            const l = theirs(o), has = (await q.one("SELECT count(*)::int AS n FROM accounts WHERE order_id = $1 AND status = 'kept'", [o.id])).n, n = (await q(`WITH next AS MATERIALIZED (SELECT num FROM accounts WHERE platform = 'roblox' AND status = 'available' AND purpose = 'sale' ${l.country ? 'AND country_code = $3' : ''} ${l.city ? 'AND city = $4' : ''} ORDER BY num LIMIT $2 FOR UPDATE SKIP LOCKED)
+            const l = theirs(o), has = (await q.one("SELECT count(*)::int AS n FROM accounts WHERE order_id = $1 AND status = 'kept'", [o.id])).n, n = (await q(`WITH next AS MATERIALIZED (SELECT num FROM accounts WHERE platform = '${o.platform}' AND status = 'available' AND purpose = 'sale' ${l.country ? 'AND country_code = $3' : ''} ${l.city ? 'AND city = $4' : ''} ORDER BY num LIMIT $2 FOR UPDATE SKIP LOCKED)
               UPDATE accounts a SET status = 'kept', order_id = $1 FROM next WHERE a.num = next.num RETURNING 1`, [o.id, o.qty - has, ...(l.country ? [l.country] : []), ...(l.city ? [l.city] : [])])).length;
             if (has + n < o.qty) { await q('UPDATE orders SET done = $2 WHERE id = $1', [o.id, has + n]); return { n }; }
             const ids = (await q("UPDATE accounts SET status = 'delivered', owner_id = $2, delivered_at = $3 WHERE order_id = $1 AND status = 'kept' RETURNING id", [o.id, u.id, at])).map((x) => x.id);
@@ -234,11 +241,11 @@ export function orderRoutes(app) {
             await audit(q, c, 'order_filled', { user: u.id, order: o.id, quantity: o.qty, cents: total });
             return { n, mail: [...m, ...(u.mail_waitlist ? [() => send(u.email, letter.filled(told(o)))] : [])] };
           });
-          if (got) { did.kept += got.n; if (got.mail) { did.filled++; for (const f of got.mail) f(); } left = await stock(db.q); }
+          if (got) { did.kept += got.n; if (got.mail) { did.filled++; for (const f of got.mail) f(); } left[r.platform] = await stock(db.q, r.platform); }
         } catch (e) { if (!(e instanceof Refused) || e.code !== 'insufficient_balance') throw e; short = true; } // they spent it a moment ago
       }
-      if ((short || r.off) && r.done) { await each(r, async (q, u, o) => { await letGo(q, o.id); await q('UPDATE orders SET done = 0 WHERE id = $1', [o.id]); }); if (open) left = await stock(db.q); }
-      if (!short || r.off || r.asked_at || (left(r.location) || 0) < r.qty) continue;
+      if ((short || r.off) && r.done) { await each(r, async (q, u, o) => { await letGo(q, o.id); await q('UPDATE orders SET done = 0 WHERE id = $1', [o.id]); }); if (open[r.platform]) left[r.platform] = await stock(db.q, r.platform); }
+      if (!short || r.off || r.asked_at || (left[r.platform](r.location) || 0) < r.qty) continue;
       const mail = await each(r, async (q, u, o) => { await q('UPDATE orders SET asked_at = $2 WHERE id = $1', [o.id, at]); return [u, o]; });
       if (mail) { const [u, o] = mail, now = Number(u.balance_cents); did.asked++; if (u.mail_waitlist) send(u.email, letter.waitingForFunds({ ...told(o), has: dollars(now), more: dollars(Math.max(1, total - money)), by: o.fill_by })); }
     }
@@ -251,6 +258,7 @@ export function orderRoutes(app) {
   const int = (c, name, least, most, or) => { const v = parseInt(c.url.searchParams.get(name), 10); return Number.isInteger(v) ? Math.min(most, Math.max(least, v)) : or; };
   on('GET /orders', {}, async (c) => {
     const sp = c.url.searchParams, args = [c.user.id], w = ['user_id = $1'], page = int(c, 'page', 1, 100_000, 1), per = int(c, 'per_page', 1, 100, 50);
+    if (PLATFORMS.includes(sp.get('platform'))) { args.push(sp.get('platform')); w.push(`platform = $${args.length}`); }
     if (TYPES.includes(sp.get('type'))) { args.push(sp.get('type')); w.push(`type = $${args.length}`); }
     const st = sp.get('status'), of = st === 'active' ? ACTIVE : STATES.includes(st) ? [st] : null; if (of) { args.push(of); w.push(`status = ANY($${args.length})`); }
     const { n } = await db.q.one(`SELECT count(*)::int AS n FROM orders WHERE ${w.join(' AND ')}`, args);
@@ -260,8 +268,8 @@ export function orderRoutes(app) {
   on('GET /orders/export', {}, async (c) => {
     if (![null, 'csv'].includes(c.url.searchParams.get('format'))) throw new Refused(400, 'bad_format', 'The order list is a CSV.');
     await take(c, 'ownedFile', c.user.id);
-    const head = ['order', 'date', 'type', 'title', 'status', 'city', 'country', 'quantity', 'total', 'refunded', 'finished'], usd = (v) => (v === null ? '' : (v / 100).toFixed(2));
-    const rows = (await app.ordersAll(c.user.id)).map((o) => [o.id, o.created_at, o.type, o.title, o.status, o.location && o.location.city, o.location && o.location.country, o.quantity, usd(['waitlist', 'cancelled'].includes(o.status) && o.refunded_cents === null ? null : o.total_cents), usd(o.refunded_cents), o.finished_at]);
+    const head = ['order', 'date', 'platform', 'type', 'title', 'status', 'city', 'country', 'quantity', 'total', 'refunded', 'finished'], usd = (v) => (v === null ? '' : (v / 100).toFixed(2));
+    const rows = (await app.ordersAll(c.user.id)).map((o) => [o.id, o.created_at, o.platform, o.type, o.title, o.status, o.location && o.location.city, o.location && o.location.country, o.quantity, usd(['waitlist', 'cancelled'].includes(o.status) && o.refunded_cents === null ? null : o.total_cents), usd(o.refunded_cents), o.finished_at]);
     return c.file(Buffer.from(app.csv([head, ...rows]), 'utf8'), 'text/csv; charset=utf-8', 'orders.csv');
   });
   on('GET /orders/:id', {}, async (c) => view(await mine(c), balanceOf(c), c.now));

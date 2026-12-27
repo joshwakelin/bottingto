@@ -8,12 +8,11 @@ import { pick } from './secrets.js';
 import { iso } from './shared.js';
 import { nameOf, normCC } from './countries.js';
 import { ADDRESS, entries, json, when, whole, words } from './activity.js';
-import { LIMITS } from './prices.js';
+import { LIMITS, PLATFORMS, SENT } from './prices.js';
 import { CODES, byPlace, placeIn, pointsIn, pointsOf, pools, tree } from './places.js';
 import { isDeepStrictEqual as alike } from 'node:util';
 import { createHash } from 'node:crypto';
 
-const PLATFORMS = ['roblox', 'discord', 'instagram'];
 const MOST_PER_UPLOAD = 2000;
 const UUID = /^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i;
 // The id an account was made under. One that isn't written as a uuid still always gives the same one.
@@ -56,9 +55,9 @@ export function stockRoutes(app) {
 
   // The Buy page: prices, amount limits, and how many are ready in each place, with the ones that have run out, which
   // have a waitlist. Still no account.
-  on('GET /roblox/catalog', {}, async () => {
-    const s = shape((await summary(true)).roblox);
-    return { pricing: await app.pricing(), limits: LIMITS, locations: s.countries.map((c) => ({ code: c.code, name: c.name, cities: c.cities })) };
+  for (const p of PLATFORMS) on(`GET /${p}/catalog`, {}, async () => {
+    const s = shape((await summary(true))[p]);
+    return { pricing: await app.pricing(p), limits: Object.fromEntries(['accounts', ...SENT[p]].map((k) => [k, LIMITS[k]])), locations: s.countries.map((c) => ({ code: c.code, name: c.name, cities: c.cities })) };
   });
 
   // ---- admin: the whole stock by platform ----

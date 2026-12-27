@@ -27,7 +27,7 @@ loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
 Everything here belongs to one person. Every request answers for whoever the session cookie says is logged in, and for nobody else.
 
 - **Before a purchase, accounts are anonymous.** The only things anyone can learn about stock are its price and how many are ready in each
-  country and city (`GET /roblox/catalog`), and how many are ready on each platform (`GET /stock`). Never send a username, ID, picture, log or
+  country and city (`GET /{platform}/catalog`), and how many are ready on each platform (`GET /stock`). Never send a username, ID, picture, log or
   anything else from an account that isn't sold.
 - **Once an account is delivered, its buyer sees all of it** (username, cookie, log, location), and nobody else does. An order that is still
   `queued` or on the `waitlist` has no accounts to show yet.
@@ -107,6 +107,7 @@ images from your own servers or CDN: the page never calls Roblox itself.
 ```json
 {
   "id": "ord_7Kc2",
+  "platform": "roblox",
   "type": "followers",
   "title": "500 followers to @obbyqueen_44",
   "location": null,
@@ -133,7 +134,8 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 
 | Field | Notes |
 | --- | --- |
-| `type` | `accounts`, `followers`, `friend_requests`, `game_likes` or `customize` |
+| `platform` | `roblox`, `discord` or `instagram` |
+| `type` | `accounts`, `customize`, or one of the platform's actions: `followers`, `friend_requests`, `game_likes`; `online_members`, `offline_members`; `likes`, `followers`, `comments`, `views` |
 | `title` | The full name, for example `100 accounts`, `1,000 game likes on place 4829105`, `Customize 3 accounts`. The order's own page shows it as is. Lists show followers, friend requests and game likes without who they are for, made from `quantity` and `type`, with a Details link |
 | `location` | Accounts orders only: `{ country_code, country, city }`. `city` may be `null` (whole country). `null` means any location |
 | `note` | Optional line under the title, for example `Place is private. Refunded to your balance.` |
@@ -187,21 +189,33 @@ day. The same `message` three times in a row or more is one line that opens.
 What a customer does with an account on this site goes in the same log: a cookie copied or
 downloaded, and each change they pay for.
 
+## Platforms
+
+`{platform}` in a path is `roblox`, `discord` or `instagram`. Each has its own accounts, places, stock, prices and actions, and
+they all answer in the same way. The admin panel's Prices page decides what is for sale on each. A platform with anything on is
+open in the dashboard; with everything off it isn't there at all, except for someone who has accounts or orders on it.
+
+The page's own addresses are `#accounts`, `#order/ord_7Kc2` and so on for Roblox, and have the platform in front for the others:
+`#discord`, `#discord/accounts`, `#instagram/likes`. `#order/{id}` finds the platform by itself, from `platform` in the order.
+
+A new platform needs its prices in the database, its line in `PLAT` and its actions in `GR` in `index.html`, its logo next to
+`i-roblox`, and a banner in `assets/`.
+
 ## Reading
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, picture, balance_cents, deletes_at, selling, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale for Roblox: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate`, `followers`, `friend_requests` and `game_likes`. What isn't there leaves the menus. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
-| `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Instagram's are never sold: they are the pool its likes, followers, comments and views come from. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts, selling, open }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale on that platform: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate` and its own actions. What isn't there leaves the menus. `open` is whether the platform is in the dashboard. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Only the ones that are to sell: accounts kept for actions aren't in it. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /prices` | `{ "roblox.accounts": 1.8, "discord.accounts": 1.8, "discord.online_members": 85, … }`, in cents: for one account, and for 100 of an action | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
-| `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
-| `GET /roblox/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
-| `GET /roblox/accounts/places?q=` | `{ total, places: [{ code, name, n, cities: [{ name, n, at }] }] }`, the places with the most first | The choice of location over My accounts: where this person's accounts are, and how many in each. `at` is `[latitude, longitude]` of the city, to a tenth of a degree: it puts the dot on the small map beside its name. One point for the city, never an account's own. Leave it out when it isn't known, and there is no map. With `q`, only the ones it finds |
+| `GET /{platform}/catalog` | See below | Buy accounts, prices, stock, amount limits |
+| `GET /{platform}/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
+| `GET /{platform}/accounts/places?q=` | `{ total, places: [{ code, name, n, cities: [{ name, n, at }] }] }`, the places with the most first | The choice of location over My accounts: where this person's accounts are, and how many in each. `at` is `[latitude, longitude]` of the city, to a tenth of a degree: it puts the dot on the small map beside its name. One point for the city, never an account's own. Leave it out when it isn't known, and there is no map. With `q`, only the ones it finds |
 | `GET /places/maps?city=us:Miami&city=jp:Osaka` | `{ maps: [{ country, city, map: { water, park, road } }] }` | The small map of each city itself, for up to 60 of them. Each is the `d` of an SVG path in a square of 64, and may be empty: the colours are the page's. `road` is the biggest roads the city has. A city that has no map, or none yet, is left out, and shows its country with the dot instead. |
-| `GET /roblox/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
-| `GET /roblox/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
-| `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
-| `GET /orders?type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), Recent orders on the overview (`per_page=12`, showing the newest four that are finished), the Recent list on each action page (`type=followers&per_page=3`). An empty `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
+| `GET /{platform}/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
+| `GET /{platform}/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
+| `GET /{platform}/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
+| `GET /orders?platform=&type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), Recent orders on the overview (`per_page=12`, showing the newest four that are finished), the Recent list on each action page (`type=followers&per_page=3`). The dashboard always sends the `platform` it is on. An empty `platform`, `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
 | `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
 
@@ -234,7 +248,10 @@ downloaded, and each change they pay for.
 parts of a cent: `1.8` is $0.018. The actions are for 100, in whole cents. What an order comes to is in whole cents: the accounts,
 their place and what goes on them are each worked out for all of the accounts, made round, and added up.
 
-A `null` price is something that isn't for sale. For accounts, followers, friend requests and game likes
+The actions in `pricing` and `limits` are the platform's own: `online_members` and `offline_members` for Discord; `likes`,
+`followers`, `comments` and `views` for Instagram.
+
+A `null` price is something that isn't for sale. For accounts and actions
 their page says so instead of showing the form. With no country price there is no choice of place, and with no city
 price only countries can be picked. A change to an account that has none isn't offered. `0` is free.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
@@ -252,8 +269,8 @@ Log the download on each account included.
 
 | Path | File |
 | --- | --- |
-| `GET /roblox/accounts/{id}/cookie?format=csv` or `format=txt` | One account |
-| `GET /roblox/accounts/export?format=csv` | Every account. Add `&ids=acc_1,acc_2` for a selection, or `&q=`, `&country=`, `&city=` and `&sort=` for what the list shows |
+| `GET /{platform}/accounts/{id}/cookie?format=csv` or `format=txt` | One account |
+| `GET /{platform}/accounts/export?format=csv` | Every account. Add `&ids=acc_1,acc_2` for a selection, or `&q=`, `&country=`, `&city=` and `&sort=` for what the list shows |
 | `GET /orders/{id}/cookies?format=csv` or `format=txt` | The accounts in one order |
 | `GET /orders/export?format=csv` | The order list |
 
@@ -273,27 +290,30 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 
 | Method and path | Body |
 | --- | --- |
-| `POST /roblox/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist, total_cents, key }` |
+| `POST /{platform}/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist, total_cents, key }` |
 | `POST /roblox/orders/followers` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/friend_requests` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/game_likes` | `{ place, quantity, spread, total_cents, key }` |
-| `POST /roblox/orders/customize` | `{ account_ids, all, location, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
+| `POST /discord/orders/online_members`, `…/offline_members` | `{ target, quantity, spread, total_cents, key }` |
+| `POST /instagram/orders/likes`, `…/followers`, `…/comments`, `…/views` | `{ target, quantity, spread, total_cents, key }` |
+| `POST /{platform}/orders/customize` | `{ account_ids, all, location, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
 | `POST /orders/{id}/cancel` | none |
 
 - **Accounts:** `location.city` is `null` for a whole country; `location` is `null`
   for any location. `profile` flags say what each account gets: a random avatar, a
   natural display name, a short bio, and whether avatar and name rotate every few
   weeks. Each one that is on adds its price in `customize_cents_per_account` for every
-  account; with none on, accounts come with Roblox's default avatar and their username
+  account; with none on, accounts come with the platform's default avatar and their username
   as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
-- **`key` and `total_cents`** (all five): `key` is made by the page, once for each order, and is the same when that
+- **`key` and `total_cents`** (all of them): `key` is made by the page, once for each order, and is the same when that
   order is sent again because the answer never came. Answer a key you have seen with the order it made, and
   charge nothing. `total_cents` is the total that was on the screen: when it isn't yours, answer `409` with
   code `price_changed` and buy nothing. Answer `409` with code `not_for_sale` for something that was taken off sale. After those, `out_of_stock` and `bad_place` the page gets the catalog again.
-- **Followers, friend requests, game likes:** for any Roblox profile or game. `target`
-  is a username (no `@`) or a profile link; `place` is a place ID or game link. `spread` is `1d`, `3d`, `7d` or
+- **Actions:** `target` is who or what it is for. For a Roblox or Instagram profile, a username (no `@`) or a profile link;
+  for likes, comments and views, a link to the post or reel; for Discord members, an invite link. `place`, for game likes, is a
+  place ID or game link. Something else is `400 bad_target`. `spread` is `1d`, `3d`, `7d` or
   `30d`. The order is `queued`, then `sending` with its `progress`, then `sent`. What couldn't be sent is refunded; when
   nothing was, it is `failed`.
 - **Customize:** send `account_ids`, or `all: true` for every
@@ -531,11 +551,3 @@ rejected promise should carry `status`, `code` and `message` like an API error (
 page never sets this.
 
 The settings page and the account menu use the same stand-in, so load it before `/account/menu.js`.
-
-## Not wired yet
-
-- **Discord and Instagram** show in the platform picker under Coming soon, from `platforms`
-  in `/me`; their dashboards are not built yet. Instagram sells likes, followers, comments
-  and views, not accounts, so it has no count of its own there. A new platform in `/me` shows
-  up the same way, with its first letter as a logo, until it gets a line in `PLAT` in
-  `index.html` and its logo next to `i-roblox`.

@@ -10,7 +10,7 @@ const OPEN = ['waiting', 'confirming'], PST = { waiting: 'Not paid yet', confirm
 const MARKS = ['visa', 'mastercard', 'amex', 'discover', 'diners', 'jcb', 'unionpay', 'apple_pay', 'google_pay', 'paypal', 'crypto'], known = (i) => (MARKS.indexOf(i) >= 0 ? i : 'add'), mark = (i) => '#pm-' + known(i), called = (m) => (known(m.icon) === 'add' && !m.last4 ? 'New card' : m.name) + (m.last4 ? ' •••• ' + m.last4 : '');
 const applePay = (() => { try { return !!(window.ApplePaySession && ApplePaySession.canMakePayments()); } catch (e) { return false; } })();
 // the dashboard's pages, for the way back
-const PANEL = BotsAccount.link('panel'), BACK = { '': 'Overview', buy: 'Buy accounts', accounts: 'My accounts', account: 'the account', followers: 'Followers', 'friend-requests': 'Friend requests', 'game-likes': 'Game likes', orders: 'Orders', order: 'the order' };
+const PANEL = BotsAccount.link('panel'), BACK = { '': 'Overview', buy: 'Buy accounts', accounts: 'My accounts', account: 'the account', followers: 'Followers', 'friend-requests': 'Friend requests', 'game-likes': 'Game likes', 'online-members': 'Online members', 'offline-members': 'Offline members', likes: 'Likes', comments: 'Comments', views: 'Views', orders: 'Orders', order: 'the order' };
 // what is picked here, kept for when paying means leaving the page
 const PICKED = ['amt', 'amtS', 'how', 'coin'];
 
@@ -60,7 +60,8 @@ class Component extends DCLogic {
     this.setState({ err: why(e) });
   }
   loadMe() { return this.get('me', '/me'); }
-  loadCat() { return this.get('cat', '/roblox/catalog'); }
+  at(path) { return '/' + (/^[a-z]+$/.test(this.bag.plat) ? this.bag.plat : 'roblox') + path; } // the platform the waiting order is for
+  loadCat() { return this.get('cat', this.at('/catalog')); }
   loadOpts() { return this.get('opts', '/billing/options'); }
   loadPays() { return this.get('pays', '/billing/payments?page=1&per_page=' + this.state.perP); }
   loadPay() { return this.get('pay', '/billing/payments/' + encodeURIComponent(this.state.pid)).then(() => this.settle()); }
@@ -96,7 +97,7 @@ class Component extends DCLogic {
   buy(order, Q) {
     if (this.state.busy) return;
     this.setState({ busy: 'buy' });
-    api('POST', '/roblox/orders/accounts', orderBody(order, Q, false)).then((r) => { once.sent(); bag.put({ g: order.g }); location.href = PANEL + (r && r.id ? '#order/' + encodeURIComponent(r.id) : '#orders'); })
+    api('POST', this.at('/orders/accounts'), orderBody(order, Q, false)).then((r) => { once.sent(); bag.put({ g: order.g }); location.href = PANEL + (r && r.id ? '#order/' + encodeURIComponent(r.id) : '#orders'); })
       .catch((e) => { if (e && ['out_of_stock', 'price_changed', 'bad_place'].indexOf(e.code) >= 0) this.loadCat(); if (e && e.code === 'insufficient_balance') this.loadMe(); this.sorry(e); });
   }
   renderVals() {
@@ -110,7 +111,7 @@ class Component extends DCLogic {
     const W = this.bag.pend && this.bag.qa ? this.bag : null, Q = W && cat ? quote(cat, W) : null, tot = Q ? Q.total : null, short = !!Q && W.qa > Q.stock;
     const need = !short && tot != null && bal != null && tot > bal ? tot - bal : 0, orderS = Q ? f(W.qa) + ' accounts, ' + (!Q.C ? 'any location' : Q.K ? Q.K.name + ', ' + Q.C.name : Q.C.name) : '';
     // the way back, for people who came from the dashboard
-    const from = typeof this.bag.from === 'string' && /^(#.*)?$/.test(this.bag.from) ? this.bag.from : null, name = from == null ? null : BACK[from.slice(1).split('/')[0]];
+    const from = typeof this.bag.from === 'string' && /^(#.*)?$/.test(this.bag.from) ? this.bag.from : null, name = from == null ? null : BACK[from.slice(1).replace(/^(discord|instagram)(\/|$)/, '').split('/')[0]];
     o.bkD = name ? 'inline-flex' : 'none'; o.bkH = PANEL + (from || ''); o.bkL = W ? 'Back to your order' : 'Back to ' + name;
 
     // how much. With an order waiting, not before we know what it needs.
