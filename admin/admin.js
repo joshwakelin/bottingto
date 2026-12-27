@@ -4,7 +4,7 @@
 //
 // Cookies and tokens are logins. A file is read here, on this page, only to count it and leave out what can't be used. No login is
 // ever shown, kept in the browser or written to the console, and the page forgets them as soon as they are sent.
-const TITLES = { 0: 'Upload', 1: 'Users', 3: 'Accounts', 4: 'Prices' }, many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
+const TITLES = { 1: 'Users', 0: 'Upload', 3: 'Accounts', 4: 'Prices' }, many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
 const OVER = matchMedia('(max-width:1339px)'); // no room for an account beside the list: it opens over it
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 0 ? '\u2212' : '+') + money(Math.abs(c));
 
@@ -41,9 +41,10 @@ function readFile(text, pf) {
 }
 
 // An account is kept to be sold, or for actions: the followers, likes and friend requests we sell, which it does itself and stays ours.
-// Instagram accounts are only ever for actions. sale, action and sold are the three lists on the Accounts page.
-const SELLS = (pf) => pf !== 'instagram', KINDS = { sale: { t: 'To sell', w: 'to sell', q: { purpose: 'sale', status: 'available' }, at: '' }, action: { t: 'For actions', w: 'for actions', q: { purpose: 'action', status: 'available' }, at: 'actions' }, sold: { t: 'Sold', w: 'sold', q: { status: 'sold' }, at: 'sold' }, held: { t: 'Held', w: 'held', q: { status: 'held' }, at: 'held' }, retired: { t: 'Retired', w: 'retired', q: { status: 'retired' }, at: 'retired' } };
-const toList = (pf, kd) => { const k = KINDS[kd].at && !(kd === 'action' && !SELLS(pf)) ? '/' + KINDS[kd].at : kd === 'sale' && !SELLS(pf) ? '/sell' : ''; return '#accounts' + (pf === 'roblox' && !k ? '' : '/' + pf + k); };
+// Every platform's can be either. FIRST is what its page opens on: Instagram's are for actions, as selling them is switched off.
+// sale, action and sold are the three lists on the Accounts page.
+const FIRST = (pf) => (pf === 'instagram' ? 'action' : 'sale'), KINDS = { sale: { t: 'To sell', w: 'to sell', q: { purpose: 'sale', status: 'available' }, at: '' }, action: { t: 'For actions', w: 'for actions', q: { purpose: 'action', status: 'available' }, at: 'actions' }, sold: { t: 'Sold', w: 'sold', q: { status: 'sold' }, at: 'sold' }, held: { t: 'Held', w: 'held', q: { status: 'held' }, at: 'held' }, retired: { t: 'Retired', w: 'retired', q: { status: 'retired' }, at: 'retired' } };
+const toList = (pf, kd) => { const k = kd === FIRST(pf) ? '' : '/' + (KINDS[kd].at || 'sell'); return '#accounts' + (pf === 'roblox' && !k ? '' : '/' + pf + k); };
 const COUNTRY = (() => { try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); return (c) => n.of(c.toUpperCase()).replace(' SAR China', ''); } catch (e) { return (c) => c.toUpperCase(); } })();
 // the phone an account was made on, by the name people know it by; a file's `model` can be a build name
 const phone = (d) => d && [d.name, d.profile, d.model].find((x) => typeof x === 'string' && x.trim()) || '';
@@ -52,31 +53,34 @@ const phone = (d) => d && [d.name, d.profile, d.model].find((x) => typeof x === 
 const off = (a) => !!a && typeof a === 'object' && (a.retired === true || /^(retired|dead)$/i.test(a.status)), says = (a) => off(a) || !!a && a.status === 'live';
 const acts = (a) => a && typeof a === 'object' && Array.isArray(a.activity) ? a.activity.length : 0, whoIs = (a, v) => a && typeof a === 'object' && (a.roblox_id && 'r' + a.roblox_id || typeof a.uuid === 'string' && a.uuid && 'u' + a.uuid.toLowerCase()) || v && 'c' + v || '';
 
-// What is sold, as the Prices page shows it: [title, what a price is for, [[id, name, a line under it], ...]]. The prices are the API's.
+// What is sold, as the Prices page shows it: [title, what a price is for, [[id, name, a line under it], ...]]. Accounts are the
+// same on every platform, and each has its own actions. The prices are the API's.
+const ABOUT = [['Accounts', 'Per account', [['accounts', 'Account cookies', ''], ['country', 'Country targeting', 'Added to the price'], ['city', 'City targeting', "Added in place of the country's"]]],
+  ['Changing accounts', 'Per account', [['avatar', 'Random avatar', ''], ['display_name', 'Display name', ''], ['bio', 'Bio', ''], ['rotate', 'Rotating profile', 'A new avatar and name every three weeks']]]];
 const SOLD = {
-  roblox: [['Buying accounts', 'Per 100 accounts', [['accounts', 'Accounts', ''], ['country', 'Country targeting', 'Added to the price'], ['city', 'City targeting', "Added in place of the country's"]]],
-    ['Changing accounts', 'Per account', [['avatar', 'Random avatar', ''], ['display_name', 'Display name', ''], ['bio', 'Bio', ''], ['rotate', 'Rotating profile', 'A new avatar and name every three weeks']]],
-    ['Actions', 'Per 100', [['followers', 'Followers', ''], ['friend_requests', 'Friend requests', ''], ['game_likes', 'Game likes', '']]]],
-  discord: [['Accounts and members', 'Per 100', [['accounts', 'Account cookies', ''], ['online_members', 'Online server members', ''], ['offline_members', 'Offline Discord bots', '']]]],
-  instagram: [['Engagement', 'Per 100', [['likes', 'Likes', ''], ['followers', 'Followers', ''], ['comments', 'Comments', ''], ['views', 'Views', '']]]]
+  roblox: [...ABOUT, ['Actions', 'Per 100', [['followers', 'Followers', ''], ['friend_requests', 'Friend requests', ''], ['game_likes', 'Game likes', '']]]],
+  discord: [...ABOUT, ['Actions', 'Per 100', [['online_members', 'Online server members', ''], ['offline_members', 'Offline Discord bots', '']]]],
+  instagram: [...ABOUT, ['Actions', 'Per 100', [['likes', 'Likes', ''], ['followers', 'Followers', ''], ['comments', 'Comments', ''], ['views', 'Views', '']]]]
 };
-// what was typed as a price, in cents: null when it isn't one
-const priceOf = (t) => { const v = String(t).trim(); return /^\$?0*([.,]0*)?$/.test(v) && /0/.test(v) ? 0 : cents(v) || null; };
+// What was typed as a price, in cents: null when it isn't one. What is priced for each account can have parts of a cent ($0.018),
+// so 0,018 is that too: a comma after nothing or a zero is a decimal, and never thousands.
+const priceOf = (t, each) => { const v = String(t).trim().replace(/^\$\s*/, '').replace(/^(\d*),(\d+)$/, (m, a, b) => b.length < 3 || each && !+a ? (a || '0') + '.' + b : a + b).replace(/,/g, ''); return /^\d*\.?\d*$/.test(v) && /\d/.test(v) ? Math.round(Number(v) * 1e6) / 1e4 : null; };
+const typedAs = (c) => (c / 100).toFixed(4).replace(/(\.\d\d\d?)0+$/, '$1').replace(/(\.\d\d)0$/, '$1');
 
-// #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/admins, #users/suspended, #users/usr_1
+// #users first. #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/admins, #users/suspended, #users/usr_1
 const SHOWS = { all: 'Everyone', admins: 'Admins', suspended: 'Suspended' }, toUsers = (show) => '#users' + (show === 'all' ? '' : '/' + show);
-const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', retired: 'retired', sell: 'sale' }[c] || (SELLS(pf) ? 'sale' : 'action') }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; if (a === 'admins') return { tab: 1, uid: '', show: 'admins' }; return a !== 'users' ? { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' } : /^usr_/.test(b) ? { tab: 1, uid: decodeURIComponent(b) } : { tab: 1, uid: '', show: b !== 'all' && Object.hasOwn(SHOWS, b || '') ? b : 'all' }; };
+const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', retired: 'retired', sell: 'sale' }[c] || FIRST(pf) }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; if (a === 'admins') return { tab: 1, uid: '', show: 'admins' }; return a === 'upload' ? { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' } : a !== 'users' ? { tab: 1, uid: '', show: 'all' } : /^usr_/.test(b) ? { tab: 1, uid: decodeURIComponent(b) } : { tab: 1, uid: '', show: b !== 'all' && Object.hasOwn(SHOWS, b || '') ? b : 'all' }; };
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = Object.assign({
       me: null, no: '', over: false, dg: null, to: '', un: null, say: '',   // no: why they can't be here; over: a file is held over the page; dg the dialog; to the line at the bottom, un what its Undo does
-      up: { roblox: { k: 'idle' }, discord: { k: 'idle' }, instagram: { k: 'idle' } }, aim: 'sale', // aim: what the next upload is for
+      up: { roblox: { k: 'idle' }, discord: { k: 'idle' }, instagram: { k: 'idle' } }, aim: {}, // aim: what the next upload is for, on each platform
       stk: null, stE: null, few: false, order: [], open: {}, was: null, rise: false,   // was: a platform's stock before the last upload, for the +120 beside each region
       at: null, dl: null, dlO: {}, dlA: false, // the account open beside the list, and what happened to it
       sum: null, kd: 'sale', ac: null, acE: null, acB: false, ap: 1, sel: {}, aq: '', as: 'newest', lc: NOWHERE, apl: null, // how many there are of each kind; the list open on Accounts, its page, and what is ticked
-      prs: null, prE: null, pv: {}, pe: {}, pb: '',      // the prices; what is being typed over one, what is wrong with it, and the one being saved
+      prs: null, prE: null, pv: {}, pe: {}, pb: '', pfo: false, pfq: '',      // the prices; what is being typed over one, what is wrong with it, and the one being saved
       q: '', show: 'all', sort: 'newest', pg: 1, us: null, usE: null, usB: false, mn: null, // the users, whether another page is on its way, and whose menu is open
       u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null,        // the open user, then their orders or balance changes
       pf: 'roblox'
@@ -92,6 +96,7 @@ class Component extends DCLogic {
     });
     OVER.addEventListener('change', () => this.setState({}));
     placePicker.watch(() => this.state.lc.open, () => this.setState({ lc: Object.assign({}, this.state.lc, { open: false }) }), () => this.setState({}));
+    placePicker.watch(() => this.state.pfo, () => this.setState({ pfo: false }), () => {});
     // a person's menu closes when anything else is pressed or the page moves under it
     const off = (e) => { const m = this.state.mn; if (m && !(e.target.closest && e.target.closest('#mnu')) && !(e.type === 'pointerdown' && m.b.contains(e.target))) this.setState({ mn: null }); };
     document.addEventListener('pointerdown', off, true); document.addEventListener('scroll', off, true); addEventListener('resize', off);
@@ -109,11 +114,11 @@ class Component extends DCLogic {
   // what the page in view needs, asked for when it is opened
   show() {
     const s = this.state;
-    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4) this.loadPrs();
+    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4 || !s.prs) this.loadPrs();
   }
   go() {
     const r = route(), from = this.state;
-    this.setState(Object.assign({ dg: null, at: null, over: false, mn: null }, r, r.show && r.show !== from.show ? { pg: 1 } : {}, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {}, apl: null, lc: r.pf !== from.pf || from.tab !== 3 ? NOWHERE : Object.assign({}, from.lc, { open: false }) } : {}));
+    this.setState(Object.assign({ dg: null, at: null, over: false, mn: null, pfo: false }, r, r.show && r.show !== from.show ? { pg: 1 } : {}, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {}, apl: null, lc: r.pf !== from.pf || from.tab !== 3 ? NOWHERE : Object.assign({}, from.lc, { open: false }) } : {}));
     this.show(); this.name();
     if (r.tab !== from.tab || r.uid !== from.uid || r.tab === 3 && r.pf !== from.pf) { document.getElementById('content').scrollTop = 0; scrollTo(0, 0); }
   }
@@ -157,7 +162,7 @@ class Component extends DCLogic {
         else if (!k && id && (acts(w.a) || says(w.a))) { if (!who.has(id) && acts(w.a)) only++; add(w.a); }
         else if (k !== pf) { if (k) other[k] = (other[k] || 0) + 1; bad.push({ at, why: k ? 'This is for ' + PF[k].name : 'No ' + P.one + ' found' }); }
         else if (seen.has(v) && !acts(w.a) && !says(w.a)) bad.push({ at, why: 'Same ' + P.one + ' as ' + seen.get(v).replace(/^(Line|Account) /, (m) => m.toLowerCase()) });
-        else { if (!seen.has(v)) seen.set(v, at); add(Object.assign({}, typeof w.a === 'object' ? w.a : null, { [P.field]: v }, SELLS(pf) ? null : { purpose: 'action' })); }
+        else { if (!seen.has(v)) seen.set(v, at); add(Object.assign({}, typeof w.a === 'object' ? w.a : null, { [P.field]: v })); }
       });
     }
     // the right file on the wrong platform: say so, and offer to move it over
@@ -170,7 +175,7 @@ class Component extends DCLogic {
   // in parts, so a break in the middle goes on from there and not from the start
   async send() {
     const pf = this.state.pf, U = this.box(); if (!U.good || U.k === 'send') return;
-    const aim = SELLS(pf) ? this.state.aim : 'action', n = U.good.length, t = U.t || { at: 0, added: 0, updated: 0, already: 0, missing: 0, action: 0, events: 0, retired: 0 }, keep = { name: U.name, good: U.good, bad: U.bad, own: U.own, num: U.num, did: U.did, only: U.only, dead: U.dead, n };
+    const aim = this.state.aim[pf] || FIRST(pf), n = U.good.length, t = U.t || { at: 0, added: 0, updated: 0, already: 0, missing: 0, action: 0, events: 0, retired: 0 }, keep = { name: U.name, good: U.good, bad: U.bad, own: U.own, num: U.num, did: U.did, only: U.only, dead: U.dead, n };
     this.setState({ was: null, rise: false }); const part = () => this.put(pf, Object.assign({ k: 'send', part: t.at / n }, keep)); part();
     try {
       while (t.at < n) { const l = AdminData.part(U.good, t.at), r = await AdminData.upload(pf, l, { purpose: aim }); t.at += l.length; ['added', 'updated', 'already', 'missing', 'action', 'events', 'retired'].forEach((k) => { t[k] += r[k] || 0; }); part(); }
@@ -297,30 +302,30 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
+    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : FIRST(pf)),
       noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
 
     // the platforms, each with how many accounts it has: to sell and for actions
     const has = (x, k) => s.sum && s.sum[x] ? k === 'sold' || k === 'held' || k === 'retired' ? (s.sum[x].sale[k] || 0) + (s.sum[x].action[k] || 0) : s.sum[x][k].available : null, held = (x) => s.sum && s.sum[x] ? has(x, 'sale') + has(x, 'action') : s.stk ? s.stk[x].total : null, tabs = (to) => PFS.map((x) => ({ href: to(x), on: String(x === pf), tl: x, ic: '#i-' + x, name: PF[x].name, n: s.up[x].k === 'send' ? 'Uploading\u2026' : held(x) == null ? '\u2014' : f(held(x)) }));
-    o.pfs = tabs((x) => '#upload' + (x === 'roblox' ? '' : '/' + x)); o.acs = tabs((x) => toList(x, SELLS(x) ? 'sale' : 'action'));
+    o.pfs = tabs((x) => '#upload' + (x === 'roblox' ? '' : '/' + x)); o.acs = tabs((x) => toList(x, FIRST(x)));
     o.all = s.sum || s.stk ? many(PFS.reduce((t, x) => t + held(x), 0), 'account') : '';
 
     // the upload box
-    const bad = U.bad || [], n = U.num || 0, len = U.good ? U.good.length : 0, m = U.only || 0, idle = k === 'idle', part = U.part || 0, aim = SELLS(pf) ? s.aim : 'action', own = U.own ? U.own[aim === 'sale' ? 'action' : 'sale'] : 0, left = U.t ? Math.ceil(n * (len - U.t.at) / len) : n;
+    const bad = U.bad || [], n = U.num || 0, len = U.good ? U.good.length : 0, m = U.only || 0, idle = k === 'idle', part = U.part || 0, aim = s.aim[pf] || FIRST(pf), shut = !!s.prs && s.prs.some((x) => x.id === pf + '.accounts' && !x.selling), own = U.own ? U.own[aim === 'sale' ? 'action' : 'sale'] : 0, left = U.t ? Math.ceil(n * (len - U.t.at) / len) : n;
     o.u = {
       o: s.over ? 'over' : '', one: P.one, idleD: fx(idle), saysD: fx(!idle && k !== 'send'), sendD: fx(k === 'send'),
       h: k === 'read' ? 'Reading\u2026' : k === 'ready' ? many(n, P.name + ' account') + ' ready' : k === 'none' ? (U.swap ? 'These are ' + PF[U.swap].name + ' accounts' : 'No ' + P.name + ' accounts found') : k === 'done' ? U.added ? many(U.added, P.name + ' account') + ' added' : U.updated ? many(U.updated, P.name + ' account') + ' updated' : 'Nothing new in this file' : k === 'fail' ? (U.t && U.t.at ? f(n - left) + ' of ' + f(n) + ' uploaded' : "That didn't upload") : '',
-      p: k === 'none' && !U.swap && U.why ? U.why : k === 'done' ? [!U.added || !SELLS(pf) ? '' : !U.action ? (U.added === 1 ? "It's" : "They're") + ' for sale now.' : U.action === U.added ? (U.added === 1 ? "It's" : "They're") + ' kept for actions.' : f(U.added - U.action) + ' for sale, ' + f(U.action) + ' for actions.', U.added && U.updated ? f(U.updated) + ' already here ' + (U.updated === 1 ? 'was' : 'were') + ' updated.' : '', U.retired ? many(U.retired, 'account') + ' stopped working and ' + (U.retired === 1 ? 'is' : 'are') + ' off sale.' : '', U.events ? many(U.events, 'action') + (U.events === 1 ? ' was' : ' were') + ' added to ' + (U.added + U.updated === 1 ? 'its' : 'their') + ' logs.' : '', U.already ? (U.already === 1 ? '1 was' : f(U.already) + ' were') + ' already uploaded, with nothing new.' : '', U.missing ? (U.missing === 1 ? "1 has no " + P.one + " and isn't here, so it was left out." : f(U.missing) + ' have no ' + P.one + " and aren't here, so they were left out.") : ''].filter(Boolean).join(' ') : k === 'fail' ? U.msg : (U.name || '') + (k === 'ready' && U.did ? ', with ' + many(U.did, 'action') + ' for ' + (n === 1 ? 'its' : 'their') + ' logs' : '') + (k === 'ready' && m ? '. ' + (m === n ? (m === 1 ? 'It has' : 'They have') : f(m) + (m === 1 ? ' has' : ' have')) + ' no ' + P.one + ', so only ' + (m === 1 ? 'its' : 'their') + ' actions are added, to the ' + (m === 1 ? 'account' : 'accounts') + ' already here.' : '') + (k === 'ready' && U.dead ? '. ' + many(U.dead, 'account') + ' stopped working and will go off sale.' : '') + (k === 'ready' && SELLS(pf) && own ? '. ' + (own === n ? (own === 1 ? 'It is' : 'All of them are') : f(own) + (own === 1 ? ' is' : ' are')) + ' marked ' + (aim === 'sale' ? 'for actions' : 'to sell') + ' in the file, and will go there.' : ''),
-      goD: btn(k === 'ready' || k === 'fail' || U.swap), goL: k === 'fail' ? (left < n ? 'Upload the other ' + f(left) : 'Try again') : U.swap ? 'Switch to ' + PF[U.swap].name : 'Upload ' + many(n, 'account') + (SELLS(pf) && !own ? ' ' + KINDS[aim].w : ''), reD: btn(k !== 'read'), reL: k === 'done' ? 'Upload more' : 'Choose another file',
+      p: k === 'none' && !U.swap && U.why ? U.why : k === 'done' ? [!U.added ? '' : !U.action ? (U.added === 1 ? "It's" : "They're") + (shut ? ' in stock. Selling them is switched off in Prices.' : ' for sale now.') : U.action === U.added ? (U.added === 1 ? "It's" : "They're") + ' kept for actions.' : f(U.added - U.action) + (shut ? ' in stock, ' : ' for sale, ') + f(U.action) + ' for actions.', U.added && U.updated ? f(U.updated) + ' already here ' + (U.updated === 1 ? 'was' : 'were') + ' updated.' : '', U.retired ? many(U.retired, 'account') + ' stopped working and ' + (U.retired === 1 ? 'is' : 'are') + ' off sale.' : '', U.events ? many(U.events, 'action') + (U.events === 1 ? ' was' : ' were') + ' added to ' + (U.added + U.updated === 1 ? 'its' : 'their') + ' logs.' : '', U.already ? (U.already === 1 ? '1 was' : f(U.already) + ' were') + ' already uploaded, with nothing new.' : '', U.missing ? (U.missing === 1 ? "1 has no " + P.one + " and isn't here, so it was left out." : f(U.missing) + ' have no ' + P.one + " and aren't here, so they were left out.") : ''].filter(Boolean).join(' ') : k === 'fail' ? U.msg : (U.name || '') + (k === 'ready' && U.did ? ', with ' + many(U.did, 'action') + ' for ' + (n === 1 ? 'its' : 'their') + ' logs' : '') + (k === 'ready' && m ? '. ' + (m === n ? (m === 1 ? 'It has' : 'They have') : f(m) + (m === 1 ? ' has' : ' have')) + ' no ' + P.one + ', so only ' + (m === 1 ? 'its' : 'their') + ' actions are added, to the ' + (m === 1 ? 'account' : 'accounts') + ' already here.' : '') + (k === 'ready' && U.dead ? '. ' + many(U.dead, 'account') + ' stopped working and will go off sale.' : '') + (k === 'ready' && own ? '. ' + (own === n ? (own === 1 ? 'It is' : 'All of them are') : f(own) + (own === 1 ? ' is' : ' are')) + ' marked ' + (aim === 'sale' ? 'for actions' : 'to sell') + ' in the file, and will go there.' : ''),
+      goD: btn(k === 'ready' || k === 'fail' || U.swap), goL: k === 'fail' ? (left < n ? 'Upload the other ' + f(left) : 'Try again') : U.swap ? 'Switch to ' + PF[U.swap].name : 'Upload ' + many(n, 'account') + (!own ? ' ' + KINDS[aim].w : ''), reD: btn(k !== 'read'), reL: k === 'done' ? 'Upload more' : 'Choose another file',
       n: f(Math.round(part * n)), of: f(n), now: String(Math.round(part * 100)), w: (part * 100).toFixed(1) + '%',
       badD: on(bad.length && k !== 'send' && k !== 'done'), badT: many(bad.length, 'account') + " can't be used" + (n ? " and won't be uploaded" : ''), bad: bad.slice(0, 200).concat(bad.length > 200 ? [{ at: 'And ' + f(bad.length - 200) + ' more', why: '' }] : []),
       pick: () => this.pick(), paste: () => this.paste(), go: () => U.swap ? this.swap() : this.send(), file: (e) => this.take(Array.from(e.target.files))
     };
     o.u.pD = on(o.u.p);
     // choosing after an upload has finished is about the next one, so the box goes back to waiting for a file
-    const set = (aim) => () => { this.setState({ aim }); if (k === 'done') this.put(pf, { k: 'idle' }); };
-    Object.assign(o.u, { aimD: fx(SELLS(pf)), aimV: k === 'send' || k === 'fail' && left < n ? 'hidden' : 'visible', sale: String(aim === 'sale'), act: String(aim === 'action'), saleT: set('sale'), actT: set('action'), aimT: aim === 'sale' ? 'Customers buy these. They count as stock.' : 'Kept for followers, likes and friend requests. Never sold.' });
+    const set = (to) => () => { this.setState({ aim: Object.assign({}, this.state.aim, { [pf]: to }) }); if (k === 'done') this.put(pf, { k: 'idle' }); };
+    Object.assign(o.u, { aimD: 'flex', aimV: k === 'send' || k === 'fail' && left < n ? 'hidden' : 'visible', sale: String(aim === 'sale'), act: String(aim === 'action'), saleT: set('sale'), actT: set('action'), aimT: aim === 'sale' ? shut ? 'They count as stock. Selling ' + P.name + ' accounts is switched off in Prices.' : 'Customers buy these. They count as stock.' : 'Kept for followers, likes and friend requests. Never sold.' });
 
     // what this platform has in stock
     const by = {}; (S ? S.countries : []).forEach((c) => { by[c.code] = c; });
@@ -331,7 +336,7 @@ class Component extends DCLogic {
         cities: open ? c.cities.slice().sort((a, b) => b.stock - a.stock).map((x) => ({ name: x.name, n: x.stock ? f(x.stock) : 'None', none: x.stock ? '' : 'none' })) : [] };
     }), half = Math.ceil(rows.length / 2);
     o.st = {
-      D: on(SELLS(pf) || S && S.total), hd: SELLS(pf) ? 'Stock by region' : 'Pool by region', n: S && S.total ? f(S.total) + (SELLS(pf) ? ' to sell' : '') : '', okD: rows.length ? 'flex' : 'none', liD: rows.length ? 'grid' : 'none', noD: on(S && !S.total), no: 'No ' + P.name + ' accounts to sell yet.', ldD: on(!S && !s.stE), erD: fx(!S && s.stE), er: s.stE ? oops(s.stE) : '', again: () => this.loadStk(),
+      D: 'block', hd: 'Stock by region', n: S && S.total ? f(S.total) + ' to sell' : '', okD: rows.length ? 'flex' : 'none', liD: rows.length ? 'grid' : 'none', noD: on(S && !S.total), no: 'No ' + P.name + ' accounts to sell yet.', ldD: on(!S && !s.stE), erD: fx(!S && s.stE), er: s.stE ? oops(s.stE) : '', again: () => this.loadStk(),
       most: String(!s.few), few: String(s.few), mostT: () => this.sort(false), fewT: () => this.sort(true), rise: s.rise ? 'rise' : '',
       unD: on(S && S.ungrouped), un: S && S.ungrouped ? many(S.ungrouped, 'account') + (S.ungrouped === 1 ? ' has' : ' have') + ' no region yet' : '',
       cols: [{ rows: rows.slice(0, half) }, { rows: rows.slice(half) }]
@@ -344,7 +349,7 @@ class Component extends DCLogic {
     const A = s.ac, kd = s.kd, K = KINDS[kd], sold = kd === 'sold', dead = kd === 'retired', gone = sold || kd === 'held', aq = s.aq.trim(), spot = s.lc.ci || s.lc.cn, AC = aq && A && A.counts, found = (k) => { const x = AC, q = KINDS[k].q; return ['sale', 'action'].reduce((n, p) => n + (q.purpose && q.purpose !== p ? 0 : x[p][q.status] || 0), 0); }, AL = A ? A.accounts : [], ids = Object.keys(s.sel), here = AL.filter((a) => s.sel[a.id]).length, land = (c) => { const x = c && s.stk ? PFS.map((p) => s.stk[p].countries.find((y) => y.code === c)).find(Boolean) : null; return x ? x.name : c ? COUNTRY(c) : ''; };
     const tick = (l, v) => { const sel = Object.assign({}, s.sel); l.forEach((a) => { if (v) sel[a.id] = 1; else delete sel[a.id]; }); this.setState({ sel, to: '', un: null }); };
     o.ac = Object.assign({
-      kds: Object.keys(KINDS).filter((k) => k === kd || (SELLS(pf) && k !== 'held' && k !== 'retired') || k === 'action' || has(pf, k)).map((k) => ({ t: KINDS[k].t, n: AC ? f(found(k)) : has(pf, k) == null ? '' : f(has(pf, k)), on: String(k === kd), go: () => { location.hash = toList(pf, k); } })),
+      kds: Object.keys(KINDS).filter((k) => k === kd || (k !== 'held' && k !== 'retired') || has(pf, k)).map((k) => ({ t: KINDS[k].t, n: AC ? f(found(k)) : has(pf, k) == null ? '' : f(has(pf, k)), on: String(k === kd), go: () => { location.hash = toList(pf, k); } })),
       cls: gone ? 'sold' : '', hdD: on(kd === 'held' && AL.length), busy: String(s.acB), liD: on(AL.length), ldD: on(!A && !s.acE), erD: fx(s.acE), er: s.acE ? oops(s.acE) : '', again: () => this.loadAc(), say: P.name + ' accounts ' + K.w,
       noneD: fx(A && !AL.length), q: s.aq, onQ: (e) => this.findAc(e.target.value), so: s.as, sort: (e) => this.loadAc({ as: e.target.value, ap: 1 }), clrD: btn(aq || spot), clrT: spot ? 'Any location' : 'Clear search', clr: () => this.loadAc(Object.assign({ ap: 1 }, spot ? { lc: NOWHERE } : { aq: '', apl: null })),
       none: aq ? 'No ' + K.t.toLowerCase().replace(/^to sell$/, 'accounts to sell').replace(/^for actions$/, 'accounts for actions').replace(/^(sold|held|retired)$/, '$1 accounts') + ' match \u201c' + aq + '\u201d' + (spot ? ' in ' + spot : '') : spot ? 'None in ' + spot : dead ? 'No ' + P.name + ' accounts have stopped working' : sold ? 'No ' + P.name + ' accounts sold yet' : 'No ' + P.name + ' accounts ' + K.w,
@@ -352,7 +357,7 @@ class Component extends DCLogic {
       ckD: gone ? 'none' : '', all: here && here === AL.length ? 'true' : here ? 'mixed' : 'false', allT: () => tick(AL, here < AL.length), idT: 'Account', pc: 'url("' + BotsAccount.face(pf) + '")', pcC: pf === 'roblox' ? 'sq' : '', whenT: sold ? 'Sold' : dead ? 'Retired' : gone ? 'Held since' : 'Added', devT: dead ? 'Why' : 'Made on',
       rows: AL.map((a) => ({ n: a.username || (a.roblox_id ? String(a.roblox_id) : a.id), sub: a.username && a.roblox_id ? String(a.roblox_id) : a.username || a.roblox_id ? a.id : '', fl: flag(a.country), city: a.city || a.region || land(a.country) || 'Not known', cty: a.city || a.region ? land(a.country) : '', dev: (dead ? a.retired_why : phone(a.device)) || '\u2014', when: day(sold ? a.sold_at : dead ? a.retired_at : gone ? a.held_at : a.added_at), sel: String(!!s.sel[a.id]), at: String(!!s.at && s.at.id === a.id), tgl: () => tick([a], !s.sel[a.id]), op: () => this.see(a) }))
     }, pager(A, (ap) => { this.loadAc({ ap }); top(); }));
-    const other = kd === 'sale' ? 'Move to actions' : 'Put up for sale', canMove = !gone && !dead && (kd === 'sale' || SELLS(pf));
+    const other = kd === 'sale' ? 'Move to actions' : 'Put up for sale', canMove = !gone && !dead;
     o.ap = placePicker(s.lc, s.apl, (p) => { const lc = Object.assign({}, this.state.lc, p), moved = lc.cc !== this.state.lc.cc || lc.ci !== this.state.lc.ci; if (moved) this.loadAc({ lc, ap: 1, sel: {} }); else this.setState({ lc }); if (lc.open) this.loadPl(); });
     o.fb = { D: fx(s.tab === 3 && ids.length && !s.to && !s.dg), n: f(ids.length) + ' selected', mvD: canMove ? '' : 'none', mvL: other, dis: String(!!this.mv), mv: () => this.move(ids), rm: () => this.ask('ra', ids), x: () => this.setState({ sel: {} }) };
 
@@ -370,20 +375,23 @@ class Component extends DCLogic {
     };
 
     // prices: one platform at a time
-    const all = s.prs || [], price = (id) => all.find((x) => x.id === id), sells = (k) => all.filter((x) => x.platform === k && x.selling).length, tag = (x) => (x.cents ? money(x.cents) : 'free') + (x.per === 1 ? ' each' : ' per 100');
-    o.prs = PFS.map((k) => ({ href: '#prices' + (k === 'roblox' ? '' : '/' + k), on: String(k === pf), tl: k, ic: '#i-' + k, name: PF[k].name, n: !s.prs ? '' : sells(k) ? f(sells(k)) + ' for sale' : '0 for sale' }));
+    const all = s.prs || [], price = (id) => all.find((x) => x.id === id), sells = (k) => all.filter((x) => x.platform === k && x.selling).length, tag = (x) => (!x.cents ? 'free' : x.per === 1 ? rateOf(x.cents) : money(x.cents)) + (x.per === 1 ? ' per account' : ' per 100');
+    // which platform, as a choice with a search, so that there can be many
+    const pw = s.pfq.trim().toLowerCase(), pn = (k) => !s.prs ? '' : sells(k) ? f(sells(k)) + ' for sale' : 'Switched off', pk = PFS.filter((k) => (' ' + PF[k].name.toLowerCase()).indexOf(' ' + pw) >= 0);
+    o.pq = { open: String(s.pfo), D: on(s.pfo), q: s.pfq, on: (e) => this.setState({ pfq: e.target.value }), say: 'Platform: ' + P.name, tl: pf, ic: '#i-' + pf, name: P.name, n: pn(pf), tgl: () => { const open = !this.state.pfo; this.setState({ pfo: open, pfq: '' }); if (open) setTimeout(placePicker.enter, 30); },
+      rows: pk.map((k) => ({ tl: k, ic: '#i-' + k, name: PF[k].name, n: pn(k), on: String(k === pf), go: () => { this.setState({ pfo: false, pfq: '' }); location.hash = 'prices' + (k === 'roblox' ? '' : '/' + k); placePicker.back(); } })), noD: on(!pk.length), no: 'No platform called \u201c' + s.pfq.trim() + '\u201d.' };
     o.pp = {
       okD: s.prs ? 'grid' : 'none', ldD: !s.prs && !s.prE ? 'grid' : 'none', erD: fx(!s.prs && s.prE), er: s.prE ? oops(s.prE) : '', again: () => this.loadPrs(),
-      noteD: on(pf !== 'roblox'), note: 'These show on the homepage. ' + P.name + " isn't in the dashboard yet, so nobody can order them there.",
+      noteD: on(pf !== 'roblox' && s.prs), note: sells(pf) ? P.name + " isn't in the dashboard yet, so nobody can order these there. The homepage shows the prices." : 'Everything for ' + P.name + ' is switched off. Turn on what you want to sell.',
       groups: !s.prs ? [] : SOLD[pf].map(([t, per, rows]) => ({ t, per, rows: rows.map(([k, name, line]) => {
         const id = pf + '.' + k, x = price(id); if (!x) return null;
-        const typed = s.pv[id], shown = x.cents == null ? '' : (x.cents / 100).toFixed(2), dirty = typed != null && typed.trim() !== shown, no = pf === 'roblox' && k === 'city' && x.selling && !price('roblox.country').selling, er = s.pe[id] || '', say = (n) => name + (/s$/.test(name) ? ' are ' : ' is ') + n;
+        const typed = s.pv[id], one = x.per === 1, shown = x.cents == null ? '' : typedAs(x.cents), dirty = typed != null && typed.trim() !== shown, no = k === 'city' && x.selling && !price(pf + '.country').selling, er = s.pe[id] || '', say = (n) => name + (/s$/.test(name) ? ' are ' : ' is ') + n;
         const wrong = (m) => { this.setState({ pe: { [id]: m } }); const el = document.getElementById('pr-' + k); if (el) el.focus(); }, field = (v) => this.setState({ pv: Object.assign({}, s.pv, { [id]: v }), pe: {} });
         // what is in the field, if it can be a price
-        const read = () => { const c = priceOf(typed); if (c == null) return wrong('Enter a price, like 0.40.'); if (!c && !x.may_be_free) return wrong('This one needs a price of at least $0.01.'); if (c > 1e6) return wrong('The most is $10,000.'); return c; };
+        const read = () => { const c = priceOf(typed, one); if (c == null) return wrong('Enter a price, like ' + (one ? '0.018.' : '1.25.')); if (!c && !x.may_be_free) return wrong('This one needs a price.'); if (Math.round(c * (one ? 100 : 1)) / (one ? 100 : 1) !== c) return wrong(one ? 'Use up to four decimals, like 0.0185.' : 'Use whole cents, like 1.25.'); if (c > 1e6) return wrong('The most is $10,000.'); return c; };
         const save = () => { if (!dirty) return; const c = read(); if (c === undefined) return; if (c === x.cents) { this.fill(id); return field(shown); } this.setPrice(id, { cents: c }, (r) => say(tag(r) + ' now.'), x.cents == null ? null : { cents: x.cents }); };
         return {
-          id: 'pr-' + k, t: name, nm: name.toLowerCase(), s: !x.selling ? 'Not for sale' : no ? 'Not for sale while countries are off' : line, off: String(!x.selling || no), lab: name + ', price in dollars ' + (x.per === 1 ? 'for each account' : 'per 100'),
+          id: 'pr-' + k, t: name, nm: name.toLowerCase(), s: !x.selling ? 'Not for sale' : no ? 'Not for sale while countries are off' : line, off: String(!x.selling || no), lab: name + ', price in dollars ' + (one ? 'for each account' : 'per 100'),
           v: typed != null ? typed : shown, c: er ? 'bad' : '', bad: String(!!er), er, erI: 'pe-' + k, erD: on(er), saD: fx(dirty), undo: () => { const el = this.fill(id); field(shown); if (el) el.focus(); }, dis: String(s.pb === id), sell: String(x.selling),
           on: (e) => field(e.target.value), save: (e) => { e.preventDefault(); save(); }, key: (e) => { if (e.key === 'Escape' && dirty) { e.stopPropagation(); this.fill(id); field(shown); } }, out: () => { if (typed != null && !dirty) { const pv = Object.assign({}, this.state.pv); delete pv[id]; this.setState({ pv }); } },
           tgl: () => {

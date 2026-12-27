@@ -811,7 +811,7 @@ class Component extends DCLogic {
     // what an admin has taken off sale: gone from the menus (/me says), and its page says so (so does the catalog)
     const PR = (cat && cat.pricing) || {}, sells = (k) => !(me && me.selling) || me.selling.indexOf(k) >= 0, seen = (l) => l.some(sells) ? '' : 'none', shut = (k, c) => !sells(k) || (!!cat && c == null) ? 'shut' : '';
     o.so = { fo: seen(['followers']), fr: seen(['friend_requests']), gl: seen(['game_likes']), act: seen(['followers', 'friend_requests', 'game_likes']), cz: seen(Object.values(PK)) };
-    o.sh = { buy: shut('accounts', PR.account_cents_per_100), fo: shut('followers', PR.followers_cents_per_100), fr: shut('friend_requests', PR.friend_requests_cents_per_100), gl: shut('game_likes', PR.game_likes_cents_per_100) };
+    o.sh = { buy: shut('accounts', PR.account_cents), fo: shut('followers', PR.followers_cents_per_100), fr: shut('friend_requests', PR.friend_requests_cents_per_100), gl: shut('game_likes', PR.game_likes_cents_per_100) };
     o.ncAct = GR[s.vw] ? 'page' : 'false'; o.tabN = o.so.act ? '4' : '5'; const tab = s.as || GR[s.vw] ? (o.so.act ? -1 : 4) : ['ov', 'ac', 'buy', 'or'].findIndex((v) => nc[v] === 'page'); if (tab >= 0) this.tab = tab; o.tabI = String(this.tab || 0); o.tabL = tab < 0 ? '0' : '1'; o.tabT = s.as || s.nav ? 'sheet' : (s.vw === 'buy' ? s.cat : GR[s.vw] && ready(s.g[s.vw])) ? 'total' : 'none';
     o.tc = {}; ['ov', 'ac', 'buy', 'or'].forEach((v) => { o.tc[v] = s.as ? 'false' : nc[v]; });
     // in a list an order is just what was bought; who it is for is in its details
@@ -853,18 +853,18 @@ class Component extends DCLogic {
     o.gqV = s.gq; o.onGq = (e) => this.setState({ gq: e.target.value });
     o.nc0 = !cat || (!o.ctry.length && !o.city.length) ? 'inline' : 'none';
     o.ncT = !cat ? 'Loading locations' : s.gq.trim() ? 'Nothing matches “' + s.gq.trim() + '”' : 'No locations in stock yet';
-    o.trD = P.city_cents_per_100 != null && (qm ? cities.length > 0 : !!C) ? 'block' : 'none'; o.anyK = qm ? 'none' : 'flex'; o.kf = qm ? 'inline-block' : 'none';
+    o.trD = P.city_cents != null && (qm ? cities.length > 0 : !!C) ? 'block' : 'none'; o.anyK = qm ? 'none' : 'flex'; o.kf = qm ? 'inline-block' : 'none';
     o.cityL = qm ? 'Matching cities' : C ? 'City in ' + C.name : '';
     o.scr = { l: (e) => { const r = e.currentTarget.closest('.rw').querySelector('.rail'); if (r) r.scrollBy({ left: -r.clientWidth }); },
               r: (e) => { const r = e.currentTarget.closest('.rw').querySelector('.rail'); if (r) r.scrollBy({ left: r.clientWidth }); } };
-    o.geoNote = tier === 0 ? 'Any location is free' : !geoRate ? (tier === 1 ? 'Countries are free' : 'Cities are free') : (tier === 1 ? 'Country adds ' : 'City adds ') + money(geoRate) + ' per 100';
+    o.geoNote = tier === 0 ? 'Any location is free' : !geoRate ? (tier === 1 ? 'Countries are free' : 'Cities are free') : (tier === 1 ? 'Country adds ' : 'City adds ') + rateOf(geoRate) + ' per account';
     o.locC = C ? flag(C.code, true) : 'gdot';
     o.geoL1 = ['Any location', 'Country targeting', 'City targeting'][tier];
     o.geoL2 = !C ? 'Made wherever there is room' : tier === 1 ? C.name : K.name + ', ' + C.name;
     // buy accounts: amount, price, stock
-    const [aMin, aMax] = LIM.accounts, rate = P.account_cents_per_100;
-    o.rateT = (rate != null ? 'From ' + money(rate) + ' per 100. ' : '') + 'Up to ' + f(aMax) + ' in one order.';
-    o.rateS = rate != null ? money(rate) + ' per 100' : cat ? 'Price to come' : '';
+    const [aMin, aMax] = LIM.accounts, rate = P.account_cents;
+    o.rateT = (rate != null ? 'From ' + rateOf(rate) + ' per account. ' : '') + 'Up to ' + f(aMax) + ' in one order.';
+    o.rateS = rate != null ? rateOf(rate) + ' per account' : cat ? 'Price to come' : '';
     o.geoP = !tier || !extra ? 'Free' : '+' + money(extra);
     o.baseT = money(base); o.totA = money(tot);
     o.bmC = s.bmp ? 'b' + (s.bmp % 2) : '';
@@ -910,8 +910,8 @@ class Component extends DCLogic {
     const pl = Q.on.map((k) => PN[k]);
     o.profL = pl.length ? pl.join(', ').replace(/^./, (c) => c.toUpperCase()) : 'Roblox default';
     // an option that isn't for sale isn't offered; with none of them, neither is the step
-    o.pp = {}; o.pd = {}; Object.keys(PN).forEach((k) => { o.pp[k] = CZ[PK[k]] == null ? '' : CZ[PK[k]] ? money(CZ[PK[k]]) : 'Free'; o.pd[k] = CZ[PK[k]] == null ? 'none' : ''; });
-    const anyP = Object.keys(PN).some((k) => !o.pd[k]); o.geoD = P.country_cents_per_100 == null ? 'none' : 'block'; o.prfN = o.geoD === 'none' ? '2' : '3'; o.prfD = anyP ? 'block' : 'none'; o.prfS = anyP ? '' : 'none';
+    o.pp = {}; o.pd = {}; Object.keys(PN).forEach((k) => { o.pp[k] = CZ[PK[k]] == null ? '' : CZ[PK[k]] ? rateOf(CZ[PK[k]]) : 'Free'; o.pd[k] = CZ[PK[k]] == null ? 'none' : ''; });
+    const anyP = Object.keys(PN).some((k) => !o.pd[k]); o.geoD = P.country_cents == null ? 'none' : 'block'; o.prfN = o.geoD === 'none' ? '2' : '3'; o.prfD = anyP ? 'block' : 'none'; o.prfS = anyP ? '' : 'none';
     o.profP = !pl.length || !prof ? 'Free' : '+' + money(prof);
     o.ck = ck; o.tg = tg;
     // said only when it isn't clear from the options themselves
@@ -991,7 +991,7 @@ class Component extends DCLogic {
     o.fbD = (selN || s.allP) && !s.cz && s.vw === 'ac' ? 'flex' : 'none';
     o.selX = () => this.setState({ sel: {}, allP: false });
     // customize drawer
-    const each = (k, n) => CZ[k] == null ? null : CZ[k] * n;
+    const each = (k, n) => CZ[k] == null ? null : forAll(CZ[k], n);
     // with nothing ticked it is for every account; what was chosen the last time never carries over, because it costs money
     const every = s.allP || (s.czAll && !selN), there = every && spot && A && !A.q ? { country_code: s.lc.cc, city: s.lc.ci || null } : null, czN = every ? (there ? total : nAcc) : selN, pl3 = czN === 1 ? '' : 's';
     o.czNone = String(!nAcc);
@@ -1023,8 +1023,8 @@ class Component extends DCLogic {
     if (s.czRot) ch.push(['Rotation' + x, 'rotate']);
     const costs = ch.map(([, k]) => each(k, czN));
     o.czLines = ch.map(([t], i) => ({ t, p: money(costs[i]) })); o.czNoD = ch.length ? 'none' : 'flex';
-    const czTot = costs.some((c) => c == null) ? null : costs.reduce((a2, c) => a2 + c, 0), czLow = czTot != null && bal != null && czTot > bal;
-    o.cq = {}; ['avatar', 'display_name', 'bio', 'rotate'].forEach((k) => { o.cq[k] = CZ[k] == null ? '' : !CZ[k] ? 'Free' : money(CZ[k]) + (solo ? '' : ' each'); });
+    const czTot = costs.some((c) => c == null) ? null : forAll(ch.reduce((a2, [, k]) => a2 + CZ[k], 0), czN), czLow = czTot != null && bal != null && czTot > bal;
+    o.cq = {}; ['avatar', 'display_name', 'bio', 'rotate'].forEach((k) => { o.cq[k] = CZ[k] == null ? '' : !CZ[k] ? 'Free' : rateOf(CZ[k]) + (solo ? '' : ' each'); });
     o.czTotT = money(czTot);
     o.czPay = !ch.length || bal == null ? 'Paid from your balance.' : czLow ? 'Your balance is ' + money(bal) + '. You need ' + money(czTot - bal) + ' more.' : czTot == null ? 'Paid from your balance.' : 'Paid from your balance. ' + money(bal - czTot) + ' left after.';
     o.czBtn = busy('cz') ? 'Saving' : czLow ? 'Add funds' : solo ? 'Save changes' : 'Apply to ' + f(czN) + ' account' + pl3;

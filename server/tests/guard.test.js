@@ -329,7 +329,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points'].map((f) => `ran ${f}.sql`));
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

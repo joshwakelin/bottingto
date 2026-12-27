@@ -4,7 +4,7 @@
 import { Refused } from './http.js';
 import { pick } from './secrets.js';
 import { entries, json, words, ADDRESS } from './activity.js';
-import { SENT } from './prices.js';
+import { SENT, forAll } from './prices.js';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, WEEKS = 21 * DAY; // "every few weeks"
 const DONE = { avatar: ['set_avatar'], display_name: ['set_display', 'new_name'], bio: ['set_bio'] }; // what each is called in the history
@@ -72,7 +72,7 @@ export function jobWork(app) {
       // the person first, then the order, then the jobs: the order everything here is held in
       const who = order && (await q.one('SELECT user_id FROM orders WHERE id = $1', [order])), u = who && (await app.hold(q, who.user_id)), o = who && (await q.one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [order]));
       if (o && SENT.includes(o.type)) return sent(q, u, o, said.get(nums[0]), nums[0], now, out);
-      const rows = await q(`SELECT j.num::float8 AS num, j.todo, j.cents, j.account, a.id FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.num = ANY($1::bigint[]) AND j.state IN ('waiting', 'out') ORDER BY j.num FOR UPDATE OF j`, [nums]);
+      const rows = await q(`SELECT j.num::float8 AS num, j.todo, j.cents::float8 AS cents, j.account, a.id FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.num = ANY($1::bigint[]) AND j.state IN ('waiting', 'out') ORDER BY j.num FOR UPDATE OF j`, [nums]);
       const good = rows.filter((j) => said.get(j.num).ok), bad = rows.filter((j) => !said.get(j.num).ok);
       if (good.length) {
         const is = good.map((j) => { const r = said.get(j.num), has = (k) => Object.hasOwn(j.todo, k); return { num: j.account, display_name: has('display_name') ? words(r.display_name, 40) || j.todo.display_name : null, bio: has('bio') ? words(r.bio, 1000) || j.todo.bio : null }; });
@@ -90,7 +90,8 @@ export function jobWork(app) {
       out.done += good.length; out.failed += bad.length;
       if (!o || !rows.length) return;
       // what couldn't be done isn't paid for
-      const back = bad.reduce((n, j) => n + j.cents, 0), done = o.done + good.length, failed = o.failed + bad.length, over = o.type === 'customize' && done + failed >= o.qty;
+      // Each account of an order cost the same, with parts of a cent in it, so it is the whole of what failed that is made round
+      const each = bad.length ? bad[0].cents : 0, done = o.done + good.length, failed = o.failed + bad.length, back = forAll(each, failed) - forAll(each, o.failed), over = o.type === 'customize' && done + failed >= o.qty;
       await payBack(q, u, o, back, now);
       await q(`UPDATE orders SET done = $2, failed = $3, refunded_cents = nullif(coalesce(refunded_cents, 0) + $4, 0), status = CASE WHEN $5 THEN $6 ELSE status END, finished_at = CASE WHEN $5 THEN $7 ELSE finished_at END, message = CASE WHEN $5 THEN $8 ELSE message END WHERE id = $1`,
         [o.id, done, failed, back, over, done ? 'done' : 'failed', now, !failed ? null : done ? `${failed === 1 ? "1 account couldn't" : failed.toLocaleString('en-US') + " accounts couldn't"} be changed. What you paid for ${failed === 1 ? 'it' : 'them'} is back on your balance.` : "None of these could be changed. What you paid is back on your balance."]);

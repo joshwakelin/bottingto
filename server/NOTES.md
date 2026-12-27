@@ -173,7 +173,8 @@ One row for each account and one for each thing that happened to it, not a file 
   showed, and a different one is `409 price_changed`, so nobody pays a price they didn't see.
 - **Prices are in the table `prices`**, with a switch for whether each thing is for sale. Admins change both on the Prices
   page, and each change is in the audit log (`price_changed`: who, what, from, to). It counts from the next order on.
-  Followers, friend requests and game likes start at $1.00 per 100, which is only a first guess.
+  Anything about an account is priced for each account, to a hundredth of a cent ($0.018 is `1.8`), and an order's total is
+  in whole cents. Actions are priced for 100, and Roblox's start at $1.00, which is only a first guess.
 - **What is off sale** is left out of `selling` in `/me`, and is `null` in the catalog, and ordering it is `409 not_for_sale`.
   A city can't be sold while countries aren't. While accounts are off, nobody on the waitlist is sold any either, and their
   48 hours go on. Orders already paid for are finished as usual.

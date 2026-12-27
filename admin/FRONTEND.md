@@ -50,8 +50,8 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 
 ### Prices
 - `prices()` → `{ prices: [Price] }`. `Price = { id, platform, per, may_be_free, cents, selling, changed_at, changed_by }`.
-  - `id` is what is sold: `roblox.accounts`, `.country`, `.city`, `.avatar`, `.display_name`, `.bio`, `.rotate`, `.followers`, `.friend_requests`, `.game_likes`; `discord.accounts`, `.online_members`, `.offline_members`; `instagram.likes`, `.followers`, `.comments`, `.views`.
-  - `per` is how many the price is for: 100, or 1 for changes to an account. `cents` is `null` until someone sets it.
+  - `id` is what is sold. Every platform has the same about its accounts: `roblox.accounts`, `.country`, `.city`, `.avatar`, `.display_name`, `.bio`, `.rotate`, and `discord.…` and `instagram.…`. Then its own actions: `roblox.followers`, `.friend_requests`, `.game_likes`; `discord.online_members`, `.offline_members`; `instagram.likes`, `.followers`, `.comments`, `.views`. All of Instagram's start switched off.
+  - `per` is how many the price is for: 1 for anything about an account, 100 for actions. `cents` is `null` until someone sets it. For one account it can have two decimals: `1.8` is $0.018. For 100 it is a whole number.
 - `price(id, { cents, selling })` → the `Price`. Send one or both. It counts from the next order on, and is in the audit log.
   `400 bad_price` for one it can't have, `409 no_price` when it is put on sale without one.
 - The customer's pages follow by themselves: what is off sale leaves the dashboard's menus and the homepage.

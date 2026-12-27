@@ -12,11 +12,15 @@ export const FUNDS = { min_cents: 500, max_cents: 200_000, default_cents: 2500, 
 export const EXTRAS = ['avatar', 'display_name', 'bio', 'rotate'];
 // Sent to a profile or a game over some days
 export const SENT = ['followers', 'friend_requests', 'game_likes'];
+// About an account itself, on every platform: priced for each account. A platform's own actions are priced for a hundred
+const EACH = ['accounts', 'country', 'city', ...EXTRAS];
 const NAMES = { accounts: 'Accounts', country: 'Country targeting', city: 'City targeting', avatar: 'Random avatars', display_name: 'Display names', bio: 'Bios', rotate: 'Rotating profiles', followers: 'Followers', friend_requests: 'Friend requests', game_likes: 'Game likes' };
 // `per` is how many the price is for. One that is added to another's price may be nothing; the rest can't be
-const PER = (id) => (EXTRAS.includes(id.split('.')[1]) ? 1 : 100), FREE = (id) => ['country', 'city', ...EXTRAS].includes(id.split('.')[1]);
+const PER = (id) => (EACH.includes(id.split('.')[1]) ? 1 : 100), FREE = (id) => ['country', 'city', ...EXTRAS].includes(id.split('.')[1]);
 
 const per100 = (rate, n) => Math.round((rate * n) / 100);
+// A price for one can have parts of a cent, down to a hundredth. What so many come to is in whole cents (`forAll` in panel/core.js)
+export const forAll = (rate, n) => Math.round((Math.round(rate * 100) * n) / 100);
 export const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const closed = (what) => new Refused(409, 'not_for_sale', `${NAMES[what]} ${what === 'country' || what === 'city' ? "isn't" : "aren't"} for sale right now.`);
 
@@ -26,37 +30,38 @@ export function priceRoutes(app) {
   // The prices as they are this moment. at('followers') is what it costs, or null when it isn't for sale. A city is a
   // place in a country, so it can't be picked when countries can't.
   app.prices = async (q = db.q, platform = 'roblox') => {
-    const all = new Map((await q('SELECT id, cents, selling FROM prices WHERE starts_with(id, $1)', [platform + '.'])).map((r) => [r.id.slice(platform.length + 1), r.selling ? r.cents : null]));
+    const all = new Map((await q('SELECT id, cents::float8 AS cents, selling FROM prices WHERE starts_with(id, $1) ORDER BY id', [platform + '.'])).map((r) => [r.id.slice(platform.length + 1), r.selling ? r.cents : null]));
     const at = (what) => (what === 'city' && all.get('country') === null ? null : all.get(what) ?? null), need = (what) => { const c = at(what); if (c === null) throw closed(what); return c; };
     return {
       at, on: [...all.keys()].filter((k) => at(k) !== null),
-      // what a set of changes comes to for one account
-      each: (extras) => extras.reduce((n, k) => n + need(k), 0),
+      // what a set of changes comes to for one account, with parts of a cent in it
+      each: (extras) => Math.round(extras.reduce((n, k) => n + need(k) * 100, 0)) / 100,
       // what so many accounts come to: the accounts, where they are, and what goes on each
-      accounts: ({ quantity, country, city, extras = [] }) => { const base = need('accounts'), place = !country ? 0 : need(city ? 'city' : 'country'); return per100(base, quantity) + per100(place, quantity) + extras.reduce((n, k) => n + need(k), 0) * quantity; },
+      accounts: ({ quantity, country, city, extras = [] }) => { const base = need('accounts'), place = !country ? 0 : need(city ? 'city' : 'country'); return forAll(base, quantity) + forAll(place, quantity) + forAll(extras.reduce((n, k) => n + need(k) * 100, 0) / 100, quantity); },
       sent: (what, quantity) => Math.max(1, per100(need(what), quantity)),
     };
   };
   app.pricing = async () => { const { at } = await app.prices(); return {
-    account_cents_per_100: at('accounts'), country_cents_per_100: at('country'), city_cents_per_100: at('city'),
+    account_cents: at('accounts'), country_cents: at('country'), city_cents: at('city'),
     ...Object.fromEntries(SENT.map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])),
   }; };
 
   // For the homepage: what is for sale and its price, and nothing else. No session, as with /stock
-  on('GET /prices', { auth: 'none' }, async () => Object.fromEntries((await db.q('SELECT id, cents FROM prices WHERE selling ORDER BY id')).map((r) => [r.id, r.cents])));
+  on('GET /prices', { auth: 'none' }, async () => Object.fromEntries((await db.q('SELECT id, cents::float8 AS cents FROM prices WHERE selling ORDER BY id')).map((r) => [r.id, r.cents])));
 
   // ---- the admin's Prices page
-  const view = (r) => ({ id: r.id, platform: r.id.split('.')[0], per: PER(r.id), may_be_free: FREE(r.id), cents: r.cents, selling: r.selling, changed_at: iso(r.changed_at), changed_by: r.changed_by });
+  const view = (r) => ({ id: r.id, platform: r.id.split('.')[0], per: PER(r.id), may_be_free: FREE(r.id), cents: r.cents === null ? null : Number(r.cents), selling: r.selling, changed_at: iso(r.changed_at), changed_by: r.changed_by });
   on('GET /admin/prices', {}, async (c) => { requireAdmin(c); return { prices: (await db.q('SELECT * FROM prices ORDER BY id')).map(view) }; });
   // One at a time: a new price, or whether it is for sale. What someone was already charged, or is waiting for at the price
   // they were shown, stays as it was.
-  const cents = (v) => { if (!Number.isInteger(v) || v < 0 || v > 1_000_000) throw wrong('A price is between $0.01 and $10,000.', 'bad_price'); return v; };
+  const cents = (v) => { if (typeof v !== 'number' || !(v >= 0 && v <= 1_000_000) || Math.round(v * 100) / 100 !== v) throw wrong('A price is at most $10,000, to a hundredth of a cent.', 'bad_price'); return v; };
   on('POST /admin/prices', { body: { id: text(60), 'cents?': cents, 'selling?': bool } }, async (c) => {
     requireAdmin(c);
     const b = c.body, r = await db.tx(async (q) => {
       const was = await q.one('SELECT * FROM prices WHERE id = $1 FOR UPDATE', [b.id]); if (!was) throw new Refused(404, 'not_found', "That isn't something we sell.");
-      const now = { cents: b.cents ?? was.cents, selling: b.selling ?? was.selling };
-      if (now.cents === 0 && !FREE(b.id)) throw wrong('This one needs a price of at least $0.01.', 'bad_price');
+      was.cents = was.cents === null ? null : Number(was.cents); const now = { cents: b.cents ?? was.cents, selling: b.selling ?? was.selling };
+      if (now.cents === 0 && !FREE(b.id)) throw wrong('This one needs a price.', 'bad_price');
+      if (PER(b.id) !== 1 && !Number.isInteger(now.cents ?? 0)) throw wrong('A price for 100 is in whole cents.', 'bad_price');
       if (now.selling && now.cents === null) throw new Refused(409, 'no_price', 'Set a price first.');
       if (now.cents === was.cents && now.selling === was.selling) return was;
       await audit(q, c, 'price_changed', { user: c.user.id, session: c.session.id, what: b.id, from: was.cents, to: now.cents, selling: now.selling });

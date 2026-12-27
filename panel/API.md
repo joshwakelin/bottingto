@@ -193,7 +193,7 @@ downloaded, and each change they pay for.
 | --- | --- | --- |
 | `GET /me` | `{ username, picture, balance_cents, deletes_at, selling, platforms: [{ id, name, accounts }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale for Roblox: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate`, `followers`, `friend_requests` and `game_likes`. What isn't there leaves the menus. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Instagram's are never sold: they are the pool its likes, followers, comments and views come from. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
-| `GET /prices` | `{ "roblox.accounts": 40, "discord.accounts": 35, "discord.online_members": 85, … }`, in cents | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
+| `GET /prices` | `{ "roblox.accounts": 1.8, "discord.accounts": 1.8, "discord.online_members": 85, … }`, in cents: for one account, and for 100 of an action | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
 | `GET /roblox/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
 | `GET /roblox/accounts/places?q=` | `{ total, places: [{ code, name, n, cities: [{ name, n, at }] }] }`, the places with the most first | The choice of location over My accounts: where this person's accounts are, and how many in each. `at` is `[latitude, longitude]` of the city, to a tenth of a degree: it puts the dot on the small map beside its name. One point for the city, never an account's own. Leave it out when it isn't known, and there is no map. With `q`, only the ones it finds |
@@ -210,9 +210,9 @@ downloaded, and each change they pay for.
 ```json
 {
   "pricing": {
-    "account_cents_per_100": 40,
-    "country_cents_per_100": 10,
-    "city_cents_per_100": 20,
+    "account_cents": 1.8,
+    "country_cents": 0.1,
+    "city_cents": 0.2,
     "followers_cents_per_100": 100,
     "friend_requests_cents_per_100": 100,
     "game_likes_cents_per_100": 100,
@@ -229,6 +229,10 @@ downloaded, and each change they pay for.
   ]
 }
 ```
+
+`account_cents`, `country_cents`, `city_cents` and `customize_cents_per_account` are for **each account**, in cents, and can have
+parts of a cent: `1.8` is $0.018. The actions are for 100, in whole cents. What an order comes to is in whole cents: the accounts,
+their place and what goes on them are each worked out for all of the accounts, made round, and added up.
 
 A `null` price is something that isn't for sale. For accounts, followers, friend requests and game likes
 their page says so instead of showing the form. With no country price there is no choice of place, and with no city

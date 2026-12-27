@@ -181,6 +181,9 @@ const FLAGS = ['au', 'br', 'ca', 'de', 'es', 'fr', 'gb', 'in', 'jp', 'kr', 'mx',
 const f = (n) => Number(n || 0).toLocaleString('en-US');
 const money = (c) => c == null || isNaN(c) ? '—' : (Math.round(c) < 0 ? '−$' : '$') + (Math.abs(Math.round(c)) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const per100 = (rate, n) => rate == null ? null : Math.round(rate * n / 100);
+// What is priced for each account can have parts of a cent, down to a hundredth: $0.018. What so many come to is in whole cents
+const rateOf = (c) => c == null || isNaN(c) ? '—' : '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const forAll = (rate, n) => rate == null ? null : Math.round(Math.round(rate * 100) * n / 100);
 const flag = (code, sm) => code && FLAGS.indexOf(code) >= 0 ? 'bub ' + (sm ? 'sm ' : '') + 'f-' + code : 'gdot';
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 // account logs are in Eastern time, wherever they are read
@@ -249,11 +252,13 @@ const placePicker = (s, d, set) => {
   const rows = !d ? [] : words.length ? L.flatMap((c) => (hit(c.name) ? [row(c.name, c.n, c.code, c.name, '')] : []).concat(c.cities.filter((k) => hit(k.name) || hit(k.name + ' ' + c.name) && !hit(c.name)).map((k, i) => row(k.name, k.n, c.code, c.name, k.name, c.name, k.at, i)))).slice(0, 60)
     : [row('Any location', d.total, '', '', '')].concat(...L.map((c) => { const l = [row(c.name, c.n, c.code, c.name, '')].concat(c.code === s.cc ? c.cities.map((k, i) => row(k.name, k.n, c.code, c.name, k.name, '', k.at, i)) : []); if (l.length > 1) { l[0].k += ' has'; l[l.length - 1].k += ' end'; } return l; }));
   return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.pll'); if (l) l.scrollTop = 0; }, rows, ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
-    tgl: () => { if (!s.open) { cities.turn = !cities.turn; cities.asked = {}; } set({ open: !s.open, q: '' }); if (!s.open) { outlines(() => set({})); placePicker.show(); } if (!s.open) setTimeout(() => { const m = document.querySelector('.plm'), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); }, 30); } }, dot(s.cc));
+    tgl: () => { if (!s.open) { cities.turn = !cities.turn; cities.asked = {}; } set({ open: !s.open, q: '' }); if (!s.open) { outlines(() => set({})); placePicker.show(); } if (!s.open) setTimeout(() => { placePicker.enter(); }, 30); } }, dot(s.cc));
 };
 // the country that was picked goes to the top of the list, with its cities under it
 placePicker.show = (glide) => setTimeout(() => { const l = document.querySelector('.pll'), b = l && l.querySelector('.pli.co'); if (b) l.scrollTo({ top: l.scrollTop + b.getBoundingClientRect().top - l.getBoundingClientRect().top, behavior: glide && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }, 40);
-placePicker.back = () => setTimeout(() => { const b = document.querySelector('.plb'); if (b) b.focus({ preventScroll: true }); }, 30);
+// opened, the search has the cursor; on a touch screen it waits for a tap, so that the keyboard doesn't cover the list
+placePicker.enter = () => { const m = [...document.querySelectorAll('.plm')].find((e) => e.offsetWidth), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); };
+placePicker.back = () => setTimeout(() => { const b = [...document.querySelectorAll('.plb')].find((e) => e.offsetWidth); if (b) b.focus({ preventScroll: true }); }, 30);
 // pressing elsewhere or Escape closes it, and the arrows go through it
 placePicker.watch = (open, close, again) => {
   let t = 0; document.addEventListener('scroll', (e) => { if (open() && e.target.matches && e.target.matches('.pll')) { clearTimeout(t); t = setTimeout(() => cities.look(again), 80); } }, true);
@@ -297,9 +302,9 @@ const PK = { av: 'avatar', dn: 'display_name', bio: 'bio', rot: 'rotate' };
 // and a city name, '' for any) and what goes on each account (pf), each of which costs the same as changing it later; what has no price isn't for sale, and is left out. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
 function quote(cat, q) {
   const P = (cat && cat.pricing) || {}, L = (cat && cat.locations) || [], ready = (c) => c.cities.reduce((n, k) => n + (k.stock || 0), 0);
-  const C = (P.country_cents_per_100 != null && q.co && L.find((c) => c.code === q.co)) || null, K = (P.city_cents_per_100 != null && C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
-  const rate = tier === 1 ? P.country_cents_per_100 : tier === 2 ? P.city_cents_per_100 : 0, base = per100(P.account_cents_per_100, q.qa), extra = tier ? per100(rate, q.qa) : 0;
-  const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k] && CZ[PK[k]] != null), prof = on.reduce((n, k) => n + CZ[PK[k]], 0) * q.qa;
+  const C = (P.country_cents != null && q.co && L.find((c) => c.code === q.co)) || null, K = (P.city_cents != null && C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
+  const rate = tier === 1 ? P.country_cents : tier === 2 ? P.city_cents : 0, base = forAll(P.account_cents, q.qa), extra = tier ? forAll(rate, q.qa) : 0;
+  const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k] && CZ[PK[k]] != null), prof = forAll(on.reduce((n, k) => n + CZ[PK[k]], 0), q.qa);
   return { C, K, tier, rate, base, extra, prof, on, total: base == null || extra == null ? null : base + extra + prof, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
 }
 // An order gets a key of its own, which stays the same for as long as the order does: if the answer never came and the button is

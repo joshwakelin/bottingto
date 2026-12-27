@@ -4642,9 +4642,9 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
 // ---------- what things cost (GET /prices): only what is for sale has a price, and with no answer the lines stay hidden ----------
 {const C=window.BOTS_CONFIG||{};
  (window.BOTS_MOCK?window.BOTS_MOCK.request('GET','/prices'):fetch((C.api||'/api/v1')+'/prices',{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null)).then(p=>{
-  if(p)document.querySelectorAll('[data-price]').forEach(e=>{const k=e.dataset.price,c=p[k],m='$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),line=e.tagName==='P',from=/\.(accounts|offline_members)$/.test(k);
-   if(!Number.isInteger(c)){if(line){e.textContent='Not for sale right now';e.hidden=false}return}
-   e.innerHTML=line?`From <b>${m}</b> per 100`:e.tagName==='SMALL'?`From ${m} per 100`:e.tagName==='SPAN'?`, ${m}<span class="per">/100</span>`:`${from?'<span class="fr">From</span> ':''}${m}<span class="per">/100</span>`;e.hidden=false;if(e.tagName==='DD')e.parentNode.hidden=false})}).catch(()=>{})}
+  if(p)document.querySelectorAll('[data-price]').forEach(e=>{const k=e.dataset.price,c=p[k],m='$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),line=e.tagName==='P',one=/\.accounts$/.test(k),from=one||/\.offline_members$/.test(k),per=one?'account':100;
+   if(typeof c!=='number'){if(line){e.textContent='Not for sale right now';e.hidden=false}return}
+   e.innerHTML=line?`From <b>${m}</b> per ${per}`:e.tagName==='SMALL'?`From ${m} per ${per}`:e.tagName==='SPAN'?`, ${m}<span class="per">/${per}</span>`:`${from?'<span class="fr">From</span> ':''}${m}<span class="per">/${per}</span>`;e.hidden=false;if(e.tagName==='DD')e.parentNode.hidden=false})}).catch(()=>{})}
 // ---------- geotargeting: the target panel drives the globe ----------
 {const sec=document.getElementById('geo'),art=sec&&sec.querySelector('[data-scene=globe]');
  if(sec&&art&&typeof GEO!=='undefined'){

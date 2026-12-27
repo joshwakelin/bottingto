@@ -17,23 +17,38 @@ const balance = async (b) => (await b.get('/me')).body.balance_cents, one = asyn
 const sound = async () => assert.deepEqual(await t.sql('SELECT u.id FROM users u WHERE balance_cents <> (SELECT coalesce(sum(cents), 0) FROM balance_changes b WHERE b.user_id = u.id)'), []);
 
 test('an admin sees every price, and nobody else does', async () => {
-  const l = must(await admin.get('/admin/prices'), 200).body.prices; assert.equal(l.length, 17); assert.deepEqual(l.find((p) => p.id === 'roblox.accounts'), { id: 'roblox.accounts', platform: 'roblox', per: 100, may_be_free: false, cents: 40, selling: true, changed_at: null, changed_by: null });
-  assert.equal(l.find((p) => p.id === 'roblox.bio').per, 1); assert.deepEqual(l.filter((p) => !p.selling).map((p) => p.id), ['instagram.comments', 'instagram.followers', 'instagram.likes', 'instagram.views']);
+  const l = must(await admin.get('/admin/prices'), 200).body.prices; assert.equal(l.length, 30); assert.deepEqual(l.find((p) => p.id === 'roblox.accounts'), { id: 'roblox.accounts', platform: 'roblox', per: 1, may_be_free: false, cents: 1.8, selling: true, changed_at: null, changed_by: null });
+  assert.equal(l.find((p) => p.id === 'roblox.bio').per, 1);
+  // every platform has the same about its accounts, and its own actions, for 100. All of Instagram's are off
+  const about = ['accounts', 'avatar', 'bio', 'city', 'country', 'display_name', 'rotate'], of = (x, per) => l.filter((p) => p.platform === x && p.per === per).map((p) => p.id.split('.')[1]).sort();
+  for (const x of ['roblox', 'discord', 'instagram']) { assert.deepEqual(of(x, 1), about); assert.equal(l.find((p) => p.id === x + '.accounts').cents, 1.8, 'an account costs the same on each'); } assert.deepEqual([of('roblox', 100), of('discord', 100), of('instagram', 100)], [['followers', 'friend_requests', 'game_likes'], ['offline_members', 'online_members'], ['comments', 'followers', 'likes', 'views']]);
+  assert.deepEqual([...new Set(l.filter((p) => !p.selling).map((p) => p.platform))], ['instagram']); assert.ok(l.filter((p) => p.platform === 'instagram').every((p) => !p.selling));
   const b = await t.signup(); assert.equal((await b.get('/admin/prices')).status, 403); assert.equal((await set('roblox.accounts', { cents: 1 }, b)).status, 403); assert.equal((await t.browser().get('/admin/prices')).status, 401);
   // the homepage gets what is for sale, from anyone, and not what isn't
-  const pub = must(await t.browser().get('/prices'), 200).body; assert.equal(pub['discord.accounts'], 35); assert.ok(!('instagram.likes' in pub)); assert.equal(Object.keys(pub).length, 13);
+  const pub = must(await t.browser().get('/prices'), 200).body; assert.equal(pub['discord.accounts'], 1.8); assert.ok(!Object.keys(pub).some((k) => k.startsWith('instagram'))); assert.equal(Object.keys(pub).length, 19);
 });
 
 test('a new price counts from the next order on, for every kind of thing', async () => {
-  await stock(200); const b = await someone(); const r = await was('roblox.accounts', { cents: 55 }); assert.equal(r.cents, 55); assert.equal(r.changed_by, admin.username); assert.ok(r.changed_at);
-  assert.equal((await b.get('/roblox/catalog')).body.pricing.account_cents_per_100, 55); assert.equal((await t.browser().get('/prices')).body['roblox.accounts'], 55);
+  await stock(200); const b = await someone(); const r = await was('roblox.accounts', { cents: 0.55 }); assert.equal(r.cents, 0.55); assert.equal(r.changed_by, admin.username); assert.ok(r.changed_at);
+  assert.equal((await b.get('/roblox/catalog')).body.pricing.account_cents, 0.55); assert.equal((await t.browser().get('/prices')).body['roblox.accounts'], 0.55);
   assert.equal((await buy(b, 100, null, { total_cents: 40 })).error, 'price_changed', 'nobody pays a price they were not shown'); assert.equal(must(await buy(b, 100, null, { total_cents: 55 }), 201).body.total_cents, 55);
   await was('roblox.city', { cents: 0 }); assert.equal(must(await buy(b, 20, RENO), 201).body.total_cents, 11, 'an extra can cost nothing'); await was('roblox.bio', { cents: 3 }); assert.equal(must(await buy(b, 10, null, { profile: { bio: true, avatar: true } }), 201).body.total_cents, 46);
   await was('roblox.avatar', { cents: 0 }); const before = await balance(b), free = must(await b.post('/roblox/orders/customize', { account_ids: [], all: true, avatar: 'randomize', display_name: { mode: 'keep', value: null }, bio: null, rotate: false, total_cents: 0 }), 201).body; assert.equal(free.total_cents, 0); assert.equal(await balance(b), before);
-  for (const [id, o, status, code] of [['roblox.accounts', { cents: 0 }, 400, 'bad_price'], ['roblox.accounts', { cents: -5 }, 400, 'bad_price'], ['roblox.accounts', { cents: 1.5 }, 400, 'bad_price'], ['roblox.accounts', { cents: '40' }, 400, 'bad_price'], ['roblox.accounts', { cents: 1_000_001 }, 400, 'bad_price'], ['roblox.hats', { cents: 5 }, 404, 'not_found'], ['instagram.likes', { selling: true }, 409, 'no_price'], ['roblox.accounts', { selling: 'no' }, 400, 'bad_request'], ['roblox.accounts', { price: 1 }, 400, 'bad_request']]) { const x = await set(id, o); assert.equal(x.status, status, JSON.stringify([id, o])); assert.equal(x.error, code); }
+  for (const [id, o, status, code] of [['roblox.accounts', { cents: 0 }, 400, 'bad_price'], ['roblox.accounts', { cents: -5 }, 400, 'bad_price'], ['roblox.accounts', { cents: 1.555 }, 400, 'bad_price'], ['roblox.followers', { cents: 100.5 }, 400, 'bad_price'], ['roblox.accounts', { cents: '40' }, 400, 'bad_price'], ['roblox.accounts', { cents: 1_000_001 }, 400, 'bad_price'], ['roblox.hats', { cents: 5 }, 404, 'not_found'], ['instagram.likes', { selling: true }, 409, 'no_price'], ['roblox.accounts', { selling: 'no' }, 400, 'bad_request'], ['roblox.accounts', { price: 1 }, 400, 'bad_request']]) { const x = await set(id, o); assert.equal(x.status, status, JSON.stringify([id, o])); assert.equal(x.error, code); }
   await was('instagram.likes', { cents: 60, selling: true }); assert.equal((await t.browser().get('/prices')).body['instagram.likes'], 60);
-  assert.deepEqual((await t.events(admin.id)).filter((e) => e.event === 'price_changed').map((e) => [e.detail.what, e.detail.from, e.detail.to]).slice(0, 2), [['roblox.accounts', 40, 55], ['roblox.city', 20, 0]]);
-  for (const [id, cents] of [['accounts', 40], ['city', 20], ['bio', 1], ['avatar', 1]]) await was('roblox.' + id, { cents }); await sound();
+  assert.deepEqual((await t.events(admin.id)).filter((e) => e.event === 'price_changed').map((e) => [e.detail.what, e.detail.from, e.detail.to]).slice(0, 2), [['roblox.accounts', 1.8, 0.55], ['roblox.city', 0.2, 0]]);
+  for (const [id, cents] of [['accounts', 1.8], ['city', 0.2], ['bio', 1], ['avatar', 1]]) await was('roblox.' + id, { cents }); await sound();
+});
+
+test('an account costs $0.018: parts of a cent add up, and only an order is made round', async () => {
+  await stock(400); const b = await someone(5000), cost = async (n, l, o) => must(await buy(b, n, l, o), 201).body.total_cents;
+  assert.equal(await cost(10), 18); assert.equal(await cost(100), 180); assert.equal(await cost(13), 23, '23.4 cents'); assert.equal(await cost(10, { country_code: 'us', city: null }), 19); assert.equal(await cost(10, RENO), 20); assert.equal(await cost(100, RENO, { total_cents: 200 }), 200);
+  await report((await jobs()).map((j) => ({ job: j.job, ok: true }))); // from before
+  // changes to an account can cost parts of a cent as well. What fails goes back, and never more than was paid for it, however it is told
+  await was('roblox.bio', { cents: 0.35 }); await was('roblox.avatar', { cents: 0.4 }); const before = await balance(b), o = must(await buy(b, 10, null, { profile: { bio: true, avatar: true }, total_cents: 26 }), 201).body; assert.equal(before - (await balance(b)), 26, '18 and 7.5');
+  const w = await jobs(); assert.equal(w.length, 10); for (const j of w.slice(0, 3)) await report([{ job: j.job, ok: false, why: 'made-up reason' }]); assert.equal((await one(b, o)).refunded_cents, 2, 'three of 0.75, told one by one'); await report(w.slice(3).map((j) => ({ job: j.job, ok: false, why: 'made-up reason' }))); assert.equal((await one(b, o)).refunded_cents, 8); assert.equal(await balance(b), before - 18);
+  const c = must(await b.post('/roblox/orders/customize', { account_ids: [], all: true, avatar: 'randomize', display_name: { mode: 'keep', value: null }, bio: 'Hi there', rotate: false }), 201).body; assert.equal(c.total_cents, Math.round(c.quantity * 0.75)); const x = await jobs(); await report(x.map((j, i) => ({ job: j.job, ok: i > 4, why: 'made-up reason' }))); assert.equal((await one(b, c)).refunded_cents, 4, 'five of 0.75');
+  for (const id of ['bio', 'avatar']) await was('roblox.' + id, { cents: 1 }); await sound();
 });
 
 test('what is off sale is refused, and the pages are told', async () => {
@@ -48,8 +63,8 @@ test('what is off sale is refused, and the pages are told', async () => {
 
 test('while accounts are off sale the waitlist waits, and it goes on at the price that was shown', async () => {
   const FEZ = { country_code: 'ma', city: 'Fez' }; await stock(10, 'Fez', 'Morocco'); await t.sql("UPDATE accounts SET country_code = 'ma' WHERE city = 'Fez'"); must(await buy(await someone(), 10, FEZ), 201); const b = await someone(100), o = must(await buy(b, 10, FEZ, { waitlist: true }), 201).body;
-  await was('roblox.accounts', { selling: false, cents: 90 }); must(await admin.post('/admin/upload', { platform: 'roblox', accounts: Array.from({ length: 10 }, (_, i) => ({ cookie: 'made-up-fez-' + i, roblox_id: 8600000000 + i, country: 'ma', city: 'Fez', outcome: 'success' })) }), 200); await t.handle.app.idle(); assert.equal((await one(b, o)).status, 'waitlist'); assert.equal((await one(b, o)).message, null);
-  await was('roblox.accounts', { selling: true }); await t.handle.app.idle(); assert.equal((await one(b, o)).status, 'delivered'); assert.equal(await balance(b), 94); await was('roblox.accounts', { cents: 40 }); await sound();
+  await was('roblox.accounts', { selling: false, cents: 0.9 }); must(await admin.post('/admin/upload', { platform: 'roblox', accounts: Array.from({ length: 10 }, (_, i) => ({ cookie: 'made-up-fez-' + i, roblox_id: 8600000000 + i, country: 'ma', city: 'Fez', outcome: 'success' })) }), 200); await t.handle.app.idle(); assert.equal((await one(b, o)).status, 'waitlist'); assert.equal((await one(b, o)).message, null);
+  await was('roblox.accounts', { selling: true }); await t.handle.app.idle(); assert.equal((await one(b, o)).status, 'delivered'); assert.equal(await balance(b), 80); await was('roblox.accounts', { cents: 1.8 }); await sound();
 });
 
 test('followers are ordered, sent over days and finished by the tool', async () => {

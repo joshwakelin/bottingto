@@ -35,7 +35,8 @@ function fakeBtcpay({ old = false } = {}) {
   return b;
 }
 let t, pay, admin; const boot = async (o = {}) => { const b = fakeBtcpay(o), s = await start({ payments: [btcpay({ url: URL_, store: STORE, key: KEY, secret: SECRET, fetch: b.fetch })], ...o }); b.now = s.time; return [s, b]; };
-before(async () => { [t, pay] = await boot(); admin = await t.signup(); await t.sql('UPDATE users SET is_admin = true WHERE id = $1', [admin.id]); });
+// The sums in these tests are at $0.004 an account, which has nothing to do with what one costs on the site
+before(async () => { [t, pay] = await boot(); admin = await t.signup(); await t.sql('UPDATE users SET is_admin = true WHERE id = $1', [admin.id]); await t.sql("UPDATE prices SET cents = 0.4 WHERE id = 'roblox.accounts'"); });
 after(async () => { await t.close(); });
 
 const tick = (ms) => { t.tick(ms); pay.now = t.time; for (const id of pay.invoices.keys()) if (pay.invoices.get(id).status === 'New') pay.move(id); };

@@ -10,7 +10,7 @@ import { Refused, wrong, bool, text } from './http.js';
 import { pick } from './secrets.js';
 import { iso } from './shared.js';
 import { nameOf } from './countries.js';
-import { EXTRAS, LIMITS, SENT, dollars } from './prices.js';
+import { EXTRAS, LIMITS, SENT, dollars, forAll } from './prices.js';
 
 const HOUR = 3_600_000, WAIT = 48 * HOUR;
 const TYPES = ['accounts', ...SENT, 'customize'], DAY = 24 * HOUR, UNIT = { followers: 'followers', friend_requests: 'friend requests', game_likes: 'game likes' }, SPREAD = { '1d': 1, '3d': 3, '7d': 7, '30d': 30 };
@@ -82,7 +82,7 @@ export function orderRoutes(app) {
   };
   const theirs = (o) => ({ country: o.location ? o.location.country_code : null, city: o.location ? o.location.city : null, quantity: o.qty, order: o.id });
   // What was to go on each account of an order that has just been delivered
-  const extrasFor = (q, o, now) => o.includes && o.includes.length ? app.giveWork(q, { order: o.id, todo: Object.fromEntries(o.includes.filter((k) => k !== 'rotate').map((k) => [k, null])), rotate: o.includes.includes('rotate'), cents: Math.floor(o.each_cents || 0), now, from: 'accounts a WHERE a.order_id = $1', args: [o.id] }) : null;
+  const extrasFor = (q, o, now) => o.includes && o.includes.length ? app.giveWork(q, { order: o.id, todo: Object.fromEntries(o.includes.filter((k) => k !== 'rotate').map((k) => [k, null])), rotate: o.includes.includes('rotate'), cents: Number(o.each_cents || 0), now, from: 'accounts a WHERE a.order_id = $1', args: [o.id] }) : null;
   // Gives back what was set aside for an order that won't be having it
   const letGo = (q, id) => q("UPDATE accounts SET status = 'available', order_id = NULL WHERE order_id = $1 AND status = 'kept'", [id]);
   const told = (o) => ({ id: o.id, title: o.title, place: placeName(o.location), total: dollars(Number(o.total_cents)) });
@@ -147,7 +147,7 @@ export function orderRoutes(app) {
       if (!n || (!b.all && n < b.account_ids.length)) throw new Refused(404, 'not_found', b.all ? `You don't have any accounts ${l ? 'there ' : ''}to change.` : "One of those accounts can't be found.");
       if (n > MOST_CHANGED) throw new Refused(400, 'bad_quantity', `Change up to ${MOST_CHANGED.toLocaleString('en-US')} accounts at a time.`);
       const several = dn.mode === 'set' && n > 1; if (several && [...dn.value].length + 1 + String(n).length > 20) throw wrong('That name is too long with a number after it. Use a shorter one.', 'long_name');
-      const P = await app.prices(q), total = P.each(extras) * n; if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
+      const P = await app.prices(q), total = forAll(P.each(extras), n); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
       const todo = { ...(b.avatar === 'randomize' ? { avatar: null } : {}), ...(dn.mode !== 'keep' ? { display_name: several ? null : dn.value } : {}), ...(b.bio ? { bio: b.bio } : {}) }, work = Object.keys(todo).length > 0;
       const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, includes, created_at, paid_at, finished_at, told_at, done, key)
         VALUES ($1, $2, 'roblox', 'customize', $3, $4, $5, $6, $7, $8, $8, $9, $9, $10, $11) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, `Customize ${n.toLocaleString('en-US')} account${n === 1 ? '' : 's'}`, n, total, work ? 'queued' : 'done', extras, c.now, work ? null : c.now, work ? 0 : n, b.key || null]);
