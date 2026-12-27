@@ -239,16 +239,16 @@ const onMap = (cc, at) => {
 };
 const NOWHERE = { open: false, q: '', cc: '', cn: '', ci: '' };
 const placePicker = (s, d, set) => {
-  let drawn = false; if (s.open) { clearTimeout(cities.t); cities.t = setTimeout(() => cities.look(() => set({})), 60); }
+  if (s.open) { clearTimeout(cities.t); cities.t = setTimeout(() => cities.look(() => set({})), 60); }
   const L = d ? d.places : [], words = s.q.toLowerCase().split(/[\s,]+/).filter(Boolean), hit = (t) => words.every((w) => (' ' + t.toLowerCase()).includes(' ' + w));
   const dot = (cc) => { const c = cc ? flag(cc, true) : 'gdot'; return cc && c === 'gdot' ? { c: 'lt', x: cc.toUpperCase() } : { c, x: '' }; };
   // a city has a small map in place of the flag: a dot lands where it is in its country, and from there it zooms in on the city
-  const row = (t, n, cc, cn, ci, sub, at, i) => { const m = ci ? onMap(cc, at) : null, ck = ci && at ? cc + ':' + ci : '', id = cities.id[ck], pic = m || id; if (id) drawn = true; return Object.assign({ t, sub: sub || '', n: f(n), k: (ci ? sub ? '' : 'ci' : cc && s.cc === cc ? 'co' : '') + (pic ? ' mp' : ''), dD: pic || ci && !sub ? 'none' : '', on: String(s.cc === cc && s.ci === ci),
+  const row = (t, n, cc, cn, ci, sub, at, i) => { const m = ci ? onMap(cc, at) : null, ck = ci && at ? cc + ':' + ci : '', id = cities.id[ck], pic = m || id; return Object.assign({ t, sub: sub || '', n: f(n), k: (ci ? sub ? '' : 'ci' : cc && s.cc === cc ? 'co' : '') + (pic ? ' mp' : ''), dD: pic || ci && !sub ? 'none' : '', on: String(s.cc === cc && s.ci === ci),
     ck, zk: (id ? 'in' : '') + (words.length ? '' : cities.turn ? ' za' : ' zb'), cs: id ? '#' + id : '', cx: m ? m.x.toFixed(1) + 'px' : '16px', cy: m ? m.y.toFixed(1) + 'px' : '16px', mD: pic ? '' : 'none', sh: m ? '#' + m.id : '', mx: m ? m.x.toFixed(1) + 'px' : '0px', my: m ? m.y.toFixed(1) + 'px' : '0px', i: Math.min(i || 0, 12),
     go: () => { const more = !ci && cc && !words.length && ((L.find((c) => c.code === cc) || {}).cities || []).length > 1; if (more) cities.turn = !cities.turn; set({ cc, cn, ci, q: '', open: !!more }); if (more) placePicker.show(true); else placePicker.back(); } }, dot(cc)); };
   const rows = !d ? [] : words.length ? L.flatMap((c) => (hit(c.name) ? [row(c.name, c.n, c.code, c.name, '')] : []).concat(c.cities.filter((k) => hit(k.name) || hit(k.name + ' ' + c.name) && !hit(c.name)).map((k, i) => row(k.name, k.n, c.code, c.name, k.name, c.name, k.at, i)))).slice(0, 60)
     : [row('Any location', d.total, '', '', '')].concat(...L.map((c) => { const l = [row(c.name, c.n, c.code, c.name, '')].concat(c.code === s.cc ? c.cities.map((k, i) => row(k.name, k.n, c.code, c.name, k.name, '', k.at, i)) : []); if (l.length > 1) { l[0].k += ' has'; l[l.length - 1].k += ' end'; } return l; }));
-  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.pll'); if (l) l.scrollTop = 0; }, rows, osD: drawn ? 'block' : 'none', ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
+  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.pll'); if (l) l.scrollTop = 0; }, rows, ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
     tgl: () => { if (!s.open) { cities.turn = !cities.turn; cities.asked = {}; } set({ open: !s.open, q: '' }); if (!s.open) { outlines(() => set({})); placePicker.show(); } if (!s.open) setTimeout(() => { const m = document.querySelector('.plm'), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); }, 30); } }, dot(s.cc));
 };
 // the country that was picked goes to the top of the list, with its cities under it
@@ -259,7 +259,7 @@ placePicker.watch = (open, close, again) => {
   let t = 0; document.addEventListener('scroll', (e) => { if (open() && e.target.matches && e.target.matches('.pll')) { clearTimeout(t); t = setTimeout(() => cities.look(again), 80); } }, true);
   document.addEventListener('pointerdown', (e) => { if (open() && !e.target.closest('.plk')) close(); }, true);
   document.addEventListener('keydown', (e) => {
-    if (!open()) return; const l = [...document.querySelectorAll('.plm input, .plm .pli, .plm .plo')].filter((x) => x.offsetWidth), i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -9;
+    if (!open()) return; const l = [...document.querySelectorAll('.plm input, .plm .pli')].filter((x) => x.offsetWidth), i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -9;
     if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); placePicker.back(); } else if (l[to]) { e.preventDefault(); l[to].focus(); } else if (e.key === 'Tab' && (e.shiftKey ? i <= 0 : i === l.length - 1)) close();
   }, true);
 };
