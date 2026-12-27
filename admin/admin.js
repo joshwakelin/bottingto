@@ -58,7 +58,8 @@ const acts = (a) => a && typeof a === 'object' && Array.isArray(a.activity) ? a.
 const ABOUT = [['Accounts', 'Per account', [['accounts', 'Account cookies', ''], ['country', 'Country targeting', 'Added to the price'], ['city', 'City targeting', "Added in place of the country's"]]],
   ['Changing accounts', 'Per account', [['avatar', 'Random avatar', ''], ['display_name', 'Display name', ''], ['bio', 'Bio', ''], ['rotate', 'Rotating profile', 'A new avatar and name every three weeks']]]];
 const SOLD = {
-  roblox: [...ABOUT, ['Actions', 'Per 100', [['followers', 'Followers', ''], ['friend_requests', 'Friend requests', ''], ['game_likes', 'Game likes', '']]]],
+  roblox: [...ABOUT, ['Actions', 'Per 100', [['followers', 'Followers', ''], ['friend_requests', 'Friend requests', ''], ['game_likes', 'Game likes', '']]],
+    ['Management', 'Per account', [['ban_check', 'Ban check', 'Finds and tags the moderated ones among all the accounts somebody has']]]],
   discord: [...ABOUT, ['Actions', 'Per 100', [['online_members', 'Online server members', ''], ['offline_members', 'Offline Discord bots', '']]]],
   instagram: [...ABOUT, ['Actions', 'Per 100', [['likes', 'Likes', ''], ['followers', 'Followers', ''], ['comments', 'Comments', ''], ['views', 'Views', '']]]]
 };
@@ -409,7 +410,7 @@ class Component extends DCLogic {
             this.setPrice(id, Object.assign({ selling: go }, more), (r) => say(r.selling ? 'for sale at ' + tag(r).replace(/^free/, 'no charge') + '.' : 'off sale.'), Object.assign({ selling: !go }, more.cents != null && x.cents != null ? { cents: x.cents } : {}));
           }
         };
-      }).filter(Boolean) }))
+      }).filter(Boolean) })).filter((g) => g.rows.length) // what the API has no price for yet isn't here
     };
 
     // the users: everyone, only the admins, or only who is suspended

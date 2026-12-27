@@ -85,10 +85,13 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
   "bio": "",
   "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
   "device": { "name": "Pixel 8", "android": "15", "screen": "1080 × 2400", "graphics": "Mali-G715", "fingerprint": "9f3ac21e7b04d618" },
+  "tags": ["tag_Kd82mQ4xTz1b"],
   "created_at": "2026-12-09T14:02:11Z",
   "delivered_at": "2026-12-12T18:05:42Z"
 }
 ```
+
+`tags` is the ids of the tags its owner has put on it (see Tags).
 
 Accounts are made ahead of time: `created_at` is when the account was made,
 `delivered_at` when it was delivered to this customer. My accounts shows and sorts by
@@ -201,15 +204,76 @@ The page's own addresses are `#accounts`, `#order/ord_7Kc2` and so on for Roblox
 A new platform needs its prices in the database, its line in `PLAT` and its actions in `GR` in `index.html`, its logo next to
 `i-roblox`, and a banner in `assets/`.
 
+## Tags
+
+**The pages are built, the API isn't.** Until `GET /tags` answers, the pages leave tags out: a `404` or `501` hides them, and Ban check with them.
+
+A customer's own words for their accounts, each in a color. One set for each person, the same on every platform, and nobody else sees it.
+
+```json
+{ "id": "tag_Kd82mQ4xTz1b", "name": "Client A", "color": "purple", "accounts": 137, "built_in": false }
+```
+
+| Field | Notes |
+| --- | --- |
+| `name` | Up to 24 letters. One person has each name once, whatever the capitals: compare it normalized (NFKC) and in lower case |
+| `color` | `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink` or `brown`. **`deep_red` is ours**: only the built-in tag has it. Refuse it in what somebody sends |
+| `accounts` | How many of their accounts have it, on every platform together |
+| `built_in` | `true` for Moderated, in `deep_red`, which everybody has from the start. It can be put on accounts and taken off like any other, but not changed or deleted, and it doesn't count towards `most` |
+
+| Method and path | Answers | Used for |
+| --- | --- | --- |
+| `GET /tags` | `{ tags: [Tag], most: 100 }` | Every tag they have, and how many of their own there can be |
+| `POST /tags` `{ name, color }` | `201` with the `Tag`. `409 tag_exists` | Make one |
+| `PATCH /tags/{id}` `{ name, color }` | The `Tag`. `409 tag_exists` | Change one |
+| `POST /tags/{id}/remove` | `204` | Delete one. It comes off every account; the accounts stay as they are |
+| `GET /{platform}/accounts/tags?q=&country=&city=&tags=&match=&order=` | `{ total, untagged, tags: [{ id, n }] }` | How many have each tag, of what the list shows for the same address |
+| `POST /{platform}/accounts/tags` `{ account_ids, all, add, remove }` | `{ accounts: n }` | Puts tags on accounts and takes them off. `add` and `remove` are tag ids. With `all: true`, `account_ids` is empty and it is every account the list shows for the same address: the page adds that `?country=…&tags=…` to this one. Sending it twice does no harm |
+
+**What a list is narrowed to.** `GET /{platform}/accounts`, `/accounts/places` and `/accounts/export` take `tags` as well: ids with commas between
+them, or `none` for the accounts without any. An account with any of them is in it, or with `match=all` only one with all of them. `sort=tags` goes by
+the names of an account's tags, the ones without any last. `order=ord_7Kc2` is the accounts of one order (Tag all, on its page). Refuse
+what can't be read, and never pass over it: a list that is wider than what was asked for could be sent on to be changed.
+
+`POST /{platform}/orders/customize` with `all: true` can have `tags` (a list of ids, or `"none"`) and `match` (`any` or `all`) beside `location`, and is then
+for those accounts only.
+
+## Ban check
+
+Roblox only for now (`manage` in `PLAT`). Goes through every account somebody has there and tags the moderated ones. It is there when `/me` has
+`ban_check` in `selling`, and costs `ban_check_cents` in the catalog's `pricing` for **each account**, in cents, with parts of a cent like
+`account_cents`. The admin panel sets it on its Prices page, as `roblox.ban_check`.
+
+```json
+{
+  "id": "chk_31", "status": "running", "progress": { "done": 300, "total": 1284 },
+  "moderated": 10, "new": 4, "unknown": 0, "tag": "tag_Kd82mQ4xTz1b", "total_cents": 128,
+  "created_at": "2026-12-27T19:04:11Z", "finished_at": null, "message": null
+}
+```
+
+| Method and path | Answers |
+| --- | --- |
+| `GET /{platform}/ban-checks?per_page=4` | `{ tag, checks: [Check] }`, newest first, again every 2 seconds while one is running. `tag` is the tag that goes on: Moderated until they pick another, and again if that one is deleted |
+| `POST /{platform}/ban-checks` `{ total_cents, key }` | `201` with the `Check`. `total_cents` and `key` as for orders, and `402 insufficient_balance`, `409 price_changed` and `409 not_for_sale` too. One at a time for each person and platform |
+| `POST /{platform}/ban-checks/tag` `{ tag }` | `{ tag }`. Counts from the next check on |
+
+- **`status`** is `running`, `done` or `failed`. A failed one is paid back, and `message` says what happened.
+- **`moderated`** is how many were found, **`new`** how many of those didn't have the tag yet, and **`unknown`** how many couldn't be found on Roblox at all.
+- **Tags put on by a check** come off by themselves when a later one finds the account back. One that a person put on stays, so remember which is which.
+- **Where it can come from:** Roblox says it publicly, without a login. `POST https://users.roblox.com/v1/users` `{ userIds, excludeBannedUsers }`
+  takes up to 100 ids. Asked once with `true` and once with `false`, an id that is only in the second answer is banned, and one in neither is `unknown`.
+  This shows accounts that are terminated; whether it shows ones that are only suspended for a while hasn't been checked. Never use the account's cookie for it: that login is its customer's.
+
 ## Reading
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts, selling, open }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale on that platform: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate` and its own actions. What isn't there leaves the menus. `open` is whether the platform is in the dashboard. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts, selling, open }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale on that platform: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate`, its own actions, and `ban_check`. What isn't there leaves the menus. `open` is whether the platform is in the dashboard. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Only the ones that are to sell: accounts kept for actions aren't in it. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /prices` | `{ "roblox.accounts": 1.8, "discord.accounts": 1.8, "discord.online_members": 85, … }`, in cents: for one account, and for 100 of an action | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
 | `GET /{platform}/catalog` | See below | Buy accounts, prices, stock, amount limits |
-| `GET /{platform}/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
+| `GET /{platform}/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, `place`, along the countries by name and then their cities, the ones with no place last, or `tags`. `tags` and `match` are under Tags. `total` counts matches |
 | `GET /{platform}/actions?per_page=4` | `{ actions: [Action] }`, newest first | Newest actions on the overview, again every 5 seconds while something is sending. See below for who may be named |
 | `GET /{platform}/accounts/places?q=` | `{ total, places: [{ code, name, n, cities: [{ name, n, at }] }] }`, the places with the most first | The choice of location over My accounts: where this person's accounts are, and how many in each. `at` is `[latitude, longitude]` of the city, to a tenth of a degree: it puts the dot on the small map beside its name. One point for the city, never an account's own. Leave it out when it isn't known, and there is no map. With `q`, only the ones it finds |
 | `GET /places/maps?city=us:Miami&city=jp:Osaka` | `{ maps: [{ country, city, map: { water, park, road } }] }` | The small map of each city itself, for up to 60 of them. Each is the `d` of an SVG path in a square of 64, and may be empty: the colours are the page's. `road` is the biggest roads the city has. A city that has no map, or none yet, is left out, and shows its country with the dot instead. |
@@ -247,7 +311,8 @@ the time only to the minute. `id` must not come from the account. The page shows
     "followers_cents_per_100": 100,
     "friend_requests_cents_per_100": 100,
     "game_likes_cents_per_100": 100,
-    "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 }
+    "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 },
+    "ban_check_cents": 0.1
   },
   "limits": {
     "accounts": [10, 10000],
@@ -261,7 +326,7 @@ the time only to the minute. `id` must not come from the account. The page shows
 }
 ```
 
-`account_cents`, `country_cents`, `city_cents` and `customize_cents_per_account` are for **each account**, in cents, and can have
+`account_cents`, `country_cents`, `city_cents`, `customize_cents_per_account` and `ban_check_cents` are for **each account**, in cents, and can have
 parts of a cent: `1.8` is $0.018. The actions are for 100, in whole cents. What an order comes to is in whole cents: the accounts,
 their place and what goes on them are each worked out for all of the accounts, made round, and added up.
 
