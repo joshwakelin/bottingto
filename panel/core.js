@@ -215,13 +215,13 @@ const shape = (id, paths) => {
   if (!box) { box = document.createElementNS(NS, 'svg'); box.id = 'shapes'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0'; box.append(document.createElementNS(NS, 'defs')); document.body.append(box); }
   g.id = id; paths.forEach(([c, d]) => { if (!d) return; const p = document.createElementNS(NS, 'path'); if (c) p.setAttribute('class', c); p.setAttribute('d', d); g.append(p); }); box.firstChild.append(g); return g;
 };
-// The cities' own maps: their water, parks and main roads. Each is asked for once, when its row is in sight or nearly.
+// The cities' own maps: their parks and roads, and the water over them, so that a road ends at the shore. Each is asked for once, when its row is in sight or nearly.
 const cities = { id: {}, asked: {}, n: 0, look(then) {
   const l = [...document.querySelectorAll('.pll')].find((e) => e.offsetWidth); if (!l) return; const b = l.getBoundingClientRect();
   const want = [...new Set([...l.querySelectorAll('.pli')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.bottom > b.top - 200 && r.top < b.bottom + 400; }).map((e) => e.dataset.c))].filter((k) => k && !cities.id[k] && !cities.asked[k]).slice(0, 60); if (!want.length) return;
   want.forEach((k) => { cities.asked[k] = 1; });
   api('GET', '/places/maps?' + want.map((k) => 'city=' + encodeURIComponent(k)).join('&')).then((j) => {
-    (j.maps || []).forEach((x) => { const k = x.country + ':' + x.city, m = x.map; if (!m || cities.id[k]) return; const id = 'cty-' + ++cities.n; shape(id, [['cp', m.park], ['cw', m.water], ['cr', m.road], ['cm', m.main]]); cities.id[k] = id; }); then();
+    (j.maps || []).forEach((x) => { const k = x.country + ':' + x.city, m = x.map; if (!m || cities.id[k]) return; const id = 'cty-' + ++cities.n; shape(id, [['cp', m.park], ['cr', m.road], ['cw', m.water]]); cities.id[k] = id; }); then();
   }).catch(() => { want.forEach((k) => { delete cities.asked[k]; }); });
 } };
 // Where a city is on its country's outline, in a box of 32: { id, x, y }, or null when that isn't known. A country can have a

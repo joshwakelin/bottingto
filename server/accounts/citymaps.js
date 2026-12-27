@@ -32,6 +32,7 @@ function within(l) {
   }
   return out;
 }
+const areaOf = (l) => l.reduce((n, p, i) => { const q = l.at(i - 1); return n + q[0] * p[1] - p[0] * q[1]; }, 0) / 2;
 // Pieces of road that meet, as one line
 function joined(ls) {
   const key = (p) => Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2), ends = new Map(), live = new Set(ls), at = (p) => ends.get(key(p)) || [];
@@ -59,7 +60,7 @@ const half = (v) => Math.round(v * 2) / 2;
 function path(l, close) { let s = '', at = null; for (const p of l) { const q = [half(p[0]), half(p[1])]; if (at && q[0] === at[0] && q[1] === at[1]) continue; s += at ? 'l' + (q[0] - at[0]) + (q[1] < at[1] ? '' : ' ') + (q[1] - at[1]) : 'M' + q[0] + ' ' + q[1]; at = q; } return s.includes('l') ? s + (close ? 'z' : '') : ''; }
 const inCircle = (ls) => ls.reduce((n, l) => n + l.slice(1).reduce((m, p, i) => m + (away(p, [32, 32]) < 32 ? away(p, l[i]) : 0), 0), 0);
 
-// Draws a city: { water, park, road, main }, each the `d` of an SVG path in a square of 64, or null when there is nothing there
+// Draws a city: { water, park, road }, each the `d` of an SVG path in a square of 64, or null when there is nothing there
 export async function drawCity(map, { city, lat, lon }) {
   // the middle of the city: the place of that name nearest, the bigger the better. If none, the point we have, to a tenth of a degree
   const n9 = 512, near = world(Math.round(lat * 10) / 10, Math.round(lon * 10) / 10), p9 = near.map((v) => v * n9), want = plain(city); let best = null;
@@ -71,14 +72,20 @@ export async function drawCity(map, { city, lat, lon }) {
     const t = await map.get(z, tx, ty, LAYERS), here = (l) => l.map((p) => [(tx + p[0] - x0) * S, (ty + p[1] - y0) * S]); if (!t) continue;
     // a tile has a little of its neighbours around it: areas are cut to what is its own, and to the picture
     const lo = [Math.max(-2, (tx - x0) * S), Math.max(-2, (ty - y0) * S)], hi = [Math.min(BOX + 2, (tx + 1 - x0) * S), Math.min(BOX + 2, (ty + 1 - y0) * S)]; if (lo[0] >= hi[0] || lo[1] >= hi[1]) continue;
-    for (const [layer, to, ok] of [['landuse', 'park', (k) => GREEN.has(k)], ['water', 'water', (k) => !DRY.has(k)]]) for (const f of t[layer] || []) { if (f.type !== 3 || !ok(f.is.get('kind'))) continue; for (const r of f.lines()) { const l = inside(here(r.slice(0, -1)), lo, hi); if (!l.length) continue; const xs = l.map((p) => p[0]), ys = l.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); if (w * h < (to === 'park' ? 16 : 4) || Math.max(w, h) < 2) continue; const m = Math.floor(l.length / 2); area[to].push([...thin(l.slice(0, m + 1), 0.4), ...thin([...l.slice(m), l[0]], 0.4).slice(1, -1)]); } }
+    for (const [layer, to, ok] of [['landuse', 'park', (k) => GREEN.has(k)], ['water', 'water', (k) => !DRY.has(k)]]) for (const f of t[layer] || []) {
+      if (f.type !== 3 || !ok(f.is.get('kind'))) continue; let way = 0, kept = false;
+      for (const r of f.lines()) {
+        const whole = here(r.slice(0, -1)), size = areaOf(whole); way ||= Math.sign(size); const hole = Math.sign(size) !== way; if (hole && !kept) continue; const l = inside(whole, lo, hi), a = Math.abs(areaOf(l)), round = l.reduce((n, p, k) => n + away(p, l.at(k - 1)), 0);
+        // small ones go, and so does water as narrow as a street: creeks and canals would only tangle with the roads
+        const ok = l.length > 2 && a >= (to === 'park' ? 16 : 4) && (to === 'park' || hole || 2 * a / round >= 0.5); if (!hole) kept = ok; if (!ok) continue; const m = Math.floor(l.length / 2); area[to].push([...thin(l.slice(0, m + 1), 0.4), ...thin([...l.slice(m), l[0]], 0.4).slice(1, -1)]);
+      }
+    }
     for (const f of t.roads || []) { const k = f.type === 2 ? level(f.is) : -1; if (k >= 0) for (const r of f.lines().flatMap(within)) { const l = here(r); if (l.some((p) => p[0] > -3 && p[0] < BOX + 3 && p[1] > -3 && p[1] < BOX + 3)) roads[k].push(l); } }
   }
-  // the biggest roads it has are its main ones, whatever they are called there, and the next few kinds the lighter ones
-  const drawn = new Set(), main = [], road = []; let i = 0;
-  for (; i < 5 && inCircle(main) < 100; i++) main.push(...fresh(joined(roads[i]), drawn, 330 - inCircle(main)));
-  for (; i < 5 && inCircle(road) < 150; i++) road.push(...fresh(joined(roads[i]), drawn, 300 - inCircle(road)));
-  const d = (ls, close) => ls.map((l) => path(close ? l : thin(l, 0.45), close)).join(''), out = { water: d(area.water, true), park: d(area.park, true), road: d(road), main: d(main) };
+  // the biggest roads it has, whatever they are called there, then the next kinds, until there is enough of them
+  const drawn = new Set(), road = [];
+  for (let i = 0; i < 5 && inCircle(road) < 260; i++) road.push(...fresh(joined(roads[i]), drawn, 420 - inCircle(road)));
+  const d = (ls, close) => ls.map((l) => path(close ? l : thin(l, 0.45), close)).join(''), out = { water: d(area.water, true), park: d(area.park, true), road: d(road) };
   return Object.values(out).some(Boolean) && Object.values(out).join('').length < 60_000 ? out : null;
 }
 
