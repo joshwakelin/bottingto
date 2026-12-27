@@ -57,6 +57,7 @@ cp .env.example .env
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google Cloud console. Empty turns Google login off. |
 | `BTCPAY_URL`, `BTCPAY_STORE`, `BTCPAY_KEY`, `BTCPAY_WEBHOOK_SECRET` | Your BTCPay Server, for crypto payments. All four or none: see "Taking payments". |
 | `LEAKED_PASSWORDS` | `hibp` (the default) asks Have I Been Pwned whether a password has leaked, sending only the first 5 characters of its hash. `file:/path/to/list` reads a downloaded list instead. `off` works on localhost only. |
+| `CITY_MAPS` | Where the small maps of cities are drawn from. Empty is OpenStreetMap's data at `data.source.coop`, which the server must be able to reach. `off` draws none, and a city then shows its country with a dot. |
 | `TRUST_PROXY` | How many proxies you run in front of the server, 0 to 5. The visitor's address is read that many steps from the end of `X-Forwarded-For`. Too high and anyone can fake their address; too low and everyone shares one. |
 
 Make the three secrets, each different, with:
@@ -173,6 +174,7 @@ const api = await accounts({
 const response = await api(request, { ip: clientIp(request.headers, socket.remoteAddress, config.trustProxy) });
 
 setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 days are up, and expired sessions and codes
+setInterval(() => api.maps(), 15 * 1000);          // draws the small maps of cities that came in with an upload
 setInterval(() => api.fill(), 60 * 1000);          // fills what is on the waitlist, and cancels what has waited 48 hours
 setInterval(() => api.collect(), 60 * 1000);       // asks about payments on their way, in case nobody told us
 ```

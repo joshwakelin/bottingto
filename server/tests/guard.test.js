@@ -36,7 +36,7 @@ GET /admin/stock session        GET /admin/accounts session      GET /admin/acco
 POST /admin/accounts/:id/purpose session   POST /admin/accounts/:id/remove session   POST /admin/accounts/bulk session
 GET /billing/options session    GET /billing/payments session    POST /billing/payments session   GET /billing/payments/:id session
 GET /billing/payments/:id/receipt session   POST /billing/hooks/:way none
-GET /roblox/accounts/places session   GET /prices none                GET /admin/prices session        POST /admin/prices session
+GET /roblox/accounts/places session   GET /places/maps session        GET /prices none                GET /admin/prices session        POST /admin/prices session
 POST /roblox/orders/followers session   POST /roblox/orders/friend_requests session   POST /roblox/orders/game_likes session
 `.match(/(GET|POST|PATCH) \S+ (none|maybe|session)/g).map((s) => { const [method, path, auth] = s.split(' '); return { method, path, auth }; });
 const at = (r) => r.path.replace(':id', 'ses_abcdefghijkl').replace('*', 'anything/at/all');

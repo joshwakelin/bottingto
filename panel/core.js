@@ -209,6 +209,21 @@ const outlines = (then) => {
   const css = document.querySelector('link[href$="account/places.css"]'); if (window.BOTS_SHAPES || outlines.asked || !css) return; outlines.asked = true;
   const s = document.createElement('script'); s.src = new URL('shapes.js', css.href).href; s.onload = then; s.onerror = () => { outlines.asked = false; s.remove(); }; document.head.append(s);
 };
+// A drawing the lists use by its id: [[class, path], …], the first at the back
+const shape = (id, paths) => {
+  const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'); let box = document.getElementById('shapes');
+  if (!box) { box = document.createElementNS(NS, 'svg'); box.id = 'shapes'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0'; box.append(document.createElementNS(NS, 'defs')); document.body.append(box); }
+  g.id = id; paths.forEach(([c, d]) => { if (!d) return; const p = document.createElementNS(NS, 'path'); if (c) p.setAttribute('class', c); p.setAttribute('d', d); g.append(p); }); box.firstChild.append(g); return g;
+};
+// The cities' own maps: their water, parks and main roads. Each is asked for once, when its row is in sight or nearly.
+const cities = { id: {}, asked: {}, n: 0, look(then) {
+  const l = [...document.querySelectorAll('.pll')].find((e) => e.offsetWidth); if (!l) return; const b = l.getBoundingClientRect();
+  const want = [...new Set([...l.querySelectorAll('.pli')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.bottom > b.top - 200 && r.top < b.bottom + 400; }).map((e) => e.dataset.c))].filter((k) => k && !cities.id[k] && !cities.asked[k]).slice(0, 60); if (!want.length) return;
+  want.forEach((k) => { cities.asked[k] = 1; });
+  api('GET', '/places/maps?' + want.map((k) => 'city=' + encodeURIComponent(k)).join('&')).then((j) => {
+    (j.maps || []).forEach((x) => { const k = x.country + ':' + x.city, m = x.map; if (!m || cities.id[k]) return; const id = 'cty-' + ++cities.n; shape(id, [['cp', m.park], ['cw', m.water], ['cr', m.road], ['cm', m.main]]); cities.id[k] = id; }); then();
+  }).catch(() => { want.forEach((k) => { delete cities.asked[k]; }); });
+} };
 // Where a city is on its country's outline, in a box of 32: { id, x, y }, or null when that isn't known. A country can have a
 // few outlines, like Hawaii's beside the rest of the United States: it is the first one the city is on.
 const onMap = (cc, at) => {
@@ -217,36 +232,34 @@ const onMap = (cc, at) => {
     const [n, c, lon, k, tx, ty, w, h, d] = S[i], r = Math.sqrt(Math.max(0, c - 2 * n * Math.sin(at[0] * R))) / n, t = n * ((at[1] - lon + 540) % 360 - 180) * R, x = tx + k * r * Math.sin(t), y = ty + k * r * Math.cos(t);
     if (Math.abs(x - 16) > w + 1.5 || Math.abs(y - 16) > h + 1.5) continue;
     const id = 'shp-' + cc + i;
-    if (!document.getElementById(id)) {
-      const NS = 'http://www.w3.org/2000/svg', p = document.createElementNS(NS, 'path'); let box = document.getElementById('shapes');
-      if (!box) { box = document.createElementNS(NS, 'svg'); box.id = 'shapes'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0'; box.append(document.createElementNS(NS, 'defs')); document.body.append(box); }
-      p.id = id; p.setAttribute('d', d); p.setAttribute('transform', 'scale(.1)'); box.firstChild.append(p);
-    }
+    if (!document.getElementById(id)) shape(id, [['', d]]).setAttribute('transform', 'scale(.1)');
     return { id, x, y };
   }
   return null;
 };
 const NOWHERE = { open: false, q: '', cc: '', cn: '', ci: '' };
 const placePicker = (s, d, set) => {
+  let drawn = false; if (s.open) { clearTimeout(cities.t); cities.t = setTimeout(() => cities.look(() => set({})), 60); }
   const L = d ? d.places : [], words = s.q.toLowerCase().split(/[\s,]+/).filter(Boolean), hit = (t) => words.every((w) => (' ' + t.toLowerCase()).includes(' ' + w));
   const dot = (cc) => { const c = cc ? flag(cc, true) : 'gdot'; return cc && c === 'gdot' ? { c: 'lt', x: cc.toUpperCase() } : { c, x: '' }; };
-  // a city has a small map of its country with a dot where it is, in place of the flag
-  const row = (t, n, cc, cn, ci, sub, at, i) => { const m = ci ? onMap(cc, at) : null; return Object.assign({ t, sub: sub || '', n: f(n), k: (ci ? sub ? '' : 'ci' : cc && s.cc === cc ? 'co' : '') + (m ? ' mp' : ''), dD: m || ci && !sub ? 'none' : '', on: String(s.cc === cc && s.ci === ci),
-    mD: m ? '' : 'none', sh: m ? '#' + m.id : '', mx: m ? m.x.toFixed(1) + 'px' : '0px', my: m ? m.y.toFixed(1) + 'px' : '0px', i: Math.min(i || 0, 12),
-    go: () => { const more = !ci && cc && !words.length && ((L.find((c) => c.code === cc) || {}).cities || []).length > 1; set({ cc, cn, ci, q: '', open: !!more }); if (more) placePicker.show(true); else placePicker.back(); } }, dot(cc)); };
+  // a city has a small map in place of the flag: a dot lands where it is in its country, and from there it zooms in on the city
+  const row = (t, n, cc, cn, ci, sub, at, i) => { const m = ci ? onMap(cc, at) : null, ck = ci && at ? cc + ':' + ci : '', id = cities.id[ck], pic = m || id; if (id) drawn = true; return Object.assign({ t, sub: sub || '', n: f(n), k: (ci ? sub ? '' : 'ci' : cc && s.cc === cc ? 'co' : '') + (pic ? ' mp' : ''), dD: pic || ci && !sub ? 'none' : '', on: String(s.cc === cc && s.ci === ci),
+    ck, zk: (id ? 'in' : '') + (words.length ? '' : cities.turn ? ' za' : ' zb'), cs: id ? '#' + id : '', cx: m ? (m.x / .32).toFixed(1) + '%' : '50%', cy: m ? (m.y / .32).toFixed(1) + '%' : '50%', mD: pic ? '' : 'none', sh: m ? '#' + m.id : '', mx: m ? m.x.toFixed(1) + 'px' : '0px', my: m ? m.y.toFixed(1) + 'px' : '0px', i: Math.min(i || 0, 12),
+    go: () => { const more = !ci && cc && !words.length && ((L.find((c) => c.code === cc) || {}).cities || []).length > 1; if (more) cities.turn = !cities.turn; set({ cc, cn, ci, q: '', open: !!more }); if (more) placePicker.show(true); else placePicker.back(); } }, dot(cc)); };
   const rows = !d ? [] : words.length ? L.flatMap((c) => (hit(c.name) ? [row(c.name, c.n, c.code, c.name, '')] : []).concat(c.cities.filter((k) => hit(k.name) || hit(k.name + ' ' + c.name) && !hit(c.name)).map((k, i) => row(k.name, k.n, c.code, c.name, k.name, c.name, k.at, i)))).slice(0, 60)
     : [row('Any location', d.total, '', '', '')].concat(...L.map((c) => [row(c.name, c.n, c.code, c.name, '')].concat(c.code === s.cc ? c.cities.map((k, i) => row(k.name, k.n, c.code, c.name, k.name, '', k.at, i)) : [])));
-  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.pll'); if (l) l.scrollTop = 0; }, rows, ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
-    tgl: () => { set({ open: !s.open, q: '' }); if (!s.open) { outlines(() => set({})); placePicker.show(); } if (!s.open) setTimeout(() => { const m = document.querySelector('.plm'), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); }, 30); } }, dot(s.cc));
+  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => { set({ q: e.target.value }); const l = document.querySelector('.pll'); if (l) l.scrollTop = 0; }, rows, osD: drawn ? 'block' : 'none', ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
+    tgl: () => { if (!s.open) { cities.turn = !cities.turn; cities.asked = {}; } set({ open: !s.open, q: '' }); if (!s.open) { outlines(() => set({})); placePicker.show(); } if (!s.open) setTimeout(() => { const m = document.querySelector('.plm'), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); }, 30); } }, dot(s.cc));
 };
 // the country that was picked goes to the top of the list, with its cities under it
 placePicker.show = (glide) => setTimeout(() => { const l = document.querySelector('.pll'), b = l && l.querySelector('.pli.co'); if (b) l.scrollTo({ top: l.scrollTop + b.getBoundingClientRect().top - l.getBoundingClientRect().top, behavior: glide && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }, 40);
 placePicker.back = () => setTimeout(() => { const b = document.querySelector('.plb'); if (b) b.focus({ preventScroll: true }); }, 30);
 // pressing elsewhere or Escape closes it, and the arrows go through it
-placePicker.watch = (open, close) => {
+placePicker.watch = (open, close, again) => {
+  let t = 0; document.addEventListener('scroll', (e) => { if (open() && e.target.matches && e.target.matches('.pll')) { clearTimeout(t); t = setTimeout(() => cities.look(again), 80); } }, true);
   document.addEventListener('pointerdown', (e) => { if (open() && !e.target.closest('.plk')) close(); }, true);
   document.addEventListener('keydown', (e) => {
-    if (!open()) return; const l = [...document.querySelectorAll('.plm input, .plm .pli')].filter((x) => x.offsetWidth), i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -9;
+    if (!open()) return; const l = [...document.querySelectorAll('.plm input, .plm .pli, .plm .plo')].filter((x) => x.offsetWidth), i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -9;
     if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); placePicker.back(); } else if (l[to]) { e.preventDefault(); l[to].focus(); } else if (e.key === 'Tab' && (e.shiftKey ? i <= 0 : i === l.length - 1)) close();
   }, true);
 };

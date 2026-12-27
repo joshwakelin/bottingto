@@ -25,6 +25,7 @@ import { activityRoutes } from './accounts/activity.js';
 import { ownedRoutes } from './accounts/owned.js';
 import { orderRoutes } from './accounts/orders.js';
 import { jobWork } from './accounts/jobs.js';
+import { cityMaps } from './accounts/citymaps.js';
 import { paymentRoutes } from './accounts/payments.js';
 import { btcpay } from './accounts/btcpay.js';
 import { practice } from './accounts/practice.js';
@@ -68,7 +69,7 @@ export const RULES = {
 };
 const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : seconds < 5400 ? `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 3600)} hours, then try again.`;
 
-export async function accounts({ config, mail, providers, leaked, now = () => new Date(), geo = async () => null, log = console, db: givenDb, payments } = {}) {
+export async function accounts({ config, mail, providers, leaked, now = () => new Date(), geo = async () => null, log = console, db: givenDb, payments, maps } = {}) {
   const cfg = config || readConfig();
   if (!mail && cfg.secure) throw new ConfigError('The accounts API will not start:\n  - no email sender. accounts({ mail }) needs one on a real site: the built-in one prints codes to the log.\nSee server/README.md.');
   const db = givenDb || connect(cfg.databaseUrl);
@@ -210,7 +211,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null, hook: !!opts.hook }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); jobWork(app); orderRoutes(app); paymentRoutes(app, ways);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); paymentRoutes(app, ways);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -312,6 +313,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   handle.fill = (at = now()) => app.fill(at);
   // Asks about payments on their way, in case nobody told us. Run it every minute.
   handle.collect = (at = now()) => app.collect(at);
+  // Draws the small maps of cities that have none yet. Run it every few seconds: with nothing to draw it is one quick look.
+  handle.maps = (at = now()) => app.maps(at);
   handle.app = app; // for the code beside this that isn't a route, such as buying, and for the tests
   handle.close = async () => { await app.idle(); await db.end(); };
   handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth, hook: r.hook }));

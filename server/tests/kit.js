@@ -57,7 +57,7 @@ export async function start(opts = {}) {
   t.config = readConfig(env);
   t.handle = await accounts({
     config: t.config, mail: async (m) => { t.mail.push({ ...m, at: t.time }); if (t.mailFails) throw new Error('no mail today'); },
-    providers: t.providers || undefined, leaked: opts.leaked || (async (p) => p === LEAKED), now: () => new Date(t.time), payments: opts.payments, geo: async (ip) => t.places.get(ip) || null, log: opts.loud ? console : log,
+    providers: t.providers || undefined, leaked: opts.leaked || (async (p) => p === LEAKED), now: () => new Date(t.time), payments: opts.payments, maps: opts.maps || { ask: async () => { throw new Error('the tests ask nobody for a map'); } }, geo: async (ip) => t.places.get(ip) || null, log: opts.loud ? console : log,
   });
   // a second connection, as the owner, for looking at what the API wrote
   const owner = new pg.Pool({ connectionString: base.ownerUrl, max: 2 });

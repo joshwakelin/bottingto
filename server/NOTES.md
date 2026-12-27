@@ -132,7 +132,12 @@ One row for each account and one for each thing that happened to it, not a file 
   transaction. The words for it are in `DID` in `accounts/activity.js`.
 - **Where a city is** (`city_points`) comes from the `lat` and `lon` in uploaded files: the middle one of the first file that
   has them. The pages get it to a tenth of a degree. The countries' outlines are `account/shapes.js`, made by
-  `design/shapes/make.mjs`; the pages load it when a choice of location is first opened, and nothing asks a map service.
+  `design/shapes/make.mjs`; the pages load it when a choice of location is first opened.
+- **The small maps of cities** are drawn by `accounts/citymaps.js`, once each, and kept in `city_points.map`. `api.maps()`
+  draws what is missing, on a timer in `index.js`. It reads a few squares of OpenStreetMap's data out of one big file on
+  Source Cooperative (`CITY_MAPS`, read by `accounts/openmap.js`), looks up the middle of the city by its name there, and
+  picks the city's biggest roads. Visitors' browsers never ask anyone but us. To draw one again, set its `map` to NULL and
+  `map_tries` to 0. The data is under the Open Database License: the line "Maps © OpenStreetMap" has to stay with the maps.
 - **Never count accounts.** `pool_counts`, `stock_counts` and `owned_counts` are kept for you by a trigger.
 - **Lists go on with `after`**, the last id of the page before, not with a page number.
 - **An account has one state**: `available` (for sale, or for our actions), `kept` (set aside for an order), `delivered` (a

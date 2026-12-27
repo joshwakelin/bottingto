@@ -91,7 +91,7 @@ class Component extends DCLogic {
       if (e.key === 'Escape') dg ? this.shut() : this.leave(); else if (e.key === 'Tab' && (dg || OVER.matches)) this.trap(e, dg ? 'dlg' : 'pnl');
     });
     OVER.addEventListener('change', () => this.setState({}));
-    placePicker.watch(() => this.state.lc.open, () => this.setState({ lc: Object.assign({}, this.state.lc, { open: false }) }));
+    placePicker.watch(() => this.state.lc.open, () => this.setState({ lc: Object.assign({}, this.state.lc, { open: false }) }), () => this.setState({}));
     // a person's menu closes when anything else is pressed or the page moves under it
     const off = (e) => { const m = this.state.mn; if (m && !(e.target.closest && e.target.closest('#mnu')) && !(e.type === 'pointerdown' && m.b.contains(e.target))) this.setState({ mn: null }); };
     document.addEventListener('pointerdown', off, true); document.addEventListener('scroll', off, true); addEventListener('resize', off);

@@ -71,6 +71,10 @@ export function readConfig(env = process.env, { port = 4321 } = {}) {
   if (leaked !== 'hibp' && leaked !== 'off' && !leaked.startsWith('file:')) bad.push('LEAKED_PASSWORDS must be hibp, off, or file:/path/to/pwned-passwords.txt');
   if (leaked === 'off' && secure) bad.push('LEAKED_PASSWORDS=off is refused on a real site');
 
+  // Where the street map is that cities are drawn from: OpenStreetMap's data, as one file on the open data site Source Cooperative
+  let cityMaps = (env.CITY_MAPS || '').trim() || 'https://data.source.coop/protomaps/openstreetmap/v4.pmtiles';
+  if (cityMaps === 'off') cityMaps = null; else if (!/^https:\/\/[^\s?#@]+\.pmtiles$/.test(cityMaps)) bad.push('CITY_MAPS must be off, or the https address of a .pmtiles file');
+
   const hops = env.TRUST_PROXY === undefined || env.TRUST_PROXY === '' ? 0 : Number(env.TRUST_PROXY);
   if (!Number.isInteger(hops) || hops < 0 || hops > 5) bad.push('TRUST_PROXY must be how many proxies sit in front: 0 to 5');
 
@@ -78,6 +82,6 @@ export function readConfig(env = process.env, { port = 4321 } = {}) {
   return {
     origin: origin.origin, secure, databaseUrl: env.DATABASE_URL,
     pepper: { name: nameOf(pepper), key: pepper }, oldPeppers: old.map((key) => ({ name: nameOf(key), key })),
-    secretsKey, tokenKey, discord, google, mail, btcpay, leaked, trustProxy: hops,
+    secretsKey, tokenKey, discord, google, mail, btcpay, leaked, cityMaps, trustProxy: hops,
   };
 }
