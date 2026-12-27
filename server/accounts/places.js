@@ -1,16 +1,26 @@
 // Where accounts are: how many in each country and city, and lists in the order of the places' names.
 import { CODES, nameOf } from './countries.js';
 
-// [{ cc, city, n }] as the pages show it, the places with the most first: [{ code, name, n, cities: [{ name, n }] }]. An
-// account whose place isn't known is in the total and in no place.
-export const tree = (rows) => {
+// Where cities are, for the small map beside each. A latitude and longitude to a tenth of a degree, which is the city and not
+// anybody's street: { 'us\nAustin': [30.3, -97.7] }
+export const pointsOf = async (q, rows) => { const cc = [...new Set(rows.map((r) => r.cc).filter(Boolean))], near = (x) => Math.round(x * 10) / 10; return Object.fromEntries((cc.length ? await q('SELECT country_code, city, lat, lon FROM city_points WHERE country_code = ANY($1)', [cc]) : []).map((r) => [r.country_code + '\n' + r.city, [near(r.lat), near(r.lon)]])); };
+// The points in an uploaded file: the middle one of what it says of each city
+export const pointsIn = (lines) => {
+  const all = new Map(), mid = (l) => l.sort((a, b) => a - b)[Math.floor((l.length - 1) / 2)], num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && /^-?\d{1,3}(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
+  for (const { is } of lines) { const lat = num(is.extra?.lat), lon = num(is.extra?.lon); if (!is.country_code || !is.city || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || (!lat && !lon)) continue; const k = is.country_code + '\n' + is.city; if (!all.has(k)) all.set(k, { cc: is.country_code, city: is.city, lat: [], lon: [] }); all.get(k).lat.push(lat); all.get(k).lon.push(lon); }
+  return [...all.values()].map((x) => ({ ...x, lat: mid(x.lat), lon: mid(x.lon) }));
+};
+
+// [{ cc, city, n }] as the pages show it, the places with the most first: [{ code, name, n, cities: [{ name, n, at }] }]. An
+// account whose place isn't known is in the total and in no place, and a city we have no point for has no `at`.
+export const tree = (rows, points = {}) => {
   const all = new Map();
   for (const { cc, city, n } of rows) {
     if (!cc) continue; if (!all.has(cc)) all.set(cc, { code: cc, name: nameOf(cc), n: 0, cities: new Map() });
     const c = all.get(cc); c.n += n; if (city) c.cities.set(city, (c.cities.get(city) || 0) + n);
   }
   const most = (a, b) => b.n - a.n || a.name.localeCompare(b.name);
-  return [...all.values()].map((c) => ({ ...c, cities: [...c.cities].map(([name, n]) => ({ name, n })).sort(most) })).sort(most);
+  return [...all.values()].map((c) => ({ ...c, cities: [...c.cities].map(([name, n]) => ({ name, n, ...(Object.hasOwn(points, c.code + '\n' + name) ? { at: points[c.code + '\n' + name] } : {}) })).sort(most) })).sort(most);
 };
 // Which place an address asks for. No city without its country: there is a Paris in Texas
 export const placeIn = (sp) => { const cc = (sp.get('country') || '').toLowerCase(), city = (sp.get('city') || '').slice(0, 80); return /^[a-z]{2}$/.test(cc) ? { cc, city: city || null } : { cc: null, city: null }; };

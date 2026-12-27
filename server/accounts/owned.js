@@ -3,7 +3,7 @@
 import { Refused } from './http.js';
 import { iso } from './shared.js';
 import { deviceName, placeOf, words } from './activity.js';
-import { CODES, byPlace, placeIn, tree } from './places.js';
+import { CODES, byPlace, placeIn, pointsOf, tree } from './places.js';
 
 const LISTED = 'a.id, a.username, a.display_name, a.country_code AS country, a.region, a.city, a.made_at, a.delivered_at, v.device, v.tz, v.bio';
 const MOST_FILE = 50_000; // accounts in one file
@@ -82,7 +82,7 @@ export function ownedRoutes(app) {
   });
 
   // Where they are, for the choice of places over the list: of all of theirs, or of what a search finds
-  on('GET /roblox/accounts/places', {}, async (c) => { const { args, sql } = which(c, { place: false }), rows = await db.q(`SELECT a.country_code AS cc, a.city, count(*)::int AS n FROM accounts a ${sql} GROUP BY 1, 2`, args); return { total: rows.reduce((n, r) => n + r.n, 0), places: tree(rows) }; });
+  on('GET /roblox/accounts/places', {}, async (c) => { const { args, sql } = which(c, { place: false }), rows = await db.q(`SELECT a.country_code AS cc, a.city, count(*)::int AS n FROM accounts a ${sql} GROUP BY 1, 2`, args); return { total: rows.reduce((n, r) => n + r.n, 0), places: tree(rows, await pointsOf(db.q, rows)) }; });
 
   // ---- the logins. Each time one is copied or downloaded, it is in the account's history
   const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; }; // and never a formula, in a spreadsheet

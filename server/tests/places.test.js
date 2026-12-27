@@ -67,3 +67,16 @@ test('one set aside for the waitlist that stops working is not handed over, and 
   await put(some(1, 'Fez', 'MA')); await t.handle.app.idle(); assert.equal((await at()).status, 'delivered'); const got = (await b.get(`/orders/${o.id}/accounts?per_page=50`)).body.accounts; assert.equal(got.length, 12); assert.ok(!got.some((x) => x.username === more[0].username));
   assert.equal((await put([{ roblox_id: l[0].roblox_id, status: 'retired', utc_last_activity: '2026-12-20T10:00:00Z' }])).retired, 0); assert.equal((await a.get('/roblox/accounts')).body.total, 10);
 });
+
+test('a city has one point, from the files, and it is a city, not a street', async () => {
+  const spot = (lat, lon, o = {}) => ({ lat, lon, ...o }), l = [...[[47.4235, -120.3103], [47.4201, -120.3222], [12, 40]].map(([a, b]) => line('Wenatchee', 'US', spot(a, b))), line('Graz', 'Austria', spot('47.0707', '15.4395')), line('Nowhere', 'US', spot(0, 0)), line('Odd', 'US', spot('x', 200)), line('Blank', 'US')]; await put(l);
+  const cities = async () => Object.fromEntries((await list('places=1')).places.flatMap((p) => p.cities.map((c) => [p.code + ' ' + c.name, c.at]))); let c = await cities();
+  assert.deepEqual(c['us Wenatchee'], [47.4, -120.3], 'the middle one, to a tenth of a degree'); assert.deepEqual(c['at Graz'], [47.1, 15.4], 'words are numbers, and Austria is a country'); for (const k of ['us Nowhere', 'us Odd', 'us Blank', 'us Reno']) assert.equal(c[k], undefined, k);
+  await put([line('Wenatchee', 'US', spot(10, 10)), line('Blank', 'US', spot(35.5, -97.5))]); c = await cities(); assert.deepEqual(c['us Wenatchee'], [47.4, -120.3], 'known, it stays'); assert.deepEqual(c['us Blank'], [35.5, -97.5]);
+  await put(some(10, 'Reno', 'US')); const b = await someone(); await buy(b, 10, 'us', 'Reno'); await t.sql("INSERT INTO city_points VALUES ('us', 'Reno', 39.5296, -119.8138)"); const r = must(await b.get('/roblox/accounts/places'), 200); assert.deepEqual(r.body.places[0].cities, [{ name: 'Reno', n: 10, at: [39.5, -119.8] }]); assert.ok(!/39\.52/.test(JSON.stringify(r.body)));
+});
+
+test('a file can say any country by its name', async () => {
+  await put([['Vienna', 'Austria'], ['Izmir', 'T\u00fcrkiye'], ['Ankara', 'Turkey'], ['Austin', 'USA'], ['Prague', 'Czech Republic'], ['Atlantis', 'Atlantis']].map(([c, k]) => line(c, k)));
+  const p = (await list('places=1')).places, at = (n) => p.find((x) => x.cities.some((c) => c.name === n))?.name; assert.deepEqual(['Vienna', 'Izmir', 'Ankara', 'Austin', 'Prague', 'Atlantis'].map(at), ['Austria', 'Turkey', 'Turkey', 'United States', 'Czechia', undefined]);
+});

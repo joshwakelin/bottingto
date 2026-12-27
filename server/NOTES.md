@@ -130,6 +130,9 @@ One row for each account and one for each thing that happened to it, not a file 
   goes with it, because it belongs to the account.
 - **Anything done to an account here** goes in its history with `app.did(q, ids, action, now, fields)`, in the same
   transaction. The words for it are in `DID` in `accounts/activity.js`.
+- **Where a city is** (`city_points`) comes from the `lat` and `lon` in uploaded files: the middle one of the first file that
+  has them. The pages get it to a tenth of a degree. The countries' outlines are `account/shapes.js`, made by
+  `design/shapes/make.mjs`; the pages load it when a choice of location is first opened, and nothing asks a map service.
 - **Never count accounts.** `pool_counts`, `stock_counts` and `owned_counts` are kept for you by a trigger.
 - **Lists go on with `after`**, the last id of the page before, not with a page number.
 - **An account has one state**: `available` (for sale, or for our actions), `kept` (set aside for an order), `delivered` (a

@@ -9,7 +9,7 @@ import { iso } from './shared.js';
 import { nameOf, normCC } from './countries.js';
 import { ADDRESS, entries, json, when, whole, words } from './activity.js';
 import { LIMITS } from './prices.js';
-import { CODES, byPlace, placeIn, pools, tree } from './places.js';
+import { CODES, byPlace, placeIn, pointsIn, pointsOf, pools, tree } from './places.js';
 import { isDeepStrictEqual as alike } from 'node:util';
 import { createHash } from 'node:crypto';
 
@@ -166,6 +166,8 @@ export function stockRoutes(app) {
         await q(`UPDATE accounts a SET ${A.map((k) => `${k} = ${from(k)}`).join(', ')} FROM jsonb_to_recordset($1::jsonb) AS x(num bigint, ${ACC}) WHERE a.num = x.num`, [list]);
         if (changed.size) await q(`UPDATE account_vault v SET ${V.map((k) => `${k} = ${from(k)}`).join(', ')} FROM jsonb_to_recordset($1::jsonb) AS x(num bigint, ${VAULT}) WHERE v.num = x.num`, [json([...changed].map(row))]);
       }
+      // where its cities are, the ones we didn't know yet
+      const spots = pointsIn(lines); if (spots.length) await q('INSERT INTO city_points (country_code, city, lat, lon) SELECT * FROM unnest($1::text[], $2::text[], $3::float8[], $4::float8[]) ON CONFLICT DO NOTHING', ['cc', 'city', 'lat', 'lon'].map((k) => spots.map((x) => x[k])));
       if (off.size) {
         await q("UPDATE accounts a SET status = 'retired', order_id = NULL, retired_at = $1, retired_why = x.why FROM jsonb_to_recordset($2::jsonb) AS x(num bigint, why text) WHERE a.num = x.num", [c.now, json([...off].map(([r, why]) => ({ num: r.num, why })))]);
         await app.did(q, [...off.keys()].map((r) => r.id), 'retired', c.now); retired = off.size; for (const r of off.keys()) changed.add(r);
@@ -224,7 +226,7 @@ export function stockRoutes(app) {
     const find = (sp.get('q') || '').trim().replace(/^@/, '').slice(0, 60), p = Math.max(1, Math.min(2000, parseInt(sp.get('page'), 10) || 1));
     const last = !badAcc(sp.get('after')) && sort !== 'place' ? await db.q.one('SELECT num::text AS num FROM accounts WHERE id = $1', [sp.get('after')]) : null, after = last && last.num, skip = after ? 0 : (p - 1) * PER;
     const show = async (nums) => (await db.q(`SELECT ${COLS} FROM accounts a JOIN account_vault v USING (num) JOIN unnest($1::bigint[]) WITH ORDINALITY AS x(num, i) USING (num) ORDER BY x.i`, [nums])).map(accountView);
-    const answer = async (total, nums, rows, more = {}) => ({ page: p, per_page: PER, total, accounts: await show(nums), ...(sp.get('places') === '1' && rows ? { places: tree(rows) } : {}), ...more });
+    const answer = async (total, nums, rows, more = {}) => ({ page: p, per_page: PER, total, accounts: await show(nums), ...(sp.get('places') === '1' && rows ? { places: tree(rows, await pointsOf(db.q, rows)) } : {}), ...more });
     const here = (r) => (!cc || r.cc === cc) && (!city || r.city === city), sum = (l) => l.reduce((n, r) => n + r.n, 0);
 
     if (find) {

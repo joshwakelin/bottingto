@@ -44,7 +44,7 @@ function readFile(text, pf) {
 // Instagram accounts are only ever for actions. sale, action and sold are the three lists on the Accounts page.
 const SELLS = (pf) => pf !== 'instagram', KINDS = { sale: { t: 'To sell', w: 'to sell', q: { purpose: 'sale', status: 'available' }, at: '' }, action: { t: 'For actions', w: 'for actions', q: { purpose: 'action', status: 'available' }, at: 'actions' }, sold: { t: 'Sold', w: 'sold', q: { status: 'sold' }, at: 'sold' }, held: { t: 'Held', w: 'held', q: { status: 'held' }, at: 'held' }, retired: { t: 'Retired', w: 'retired', q: { status: 'retired' }, at: 'retired' } };
 const toList = (pf, kd) => { const k = KINDS[kd].at && !(kd === 'action' && !SELLS(pf)) ? '/' + KINDS[kd].at : kd === 'sale' && !SELLS(pf) ? '/sell' : ''; return '#accounts' + (pf === 'roblox' && !k ? '' : '/' + pf + k); };
-const COUNTRY = (() => { try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); return (c) => n.of(c.toUpperCase()); } catch (e) { return (c) => c.toUpperCase(); } })();
+const COUNTRY = (() => { try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); return (c) => n.of(c.toUpperCase()).replace(' SAR China', ''); } catch (e) { return (c) => c.toUpperCase(); } })();
 // the phone an account was made on, by the name people know it by; a file's `model` can be a build name
 const phone = (d) => d && [d.name, d.profile, d.model].find((x) => typeof x === 'string' && x.trim()) || '';
 // what has happened to an account, in its line of a file, and what tells it apart from the others

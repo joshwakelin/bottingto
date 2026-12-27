@@ -40,7 +40,7 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
   - `status` is `'available'|'sold'|'held'|'retired'`. `country` is a two-letter code, `city` a city in it.
   - `sort`: `'newest'` (default), `'oldest'` or `'place'`: along the countries by name, then their cities, the ones with no place last.
   - `q`: the start of a username, a Roblox ID or an account's id. The answer then also has `counts`, how many it finds in each pool, in the form of the summary.
-  - `places: 1` adds `places: [{ code, name, n, cities: [{ name, n }] }]`: where the accounts of that list are, the most first.
+  - `places: 1` adds `places: [{ code, name, n, cities: [{ name, n, at }] }]`: where the accounts of that list are, the most first. `at` is the city's `[latitude, longitude]`, for the small map beside it, and is left out when it isn't known.
   - `after` is the last id of the page before: with it, page 20,000 is as quick as page 1. Along the places, `page` is as quick without it.
 - `accountLogs(id)` → `{ logs: [Log] }`, newest first, up to 1000. **Not built.** Until it is, the account opens without its logs. See Log below.
 - `accountsSummary()` → `{ roblox: { sale: { available, sold, held, retired }, action: { … } }, discord: …, instagram: … }`.
@@ -94,7 +94,7 @@ The admin picks one per upload (a single line may also carry its own `"purpose"`
 ## Upload file format (Roblox)
 An array of records, one for each account. What finds the account, in this order: `roblox_id`, `uuid`, then `cookie`.
 - **The login**: `cookie` (needed the first time an account is uploaded) and `password`. Both are encrypted as they are saved.
-- **The account**: `username`, `display_name`, `country`, `city`, `region`, `birth_year`, `tz`, `utc_created`, `utc_last_activity`, `proxy_session`, `device{…}`. `outcome`: only `'success'` is taken.
+- **The account**: `username`, `display_name`, `country`, `city`, `region`, `birth_year`, `tz`, `utc_created`, `utc_last_activity`, `proxy_session`, `device{…}`. `country` is a two-letter code or any country's name in English. `lat` and `lon`, when they are there, put its city on the small maps. `outcome`: only `'success'` is taken.
 - **What happened to it**: `activity`, a list of `{ utc, action, … }`. An action we already have (same account, moment and name) isn't added twice. `ip`, `city`, `region`, `country`, `outcome`, `note`, `new_name` and `rotated` are understood; anything else is kept.
 
 - **That it stopped working**: `"status": "retired"`, and `reason` if there is one, which admins see. It goes off sale at once, and is taken back from an order on the waitlist that it was set aside for. Only `roblox_id` or `uuid` is needed with it. `"status": "live"` brings it back, when `utc_last_activity` is newer than what we hold; an older file never does. A sold one stays its customer's either way.
