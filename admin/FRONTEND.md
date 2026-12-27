@@ -23,6 +23,32 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 ### Identity
 - `me()` → `{ id, username, picture }`. 401 = not logged in; 403 = logged in but not an admin.
 
+### Overview
+The panel's first page: `home.js` (the page), `sky.js` (the mountains behind the greeting) and `sample.js`. **These are asked for, and the API may not have them
+yet.** While one answers `404` or `501`, `sample.js` answers it with an example, and the page says Example beside its heading. When they are all there, delete
+`sample.js` and its line in `index.html`. All of them are for admins only, like the rest of `/admin`.
+
+| Method and path | Answers | |
+| --- | --- | --- |
+| `GET /admin/services` | `{ services: [Service] }` | What is left with everything we pay for, in the order to show it |
+| `GET /admin/instances` | `{ instances: [Instance] }` | Our servers on Vast.ai, the newest first: the ones running, and the ones that stopped and still have a file. Asked again every minute, and every 3 seconds while one is starting or stopping |
+| `GET /admin/instances/types` | `{ types: [{ id, gpu, gpus, vram_gb, hour_cents, available }] }` | What Start a server offers. `id` is yours to choose |
+| `POST /admin/instances` `{ platform, type }` | `201` with the `Instance`, `starting` | Starts one. The API names it (`label`) |
+| `POST /admin/instances/{id}/platform` `{ platform }` | The `Instance` | Which platform it is for, when it has none. Once only: `409` when it already has one |
+| `POST /admin/instances/{id}/stop` | The `Instance`, `stopping` or `stopped` | Stops it, and keeps what it made. Stopping it twice does no harm |
+| `GET /admin/instances/{id}/logs` | `{ lines: [{ at, text }] }` | What it has written, the newest last, up to 1000 lines. `at` can be `null`. Asked every 4 seconds while they are open. Leave out logins, tokens and cookies |
+| `GET /admin/instances/{id}/file` | The JSON file itself | Once it has stopped |
+| `GET /admin/money?days=&tz=` or `?from=&to=&tz=` | `Money` | What customers paid us, by the day it was paid. `days` is 1, 7, 14, 30 or 90, up to now; `from` and `to` are days (`2026-12-01`), both of them counted; `tz` is the admin's time zone (`America/New_York`), which decides where a day starts |
+
+**Service**: `{ id, name, about, balance_cents, day_cents, low, url }`. `about` is two or three words on what it is for. `day_cents` is what it costs a day lately, or `null`:
+the page works out how long the balance lasts from it. `low: true` marks it as running low; with under 3 days left it is marked anyway. `balance_cents: null` is one that couldn't be checked.
+`url` is where to top it up, or `null`. Vast.ai's `id` is `vast`: Start a server shows its balance.
+**Instance**: `{ id, label, platform: 'roblox'|'discord'|'instagram'|null, gpu, gpus, gpu_use, place, status: 'starting'|'running'|'stopping'|'stopped', started_at, stopped_at, hour_cents, cost_cents, file: null | { name } }`.
+`gpu_use` is a percentage, or `null`; under 5 the page says Idle. `cost_cents` is what it came to, once it has stopped. `platform` is `null` for one started outside the panel, and the page then asks for it.
+**Money**: `{ by: 'hour'|'day'|'week'|'month', total_cents, payments, before_cents, bars: [{ at, cents, payments }], providers: [{ id, name, cents, payments, methods: [{ name, cents }] }] }`. Paid payments only, and what they were
+worth in dollars: never the balance an admin gives. `before_cents` is the same length of time before that, or `null`. `bars` has every hour (`days=1`), day or week, the empty ones too; more than about 92 are too thin, so go by week or month then.
+`at` is a day (`2026-12-27`), or an ISO time for hours. `providers` is who took the money (`provider` in `payments`: `btcpay`, and whatever else there will be), and `methods` what it was paid in.
+
 ### Upload
 - `upload(platform, accounts, { purpose, onProgress })` → `{ added, updated, already, missing, action, events, retired }`.
   - `platform`: `'roblox' | 'discord' | 'instagram'`. `accounts`: the parsed JSON array (format below).

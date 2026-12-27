@@ -23,9 +23,37 @@ const AdminData = (() => {
     return data;
   }
 
+  // a file, as a Blob
+  async function file(path) {
+    let res; try { res = await fetch(BASE + path, { credentials: 'include' }); } catch { throw { status: 0, code: 'offline', message: "Couldn't reach the server." }; }
+    if (!res.ok) { const e = ((await res.json().catch(() => null)) || {}).error || {}; throw { status: res.status, code: e.code, message: e.message || 'Something went wrong.' }; }
+    return res.blob();
+  }
+  const pod = (id) => '/admin/instances/' + encodeURIComponent(id);
+
   return {
     // -> { id, username, picture }   the admin who is looking (403 if not an admin)
     me: () => call('GET', '/admin/me'),
+
+    // ---- the overview. What each answer holds is in admin/FRONTEND.md. Until the API has a call, sample.js answers it
+    // -> { services: [{ id, name, about, balance_cents, day_cents, low, url }] }   what is left with everything we pay for
+    services: () => call('GET', '/admin/services'),
+    // -> { instances: [Instance] }   our servers on Vast.ai, the newest first
+    instances: () => call('GET', '/admin/instances'),
+    // -> { types: [{ id, gpu, gpus, vram_gb, hour_cents, available }] }   the ones that can be started
+    instanceTypes: () => call('GET', '/admin/instances/types'),
+    // ({ platform, type }) -> the Instance, starting
+    instanceStart: (what) => call('POST', '/admin/instances', what),
+    // (id, platform) -> the Instance   which platform it is for, once: 409 if it already has one
+    instancePlatform: (id, platform) => call('POST', pod(id) + '/platform', { platform }),
+    // (id) -> the Instance   stopping, or stopped
+    instanceStop: (id) => call('POST', pod(id) + '/stop'),
+    // (id) -> { lines: [{ at, text }] }   what it has written, the newest last
+    instanceLogs: (id) => call('GET', pod(id) + '/logs'),
+    // (id) -> a Blob   the JSON file it made, once it has stopped
+    instanceFile: (id) => file(pod(id) + '/file'),
+    // ({ days, tz } or { from, to, tz }) -> { by, total_cents, payments, before_cents, bars, providers }   what customers paid us
+    moneyIn: (opts) => call('GET', '/admin/money?' + q(opts)),
 
     // ---- upload
     // -> { roblox: Stock, discord: Stock, instagram: Stock }

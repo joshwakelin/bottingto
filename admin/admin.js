@@ -1,10 +1,10 @@
-// The admin panel: Upload (one platform at a time, with what's in stock by region), Accounts (every account held, to sell or for
+// The admin panel: Overview (home.js), and what is set up from here: Upload (one platform at a time, with what's in stock by region), Accounts (every account held, to sell or for
 // actions), Prices (what each thing costs, and whether it is for sale), and Users (everyone, or only the admins or
 // who is suspended, and what can be done to each). What it asks for is in data.js; the renderer is the dashboard's own, in ../panel/core.js.
 //
 // Cookies and tokens are logins. A file is read here, on this page, only to count it and leave out what can't be used. No login is
 // ever shown, kept in the browser or written to the console, and the page forgets them as soon as they are sent.
-const TITLES = { 1: 'Users', 0: 'Upload', 3: 'Accounts', 4: 'Prices' }, many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
+const TITLES = { 5: 'Overview', 1: 'Users', 0: 'Upload', 3: 'Accounts', 4: 'Prices' }, many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
 const OVER = matchMedia('(max-width:1339px)'); // no room for an account beside the list: it opens over it
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 0 ? '\u2212' : '+') + money(Math.abs(c));
 
@@ -70,9 +70,9 @@ const priced = (l) => l.concat(...PFS.map((pf) => [].concat(...SOLD[pf].map(([, 
 const priceOf = (t, each) => { const v = String(t).trim().replace(/^\$\s*/, '').replace(/^(\d*),(\d+)$/, (m, a, b) => b.length < 3 || each && !+a ? (a || '0') + '.' + b : a + b).replace(/,/g, ''); return /^\d*\.?\d*$/.test(v) && /\d/.test(v) ? Math.round(Number(v) * 1e6) / 1e4 : null; };
 const typedAs = (c) => (c / 100).toFixed(4).replace(/(\.\d\d\d?)0+$/, '$1').replace(/(\.\d\d)0$/, '$1');
 
-// #users first. #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/admins, #users/suspended, #users/usr_1
+// #overview first (tab 5). #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/admins, #users/suspended, #users/usr_1
 const SHOWS = { all: 'Everyone', admins: 'Admins', suspended: 'Suspended' }, toUsers = (show) => '#users' + (show === 'all' ? '' : '/' + show);
-const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', retired: 'retired', sell: 'sale' }[c] || FIRST(pf) }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; if (a === 'admins') return { tab: 1, uid: '', show: 'admins' }; return a === 'upload' ? { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' } : a !== 'users' ? { tab: 1, uid: '', show: 'all' } : /^usr_/.test(b) ? { tab: 1, uid: decodeURIComponent(b) } : { tab: 1, uid: '', show: b !== 'all' && Object.hasOwn(SHOWS, b || '') ? b : 'all' }; };
+const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', retired: 'retired', sell: 'sale' }[c] || FIRST(pf) }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; if (a === 'admins') return { tab: 1, uid: '', show: 'admins' }; return a === 'upload' ? { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' } : a !== 'users' ? { tab: 5, uid: '' } : /^usr_/.test(b) ? { tab: 1, uid: decodeURIComponent(b) } : { tab: 1, uid: '', show: b !== 'all' && Object.hasOwn(SHOWS, b || '') ? b : 'all' }; };
 
 class Component extends DCLogic {
   constructor(p) {
@@ -86,6 +86,7 @@ class Component extends DCLogic {
       prs: null, prE: null, pv: {}, pe: {}, pb: '', pfo: false, pfq: '',      // the prices; what is being typed over one, what is wrong with it, and the one being saved
       q: '', show: 'all', sort: 'newest', pg: 1, us: null, usE: null, usB: false, mn: null, // the users, whether another page is on its way, and whose menu is open
       u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null,        // the open user, then their orders or balance changes
+      svc: null, svcE: null, ins: null, insE: null, insF: '', vm: VWIN, vty: null, logs: null, came: null, cmE: null, cmB: false, cm: CAME, // the Overview: balances, servers, the file being fetched, the window that is open, what can be started and what one has written, then money in
       pf: 'roblox'
     }, route());
   }
@@ -94,6 +95,7 @@ class Component extends DCLogic {
     this.loadStk(); this.show();
     document.addEventListener('keydown', (e) => {
       if (this.state.mn) return this.menuKey(e);
+      const vm = this.state.vm.k; if (vm) { if (e.key === 'Escape') this.vmShut(); else if (e.key === 'Tab') this.trap(e, vm === 'logs' ? 'lgd' : 'vmd'); return; }
       const dg = this.state.dg, at = !dg && this.state.at; if (!dg && !at) return;
       if (e.key === 'Escape') dg ? this.shut() : this.leave(); else if (e.key === 'Tab' && (dg || OVER.matches)) this.trap(e, dg ? 'dlg' : 'pnl');
     });
@@ -117,11 +119,11 @@ class Component extends DCLogic {
   // what the page in view needs, asked for when it is opened
   show() {
     const s = this.state;
-    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4 || !s.prs) this.loadPrs();
+    if (s.tab === 5) this.loadHome(); else if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4 || !s.prs) this.loadPrs();
   }
   go() {
     const r = route(), from = this.state;
-    this.setState(Object.assign({ dg: null, at: null, over: false, mn: null, pfo: false }, r, r.show && r.show !== from.show ? { pg: 1 } : {}, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {}, apl: null, lc: r.pf !== from.pf || from.tab !== 3 ? NOWHERE : Object.assign({}, from.lc, { open: false }) } : {}));
+    this.setState(Object.assign({ dg: null, vm: VWIN, at: null, over: false, mn: null, pfo: false }, r, r.show && r.show !== from.show ? { pg: 1 } : {}, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {}, apl: null, lc: r.pf !== from.pf || from.tab !== 3 ? NOWHERE : Object.assign({}, from.lc, { open: false }) } : {}));
     this.show(); this.name();
     if (r.tab !== from.tab || r.uid !== from.uid || r.tab === 3 && r.pf !== from.pf) { document.getElementById('content').scrollTop = 0; scrollTo(0, 0); }
   }
@@ -313,9 +315,11 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : FIRST(pf)),
+    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), hmD: on(s.tab === 5), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { hm: cur(s.tab === 5), pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : FIRST(pf)),
       noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
+
+    homeVals(this, o);
 
     // the platforms, each with how many accounts it has: to sell and for actions
     const has = (x, k) => s.sum && s.sum[x] ? k === 'sold' || k === 'held' || k === 'retired' ? (s.sum[x].sale[k] || 0) + (s.sum[x].action[k] || 0) : s.sum[x][k].available : null, held = (x) => s.sum && s.sum[x] ? has(x, 'sale') + has(x, 'action') : s.stk ? s.stk[x].total : null, tabs = (to) => PFS.map((x) => ({ href: to(x), on: String(x === pf), tl: x, ic: '#i-' + x, name: PF[x].name, n: s.up[x].k === 'send' ? 'Uploading\u2026' : held(x) == null ? '\u2014' : f(held(x)) }));
@@ -461,6 +465,7 @@ class Component extends DCLogic {
   }
 }
 
+Object.assign(Component.prototype, HomeWork);
 const app = mount(Component, document.getElementById('app'), document.getElementById('root'));
 app.name();
 addEventListener('hashchange', () => { if (location.hash !== '#content') app.go(); });

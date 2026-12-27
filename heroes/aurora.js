@@ -1,4 +1,4 @@
-// The northern lights hero, saved when the Seychelles hero replaced it on the homepage. Not loaded by any page.
+// The northern lights hero, saved when the Seychelles hero replaced it on the homepage. Not loaded by any page: admin/sky.js is made from it.
 //
 // To bring it back: paste this file into the main <script> of index.html where the Seychelles scene sits (just after
 // the "dithered dissolve edges" block, which defines alignFade), and replace the seychelles(...) call with
