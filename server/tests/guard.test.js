@@ -38,6 +38,7 @@ GET /billing/options session    GET /billing/payments session    POST /billing/p
 GET /billing/payments/:id/receipt session   POST /billing/hooks/:way none
 GET /roblox/accounts/places session   GET /places/maps session        GET /prices none                GET /admin/prices session        POST /admin/prices session
 POST /roblox/orders/followers session   POST /roblox/orders/friend_requests session   POST /roblox/orders/game_likes session
+GET /roblox/actions session   GET /discord/actions session   GET /instagram/actions session
 GET /discord/catalog session   GET /discord/accounts session   GET /discord/accounts/places session
 GET /discord/accounts/export session   GET /discord/accounts/:id session   GET /discord/accounts/:id/logs session
 GET /discord/accounts/:id/cookie session   POST /discord/orders/accounts session   POST /discord/orders/customize session
@@ -268,7 +269,7 @@ test('a copy of the database holds no password, cookie, code, link or two-step s
   // every value in every table, as text and as raw bytes
   const tables = (await t.sql("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")).map((x) => x.tablename), dump = [];
   // the parts the history is kept in are one table to everyone else
-  assert.deepEqual(tables.filter((x) => !/^account_activity_\d\d$/.test(x)).sort(), ['account_activity', 'account_vault', 'accounts', 'audit_log', 'balance_changes', 'city_points', 'devices', 'email_codes', 'jobs', 'limits', 'logins', 'migrations', 'oauth_states', 'orders', 'owned_counts', 'payments', 'pending_logins', 'pending_signups', 'places', 'pool_parts', 'prices', 'recovery_codes', 'sessions', 'stock_parts', 'usernames', 'users']);
+  assert.deepEqual(tables.filter((x) => !/^account_activity_\d\d$/.test(x)).sort(), ['account_activity', 'account_vault', 'accounts', 'audit_log', 'balance_changes', 'city_points', 'devices', 'email_codes', 'jobs', 'limits', 'logins', 'migrations', 'oauth_states', 'orders', 'owned_counts', 'payments', 'pending_logins', 'pending_signups', 'places', 'pool_parts', 'prices', 'recovery_codes', 'sent_by', 'sessions', 'stock_parts', 'usernames', 'users']);
   for (const table of tables) for (const row of await t.sql(`SELECT * FROM ${table}`)) for (const v of Object.values(row)) { if (Buffer.isBuffer(v)) { dump.push(v.toString('latin1'), v.toString('hex'), v.toString('base64'), v.toString('base64url')); } else if (v !== null) dump.push(typeof v === 'object' && !(v instanceof Date) ? JSON.stringify(v) : String(v)); }
   const all = dump.join('\n');
   for (const [name, value] of secrets) assert.ok(!all.includes(value), `the database holds the ${name}`);
@@ -337,7 +338,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each', '014_every_platform'].map((f) => `ran ${f}.sql`));
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each', '014_every_platform', '015_newest_actions'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

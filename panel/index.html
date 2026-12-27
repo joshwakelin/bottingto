@@ -122,7 +122,9 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 @media (max-width:760px){.bsh .nv{height:46px}}
 /* places come in whole tiles, two or three across, and the arrows turn a page of them */
 @media (min-width:761px){.rw{container-type:inline-size}.rail,.rail.two,.stp .rail,.stp .tray .rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 8px)/2);gap:8px;padding:4px;scroll-padding:4px;scroll-snap-type:x mandatory;-webkit-mask:none;mask:none}.rail .pl{gap:10px;min-width:0;padding:0 12px 0 11px;scroll-snap-align:start}.rail .pl>span:last-child{min-width:0}.pl b{overflow:hidden;text-overflow:ellipsis}.rail.two .pl.any{grid-row:auto;flex-direction:row;align-items:center;justify-content:flex-start;height:56px;padding:0 12px 0 11px}.pl .gdot,.rail.two .pl.any .gdot{width:28px;height:28px;margin:0 -3px}@container (max-width:436px){.rail .pl,.rail.two .pl.any{gap:7px;padding:0 8px}.rail .pl b{font-size:14px}.pl .gdot,.rail.two .pl.any .gdot{margin:0}}@container (min-width:608px){.rail,.rail.two,.stp .rail,.stp .tray .rail{grid-auto-columns:calc((100% - 16px)/3)}}}
-.g2o.one{grid-template-columns:minmax(0,1fr)}
+/* newest actions. One that is hidden has no name or picture in the answer: the picture is one of our own blurred ones, and the name is made up on the page */
+.nac_ .hs{width:36px;height:36px;border-radius:10px}.nac_ .nam{flex:1;min-width:0}.nac_ b:has(.hidn:not(:empty)){overflow:visible}
+.hidn{display:inline-block;margin:0 -2px;filter:blur(5px);opacity:.8;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -177,9 +179,9 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <img class="art-m" src="{{pl.artM}}" alt="{{pl.alt}}" style="width: 100%; aspect-ratio: 390 / 220; object-fit: cover">
 </div>
 </section>
-<div class="g2o {{ovOne}}" style="display: {{ovFullD}}">
+<div class="g2o" style="display: {{ovFullD}}">
 <section class="card" style="padding: 20px 22px 8px" aria-labelledby="ovp"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 id="ovp" class="h2c">In progress</h2><button type="button" class="lk" data-on-click="go.or">All orders</button></div><template data-for="act" data-as="o"><div class="prow"><div style="display: flex; justify-content: space-between; gap: 12px; line-height: 1.4"><div style="min-width: 0"><span class="tdt" style="font-weight: 500"><span>{{o.t}}</span> <button type="button" class="oop dtl" aria-label="Details: {{o.full}}" data-on-click="o.op">Details</button></span><div style="font-size: 14px; color: var(--ter)">{{o.sub}}</div></div><div style="text-align: right; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap">{{o.st}}<div style="display: {{o.cD}}"><b style="font-weight: 500; color: var(--ink)">{{o.n}}</b> of {{o.of}}</div></div></div><div class="pbar {{o.bc}}"><span style="--w: {{o.w}}"></span></div></div></template><div role="status" style="display: {{actL}}"><span class="vh">Loading orders</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 56%"></i><i class="sk" style="width: 38%"></i></span></div></div><p class="cem" style="display: {{actE}}">Nothing is sending right now. Orders in progress show up here.</p></section>
-<section class="card" style="display: {{ovAcD}}; padding: 20px 10px 10px" aria-labelledby="ovn"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 12px 8px"><h2 id="ovn" class="h2c">Newest accounts</h2><button type="button" class="lk" data-on-click="go.ac">All {{accT}}</button></div><template data-for="newest" data-as="a"><button type="button" class="lrow" data-on-click="a.op"><span class="hs" aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px"><img src="{{a.av}}" alt="" data-on-error="noAv"></span><span style="min-width: 0"><b>{{a.dn}}</b><small>@{{a.un}}</small></span><span class="nrl"><i class="{{a.fls}}" aria-hidden="true"></i>{{a.city}}</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.8 3.4 10.4 8l-4.6 4.6"></path></svg></button></template><div role="status" style="display: {{newL}}"><span class="vh">Loading accounts</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 56%"></i><i class="sk" style="width: 38%"></i></span></div></div><p class="cem" style="display: {{newE}}">Accounts you buy show up here.</p></section>
+<section class="card" style="padding: 20px 10px 10px" aria-labelledby="ovn"><h2 id="ovn" class="h2c" style="padding: 0 12px 8px">Newest actions</h2><template data-for="newest" data-as="a"><button type="button" class="lrow nac_" data-on-click="a.op"><span class="hs" aria-hidden="true"><img src="{{a.av}}" alt="" data-on-error="noAv"></span><span class="nam"><b>{{a.n}}<span class="vh">{{a.v}}</span><span class="hidn" aria-hidden="true">{{a.x}}</span></b><small>{{a.t}}</small></span><span class="nrl">{{a.w}}</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"></path></svg></button></template><div role="status" style="display: {{newL}}"><span class="vh">Loading actions</span><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 62%"></i><i class="sk" style="width: 44%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 48%"></i><i class="sk" style="width: 30%"></i></span></div><div class="skr sm"><i class="sk" style="width: 32px; height: 32px; border-radius: 9px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 56%"></i><i class="sk" style="width: 38%"></i></span></div></div><p class="cem" style="display: {{newE}}">Accounts you buy and actions you send show up here.</p></section>
 </div>
 <section class="card rco" style="display: {{rcD}}" aria-labelledby="ovr"><div class="rch"><h2 id="ovr" class="h2c">Recent orders</h2></div><template data-for="rcos" data-as="o"><div class="rcr"><span class="lic"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="{{o.ic}}"></use></svg></span><span class="ott"><span class="tdt"><span>{{o.t}}</span> <button type="button" class="oop dtl" aria-label="Details: {{o.full}}" data-on-click="o.op">Details</button></span><small><i class="{{o.fl}}" aria-hidden="true" style="display: {{o.flD}}"></i>{{o.sub}}</small></span><button type="button" class="q sm" aria-label="{{o.agA}}" data-on-click="o.ag">{{o.agL}}</button></div></template></section>
 <section class="card" style="display: {{ovNewD}}; margin-top: 20px; padding: 22px 24px 8px" aria-labelledby="hgs"><h2 id="hgs" class="h2c" style="font-size: 20px; letter-spacing: -.02em">Get started</h2><p class="hp" style="margin-top: 6px">You don't have any {{pl.name}} accounts yet. Three steps and they arrive here as cookies, ready to sign in.</p><ol class="gsl"><li><span class="sn">1</span><span><b>Add funds</b><small>Orders are paid from your balance.</small></span><a href="{{afH}}" class="btn black" data-on-click="toAf">Add funds</a></li><li><span class="sn">2</span><span><b>Buy accounts</b><small>Pick an amount and the places they should live.</small></span><button type="button" class="btn white" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></li><li style="display: {{so.act}}"><span class="sn">3</span><span><b>{{pl.grow}}</b><small>{{pl.growT}}</small></span><button type="button" class="q" style="height: 44px" data-on-click="pl.first">{{pl.firstT}}</button></li></ol></section>
@@ -454,7 +456,17 @@ const OIC = Object.assign({ accounts: 'buy', customize: 'customize' }, ...Object
 const UNIT = Object.assign({}, ...Object.values(GR).map((g) => ({ [g.type]: g.unit })));
 const ST = { queued: 'Queued', sending: 'Sending', delivered: 'Delivered', sent: 'Sent', done: 'Done', failed: 'Failed', waitlist: 'Waitlist', cancelled: 'Cancelled' };
 const ACTIVE = ['queued', 'sending', 'waitlist'];
-const PER = 8;
+const PER = 8, NEWEST = 4;
+// what an account did, in the newest actions
+const DID = { followers: 'Followed', friend_requests: 'Added', game_likes: 'Liked', online_members: 'Joined', offline_members: 'Joined', likes: 'Liked', comments: 'Commented on', views: 'Viewed' };
+// A picture and a name for one that is hidden, from the row's own id, and the same each time it is drawn: never two of the last few alike
+const looks = { of: {}, last: [] };
+const madeUp = (id, plat) => {
+  if (looks.of[id]) return looks.of[id];
+  let n = 2166136261; for (const c of id) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0; const r = (k) => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return (n >>> 8) % k; };
+  let k = r(12); while (looks.last.indexOf(k) >= 0) k = (k + 1) % 12; looks.last = looks.last.concat(k).slice(-6);
+  return (looks.of[id] = { av: BotsAccount.hidden(plat, k), x: Array.from({ length: 7 + r(6) }, (_, i) => (i % 2 ? 'aeiou' : 'bdfghklmnprstvw')[r(i % 2 ? 5 : 15)]).join('') });
+};
 // the place a list is narrowed to, for its address
 const inPlace = (l) => l.cc ? '&country=' + l.cc + (l.ci ? '&city=' + encodeURIComponent(l.ci) : '') : '';
 // what goes along to Add funds: the Buy accounts order and the forms under Actions
@@ -607,6 +619,7 @@ class Component extends DCLogic {
     if (s.vw === 'ord' && s.one && s.one.id === s.oi && ACTIVE.indexOf(s.one.status) >= 0) this.loadOne();
     if (!(s.act && s.act.length)) return;
     this.loadMe(); this.loadAct();
+    if (s.vw === 'ov') this.loadNewest();
     if (s.vw === 'or') this.loadOrd();
     if (GR[s.vw]) this.loadRec(s.vw);
   }
@@ -636,7 +649,7 @@ class Component extends DCLogic {
   keep(list) { (list || []).forEach((x) => { this.orders[x.id] = x; }); return list; }
   loadAct() { return this.get('act', this.orders_('status=active&per_page=3'), (j) => this.keep(j.orders)); }
   loadRco() { return this.get('rco', this.orders_('page=1&per_page=12'), (j) => this.keep(j.orders)); }
-  loadNewest() { return this.get('newest', this.at('/accounts?page=1&per_page=4&sort=newest'), (j) => this.remember(j.accounts)); }
+  loadNewest() { return this.get('newest', this.at('/actions?per_page=' + NEWEST), (j) => { this.remember(j.actions.filter((a) => a.type === 'accounts').map((a) => a.account)); return j.actions; }); }
   loadAccs() {
     const s = this.state, q = s.aq.trim().replace(/^@/, '');
     return this.get('accs', this.at('/accounts?q=') + encodeURIComponent(q) + '&page=' + s.pg + '&per_page=' + PER + '&sort=' + s.sort + inPlace(s.lc),
@@ -797,9 +810,14 @@ class Component extends DCLogic {
     const FACE = BotsAccount.face(s.plat), av = (a) => ({ av: (a && a.avatar_url) || FACE });
     o.noAv = (e) => { const i = e.currentTarget; if (i.src !== FACE) i.src = FACE; };
     const openAcc = (a, from) => (e) => { this.known[a.id] = a; show('acct', { ai: a.id, bo: from || '', acc: s.acc && s.acc.id === a.id ? s.acc : null, logs: s.logs && s.logs.id === a.id ? s.logs : null }, e); };
-    o.newest = (s.newest || []).map((a) => Object.assign(av(a), { dn: a.display_name, un: a.username, fls: flag(a.location && a.location.country_code, true), city: a.location ? a.location.city || a.location.country : '', op: openAcc(a) }));
+    o.newest = (s.newest || []).map((a) => {
+      const A = a.account, mine = a.type === 'accounts', l = mine && A.location, to = a.target ? toWhom(a.type, a.target).replace(/^Place/, 'place').replace(/^instagram\.com\/(p|reel|tv)\//, (m, k) => (k === 'p' ? 'post ' : k === 'tv' ? 'video ' : 'reel ')) : '';
+      return Object.assign(av(A), A ? { x: '' } : madeUp(a.id, s.plat), { n: A ? A.display_name || A.username : '', t: mine ? 'Bought' + (l ? ', ' + (l.city || l.country) : '') : DID[a.type] + ' ' + to, v: A ? '' : 'Hidden account', w: ago(a.at).replace(/^on | ago$/g, '').replace(/^j/, 'J'), op: mine ? openAcc(A) : (e) => (this.orders[a.order] ? openOrd(this.orders[a.order])(e) : show('ord', { oi: a.order, one: null, oacc: null, opg: 1, toast: '' }, e)) });
+    });
     o.newL = s.newest ? 'none' : 'block'; o.newE = s.newest && !s.newest.length ? 'block' : 'none';
-    const buys = sells('accounts'); o.ovNewD = me && !nAcc && buys ? 'block' : 'none'; o.ovFullD = !me || nAcc || !buys || (s.act && s.act.length) ? 'grid' : 'none'; o.ovAcD = nAcc || buys ? 'block' : 'none'; o.ovOne = nAcc || buys ? '' : 'one';
+    const buys = sells('accounts'), any = (l) => !!(l && l.length), used = nAcc || any(s.act) || any(s.newest) || any(s.rco);
+    // the first steps, for someone who hasn't bought or sent anything here
+    o.ovNewD = me && buys && !used && s.newest && s.rco ? 'block' : 'none'; o.ovFullD = !me || used || !buys ? 'grid' : 'none';
     // buy accounts: location
     const L = cat ? cat.locations : [], P = (cat && cat.pricing) || {}, LIM = Object.assign({}, LIM0, (cat && cat.limits) || {});
     const sum = (c) => c.cities.reduce((x, k) => x + (k.stock || 0), 0);

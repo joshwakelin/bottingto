@@ -227,18 +227,22 @@ reaches it in two ways: files going in, and work coming out.
   file; without it, the change goes in the account's history as done now. A job that isn't answered within an hour is
   given out again, so doing one twice has to be harmless. A result sent twice counts once. What failed goes back on the
   customer's balance by itself.
-- **Followers, friend requests and game likes** are in the same file, one job for each order, and about no account of a
+- **Followers, likes, server members and the rest** are in the same file, one job for each order, and about no account of a
   customer's:
 
   ```json
   [{ "job": 14, "platform": "roblox", "todo": { "followers": { "target": "PlumOtter1", "quantity": 500, "days": 3 } }, "sent": 0 }]
   ```
 
-  `target` is a username, `roblox.com/users/…` or, for `game_likes`, a place ID. The `quantity` is to be sent over that many
+  `target` is a username, `roblox.com/users/…` or, for `game_likes`, a place ID; `discord.gg/…`; or `instagram.com/p/…`. The `quantity` is to be sent over that many
   days, by the accounts kept for actions; how it is spread is up to the tool. Say how far it has got as it goes, and at
   least once a day, counting from the start: `{ "job": 14, "sent": 180 }`. The customer sees it on the order. At the full
   number it is over. If it can't go on, `{ "job": 14, "ok": false, "sent": 400, "why": "The profile is private" }` ends it, and
   the rest is paid back. After a day without a word it is given out again, with `sent` at how far it had got.
+
+  Say which accounts did it, too, since the last time: `{ "job": 14, "sent": 180, "by": [{ "roblox_id": 7700000009, "utc": "…" }] }`,
+  each by its `uuid`, `roblox_id` or `username`. That is what Newest actions on the customer's Overview is made of; without it
+  only what they bought is there. Who may be named to them is decided in `accounts/actions.js`, not by the tool.
 - **`why` is shown to the customer**, so write it for them. An address in it is taken out.
 - **Nothing waits for ever.** A job nobody has finished a week after it should have been is over, and paid back.
 - **An account that has stopped working** goes off sale when a file says so: `{ "roblox_id": 7700000001, "status": "retired", "reason": "Cookie refused (401)" }`.

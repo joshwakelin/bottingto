@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 const MOST_PER_UPLOAD = 2000;
 const UUID = /^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i;
 // The id an account was made under. One that isn't written as a uuid still always gives the same one.
-const uuidOf = (v) => { const s = words(v, 200); if (!s) return null; const h = UUID.test(s) ? s.toLowerCase().replaceAll('-', '') : createHash('sha256').update(s).digest('hex').slice(0, 32); return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'); };
+export const uuidOf = (v) => { const s = words(v, 200); if (!s) return null; const h = UUID.test(s) ? s.toLowerCase().replaceAll('-', '') : createHash('sha256').update(s).digest('hex').slice(0, 32); return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'); };
 
 export function stockRoutes(app) {
   const { on, db, audit, seal, open, hash, ID, requireAdmin } = app;

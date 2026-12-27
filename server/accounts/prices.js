@@ -14,6 +14,9 @@ export const EXTRAS = ['avatar', 'display_name', 'bio', 'rotate'];
 // Each platform's own actions: sent to a profile, a game, a server or a post over some days. SENDS is all of them
 export const SENT = { roblox: ['followers', 'friend_requests', 'game_likes'], discord: ['online_members', 'offline_members'], instagram: ['likes', 'followers', 'comments', 'views'] };
 export const SENDS = [...new Set(Object.values(SENT).flat())];
+// The ones where the platform itself shows who did it: a profile's followers and requests, a server's members, who liked or
+// commented on a post. Nobody can look up who liked a game or viewed a post, so of those we never say which account it was
+export const SEEN = { roblox: ['followers', 'friend_requests'], discord: ['online_members', 'offline_members'], instagram: ['likes', 'followers', 'comments'] };
 // About an account itself, on every platform: priced for each account. A platform's own actions are priced for a hundred
 const EACH = ['accounts', 'country', 'city', ...EXTRAS];
 const NAMES = { accounts: 'Accounts', country: 'Country targeting', city: 'City targeting', avatar: 'Random avatars', display_name: 'Display names', bio: 'Bios', rotate: 'Rotating profiles', followers: 'Followers', friend_requests: 'Friend requests', game_likes: 'Game likes', online_members: 'Online members', offline_members: 'Offline members', likes: 'Likes', comments: 'Comments', views: 'Views' };

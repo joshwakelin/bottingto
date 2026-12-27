@@ -54,6 +54,8 @@ export function ownedRoutes(app) {
     const rows = n ? await db.q(`SELECT ${LISTED} ${FROM} WHERE a.order_id = $1 AND a.owner_id = $2 ORDER BY a.num LIMIT ${per} OFFSET ${skip}`, [order, userId]) : [];
     return { total: n, accounts: rows.map(app.ownedView) };
   };
+  // A few of them, by id
+  app.ownedSome = async (userId, ids) => (ids.length ? (await db.q(`SELECT ${LISTED} ${FROM} WHERE a.id = ANY($1) AND a.owner_id = $2`, [ids, userId])).map(app.ownedView) : []);
   // The ones an order changed
   app.changedIn = async (userId, order, per, skip) => {
     const { n } = await db.q.one('SELECT count(*)::int AS n FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.order_id = $1 AND a.owner_id = $2', [order, userId]);

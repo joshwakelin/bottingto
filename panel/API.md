@@ -209,7 +209,8 @@ A new platform needs its prices in the database, its line in `PLAT` and its acti
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Only the ones that are to sell: accounts kept for actions aren't in it. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /prices` | `{ "roblox.accounts": 1.8, "discord.accounts": 1.8, "discord.online_members": 85, … }`, in cents: for one account, and for 100 of an action | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
 | `GET /{platform}/catalog` | See below | Buy accounts, prices, stock, amount limits |
-| `GET /{platform}/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
+| `GET /{platform}/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
+| `GET /{platform}/actions?per_page=4` | `{ actions: [Action] }`, newest first | Newest actions on the overview, again every 5 seconds while something is sending. See below for who may be named |
 | `GET /{platform}/accounts/places?q=` | `{ total, places: [{ code, name, n, cities: [{ name, n, at }] }] }`, the places with the most first | The choice of location over My accounts: where this person's accounts are, and how many in each. `at` is `[latitude, longitude]` of the city, to a tenth of a degree: it puts the dot on the small map beside its name. One point for the city, never an account's own. Leave it out when it isn't known, and there is no map. With `q`, only the ones it finds |
 | `GET /places/maps?city=us:Miami&city=jp:Osaka` | `{ maps: [{ country, city, map: { water, park, road } }] }` | The small map of each city itself, for up to 60 of them. Each is the `d` of an SVG path in a square of 64, and may be empty: the colours are the page's. `road` is the biggest roads the city has. A city that has no map, or none yet, is left out, and shows its country with the dot instead. |
 | `GET /{platform}/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
@@ -218,6 +219,22 @@ A new platform needs its prices in the database, its line in `PLAT` and its acti
 | `GET /orders?platform=&type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), Recent orders on the overview (`per_page=12`, showing the newest four that are finished), the Recent list on each action page (`type=followers&per_page=3`). The dashboard always sends the `platform` it is on. An empty `platform`, `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
 | `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
+
+### Newest actions
+
+```json
+{ "id": "act_Zk3mW8qLr0Ta", "type": "likes", "at": "2026-12-27T19:04:11Z", "order": "ord_7Kc2", "target": "instagram.com/p/Cx1",
+  "account": { "username": "reef.fern", "display_name": "Fern", "avatar_url": null } }
+```
+
+One for each account that followed, liked, joined, commented or viewed, and one for each account bought (`type` is `accounts`, with
+the whole `Account`, and no more than three from one order).
+
+**`account` is only there when the platform itself shows who it was**: Roblox followers and friend requests, Discord members, and
+Instagram likes, followers and comments. For Roblox game likes and Instagram views it is `null`, and so it is for an account that
+has since become somebody's. Then send nothing else about it either: no name, no picture (blurred ones included), no ID of yours, and
+the time only to the minute. `id` must not come from the account. The page shows one of its own blurred pictures
+(`account/photos/hidden/`: Roblox's plain head, and stock photos for the others) and a made-up name.
 
 ### Catalog
 

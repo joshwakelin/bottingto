@@ -19,6 +19,9 @@
   // everybody has the same picture for now, whatever the account says
   const picture = () => 'url("' + ROOT + 'account/photos/default.svg")';
   // and so does every account we sell that has none of its own: Roblox's plain head, or the one people have on the other platforms
+  // and the ones for an account that isn't named: blurred before they were put here. Roblox's is its plain head, the rest are photos
+  // of nobody we sell (Unsplash), seen from behind or of a pet. How many there are is HIDDEN
+  const HIDDEN = 12, hidden = (platform, n) => ROOT + 'account/photos/hidden/' + (platform === 'roblox' ? 'roblox' : (n % HIDDEN) + 1) + '.webp';
   const face = (platform) => ROOT + 'account/photos/' + (platform === 'roblox' ? 'roblox.webp' : 'default.svg');
   // unlike the dashboard's requests, a 401 here only means nobody is logged in
   const ask = (method, path) => window.BOTS_MOCK ? window.BOTS_MOCK.request(method, path) : fetch(API + path, { method, credentials: 'include', headers: { Accept: 'application/json' } })
@@ -102,5 +105,5 @@
   addEventListener('storage', (e) => { if (e.key === THEME) paint(); if (e.key === ME) { const m = note(); me = m && Object.assign({}, me, m); draw(); } });
   addEventListener('pageshow', (e) => { if (!e.persisted) return; paint(); me = note() && Object.assign({}, me, note()); draw(); if (me && ui && !app) check(); });
 
-  window.BotsAccount = { header, remember, forget, leave, picture, face, link: to, theme: (t) => { if (t) { write(THEME, t); paint(); if (!theme()) HTML.dataset.theme = t; } return theme(); } };
+  window.BotsAccount = { header, remember, forget, leave, picture, face, hidden, link: to, theme: (t) => { if (t) { write(THEME, t); paint(); if (!theme()) HTML.dataset.theme = t; } return theme(); } };
 })();

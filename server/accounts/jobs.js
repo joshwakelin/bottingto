@@ -21,6 +21,7 @@ export function jobWork(app) {
   // How far an order that is sent over days has got, or that it is over. What wasn't sent is paid back
   const sent = async (q, u, o, r, num, now, out) => {
     if (!(await q.one("SELECT 1 AS yes FROM jobs WHERE num = $1 AND state IN ('waiting', 'out') FOR UPDATE", [num]))) { out.already++; return; }
+    await app.didBy(q, o, r.by, now); // which accounts did it, for the newest actions
     const n = Math.min(o.qty, Math.max(o.done, Number.isSafeInteger(r.sent) ? r.sent : r.ok ? o.qty : 0)), over = typeof r.ok === 'boolean' || n === o.qty;
     if (!over) { out.going++; await q("UPDATE jobs SET state = 'out', out_at = $2 WHERE num = $1", [num, now]); await q("UPDATE orders SET done = $2, status = 'sending' WHERE id = $1", [o.id, n]); return; }
     const left = o.qty - n, back = Math.round((Number(o.total_cents) * left) / o.qty), why = (words(r.why, 160) || '').replace(ADDRESS, 'an IP').replace(/[.\s]+$/, '');
@@ -62,7 +63,8 @@ export function jobWork(app) {
   // What came of them. About an account: [{ job, ok, display_name, bio, why, activity }]. `activity` is what the tool wrote
   // down while doing it, in the form of an uploaded file, so its place and time are right and a later file doesn't add it
   // twice. Without it, the change is put in the account's history as done now. About followers and the like:
-  // [{ job, sent }] as it goes, with `sent` counted from the start, then { job, ok, sent, why } when it is over.
+  // [{ job, sent }] as it goes, with `sent` counted from the start, then { job, ok, sent, why } when it is over. Both can say
+  // which accounts did it since the last word: by: [{ uuid | roblox_id | username, utc }].
   app.jobsIn = async (list, now) => {
     const said = new Map(); for (const r of Array.isArray(list) ? list : []) if (r && Number.isSafeInteger(r.job) && (typeof r.ok === 'boolean' || (r.ok === undefined && Number.isSafeInteger(r.sent)))) said.set(r.job, r);
     const out = { done: 0, failed: 0, going: 0, already: 0, unknown: (Array.isArray(list) ? list.length : 0) - said.size };
