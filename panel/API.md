@@ -207,8 +207,6 @@ A new platform needs its prices in the database, its line in `PLAT` and its acti
 
 ## Tags
 
-**The pages are built, the API isn't.** Until `GET /tags` answers, the pages leave tags out: a `404` or `501` hides them, and Ban check with them.
-
 A customer's own words for their accounts, each in a color. One set for each person, the same on every platform, and nobody else sees it.
 
 ```json
@@ -241,9 +239,9 @@ for those accounts only.
 
 ## Ban check
 
-Roblox only for now (`manage` in `PLAT`). Goes through the accounts somebody picks, or every one they have, and tags the moderated ones. It is there when `/me` has
-`ban_check` in `selling`, and costs `ban_check_cents` in the catalog's `pricing` for **each account**, in cents, with parts of a cent like
-`account_cents`. The admin panel sets it on its Prices page, as `roblox.ban_check`.
+Roblox only for now (`manage` in `PLAT`). Goes through the accounts somebody picks, or every one they have, and tags the moderated ones. It is always in
+the menu. It costs `ban_check_cents` in the catalog's `pricing` for **each account**, in cents, with parts of a cent like `account_cents`. The admin
+panel sets it on its Prices page, as `roblox.ban_check`. Without `ban_check` in `selling` in `/me`, its page says that it isn't for sale right now.
 
 ```json
 {
@@ -284,7 +282,7 @@ Accounts have `checked_at` for it: when a check last looked at them, or `null`. 
 
 | Method and path | Returns | Used for |
 | --- | --- | --- |
-| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts, selling, open }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale on that platform: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate`, its own actions, and `ban_check`. What isn't there leaves the menus. `open` is whether the platform is in the dashboard. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
+| `GET /me` | `{ username, picture, balance_cents, deletes_at, platforms: [{ id, name, accounts, selling, open }] }` | Account menu, sidebar, balance, platform menu, account counts. `selling` is what is for sale on that platform: any of `accounts`, `country`, `city`, `avatar`, `display_name`, `bio`, `rotate`, its own actions, and `ban_check`. What isn't there leaves the menus, except Ban check. `open` is whether the platform is in the dashboard. `picture` can be left out for now: everybody has the same one (see Account settings). `deletes_at` is `null`, or the day the account goes. `platforms` lists `roblox`, `discord` and `instagram` |
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Only the ones that are to sell: accounts kept for actions aren't in it. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /prices` | `{ "roblox.accounts": 1.8, "discord.accounts": 1.8, "discord.online_members": 85, … }`, in cents: for one account, and for 100 of an action | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
 | `GET /{platform}/catalog` | See below | Buy accounts, prices, stock, amount limits |

@@ -175,8 +175,6 @@ function qr(text) {
 const OFFLINE = "Couldn't reach bots.sc. Check your connection, then try again.";
 // What to say when something fails: the server's own words, or that it answered badly, or that nothing answered at all
 const why = (e) => e && e.status ? e.message || 'Something went wrong on our side. Try again in a moment.' : OFFLINE;
-// part of the API that isn't there yet
-const unbuilt = (e) => !!e && (e.status === 404 || e.status === 501);
 const FLAGS = ['au', 'br', 'ca', 'de', 'es', 'fr', 'gb', 'in', 'jp', 'kr', 'mx', 'nl', 'pl', 'us'];
 const f = (n) => Number(n || 0).toLocaleString('en-US');
 const money = (c) => c == null || isNaN(c) ? '—' : (Math.round(c) < 0 ? '−$' : '$') + (Math.abs(Math.round(c)) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

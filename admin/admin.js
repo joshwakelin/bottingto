@@ -63,6 +63,8 @@ const SOLD = {
   discord: [...ABOUT, ['Actions', 'Per 100', [['online_members', 'Online server members', ''], ['offline_members', 'Offline Discord bots', '']]]],
   instagram: [...ABOUT, ['Actions', 'Per 100', [['likes', 'Likes', ''], ['followers', 'Followers', ''], ['comments', 'Comments', ''], ['views', 'Views', '']]]]
 };
+// Everything sold has its line: one the API has no price for is off sale until it gets one
+const priced = (l) => l.concat(...PFS.map((pf) => [].concat(...SOLD[pf].map(([, per, rows]) => rows.map(([k]) => ({ id: pf + '.' + k, platform: pf, per: per === 'Per account' ? 1 : 100, cents: null, selling: false }))))).filter((x) => !l.some((y) => y.id === x.id)));
 // What was typed as a price, in cents: null when it isn't one. What is priced for each account can have parts of a cent ($0.018),
 // so 0,018 is that too: a comma after nothing or a zero is a decimal, and never thousands.
 const priceOf = (t, each) => { const v = String(t).trim().replace(/^\$\s*/, '').replace(/^(\d*),(\d+)$/, (m, a, b) => b.length < 3 || each && !+a ? (a || '0') + '.' + b : a + b).replace(/,/g, ''); return /^\d*\.?\d*$/.test(v) && /\d/.test(v) ? Math.round(Number(v) * 1e6) / 1e4 : null; };
@@ -229,7 +231,7 @@ class Component extends DCLogic {
   // ---- prices. A switch counts at once. A price has to be saved, so nothing half typed is ever charged
   // what the page writes in a field counts even while someone is in it, unlike everything else drawn while they type
   fill(id) { const el = document.getElementById('pr-' + id.split('.')[1]); if (el) el._commit = true; return el; }
-  loadPrs() { this.setState({ prE: null }); return AdminData.prices().then((r) => this.setState({ prs: r.prices }), (prE) => this.setState({ prE: prE || {} })); }
+  loadPrs() { this.setState({ prE: null }); return AdminData.prices().then((r) => this.setState({ prs: priced(r.prices) }), (prE) => this.setState({ prE: prE || {} })); }
   setPrice(id, change, say, undo) {
     if (this.state.pb) return; this.setState({ pb: id, pe: {} });
     return AdminData.price(id, change).then((r) => {
@@ -395,7 +397,7 @@ class Component extends DCLogic {
       // the whole platform at once. With nothing on, it isn't in the dashboard
       allD: fx(s.prs), all: String(sells(pf) > 0), allL: 'Sell on ' + P.name, allT: () => this.setAll(pf, !sells(pf)), allX: String(s.pb === 'all'),
       groups: !s.prs ? [] : SOLD[pf].map(([t, per, rows]) => ({ t, per, rows: rows.map(([k, name, line]) => {
-        const id = pf + '.' + k, x = price(id); if (!x) return null;
+        const id = pf + '.' + k, x = price(id);
         const typed = s.pv[id], one = x.per === 1, shown = x.cents == null ? '' : typedAs(x.cents), dirty = typed != null && typed.trim() !== shown, no = k === 'city' && x.selling && !price(pf + '.country').selling, er = s.pe[id] || '', say = (n) => name + (/s$/.test(name) ? ' are ' : ' is ') + n;
         const wrong = (m) => { this.setState({ pe: { [id]: m } }); const el = document.getElementById('pr-' + k); if (el) el.focus(); }, field = (v) => this.setState({ pv: Object.assign({}, s.pv, { [id]: v }), pe: {} });
         // what is in the field, if it can be a price
@@ -410,7 +412,7 @@ class Component extends DCLogic {
             this.setPrice(id, Object.assign({ selling: go }, more), (r) => say(r.selling ? 'for sale at ' + tag(r).replace(/^free/, 'no charge') + '.' : 'off sale.'), Object.assign({ selling: !go }, more.cents != null && x.cents != null ? { cents: x.cents } : {}));
           }
         };
-      }).filter(Boolean) })).filter((g) => g.rows.length) // what the API has no price for yet isn't here
+      }) }))
     };
 
     // the users: everyone, only the admins, or only who is suspended

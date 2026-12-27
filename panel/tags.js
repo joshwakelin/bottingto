@@ -1,6 +1,5 @@
 // Tags, for the dashboard: a customer's own words for their accounts. The page (index.html) gives its class everything in
-// TagWork, and calls tagVals from renderVals. What they ask the API for is in API.md, "Tags"; while the API has no tags, none
-// of this is in the page.
+// TagWork, and calls tagVals from renderVals. What they ask the API for is in API.md, "Tags".
 const TAG_COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'brown'];
 // Deep red is kept for bots.sc's own tag, Moderated. It is never offered, and the API refuses it.
 const TAG_LONGEST = 24, NOTAGS = { ids: [], all: false, none: false }, SHUT = { on: '', id: '', q: '', view: 'list', ed: null, col: '', first: [], err: '', busy: false };
@@ -8,6 +7,8 @@ const TAG_LONGEST = 24, NOTAGS = { ids: [], all: false, none: false }, SHUT = { 
 const TAG_NEXT = ['blue', 'green', 'purple', 'orange', 'pink', 'teal', 'yellow', 'red', 'brown', 'gray'];
 // what somebody with no tags of their own is offered
 const TAG_IDEAS = [['Main', 'blue'], ['Backup', 'gray'], ['In use', 'green'], ['For a client', 'purple']];
+// the pages that show them
+const TAGGED = ['ac', 'acct', 'ord', 'bc'];
 const tagName = (v) => v.replace(/\s+/g, ' ').trim(), sameName = (a, b) => tagName(a).normalize('NFKC').toLowerCase() === tagName(b).normalize('NFKC').toLowerCase();
 const nextColor = (tags) => { const n = (c) => tags.filter((t) => t.color === c).length; return TAG_NEXT.reduce((a, c) => (n(c) < n(a) ? c : a)); };
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
@@ -149,7 +150,7 @@ const tagCell = (c, a, most) => {
 };
 const tagVals = (c, o) => {
   const s = c.state, tg = s.tg, all = s.tags || [], T = o.tg = {}, q = tagName(tg.q), low = q.toLowerCase(), on = tg.on, view = tg.view;
-  o.tgD = s.noTags ? 'none' : ''; o.tagO = { sel: (e) => c.tagsOpen('sel', '', e), order: (e) => c.tagsOpen('order', s.oi, e), filter: (e) => c.tagsOpen('filter', '', e), ban: (e) => c.tagsOpen('ban', '', e), pick: (e) => c.tagsOpen('pick', '', e), who: (e) => c.tagsOpen('who', '', e) };
+  o.tagO = { sel: (e) => c.tagsOpen('sel', '', e), order: (e) => c.tagsOpen('order', s.oi, e), filter: (e) => c.tagsOpen('filter', '', e), ban: (e) => c.tagsOpen('ban', '', e), pick: (e) => c.tagsOpen('pick', '', e), who: (e) => c.tagsOpen('who', '', e) };
   o.tagX = { sel: String(on === 'sel'), order: String(on === 'order'), filter: String(on === 'filter'), ban: String(on === 'ban'), pick: String(on === 'pick'), who: String(on === 'who') };
   // over a list: the tags it is narrowed to
   const over = (F) => { const l = F.ids.map((id) => c.tag(id)).filter(Boolean); return { dots: l.slice(0, 3).map((t) => ({ c: 't-' + t.color })), dD: l.length ? '' : 'none', iD: l.length ? 'none' : '', l: F.none ? 'No tags' : l.length > 1 ? l.length + ' tags' : l.length ? l[0].name : 'Tags', say: 'Tags: ' + (c.tagWords(F).replace(/^tagged |^with /, '') || 'any') }; };
