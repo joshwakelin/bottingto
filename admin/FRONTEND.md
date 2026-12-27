@@ -44,7 +44,7 @@ yet.** While one answers `404` or `501`, `sample.js` answers it with an example,
 the page works out how long the balance lasts from it. `low: true` marks it as running low; with under 3 days left it is marked anyway. `balance_cents: null` is one that couldn't be checked.
 `url` is where to top it up, or `null`. Vast.ai's `id` is `vast`: Start a server shows its balance.
 **Instance**: `{ id, label, platform: 'roblox'|'discord'|'instagram'|null, gpu, gpus, gpu_use, place, status: 'starting'|'running'|'stopping'|'stopped', started_at, stopped_at, hour_cents, cost_cents, file: null | { name } }`.
-`gpu_use` is a percentage, or `null`; under 5 the page says Idle. `cost_cents` is what it came to, once it has stopped. `platform` is `null` for one started outside the panel, and the page then asks for it.
+`gpu_use` is a percentage, or `null`; under 5 the page says Idle, once it has run for ten minutes. `cost_cents` is what it came to, once it has stopped. `platform` is `null` for one started outside the panel, and the page then asks for it.
 **Money**: `{ by: 'hour'|'day'|'week'|'month', total_cents, payments, before_cents, bars: [{ at, cents, payments }], providers: [{ id, name, cents, payments, methods: [{ name, cents }] }] }`. Paid payments only, and what they were
 worth in dollars: never the balance an admin gives. `before_cents` is the same length of time before that, or `null`. `bars` has every hour (`days=1`), day or week, the empty ones too; more than about 92 are too thin, so go by week or month then.
 `at` is a day (`2026-12-27`), or an ISO time for hours. `providers` is who took the money (`provider` in `payments`: `btcpay`, and whatever else there will be), and `methods` what it was paid in.

@@ -22,6 +22,9 @@ const short = (c) => (c >= 1e5 ? '$' + (c / 1e5).toLocaleString('en-US', { maxim
 const skyAt = (h) => (h < 5 || h >= 21 ? 'night' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 20 ? 'sunset' : 'dusk');
 const hello = (h) => (h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening');
 
+// doing nothing, though it has had ten minutes to get going
+const lazy = (x) => x.gpu_use != null && x.gpu_use < 5 && Date.now() - new Date(x.started_at) > 6e5;
+
 const HomeWork = {
   loadHome() { this.loadSvc(); this.loadIns(); this.loadCame(); this.beat(); if (this.sky) this.sky.hold(false); else setTimeout(() => { const el = document.getElementById('sky'); if (el && !this.sky) { this.sky = AdminSky(el); this.sky.set(skyAt(new Date().getHours())); } }, 0); },
   // While the page is open, how long things have been running moves on by itself, and the servers are asked about again
@@ -116,7 +119,7 @@ const homeVals = (c, o) => {
     n: live.length ? f(live.length) + ' running, ' + money(each) + ' an hour' : '',
     rows: live.concat(l.filter((x) => x.status === 'stopped')).map((x) => {
       const st = x.status, off = st === 'stopped', from = x.started_at ? Date.parse(x.started_at) : null, ms = from == null ? 0 : (off && x.stopped_at ? Date.parse(x.stopped_at) : now) - from, cost = off && x.cost_cents != null ? x.cost_cents : (x.hour_cents || 0) * ms / HOUR, p = PF[x.platform], wait = s.insF === x.id;
-      return { n: x.label || 'Server ' + x.id, sub: [kind(x), x.place].filter(Boolean).join(', '), c: off ? 'off' : '', pf: x.platform || '', pfI: p ? '#i-' + x.platform : '', pfN: p ? p.name : '', pfD: p ? '' : 'none', noP: p || off ? 'none' : '', use: st !== 'running' || x.gpu_use == null ? '\u2014' : x.gpu_use < 5 ? 'Idle' : Math.round(x.gpu_use) + '%', useD: st !== 'running' || x.gpu_use == null ? 'none' : '', useW: (x.gpu_use || 0) + '%', idle: st === 'running' && x.gpu_use != null && x.gpu_use < 5 ? 'low' : '', set: () => c.vmOpen('set', x),
+      return { n: x.label || 'Server ' + x.id, sub: [kind(x), x.place].filter(Boolean).join(', '), c: off ? 'off' : '', pf: x.platform || '', pfI: p ? '#i-' + x.platform : '', pfN: p ? p.name : '', pfD: p ? '' : 'none', noP: p || off ? 'none' : '', use: st !== 'running' || x.gpu_use == null ? '\u2014' : lazy(x) ? 'Idle' : Math.round(x.gpu_use) + '%', useD: st !== 'running' || x.gpu_use == null ? 'none' : '', useW: (x.gpu_use || 0) + '%', idle: st === 'running' && lazy(x) ? 'low' : '', set: () => c.vmOpen('set', x),
         t: st === 'starting' || from == null ? '\u2014' : lasted(ms), w: { starting: 'Starting', stopping: 'Stopping' }[st] || (off ? 'Stopped' + (x.stopped_at ? ' ' + ago(x.stopped_at) : '') : 'Running'), cost: money(cost), rate: x.hour_cents ? money(x.hour_cents) + ' an hour' : '',
         stD: off ? 'none' : '', stX: String(st !== 'running'), stop: () => { if (st === 'running') c.insStop(x); }, lgD: st === 'starting' ? 'none' : '', logs: () => c.vmOpen('logs', x), dlD: off && x.file ? '' : 'none', dl: () => c.insFile(x), dlL: wait ? 'Getting it' : 'Download JSON', dis: String(wait) };
     }) };
