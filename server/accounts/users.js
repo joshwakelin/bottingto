@@ -10,7 +10,8 @@ import { iso } from './shared.js';
 
 const PER = 25;        // users a page
 const HPER = 20;       // history rows a page
-const SORTS = ['newest', 'active', 'spent'];
+const SORTS = { newest: 'u.created_at DESC', active: 'la.t DESC NULLS LAST, u.created_at DESC', spent: 'o.spent DESC NULLS LAST, u.created_at DESC', orders: 'o.cnt DESC NULLS LAST, u.created_at DESC', balance: 'u.balance_cents DESC, u.created_at DESC' };
+const SHOW = { admins: 'u.is_admin', suspended: 'u.suspended_at IS NOT NULL' }; // anything else is everyone
 // What orders came to: only the ones that were paid for, without what was given back.
 const SPENT = 'coalesce(sum(total_cents - coalesce(refunded_cents, 0)) FILTER (WHERE paid_at IS NOT NULL), 0)::bigint';
 const MAX_ADJUST = 1_000_000_00;   // a single credit or charge is at most $1,000,000
@@ -52,35 +53,33 @@ export function usersRoutes(app) {
   };
 
   // ---- the list ----
-  // Search is over username and email, both kept lowercased; sort is newest, last active, or most spent. Paged, so
+  // Search is over username and email, both kept lowercased. `show` narrows it to admins or suspended people, and `counts`
+  // says how many the search finds of each. Paged, so
   // the per-row totals are only ever worked out for the few on the page in view.
   on('GET /admin/users', {}, async (c) => {
     requireAdmin(c);
     const sp = c.url.searchParams;
     const raw = (sp.get('q') || '').trim().slice(0, 100);
-    const sort = SORTS.includes(sp.get('sort')) ? sp.get('sort') : 'newest';
+    const own = (o, k) => (Object.hasOwn(o, k || '') ? o[k] : ''), order = own(SORTS, sp.get('sort')) || SORTS.newest, only = own(SHOW, sp.get('show'));
     const p = page(sp);
     const where = raw ? 'WHERE (u.username_key LIKE $1 OR u.email_key LIKE $1)' : '';
     const args = raw ? ['%' + raw.toLowerCase().replace(/[%_\\]/g, '\\$&') + '%'] : [];
-    const order = sort === 'active' ? 'la.t DESC NULLS LAST, u.created_at DESC'
-      : sort === 'spent' ? 'o.spent DESC NULLS LAST, u.created_at DESC'
-        : 'u.created_at DESC';
-    const total = (await db.q.one(`SELECT count(*)::int AS n FROM users u ${where}`, args)).n;
+    const counts = await db.q.one(`SELECT count(*)::int AS all, count(*) FILTER (WHERE ${SHOW.admins})::int AS admins, count(*) FILTER (WHERE ${SHOW.suspended})::int AS suspended FROM users u ${where}`, args);
     const rows = await db.q(
-      `SELECT u.id, u.username, u.email, u.picture, u.balance_cents, u.suspended_at,
+      `SELECT u.id, u.username, u.email, u.picture, u.balance_cents, u.suspended_at, u.is_admin, u.two_step_secret IS NOT NULL AS two_step,
               coalesce(o.spent, 0)::bigint AS spent, coalesce(o.cnt, 0)::int AS orders, la.t AS last_active_at
        FROM users u
        LEFT JOIN (SELECT user_id, ${SPENT} AS spent, count(*) AS cnt FROM orders GROUP BY user_id) o ON o.user_id = u.id
        LEFT JOIN (SELECT user_id, max(last_active_at) AS t FROM sessions GROUP BY user_id) la ON la.user_id = u.id
-       ${where}
+       ${where}${only && (where ? ' AND ' : 'WHERE ') + only}
        ORDER BY ${order}
        LIMIT ${PER} OFFSET ${(p - 1) * PER}`, args);
     return {
-      total, page: p, per_page: PER,
+      total: counts[only ? sp.get('show') : 'all'], counts, page: p, per_page: PER,
       users: rows.map((r) => ({
         id: r.id, username: r.username, email: r.email || null, picture: r.picture,
         balance_cents: Number(r.balance_cents), spent_cents: Number(r.spent), orders: r.orders,
-        suspended: !!r.suspended_at, last_active_at: iso(r.last_active_at),
+        suspended: !!r.suspended_at, admin: r.is_admin, two_step: r.two_step, last_active_at: iso(r.last_active_at),
       })),
     };
   });

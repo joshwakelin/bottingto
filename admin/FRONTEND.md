@@ -52,7 +52,7 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 - The customer's pages follow by themselves: what is off sale leaves the dashboard's menus and the homepage.
 
 ### Users
-- `users({ q, sort, page })` → `{ users: [UserRow], total, page, per_page }` (25/page). `sort`: `'newest'|'active'|'spent'`; `q` matches username + email.
+- `users({ q, show, sort, page })` → `{ users: [UserRow], counts: { all, admins, suspended }, total, page, per_page }` (25/page). `show`: `'admins'|'suspended'`, or nothing for everyone. `sort`: `'newest'|'active'|'spent'|'orders'|'balance'`; `q` matches username + email. `counts` is how many of each the search finds.
 - `user(id)` → `User`.
 - `orders(id, page)` → `{ orders: [Order], total, page, per_page }` (20/page).
 - `changes(id, page)` → `{ changes: [Change], total, page, per_page }` (20/page).
@@ -61,7 +61,7 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 - `restore(id)` → `User`.
 
 ### Admins
-- `admins()` → `[{ id, username, email, picture, two_step, last_active_at }]`.
+There is no page for admins: Users shows them with `show: 'admins'`, and each person has Make admin or Remove as admin, in the menu on their row and on their page.
 - `add(username)` → new admin (promotes an existing account; 404 if none).
 - `remove(id)` → demote (409 if yourself).
 
@@ -70,8 +70,8 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 ## Shapes
 **Account**: `{ id, platform, purpose:'sale'|'action', status:'available'|'sold'|'held', sold_to, country, city, region, roblox_id, username, birth_year, tz, device, proxy_session, has_cookie, has_password, made_at, added_at, sold_at, held_at }`. `held` = its customer deleted their bots.sc account: nobody's, and never for sale again.
 **Log**: the customer's Log (`panel/API.md`) with one more field, `ip`: `{ id, at, action, message, ip, place: { country_code, country, region, city } | null, new_ip, outcome, note }`. Everything it needs is in `account_activity` and `places`; the customer's version is in `server/accounts/activity.js`. No cookie, password or proxy session in it.
-**UserRow**: `{ id, username, email, picture, balance_cents, spent_cents, orders, suspended:bool, last_active_at }`
-**User**: `{ …UserRow fields…, created_at, logins:['Password','Google',…], two_step:bool, admin:bool, suspended: null | { at, by, note } }`
+**UserRow**: `{ id, username, email, picture, balance_cents, spent_cents, orders, admin:bool, two_step:bool, suspended:bool, last_active_at }`
+**User**: `{ …UserRow fields…, created_at, logins:['Password','Google',…], suspended: null | { at, by, note } }`
 **Order**: `{ platform, title, total_cents, status:'delivered'|'waitlist'|'cancelled'|'queued'|'sending'|'sent'|'done'|'failed', location, created_at }`. `total_cents` is `null` until it is paid: one on the waitlist, or cancelled there, never was.
 **Change**: `{ title, note, cents (signed), created_at }`
 

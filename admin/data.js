@@ -81,8 +81,9 @@ const AdminData = (() => {
     price: (id, change) => call('POST', '/admin/prices', Object.assign({ id }, change)),
 
     // ---- users
-    // ({ q, sort, page }) -> { users: [{ id, username, email, picture, balance_cents, spent_cents, orders, suspended, last_active_at }], total, page, per_page }
-    //    sort is 'newest', 'active' or 'spent'.
+    // ({ q, show, sort, page }) -> { users: [{ id, username, email, picture, balance_cents, spent_cents, orders, admin, two_step, suspended, last_active_at }],
+    //    counts: { all, admins, suspended }, total, page, per_page }   show is 'admins', 'suspended' or left out for everyone;
+    //    counts is how many of each the search finds. sort is 'newest', 'active', 'spent', 'orders' or 'balance'.
     users: (opts) => call('GET', '/admin/users' + (q(opts) ? '?' + q(opts) : '')),
     // (id) -> { id, username, email, picture, balance_cents, spent_cents, orders, created_at, last_active_at, logins, two_step, admin, suspended }
     //    suspended is null, or { at, by, note }.
@@ -99,9 +100,7 @@ const AdminData = (() => {
     restore: (id) => call('POST', u(id) + '/restore'),
 
     // ---- admins
-    // -> [{ id, username, email, picture, two_step, last_active_at }]
-    admins: () => call('GET', '/admin/admins'),
-    // (username) -> the new admin, as above
+    // (username) -> { id, username, email, picture, two_step, last_active_at }   makes an existing account an admin
     add: (username) => call('POST', '/admin/admins', { username }),
     // (id)
     remove: (id) => call('POST', '/admin/admins/' + encodeURIComponent(id) + '/remove'),

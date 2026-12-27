@@ -1,9 +1,10 @@
 // The admin panel: Upload (one platform at a time, with what's in stock by region), Accounts (every account held, to sell or for
-// actions), Prices (what each thing costs, and whether it is for sale), All users and All admins. What it asks for is in data.js; the renderer is the dashboard's own, in ../panel/core.js.
+// actions), Prices (what each thing costs, and whether it is for sale), and Users (everyone, or only the admins or
+// who is suspended, and what can be done to each). What it asks for is in data.js; the renderer is the dashboard's own, in ../panel/core.js.
 //
 // Cookies and tokens are logins. A file is read here, on this page, only to count it and leave out what can't be used. No login is
 // ever shown, kept in the browser or written to the console, and the page forgets them as soon as they are sent.
-const TITLES = ['Upload', 'All users', 'All admins', 'Accounts', 'Prices'], many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
+const TITLES = { 0: 'Upload', 1: 'Users', 3: 'Accounts', 4: 'Prices' }, many = (n, w) => f(n) + ' ' + w + (n === 1 ? '' : 's'), oops = (e) => e && e.status && e.message ? e.message : OFFLINE;
 const OVER = matchMedia('(max-width:1339px)'); // no room for an account beside the list: it opens over it
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 0 ? '\u2212' : '+') + money(Math.abs(c));
 
@@ -60,8 +61,9 @@ const SOLD = {
 // what was typed as a price, in cents: null when it isn't one
 const priceOf = (t) => { const v = String(t).trim(); return /^\$?0*([.,]0*)?$/.test(v) && /0/.test(v) ? 0 : cents(v) || null; };
 
-// #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/usr_1, #admins
-const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', sell: 'sale' }[c] || (SELLS(pf) ? 'sale' : 'action') }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; return a === 'users' ? { tab: 1, uid: b ? decodeURIComponent(b) : '' } : a === 'admins' ? { tab: 2, uid: '' } : { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' }; };
+// #upload, #upload/discord, #accounts, #accounts/roblox/actions, #accounts/discord/sold, #users, #users/admins, #users/suspended, #users/usr_1
+const SHOWS = { all: 'Everyone', admins: 'Admins', suspended: 'Suspended' }, toUsers = (show) => '#users' + (show === 'all' ? '' : '/' + show);
+const route = () => { const [a, b, c] = location.hash.slice(1).split('/'); if (a === 'accounts') { const pf = PF[b] ? b : 'roblox'; return { tab: 3, uid: '', pf, kd: { actions: 'action', sold: 'sold', held: 'held', sell: 'sale' }[c] || (SELLS(pf) ? 'sale' : 'action') }; } if (a === 'prices') return { tab: 4, uid: '', pf: PF[b] ? b : 'roblox' }; if (a === 'admins') return { tab: 1, uid: '', show: 'admins' }; return a !== 'users' ? { tab: 0, uid: '', pf: PF[b] ? b : 'roblox' } : /^usr_/.test(b) ? { tab: 1, uid: decodeURIComponent(b) } : { tab: 1, uid: '', show: b !== 'all' && Object.hasOwn(SHOWS, b || '') ? b : 'all' }; };
 
 class Component extends DCLogic {
   constructor(p) {
@@ -73,19 +75,23 @@ class Component extends DCLogic {
       at: null, dl: null, dlO: {}, dlA: false, // the account open beside the list, and what happened to it
       sum: null, kd: 'sale', ac: null, acE: null, acB: false, ap: 1, sel: {}, // how many there are of each kind; the list open on Accounts, its page, and what is ticked
       prs: null, prE: null, pv: {}, pe: {}, pb: '',      // the prices; what is being typed over one, what is wrong with it, and the one being saved
-      q: '', sort: 'newest', pg: 1, us: null, usE: null, usB: false,    // the users, and whether another page is on its way
+      q: '', show: 'all', sort: 'newest', pg: 1, us: null, usE: null, usB: false, mn: null, // the users, whether another page is on its way, and whose menu is open
       u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null,        // the open user, then their orders or balance changes
-      ads: null, adE: null, pf: 'roblox'
+      pf: 'roblox'
     }, route());
   }
   componentDidMount() {
     AdminData.me().then((me) => this.setState({ me }), (e) => { if (e && e.status === 403) this.setState({ no: e.code || 'not_admin' }); });
     this.loadStk(); this.show();
     document.addEventListener('keydown', (e) => {
+      if (this.state.mn) return this.menuKey(e);
       const dg = this.state.dg, at = !dg && this.state.at; if (!dg && !at) return;
       if (e.key === 'Escape') dg ? this.shut() : this.leave(); else if (e.key === 'Tab' && (dg || OVER.matches)) this.trap(e, dg ? 'dlg' : 'pnl');
     });
     OVER.addEventListener('change', () => this.setState({}));
+    // a person's menu closes when anything else is pressed or the page moves under it
+    const off = (e) => { const m = this.state.mn; if (m && !(e.target.closest && e.target.closest('#mnu')) && !(e.type === 'pointerdown' && m.b.contains(e.target))) this.setState({ mn: null }); };
+    document.addEventListener('pointerdown', off, true); document.addEventListener('scroll', off, true); addEventListener('resize', off);
     // a file can be dropped anywhere on the page, and pasting works without pressing the button
     const can = () => !this.state.tab && !this.state.dg && ['send', 'read'].indexOf(this.box().k) < 0, files = (e) => e.dataTransfer && Array.from(e.dataTransfer.types).indexOf('Files') >= 0;
     let t; const out = () => { clearTimeout(t); this.setState({ over: false }); };
@@ -100,11 +106,11 @@ class Component extends DCLogic {
   // what the page in view needs, asked for when it is opened
   show() {
     const s = this.state;
-    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 2) this.loadAds(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4) this.loadPrs();
+    if (s.tab === 1 && s.uid) this.loadU(); else if (s.tab === 1) this.loadUs(); else if (s.tab === 3) { this.loadAc(); this.loadSum(); } else if (s.tab === 4) this.loadPrs();
   }
   go() {
     const r = route(), from = this.state;
-    this.setState(Object.assign({ dg: null, at: null, over: false }, r, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {} } : {}));
+    this.setState(Object.assign({ dg: null, at: null, over: false, mn: null }, r, r.show && r.show !== from.show ? { pg: 1 } : {}, r.uid && r.uid !== from.uid ? { u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null } : {}, r.tab === 3 && (r.pf !== from.pf || r.kd !== from.kd || from.tab !== 3) ? { ac: null, acE: null, ap: 1, sel: {} } : {}));
     this.show(); this.name();
     if (r.tab !== from.tab || r.uid !== from.uid || r.tab === 3 && r.pf !== from.pf) { document.getElementById('content').scrollTop = 0; scrollTo(0, 0); }
   }
@@ -221,7 +227,7 @@ class Component extends DCLogic {
   loadUs(patch) {
     this.setState(Object.assign({ usE: null, usB: true }, patch));
     const s = this.state, n = (this.un = (this.un || 0) + 1), last = (g) => (v) => { if (n === this.un) g(v); };
-    return AdminData.users({ q: s.q.trim(), sort: s.sort, page: s.pg }).then(last((us) => this.setState({ us, usB: false })), last((e) => this.setState({ us: null, usE: e || {}, usB: false })));
+    return AdminData.users({ q: s.q.trim(), show: s.show === 'all' ? '' : s.show, sort: s.sort, page: s.pg }).then(last((us) => this.setState({ us, usB: false })), last((e) => this.setState({ us: null, usE: e || {}, usB: false })));
   }
   find(q) { this.setState({ q, pg: 1 }); clearTimeout(this.qt); this.qt = setTimeout(() => this.loadUs(), 220); }
   loadU() {
@@ -233,13 +239,27 @@ class Component extends DCLogic {
     this.setState(Object.assign({ hE: null }, patch)); const { uid, ht, hp } = this.state, n = (this.hn = (this.hn || 0) + 1);
     return AdminData[ht](uid, hp).then((h) => { if (n === this.hn) this.setState({ h: Object.assign({ of: ht }, h) }); }, (e) => { if (n === this.hn) this.setState({ h: null, hE: e || {} }); });
   }
-  loadAds() { this.setState({ adE: null }); return AdminData.admins().then((ads) => this.setState({ ads }), (adE) => this.setState({ adE: adE || {} })); }
+  // what an admin can do to someone, in the order it is offered: in the menu on their row, and on their page
+  can(a) {
+    const me = this.state.me && a.id === this.state.me.id, ask = (k) => () => this.ask(k, a);
+    return { mk: !a.admin && !a.suspended && ask('mk'), rm: a.admin && !me && ask('rm'), ba: ask('ba'), su: !a.admin && !a.suspended && ask('su'), re: a.suspended && (() => this.restore(a)) };
+  }
+  menu(e, a) {
+    const b = e.currentTarget || e.target.closest('button'), m = this.state.mn; if (m && m.a.id === a.id) return this.setState({ mn: null });
+    const r = b.getBoundingClientRect(), up = innerHeight - r.bottom < 190; // no room under it: it opens above
+    this.setState({ mn: { a, b, r: Math.max(8, document.documentElement.clientWidth - r.right) + 'px', t: up ? 'auto' : r.bottom + 6 + 'px', u: up ? innerHeight - r.top + 6 + 'px' : 'auto' } });
+    setTimeout(() => { const i = document.querySelector('#mnu button'); if (i) i.focus({ preventScroll: true }); }, 20);
+  }
+  menuKey(e) {
+    const { b } = this.state.mn, l = Array.from(document.querySelectorAll('#mnu button')), i = l.indexOf(document.activeElement), to = { ArrowDown: (i + 1) % l.length, ArrowUp: (i + l.length - (i < 0 ? 0 : 1)) % l.length, Home: 0, End: l.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); l[to].focus(); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); this.setState({ mn: null }); b.focus({ preventScroll: true }); }
+  }
 
-  // ---- the dialog and the line at the bottom. k is what it asks: add or rm an admin, mk: this user an admin, ba: balance, su: suspend,
+  // ---- the dialog and the line at the bottom. k is what it asks: mk or rm: make them an admin, or no longer one, ba: balance, su: suspend,
   // ra: take accounts out (a is their ids)
   ask(k, a) {
-    if (!this.state.dg) this.from = document.activeElement; this.setState({ to: '', dg: { k, a, v: '', am: '', no: '', take: false, er: '', bad: '', wait: false } });
-    setTimeout(() => { const i = document.getElementById(matchMedia('(pointer: fine)').matches ? { add: 'd-un', ba: 'd-am', su: 'd-no' }[k] || 'hdl' : 'hdl'); if (i) i.focus({ preventScroll: true }); }, 40);
+    if (!this.state.dg) this.from = document.activeElement; this.setState({ to: '', dg: { k, a, am: '', no: '', take: false, er: '', bad: '', wait: false } });
+    setTimeout(() => { const i = document.getElementById(matchMedia('(pointer: fine)').matches ? { ba: 'd-am', su: 'd-no' }[k] || 'hdl' : 'hdl'); if (i) i.focus({ preventScroll: true }); }, 40);
   }
   shut() { if (this.state.dg && this.state.dg.wait) return; const b = this.from; this.setState({ dg: null }); setTimeout(() => { if (b && b.isConnected && b.offsetParent) b.focus({ preventScroll: true }); else document.getElementById('content').focus({ preventScroll: true }); }, 30); }
   trap(e, id) {
@@ -248,30 +268,27 @@ class Component extends DCLogic {
   }
   dset(p) { if (this.state.dg) this.setState({ dg: Object.assign({}, this.state.dg, p) }); }
   dgo() {
-    const D = this.state.dg, k = D.k, name = D.v.trim().replace(/^@/, ''), note = D.no.trim(), c = cents(D.am); if (D.wait) return;
+    const D = this.state.dg, k = D.k, note = D.no.trim(), c = cents(D.am); if (D.wait) return;
     const bad = (er, field) => { this.dset({ er, bad: field || '', wait: false }); const i = field && document.getElementById(field); if (i) i.focus(); };
-    if (k === 'add' && !name) return bad('Enter a username.', 'd-un');
-    if (k === 'add' && (this.state.ads || []).some((a) => a.username.toLowerCase() === name.toLowerCase())) return bad(name + ' is already an admin.', 'd-un');
     if (k === 'ba' && !c) return bad('Enter an amount.', 'd-am');
     if (k === 'ba' && D.take && c > D.a.balance_cents) return bad('They only have ' + money(D.a.balance_cents) + '.', 'd-am');
     if ((k === 'ba' || k === 'su') && !note) return bad('Say why, so other admins know.', 'd-no');
     this.dset({ wait: true, er: '', bad: '' });
     if (k === 'ra') { this.change(D.a, 'remove').then(() => { this.dset({ wait: false }); this.shut(); }, (e) => { bad(oops(e)); this.loadAc(); }); return; }
-    const job = k === 'add' ? AdminData.add(name) : k === 'mk' ? AdminData.add(D.a.username) : k === 'rm' ? AdminData.remove(D.a.id) : k === 'ba' ? AdminData.balance(D.a.id, D.take ? -c : c, note) : AdminData.suspend(D.a.id, note);
+    const job = k === 'mk' ? AdminData.add(D.a.username) : k === 'rm' ? AdminData.remove(D.a.id) : k === 'ba' ? AdminData.balance(D.a.id, D.take ? -c : c, note) : AdminData.suspend(D.a.id, note);
     job.then((a) => {
-      const l = this.state.ads || []; this.dset({ wait: false });
-      if (k === 'add') this.setState({ ads: l.concat(a) }); else if (k === 'rm') this.setState({ ads: l.filter((x) => x.id !== D.a.id) }); else if (k === 'mk') this.setState({ u: Object.assign({}, D.a, { admin: true }) }); else this.setState({ u: a });
-      if (k === 'ba') this.loadH({ ht: 'changes', hp: 1 });
-      this.shut(); this.toast(k === 'add' ? a.username + ' is an admin now.' : k === 'mk' ? D.a.username + ' is an admin now.' : k === 'rm' ? D.a.username + ' is no longer an admin.' : k === 'su' ? a.username + ' is suspended.' : a.username + ' now has ' + money(a.balance_cents) + '.');
-    }, (e) => bad(oops(e), { add: 'd-un', ba: 'd-am', su: 'd-no' }[k]));
+      this.dset({ wait: false });
+      if (!this.state.uid) this.loadUs(); else { this.setState({ u: k === 'mk' || k === 'rm' ? Object.assign({}, D.a, { admin: k === 'mk' }) : a }); if (k === 'ba') this.loadH({ ht: 'changes', hp: 1 }); }
+      const n = D.a.username; this.shut(); this.toast(k === 'mk' ? n + ' is an admin now.' : k === 'rm' ? n + ' is no longer an admin.' : k === 'su' ? n + ' is suspended.' : n + ' now has ' + money(a.balance_cents) + '.');
+    }, (e) => bad(oops(e), { ba: 'd-am', su: 'd-no' }[k]));
   }
-  restore() { const u = this.state.u; if (this.rw) return; this.rw = true; AdminData.restore(u.id).then((a) => { this.setState({ u: a }); this.toast(a.username + ' can log in again.'); document.getElementById('huv').focus({ preventScroll: true }); }, (e) => this.toast(oops(e))).then(() => { this.rw = false; }); }
+  restore(u) { if (this.rw) return; this.rw = true; AdminData.restore(u.id).then((a) => { if (this.state.uid) { this.setState({ u: a }); document.getElementById('huv').focus({ preventScroll: true }); } else this.loadUs(); this.toast(a.username + ' can log in again.'); }, (e) => this.toast(oops(e))).then(() => { this.rw = false; }); }
   toast(to, un) { this.setState({ to, un: un || null }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ to: '', un: null }), un ? 9000 : 6000); }
 
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), adD: on(s.tab === 2), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ad: cur(s.tab === 2), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
+    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : SELLS(pf) ? 'sale' : 'action'),
       noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
 
@@ -365,45 +382,47 @@ class Component extends DCLogic {
       }).filter(Boolean) }))
     };
 
-    // all users
+    // the users: everyone, only the admins, or only who is suspended
+    const q = s.q.trim(), N = L && L.counts, few = s.show !== 'all', adm = s.show === 'admins', mine = s.me && s.me.id, also = few && q && N && N.all; // also: found, but not among these
     o.us = Object.assign({
-      total: L && !s.q.trim() ? many(L.total, 'user') : '', q: s.q, on: (e) => this.find(e.target.value), busy: String(s.usB), liD: on(L && L.users.length), ldD: on(!L && !s.usE), erD: fx(s.usE), er: s.usE ? oops(s.usE) : '', again: () => this.loadUs(),
-      noneD: fx(L && !L.users.length), none: s.q.trim() ? 'No users match \u201c' + s.q.trim() + '\u201d' : 'No users yet', noneP: s.q.trim() ? 'Check the spelling, or try their email.' : 'Everyone who signs up shows here.', clrD: btn(s.q.trim()), clr: () => { this.setState({ q: '', pg: 1 }); this.loadUs(); document.getElementById('uq').focus(); },
-      sorts: [['newest', 'Newest'], ['active', 'Last active'], ['spent', 'Most spent']].map(([v, t]) => ({ t, on: String(s.sort === v), go: () => { if (s.sort !== v) this.loadUs({ sort: v, pg: 1 }); } })),
-      rows: L ? L.users.map((a) => Object.assign({ href: '#users/' + encodeURIComponent(a.id), n: a.username, mail: a.email || 'No email', bal: money(a.balance_cents), spent: money(a.spent_cents), orders: f(a.orders), seen: a.suspended ? 'Suspended' : seen(a.last_active_at), offC: a.suspended ? 'off' : '' }, pic(a))) : []
+      href: toUsers(s.show), q: s.q, on: (e) => this.find(e.target.value), busy: String(s.usB), liD: on(L && L.users.length), ldD: on(!L && !s.usE), erD: fx(s.usE), er: s.usE ? oops(s.usE) : '', again: () => this.loadUs(),
+      noneD: fx(L && !L.users.length), none: q ? (adm ? 'No admins match' : few ? 'Nobody suspended matches' : 'No users match') + ' \u201c' + q + '\u201d' : few ? 'Nobody is suspended' : 'No users yet', noneP: also ? many(N.all, 'user') + (N.all === 1 ? ' does.' : ' do.') : q ? 'Check the spelling, or try their email.' : few ? 'Anyone you suspend shows here.' : 'Everyone who signs up shows here.',
+      clrD: btn(q), clrT: also ? 'Show ' + (N.all === 1 ? 'them' : 'all ' + f(N.all)) : 'Clear search', clr: () => { if (also) { location.hash = toUsers('all'); return; } this.setState({ q: '', pg: 1 }); this.loadUs(); document.getElementById('uq').focus(); },
+      shows: Object.keys(SHOWS).map((k) => ({ t: SHOWS[k], n: N ? f(N[k]) : '', on: String(s.show === k), go: () => { if (s.show !== k) location.hash = toUsers(k); } })),
+      so: s.sort, sort: (e) => this.loadUs({ sort: e.target.value, pg: 1 }), c3: adm ? 'Two-step' : 'Spent',
+      rows: L ? L.users.map((a) => Object.assign({ href: '#users/' + encodeURIComponent(a.id), n: a.username, tag: a.id === mine ? 'You' : a.admin && !adm ? 'Admin' : '', mail: a.email || 'No email', bal: money(a.balance_cents), c3: !adm ? money(a.spent_cents) : a.two_step ? 'On' : 'Off', c3C: adm && !a.two_step ? 'off' : '', orders: f(a.orders), seen: a.suspended ? 'Suspended' : seen(a.last_active_at), offC: a.suspended ? 'off' : '',
+        mo: (e) => this.menu(e, a), moA: String(!!s.mn && s.mn.a.id === a.id) }, pic(a))) : []
     }, pager(L, (pg) => { this.loadUs({ pg }); top(); }));
 
     // one user
-    const u = s.u, H = s.h && s.h.of === s.ht ? s.h : null, od = s.ht === 'orders', list = H ? od ? H.orders : H.changes : [];
+    const u = s.u, can = u ? this.can(u) : {}, H = s.h && s.h.of === s.ht ? s.h : null, od = s.ht === 'orders', list = H ? od ? H.orders : H.changes : [];
     o.v = Object.assign({
       okD: on(u), ldD: on(!u && !s.uE), erD: fx(!u && s.uE), er: s.uE ? (s.uE.status === 404 ? "This user can't be found." : oops(s.uE)) : '', agD: btn(!(s.uE && s.uE.status === 404)), again: () => this.loadU(),
-      n: u ? u.username : '', mail: u ? u.email || 'No email' : '', bal: u ? money(u.balance_cents) : '', acD: fx(u && !u.admin), mkD: btn(u && !u.admin && !u.suspended), suD: btn(u && !u.admin && !u.suspended), reD: on(u && u.suspended),
+      n: u ? u.username : '', mail: u ? u.email || 'No email' : '', bal: u ? money(u.balance_cents) : '', acD: fx(can.mk || can.rm || can.su || can.re), mkD: btn(can.mk), rmD: btn(can.rm), suD: btn(can.su), reD: on(can.re),
       sus: u && u.suspended ? 'Suspended ' + ago(u.suspended.at) + (u.suspended.by ? ' by ' + u.suspended.by : '') + (u.suspended.note ? ': ' + u.suspended.note : '') : '',
       facts: !u ? [] : [['Spent', money(u.spent_cents)], ['Orders', f(u.orders)], ['Joined', date(u.created_at)], ['Last active', cap(seen(u.last_active_at))], ['Logs in with', (u.logins || []).join(', ')], ['Two-step login', u.two_step ? 'On' : 'Off']].concat(u.admin ? [['Admin', 'Yes']] : [], [['User ID', u.id]]).map(([k, v]) => ({ k, v, c: '' })),
-      mk: () => this.ask('mk', u), su: () => this.ask('su', u), ba: () => this.ask('ba', u), re: () => this.restore(),
+      mk: can.mk, rm: can.rm, su: can.su, ba: can.ba, re: can.re,
       t0: String(od), t1: String(!od), t0T: () => { if (!od) this.loadH({ ht: 'orders', hp: 1 }); }, t1T: () => { if (od) this.loadH({ ht: 'changes', hp: 1 }); },
       liD: on(list.length), hlD: on(!s.hE && !list.length), hl: !H ? 'Loading\u2026' : od ? 'No orders yet.' : 'Nothing has changed their balance yet.', heD: fx(s.hE), he: s.hE ? oops(s.hE) : '', hAgain: () => this.loadH(),
       rows: list.map((r) => od ? { tl: r.platform, ic: '#i-' + r.platform, pf: (PF[r.platform] || { name: '' }).name, tlD: '', t: r.title, sub: day(r.created_at) + (r.location ? ' \u00b7 ' + place(r.location) : ''), amt: r.total_cents == null ? '' : money(r.total_cents), st: cap(r.status), c: r.status === 'failed' ? 'off' : '' }
         : { tl: '', ic: '', pf: '', tlD: 'none', t: r.title, sub: r.note || '', amt: signed(r.cents), st: day(r.created_at), c: '' })
     }, pic(u), pager(H, (hp) => this.loadH({ hp })));
 
-    // all admins: you first, then whoever was here last
-    const mine = s.me && s.me.id, ads = (s.ads || []).slice().sort((a, b) => (b.id === mine) - (a.id === mine) || new Date(b.last_active_at || 0) - new Date(a.last_active_at || 0));
-    o.ad = {
-      liD: on(s.ads), ldD: on(!s.ads && !s.adE), erD: fx(!s.ads && s.adE), er: s.adE ? oops(s.adE) : '', again: () => this.loadAds(), add: () => this.ask('add'),
-      rows: ads.map((a) => Object.assign({ href: '#users/' + encodeURIComponent(a.id), n: a.username, mail: a.email, seen: seen(a.last_active_at), two: a.two_step ? 'on' : 'off', offC: a.two_step ? '' : 'off', youD: a.id === mine ? 'inline' : 'none', rmD: btn(a.id !== mine), rm: () => this.ask('rm', a) }, pic(a)))
-    };
+    // the menu on someone's row
+    const M = s.mn, mc = M ? this.can(M.a) : {};
+    o.mn = { D: on(M), l: M ? 'Actions for ' + M.a.username : '', r: M ? M.r : '0', t: M ? M.t : '0', b: M ? M.u : 'auto',
+      items: [['mk', 'Make admin'], ['rm', 'Remove as admin'], ['ba', 'Change balance'], ['su', 'Suspend'], ['re', 'Let them back in']].filter(([k]) => mc[k]).map(([k, t]) => ({ t, go: () => { this.setState({ mn: null }); M.b.focus({ preventScroll: true }); mc[k](); } })) };
 
     // the dialog
-    const D = s.dg || { k: '', v: '', am: '', no: '' }, dk = D.k, who = D.a ? D.a.username : '', c = cents(D.am), next = dk === 'ba' ? D.a.balance_cents + (D.take ? -c : c) : 0, is = (id) => D.bad === id;
+    const D = s.dg || { k: '', am: '', no: '' }, dk = D.k, who = D.a ? D.a.username : '', c = cents(D.am), next = dk === 'ba' ? D.a.balance_cents + (D.take ? -c : c) : 0, is = (id) => D.bad === id;
     const nR = dk === 'ra' ? D.a.length : 0;
     o.d = {
-      D: on(s.dg), h: { add: 'Add an admin', mk: 'Make ' + who + ' an admin?', rm: 'Remove ' + who + '?', ba: "Change " + who + "'s balance", su: 'Suspend ' + who + '?', ra: 'Remove ' + many(nR, 'account') + '?' }[dk] || '',
-      p: { add: 'They need a bots.sc account. Admins can upload accounts, change balances, suspend users, and add or remove other admins.', mk: 'Admins can upload accounts, change balances, suspend users, and add or remove other admins.', rm: 'They lose access to the admin panel straight away. Their own bots.sc account stays as it is.', ba: '', su: "They're logged out and can't log in or order until an admin lets them back in. Orders they've already paid for still arrive, and their balance stays.", ra: (nR === 1 ? 'It leaves the pool for good, and its ' : 'They leave the pool for good, and their ') + P.one + (nR === 1 ? '' : 's') + (nR === 1 ? " can't be brought back." : " can't be brought back.") }[dk] || '',
-      pD: on(dk !== 'ba'), inD: on(dk === 'add'), baD: on(dk === 'ba'), noD: on(dk === 'ba' || dk === 'su'), v: D.v, on: (e) => this.dset({ v: e.target.value, er: '', bad: '' }), unC: is('d-un') ? 'bad' : '', unB: String(is('d-un')),
+      D: on(s.dg), h: { mk: 'Make ' + who + ' an admin?', rm: 'Remove ' + who + ' as an admin?', ba: "Change " + who + "'s balance", su: 'Suspend ' + who + '?', ra: 'Remove ' + many(nR, 'account') + '?' }[dk] || '',
+      p: { mk: 'Admins can upload accounts, change balances, suspend users, and add or remove other admins.', rm: 'They lose access to the admin panel straight away. Their own bots.sc account stays as it is.', ba: '', su: "They're logged out and can't log in or order until an admin lets them back in. Orders they've already paid for still arrive, and their balance stays.", ra: (nR === 1 ? 'It leaves the pool for good, and its ' : 'They leave the pool for good, and their ') + P.one + (nR === 1 ? '' : 's') + (nR === 1 ? " can't be brought back." : " can't be brought back.") }[dk] || '',
+      pD: on(dk !== 'ba'), baD: on(dk === 'ba'), noD: on(dk === 'ba' || dk === 'su'),
       add: String(!D.take), tak: String(!!D.take), addT: () => this.dset({ take: false, er: '', bad: '' }), takT: () => this.dset({ take: true, er: '', bad: '' }), am: D.am, amOn: (e) => this.dset({ am: e.target.value, er: '', bad: '' }), amC: is('d-am') ? 'bad' : '', amB: String(is('d-am')),
       nb: dk !== 'ba' ? '' : c && next >= 0 ? money(D.a.balance_cents) + ' now, ' + money(next) + ' after' : money(D.a.balance_cents) + ' now', no: D.no, noOn: (e) => this.dset({ no: e.target.value, er: '', bad: '' }), noP: dk === 'su' ? 'Chargeback on two payments' : 'Refund for a late order', noC: is('d-no') ? 'bad' : '', noB: String(is('d-no')),
-      er: D.er || '', erC: D.er ? 'bad' : '', erD: on(s.dg && (D.er || dk === 'add' || dk === 'ba' || dk === 'su')), dis: String(!!D.wait), b: D.wait ? 'One moment\u2026' : { add: 'Add admin', mk: 'Make admin', rm: 'Remove', su: 'Suspend', ra: 'Remove', ba: (D.take ? 'Take away' : 'Add') + (c ? ' ' + money(c) : '') }[dk] || '', x: () => this.shut(), go: (e) => { e.preventDefault(); this.dgo(); }
+      er: D.er || '', erC: D.er ? 'bad' : '', erD: on(s.dg && (D.er || dk === 'ba' || dk === 'su')), dis: String(!!D.wait), b: D.wait ? 'One moment\u2026' : { mk: 'Make admin', rm: 'Remove as admin', su: 'Suspend', ra: 'Remove', ba: (D.take ? 'Take away' : 'Add') + (c ? ' ' + money(c) : '') }[dk] || '', x: () => this.shut(), go: (e) => { e.preventDefault(); this.dgo(); }
     };
     return o;
   }
