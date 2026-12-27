@@ -31,7 +31,7 @@ const AdminData = (() => {
     // -> { roblox: Stock, discord: Stock, instagram: Stock }
     //    Stock: { total, ungrouped, countries: [{ code, name, stock, cities: [{ name, stock }] }] }
     stock: () => call('GET', '/admin/stock'),
-    // (platform, accounts, { purpose, onProgress }) -> { added, updated, already, missing, action, events }
+    // (platform, accounts, { purpose, onProgress }) -> { added, updated, already, missing, action, events, retired }
     //   sent in batches so a big file isn't one request: up to 500 accounts and about 4 MB in each. purpose is 'sale'
     //   (whole accounts to sell, the default) or 'action' (our own like/follow/favourite cookies — never sold, never
     //   counted as stock). The Upload screen must ask which. What each number means is in admin/FRONTEND.md.
@@ -39,7 +39,7 @@ const AdminData = (() => {
       const all = Array.isArray(accounts) ? accounts : [];
       const purpose = opts.purpose === 'action' ? 'action' : 'sale';
       const onProgress = typeof opts === 'function' ? opts : opts.onProgress; // tolerate an old (…, progress) call
-      const sum = { added: 0, updated: 0, already: 0, missing: 0, action: 0, events: 0 };
+      const sum = { added: 0, updated: 0, already: 0, missing: 0, action: 0, events: 0, retired: 0 };
       if (onProgress) onProgress(0);
       for (let i = 0; i < all.length;) {
         const batch = AdminData.part(all, i);
@@ -56,15 +56,18 @@ const AdminData = (() => {
     part: (all, i) => { let n = 0, size = 0; while (i + n < all.length && n < 500 && (!n || size < 4e6)) { size += JSON.stringify(all[i + n]).length; n++; } return all.slice(i, i + n); },
 
     // ---- the account pool (both kinds), and changing it
-    // ({ platform, purpose, status, page, after }) -> { accounts: [Account], total, page, per_page }
-    //    filters are optional. status is 'available', 'sold' or 'held' (its customer deleted their bots.sc account).
+    // ({ platform, purpose, status, q, country, city, sort, page, after, places }) -> { accounts: [Account], total, page, per_page }
+    //    filters are optional. status is 'available', 'sold', 'held' (its customer deleted their bots.sc account) or
+    //    'retired' (it stopped working). q is the start of a username, a Roblox ID or an account's id; the answer then has
+    //    counts, how many it finds in each pool, like the summary. sort is 'newest', 'oldest' or 'place', along the countries
+    //    by name. With places: 1 the answer has places: [{ code, name, n, cities: [{ name, n }] }], where that list's are.
     //    after is the last id of the page before: with it the thousandth page is as quick as the first. Account carries
     //    no cookie/password, only has_cookie / has_password. See admin/FRONTEND.md for the full Account shape.
     accounts: (opts) => call('GET', '/admin/accounts' + (q(opts) ? '?' + q(opts) : '')),
     // (id) -> { logs: [Log] }   everything that happened to one account, newest first, each with its IP.
     //    Not built yet: until it is, the call is refused and the page leaves the logs out (admin/FRONTEND.md).
     accountLogs: (id) => call('GET', '/admin/accounts/' + encodeURIComponent(id) + '/logs'),
-    // -> { roblox: { sale: { available, sold, held }, action: { available, sold, held } }, discord: …, instagram: … }
+    // -> { roblox: { sale: { available, sold, held, retired }, action: { … } }, discord: …, instagram: … }
     accountsSummary: () => call('GET', '/admin/accounts/summary'),
     // (id, 'sale'|'action') -> the Account   move one between pools (only while it is still in the pool)
     accountPurpose: (id, purpose) => call('POST', '/admin/accounts/' + encodeURIComponent(id) + '/purpose', { purpose }),

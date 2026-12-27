@@ -9,6 +9,7 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../account/places.css">
 <script src="../account/menu.js"></script>
 <style>
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -89,7 +90,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 @media (min-width:761px){.acg{align-items:stretch}}
 @media (min-width:761px) and (max-width:1120px){.t{min-width:0}.t td,.t tbody th,.t thead th{padding-left:14px;padding-right:14px}.tde{display:none}}
 @media (min-width:761px) and (max-width:960px){.tlo{display:none}.t th:nth-child(2){width:100%}.tin{display:flex!important;align-items:center;gap:6px;margin-top:3px}.g2o{grid-template-columns:minmax(0,1fr)}.vw{padding-left:28px;padding-right:28px}}
-@media (max-width:760px){.act{width:100%}.act .q{flex:1}.tbar .fld{flex:1 1 0!important;min-width:0;max-width:none!important}.tbar .q{flex:none}.tbar input{text-overflow:ellipsis}.rco{margin-top:18px}.stp:has(>div>.gstep){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:10px}.stp:has(>div>.gstep)>.sh{margin:0}.stp:has(>div>.gstep)>div:not(.sh){display:contents!important}.stp:has(>div>.gstep) .gstep{grid-area:1/2;margin-right:-6px}.stp:has(>div>.gstep)>div>.hp{grid-column:1/-1}}
+@media (max-width:760px){.act{width:100%}.act .q{flex:1}.tbar>.fld{flex:1 1 100%!important;height:44px!important;max-width:none!important}.tbar .q{flex:none}.tbar input{text-overflow:ellipsis}.rco{margin-top:18px}.stp:has(>div>.gstep){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:10px}.stp:has(>div>.gstep)>.sh{margin:0}.stp:has(>div>.gstep)>div:not(.sh){display:contents!important}.stp:has(>div>.gstep) .gstep{grid-area:1/2;margin-right:-6px}.stp:has(>div>.gstep)>div>.hp{grid-column:1/-1}}
 @media (min-width:761px) and (max-width:1120px){.g2{grid-template-columns:minmax(0,1fr)}.sum{display:none}.mbar[data-on=true]{display:flex;margin:24px -40px -44px;padding:14px 40px;animation:brise .24s cubic-bezier(.3,.9,.3,1)}}
 .sr .tv{margin-right:-6px}.mbar .tv{margin-left:-6px;width:max-content}
 /* The sections on a phone: a bar that floats over the page, with the white buttons' finish (dark in the dark theme) and a card's corners.
@@ -224,7 +225,8 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="ph"><div><h1 id="hac">My accounts</h1><p>{{acSub}}</p></div><div class="act" style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="q" style="height: 44px" data-on-click="exAll"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>Export</button><button type="button" class="q" style="height: 44px; display: {{so.cz}}" aria-disabled="{{czNone}}" data-on-click="czO"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px"><use href="#g-customize"></use></svg>Customize</button><button type="button" class="btn white hide-m" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div></div>
 <div class="tbar" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px">
 <label class="fld" style="flex: 1 1 260px; max-width: 360px; height: 40px"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.9 2.7a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM10.2 10.2l3.1 3.1"></path></svg><input type="search" placeholder="Search display names and usernames" aria-label="Search accounts" value="{{aqV}}" data-on-input="onAq"></label>
-<button type="button" class="q" data-on-click="srtT"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="color: var(--ter)"><path d="M4.4 13.4V6M11.6 2.6V10" stroke-width="2.4"></path><path d="M4.4 2.9 2.6 5.5h3.6zM11.6 13.1l1.8-2.6H9.8z" fill="currentColor" stroke-width="2.4"></path></svg><span>{{srtL}}<span class="hide-m"> first</span></span></button>
+<div class="plk"><button type="button" class="q plb" aria-haspopup="dialog" aria-expanded="{{lp.open}}" aria-label="{{lp.say}}" data-on-click="lp.tgl"><i class="{{lp.c}}" aria-hidden="true">{{lp.x}}</i><span>{{lp.l}}</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></button><div class="plm" role="dialog" aria-label="Location" tabindex="-1" style="display: {{lp.D}}"><label class="fld"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.9 2.7a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM10.2 10.2l3.1 3.1"></path></svg><input type="search" placeholder="Search places" aria-label="Search places" autocomplete="off" spellcheck="false" value="{{lp.q}}" data-on-input="lp.onQ"></label><div class="pll"><template data-for="lp.rows" data-as="p"><button type="button" class="pli {{p.k}}" aria-pressed="{{p.on}}" data-on-click="p.go"><i class="{{p.c}}" style="display: {{p.dD}}" aria-hidden="true">{{p.x}}</i><span>{{p.t}}<small>{{p.sub}}</small></span><em>{{p.n}}</em></button></template><p class="pln" role="status" style="display: {{lp.noD}}">{{lp.no}}</p><p class="pln" style="display: {{lp.ldD}}">Loading places</p></div></div></div>
+<label class="sel"><span>Sort</span><select aria-label="Sort your accounts" value="{{srtV}}" data-on-change="onSrt"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="place">Location</option><option value="name">Name</option></select><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></label>
 </div>
 <div class="tw ov">
 <div style="display: {{tblD}}">
@@ -245,7 +247,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 </ul>
 </div>
 <div class="skl" role="status" style="display: {{ldD}}"><span class="vh">Loading accounts</span><div class="skr"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 118px"></i><i class="sk" style="width: 78px"></i></span><span class="hm" style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 110px"></i><i class="sk" style="width: 80px"></i></span><i class="sk hm" style="width: 52px; margin-left: auto"></i><i class="sk" style="width: 150px; height: 34px; border-radius: 9px"></i></div><div class="skr"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 96px"></i><i class="sk" style="width: 70px"></i></span><span class="hm" style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 88px"></i><i class="sk" style="width: 58px"></i></span><i class="sk hm" style="width: 52px; margin-left: auto"></i><i class="sk" style="width: 150px; height: 34px; border-radius: 9px"></i></div><div class="skr"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 132px"></i><i class="sk" style="width: 84px"></i></span><span class="hm" style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 110px"></i><i class="sk" style="width: 80px"></i></span><i class="sk hm" style="width: 52px; margin-left: auto"></i><i class="sk" style="width: 150px; height: 34px; border-radius: 9px"></i></div><div class="skr"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 104px"></i><i class="sk" style="width: 64px"></i></span><span class="hm" style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 96px"></i><i class="sk" style="width: 66px"></i></span><i class="sk hm" style="width: 52px; margin-left: auto"></i><i class="sk" style="width: 150px; height: 34px; border-radius: 9px"></i></div><div class="skr"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 120px"></i><i class="sk" style="width: 76px"></i></span><span class="hm" style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 80px"></i><i class="sk" style="width: 50px"></i></span><i class="sk hm" style="width: 52px; margin-left: auto"></i><i class="sk" style="width: 150px; height: 34px; border-radius: 9px"></i></div><div class="skr"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 90px"></i><i class="sk" style="width: 72px"></i></span><span class="hm" style="display: grid; gap: 8px; width: 190px"><i class="sk" style="width: 110px"></i><i class="sk" style="width: 80px"></i></span><i class="sk hm" style="width: 52px; margin-left: auto"></i><i class="sk" style="width: 150px; height: 34px; border-radius: 9px"></i></div></div>
-<div class="emp" style="display: {{nrD}}"><span class="lic lg"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="stroke-width: 2.2"><path d="M6.9 2.7a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM10.2 10.2l3.1 3.1"></path></svg></span><h2 class="h2c" style="margin-top: 14px">No accounts match “{{aqT}}”</h2><p class="hp">Try a display name or @username, or check the spelling.</p><button type="button" class="q" style="margin-top: 18px" data-on-click="aqX">Clear search</button></div>
+<div class="emp" style="display: {{nrD}}"><span class="lic lg"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true" style="stroke-width: 2.2"><path d="M6.9 2.7a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM10.2 10.2l3.1 3.1"></path></svg></span><h2 class="h2c" style="margin-top: 14px">{{nrH}}</h2><p class="hp">{{nrP}}</p><button type="button" class="q" style="margin-top: 18px" data-on-click="aqX">{{nrB}}</button></div>
 <div class="emp" style="display: {{n0D}}"><span class="lic lg"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-accounts"></use></svg></span><h2 class="h2c" style="margin-top: 14px">No accounts yet</h2><p class="hp">Accounts you buy show up here with their cookies, ready to sign in.</p><button type="button" class="btn white" style="margin-top: 18px" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
 <div class="pgr" style="display: {{pgD}}"><span>{{pgT}}</span><div style="display: flex; gap: 8px"><button class="q" type="button" style="height: 36px" aria-disabled="{{pgPDis}}" data-on-click="pgP">Previous</button><button class="q" type="button" style="height: 36px" aria-disabled="{{pgNDis}}" data-on-click="pgN">Next</button></div></div>
 </div>
@@ -399,7 +401,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="card odc" role="status" style="display: {{od.L}}"><span class="vh">Loading order</span><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div><div class="skr"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 130px"></i><i class="sk" style="width: 90px"></i></span></div></div>
 </section>
 </div>
-<div class="fbar" role="region" aria-label="Selected accounts" style="display: {{fbD}}"><span>{{selT}}</span><button type="button" style="display: {{saD}}; text-decoration: underline; text-underline-offset: 4px" data-on-click="saGo">Select all {{accT}}</button><button type="button" class="fw" style="display: {{so.cz}}" data-on-click="czO"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px"><use href="#g-customize"></use></svg>Customize</button><button type="button" class="fx" data-on-click="exSel"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>Export</button><button type="button" aria-label="Clear selection" data-on-click="selX"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
+<div class="fbar" role="region" aria-label="Selected accounts" style="display: {{fbD}}"><span>{{selT}}</span><button type="button" style="display: {{saD}}; text-decoration: underline; text-underline-offset: 4px" data-on-click="saGo">Select all {{saN}}</button><button type="button" class="fw" style="display: {{so.cz}}" data-on-click="czO"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px"><use href="#g-customize"></use></svg>Customize</button><button type="button" class="fx" data-on-click="exSel"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>Export</button><button type="button" aria-label="Clear selection" data-on-click="selX"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
 <div class="fbar" role="status" style="display: {{tsD}}"><span>{{tsT}}</span><button type="button" class="fw" style="display: {{tsLD}}" data-on-click="tsGo">{{tsL}}</button><button type="button" aria-label="Dismiss" data-on-click="tsX"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
 <div class="scrim" style="display: {{scD}}" data-on-click="czX"></div>
 <div class="drw" role="dialog" aria-modal="true" aria-labelledby="hcz" style="display: {{czD}}">
@@ -505,6 +507,8 @@ const OIC = { accounts: 'buy', followers: 'followers', friend_requests: 'friends
 const ST = { queued: 'Queued', sending: 'Sending', delivered: 'Delivered', sent: 'Sent', done: 'Done', failed: 'Failed', waitlist: 'Waitlist', cancelled: 'Cancelled' };
 const ACTIVE = ['queued', 'sending', 'waitlist'];
 const PER = 8;
+// the place a list is narrowed to, for its address
+const inPlace = (l) => l.cc ? '&country=' + l.cc + (l.ci ? '&city=' + encodeURIComponent(l.ci) : '') : '';
 // what goes along to Add funds: the Buy accounts order and the three forms under Actions
 const FORMS = ['qa', 'co', 'ci', 'pf', 'g'];
 // orders that list accounts: the ones delivered, and the ones customized
@@ -526,10 +530,10 @@ class Component extends DCLogic {
       co: '', ci: '', gq: '', qa: 100, pf: { av: false, dn: false, bio: false, rot: false }, bmp: 0, wl: false,
       g: { fo: { v: '', n: 500, d: 0 }, fr: { v: '', n: 100, d: 0 }, gl: { v: '', n: 1000, d: 0 } },
       // my accounts: sel maps account id to the account
-      aq: '', pg: 1, sort: 'newest', sel: {}, allP: false, ai: '', cp: '',
+      aq: '', pg: 1, sort: 'newest', lc: NOWHERE, sel: {}, allP: false, ai: '', cp: '',
       cz: false, czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false, czAll: false, of: 0,
       // from the API; null until loaded
-      me: null, cat: null, accs: null, acc: null, logs: null, ord: null, act: null, rco: null, newest: null, pv: null,
+      me: null, cat: null, accs: null, plc: null, acc: null, logs: null, ord: null, act: null, rco: null, newest: null, pv: null,
       rec: { fo: null, fr: null, gl: null }, am: false,
       // one order, and a page of the accounts in it; bo: the order an account was opened from
       one: null, oacc: null, opg: 1, bo: '',
@@ -577,6 +581,7 @@ class Component extends DCLogic {
     this.op = (e) => { if (e.persisted) { this.setState({ busy: '' }); this.refresh(); } };
     document.addEventListener('click', this.oc); document.addEventListener('keydown', this.ok); window.addEventListener('pageshow', this.op);
     this.pt = setInterval(() => this.poll(), 5000);
+    placePicker.watch(() => this.state.lc.open, () => this.setState({ lc: Object.assign({}, this.state.lc, { open: false }) }));
     this.boot();
   }
   componentWillUnmount() {
@@ -612,7 +617,7 @@ class Component extends DCLogic {
     };
     if (s.vw === 'ov') { want('act', 1, () => this.loadAct()); want('new', 1, () => this.loadNewest()); want('rco', 1, () => this.loadRco()); }
     if (s.vw === 'buy') { want('cat', 1, () => this.loadCat()); }
-    if (s.vw === 'ac') { const q = s.aq.trim(); want('accs', [q, s.pg, s.sort].join('|'), () => this.loadAccs(), q !== this.lastQ ? 250 : 0); this.lastQ = q; }
+    if (s.vw === 'ac') { const q = s.aq.trim(); want('accs', [q, s.pg, s.sort, s.lc.cc, s.lc.ci].join('|'), () => this.loadAccs(), q !== this.lastQ ? 250 : 0); this.lastQ = q; if (s.lc.open) want('plc', q, () => this.loadPlc()); }
     if (s.vw === 'acct' && s.ai) want('acc', s.ai, () => { this.loadAcc(); this.loadLogs(); });
     if (GR[s.vw]) want('rec', s.vw, () => this.loadRec(s.vw));
     if (s.vw === 'or') want('ord', s.of, () => this.loadOrd());
@@ -671,9 +676,10 @@ class Component extends DCLogic {
   loadNewest() { return this.get('newest', '/roblox/accounts?page=1&per_page=4&sort=newest', (j) => this.remember(j.accounts)); }
   loadAccs() {
     const s = this.state, q = s.aq.trim().replace(/^@/, '');
-    return this.get('accs', '/roblox/accounts?q=' + encodeURIComponent(q) + '&page=' + s.pg + '&per_page=' + PER + '&sort=' + s.sort,
+    return this.get('accs', '/roblox/accounts?q=' + encodeURIComponent(q) + '&page=' + s.pg + '&per_page=' + PER + '&sort=' + s.sort + inPlace(s.lc),
       (j) => { this.remember(j.accounts); return Object.assign({ q }, j); });
   }
+  loadPlc() { return this.get('plc', '/roblox/accounts/places?q=' + encodeURIComponent(this.state.aq.trim().replace(/^@/, ''))); }
   loadAcc() { const id = this.state.ai; return this.get('acc', '/roblox/accounts/' + encodeURIComponent(id), (j) => { this.known[j.id] = j; return j; }); }
   loadLogs() { const id = this.state.ai; return this.get('logs', '/roblox/accounts/' + encodeURIComponent(id) + '/logs', (j) => ({ id, logs: j.logs || [] })); }
   loadRec(t) { return this.get('rec.' + t, '/orders?type=' + GR[t].type + '&page=1&per_page=3', (j) => this.keep(j.orders)); }
@@ -956,18 +962,21 @@ class Component extends DCLogic {
     o.acSub = me && !nAcc ? 'Accounts you buy show up here.' : 'Change avatars, display names and bios one at a time, or select several.';
     o.ldD = A ? 'none' : 'block';
     o.tblD = A && rows.length ? 'block' : 'none';
-    o.nrD = A && !rows.length && A.q ? 'flex' : 'none'; o.n0D = A && !rows.length && !A.q ? 'flex' : 'none';
+    const spot = s.lc.ci || s.lc.cn; o.nrD = A && !rows.length && (A.q || spot) ? 'flex' : 'none';
+    o.nrH = A && A.q ? 'No accounts match \u201c' + A.q + '\u201d' + (spot ? ' in ' + spot : '') : 'No accounts in ' + spot; o.nrP = spot ? 'Look in every location, or pick another one.' : 'Try a display name or @username, or check the spelling.'; o.nrB = spot ? 'Any location' : 'Clear search'; o.n0D = A && !rows.length && !A.q && !s.lc.cc ? 'flex' : 'none';
     o.pgD = o.tblD === 'block' ? 'flex' : 'none';
     const total = A ? A.total : 0, from = A ? (A.page - 1) * A.per_page : 0;
     o.pgT = A && A.q ? f(total) + (total === 1 ? ' match' : ' matches') : f(from + 1) + '–' + f(from + rows.length) + ' of ' + f(total);
     o.pgPDis = String(!A || A.page <= 1); o.pgNDis = String(!A || A.page * A.per_page >= total);
     o.pgP = () => { if (A && A.page > 1) this.setState({ pg: A.page - 1 }); };
     o.pgN = () => { if (A && A.page * A.per_page < total) this.setState({ pg: A.page + 1 }); };
-    o.aqV = s.aq; o.onAq = (e) => this.setState({ aq: e.target.value, pg: 1 }); o.aqT = A ? A.q : ''; o.aqX = () => this.setState({ aq: '', pg: 1 });
-    o.srtL = s.sort === 'newest' ? 'Newest' : 'Oldest'; o.srtT = () => this.setState({ sort: s.sort === 'newest' ? 'oldest' : 'newest', pg: 1 });
+    o.aqV = s.aq; o.onAq = (e) => this.setState({ aq: e.target.value, pg: 1 }); o.aqT = A ? A.q : ''; o.aqX = () => this.setState(spot ? { lc: NOWHERE, pg: 1, allP: false } : { aq: '', pg: 1 });
+    // a new place starts at its first page, and lets go of "all of them", which was about the place before
+    o.lp = placePicker(s.lc, s.plc, (p) => { const lc = Object.assign({}, this.state.lc, p), moved = lc.cc !== this.state.lc.cc || lc.ci !== this.state.lc.ci; this.setState(Object.assign({ lc }, moved ? { pg: 1, allP: false } : {})); });
+    o.srtV = s.sort; o.onSrt = (e) => this.setState({ sort: e.target.value, pg: 1 });
     const exp = (extra) => NET.file('/roblox/accounts/export?format=csv' + extra);
-    o.exAll = () => { const qq = s.aq.trim().replace(/^@/, ''); const u = exp(qq ? '&q=' + encodeURIComponent(qq) : ''); NET.opened(u); this.download(u, 'roblox-accounts.csv'); };
-    o.exSel = () => { const u = exp(s.allP ? '' : '&ids=' + selIds.map(encodeURIComponent).join(',')); NET.opened(u); this.download(u, 'roblox-accounts.csv'); };
+    o.exAll = () => { const qq = s.aq.trim().replace(/^@/, ''); const u = exp((qq ? '&q=' + encodeURIComponent(qq) : '') + inPlace(s.lc) + '&sort=' + s.sort); NET.opened(u); this.download(u, 'roblox-accounts.csv'); };
+    o.exSel = () => { const u = exp(s.allP ? inPlace(s.lc) + '&sort=' + s.sort : '&ids=' + selIds.map(encodeURIComponent).join(',')); NET.opened(u); this.download(u, 'roblox-accounts.csv'); };
     // my accounts: selection
     const onPage = rows.filter((a) => s.sel[a.id]).length;
     o.allA = rows.length && onPage === rows.length ? 'true' : onPage ? 'mixed' : 'false';
@@ -976,16 +985,17 @@ class Component extends DCLogic {
       rows.forEach((a) => { if (all) n[a.id] = a; else delete n[a.id]; });
       this.setState({ sel: n, allP: false, cz: Object.keys(n).length ? s.cz : false, toast: '' });
     };
-    o.selT = s.allP ? 'All ' + f(nAcc) + ' selected' : selN + ' selected';
+    o.selT = s.allP ? 'All ' + f(spot ? total : nAcc) + ' selected' : selN + ' selected';
     o.saD = rows.length && onPage === rows.length && total > rows.length && !s.allP && !(A && A.q) ? 'inline-flex' : 'none'; o.saGo = () => this.setState({ allP: true });
+    o.saN = f(total) + (spot ? ' in ' + spot : '');
     o.fbD = (selN || s.allP) && !s.cz && s.vw === 'ac' ? 'flex' : 'none';
     o.selX = () => this.setState({ sel: {}, allP: false });
     // customize drawer
     const each = (k, n) => CZ[k] == null ? null : CZ[k] * n;
     // with nothing ticked it is for every account; what was chosen the last time never carries over, because it costs money
-    const every = s.allP || (s.czAll && !selN), czN = every ? nAcc : selN, pl3 = czN === 1 ? '' : 's';
+    const every = s.allP || (s.czAll && !selN), there = every && spot && A && !A.q ? { country_code: s.lc.cc, city: s.lc.ci || null } : null, czN = every ? (there ? total : nAcc) : selN, pl3 = czN === 1 ? '' : 's';
     o.czNone = String(!nAcc);
-    o.czO = () => { if (nAcc) this.setState({ cz: true, czAll: !selN && !s.allP, toast: '', czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false }); };
+    o.czO = () => { if (nAcc && !(spot && A && !total)) this.setState({ cz: true, czAll: !selN && !s.allP, toast: '', czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false }); };
     o.czPk = s.czAll && !selN && !s.allP ? 'inline' : 'none';
     o.czPick = () => this.toast('Tick the accounts you want to change, then press Customize.', { cz: false, czAll: false }, true);
     o.czX = () => this.setState({ cz: false, sel: s.vw === 'acct' ? {} : s.sel });
@@ -995,7 +1005,7 @@ class Component extends DCLogic {
     o.czH = solo ? (s.czDn === 2 && s.czNm.trim() ? s.czNm.trim() : solo.display_name) : 'Customize ' + f(czN) + ' account' + pl3;
     o.unD = solo ? 'inline-flex' : 'none'; o.czNC = '';
     o.czNmP = solo ? 'New display name' : 'Name to use, numbered for each account';
-    o.czNames = solo ? '@' + solo.username : every ? 'Every Roblox account you own.' : names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(names.length === 2 ? ' and ' : ', ');
+    o.czNames = solo ? '@' + solo.username : every ? (there ? 'Every account you have in ' + spot + '.' : 'Every Roblox account you own.') : names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(names.length === 2 ? ' and ' : ', ');
     for (let i = 0; i < 3; i++) {
       pr['av' + i] = String(s.czAv === i); pick['av' + i] = () => this.setState({ czAv: i });
       pr['dn' + i] = String(s.czDn === i); pick['dn' + i] = () => this.setState({ czDn: i });
@@ -1023,7 +1033,7 @@ class Component extends DCLogic {
       if (!ch.length || !czN) return;
       if (czLow) return toAf();
       this.send('cz', '/roblox/orders/customize', once({
-        account_ids: every ? [] : selIds, all: every, avatar: s.czAv ? 'randomize' : 'keep',
+        account_ids: every ? [] : selIds, all: every, ...(there ? { location: there } : {}), avatar: s.czAv ? 'randomize' : 'keep',
         display_name: { mode: ['keep', 'randomize', 'set'][s.czDn === 2 && !nm ? 0 : s.czDn], value: s.czDn === 2 && nm ? nm : null },
         bio: s.czBio.trim() || null, rotate: !!s.czRot, ...(czTot == null ? {} : { total_cents: czTot })
       }), (r) => { once.sent(); this.toast(solo ? 'Updating ' + solo.display_name + '.' : 'Customizing ' + f(czN) + ' account' + pl3 + '.', { cz: false, czAll: false, sel: {}, allP: false }, r); });

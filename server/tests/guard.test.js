@@ -36,7 +36,7 @@ GET /admin/stock session        GET /admin/accounts session      GET /admin/acco
 POST /admin/accounts/:id/purpose session   POST /admin/accounts/:id/remove session   POST /admin/accounts/bulk session
 GET /billing/options session    GET /billing/payments session    POST /billing/payments session   GET /billing/payments/:id session
 GET /billing/payments/:id/receipt session   POST /billing/hooks/:way none
-GET /prices none                GET /admin/prices session        POST /admin/prices session
+GET /roblox/accounts/places session   GET /prices none                GET /admin/prices session        POST /admin/prices session
 POST /roblox/orders/followers session   POST /roblox/orders/friend_requests session   POST /roblox/orders/game_likes session
 `.match(/(GET|POST|PATCH) \S+ (none|maybe|session)/g).map((s) => { const [method, path, auth] = s.split(' '); return { method, path, auth }; });
 const at = (r) => r.path.replace(':id', 'ses_abcdefghijkl').replace('*', 'anything/at/all');
@@ -329,7 +329,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices'].map((f) => `ran ${f}.sql`));
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

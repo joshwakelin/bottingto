@@ -136,15 +136,15 @@ export function orderRoutes(app) {
   });
 
   // ---- changing accounts they have: the money now, the work as jobs, and back what couldn't be done (jobs.js)
-  on('POST /roblox/orders/customize', { body: { account_ids: accIds, all: bool, avatar: avatarOf, display_name: nameOfAll, bio: bioOf, rotate: bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
+  on('POST /roblox/orders/customize', { body: { account_ids: accIds, all: bool, 'location?': where, avatar: avatarOf, display_name: nameOfAll, bio: bioOf, rotate: bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
     await take(c, 'order', c.user.id);
     const b = c.body, dn = b.display_name, extras = [b.avatar === 'randomize' && 'avatar', dn.mode !== 'keep' && 'display_name', b.bio && 'bio', b.rotate && 'rotate'].filter(Boolean);
     if (!extras.length) throw wrong('Choose something to change.', 'nothing_to_change');
     const o = await write(c, async (q) => {
       const had = b.key && (await q.one('SELECT * FROM orders WHERE user_id = $1 AND key = $2', [c.user.id, b.key]));
       if (had) { if (had.type !== 'customize' || (had.includes || []).join() !== extras.join()) throw otherOrder(); return had; }
-      const from = `accounts a WHERE a.owner_id = $1 AND a.platform = 'roblox'${b.all ? '' : ' AND a.id = ANY($2)'}`, args = b.all ? [c.user.id] : [c.user.id, b.account_ids], { n } = await q.one(`SELECT count(*)::int AS n FROM ${from}`, args);
-      if (!n || (!b.all && n < b.account_ids.length)) throw new Refused(404, 'not_found', b.all ? "You don't have any accounts to change." : "One of those accounts can't be found.");
+      const l = b.all && b.location, from = `accounts a WHERE a.owner_id = $1 AND a.platform = 'roblox'${b.all ? '' : ' AND a.id = ANY($2)'}${l ? ' AND a.country_code = $2' : ''}${l && l.city ? ' AND a.city = $3' : ''}`, args = [c.user.id, ...(!b.all ? [b.account_ids] : !l ? [] : l.city ? [l.country_code, l.city] : [l.country_code])], { n } = await q.one(`SELECT count(*)::int AS n FROM ${from}`, args);
+      if (!n || (!b.all && n < b.account_ids.length)) throw new Refused(404, 'not_found', b.all ? `You don't have any accounts ${l ? 'there ' : ''}to change.` : "One of those accounts can't be found.");
       if (n > MOST_CHANGED) throw new Refused(400, 'bad_quantity', `Change up to ${MOST_CHANGED.toLocaleString('en-US')} accounts at a time.`);
       const several = dn.mode === 'set' && n > 1; if (several && [...dn.value].length + 1 + String(n).length > 20) throw wrong('That name is too long with a number after it. Use a shorter one.', 'long_name');
       const P = await app.prices(q), total = P.each(extras) * n; if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
@@ -225,9 +225,9 @@ export function orderRoutes(app) {
       if (!short && !r.off && ready > 0) {
         try {
           const got = await each(r, async (q, u, o) => {
-            const l = theirs(o), n = (await q(`WITH next AS MATERIALIZED (SELECT num FROM accounts WHERE platform = 'roblox' AND status = 'available' AND purpose = 'sale' ${l.country ? 'AND country_code = $3' : ''} ${l.city ? 'AND city = $4' : ''} ORDER BY num LIMIT $2 FOR UPDATE SKIP LOCKED)
-              UPDATE accounts a SET status = 'kept', order_id = $1 FROM next WHERE a.num = next.num RETURNING 1`, [o.id, o.qty - o.done, ...(l.country ? [l.country] : []), ...(l.city ? [l.city] : [])])).length;
-            if (o.done + n < o.qty) { await q('UPDATE orders SET done = done + $2 WHERE id = $1', [o.id, n]); return { n }; }
+            const l = theirs(o), has = (await q.one("SELECT count(*)::int AS n FROM accounts WHERE order_id = $1 AND status = 'kept'", [o.id])).n, n = (await q(`WITH next AS MATERIALIZED (SELECT num FROM accounts WHERE platform = 'roblox' AND status = 'available' AND purpose = 'sale' ${l.country ? 'AND country_code = $3' : ''} ${l.city ? 'AND city = $4' : ''} ORDER BY num LIMIT $2 FOR UPDATE SKIP LOCKED)
+              UPDATE accounts a SET status = 'kept', order_id = $1 FROM next WHERE a.num = next.num RETURNING 1`, [o.id, o.qty - has, ...(l.country ? [l.country] : []), ...(l.city ? [l.city] : [])])).length;
+            if (has + n < o.qty) { await q('UPDATE orders SET done = $2 WHERE id = $1', [o.id, has + n]); return { n }; }
             const ids = (await q("UPDATE accounts SET status = 'delivered', owner_id = $2, delivered_at = $3 WHERE order_id = $1 AND status = 'kept' RETURNING id", [o.id, u.id, at])).map((x) => x.id);
             await app.did(q, ids, 'delivered', at); await extrasFor(q, o, at); const m = await pay(q, u, o, at);
             await q("UPDATE orders SET status = 'delivered', done = 0, paid_at = $2, finished_at = $2 WHERE id = $1", [o.id, at]);

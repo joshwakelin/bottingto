@@ -33,7 +33,7 @@ const agree = async () => {
 
 test('an upload keeps everything that happened, with its place, and no login in it', async () => {
   const r = rec(1); r.activity.push({ utc: utc(3, 1), action: 'set_password', new_password: 'made-up-pass-2', session_token: 'zzz', note: cookie(1) }, { action: 'no time' }, 'nonsense', null);
-  assert.deepEqual(await send([r]), { added: 1, updated: 0, already: 0, missing: 0, action: 0, events: 5 });
+  assert.deepEqual(await send([r]), { added: 1, updated: 0, already: 0, missing: 0, action: 0, events: 5, retired: 0 });
   const a = await one(1), l = await acts(a.num);
   assert.deepEqual(l.map((e) => [e.action, e.ip, e.city, e.outcome]), [['mint', '192.0.2.10', 'Spokane', 'blocked'], ['cookie_recovered', null, null, null], ['set_display', '192.0.2.10', 'Spokane', null], ['keepwarm', '198.51.100.7', 'Yakima', null], ['set_password', null, null, null]]);
   assert.deepEqual(l[3].detail, { rotated: true, resi_kb: 11 }); assert.equal(l[4].detail, null); assert.equal(l[0].at.toISOString(), '2026-12-01T00:00:00.123Z');
@@ -45,12 +45,12 @@ test('a later file adds only what is new, whichever way it says which account it
   const same = rec(1); assert.equal((await send([same])).already, 1);
   const more = [{ utc: utc(4), action: 'keepwarm', ip: '198.51.100.8', ...home }], n = async () => (await acts((await one(1)).num)).length, was = await n();
   // the whole history again with one more, by a line that has a new cookie
-  assert.deepEqual(await send([rec(1, { cookie: cookie('1b'), utc_last_activity: utc(4), activity: [...same.activity, ...more] })]), { added: 0, updated: 1, already: 0, missing: 0, action: 0, events: 1 });
+  assert.deepEqual(await send([rec(1, { cookie: cookie('1b'), utc_last_activity: utc(4), activity: [...same.activity, ...more] })]), { added: 0, updated: 1, already: 0, missing: 0, action: 0, events: 1, retired: 0 });
   // only the new ones, with no login at all: by Roblox ID, then by uuid
-  assert.deepEqual(await send([{ roblox_id: 7700000001, activity: [{ utc: utc(5), action: 'keepwarm' }] }, { uuid: same.uuid.toUpperCase(), activity: [{ utc: utc(6), action: 'keepwarm' }, { utc: utc(6), action: 'keepwarm' }] }]), { added: 0, updated: 1, already: 1, missing: 0, action: 0, events: 3 });
+  assert.deepEqual(await send([{ roblox_id: 7700000001, activity: [{ utc: utc(5), action: 'keepwarm' }] }, { uuid: same.uuid.toUpperCase(), activity: [{ utc: utc(6), action: 'keepwarm' }, { utc: utc(6), action: 'keepwarm' }] }]), { added: 0, updated: 1, already: 1, missing: 0, action: 0, events: 3, retired: 0 });
   // by the cookie alone, and for one that isn't here
   assert.equal((await send([{ cookie: cookie('1b'), activity: [{ utc: utc(7), action: 'keepwarm' }] }])).events, 1);
-  assert.deepEqual(await send([{ roblox_id: 7700000999, activity: more }]), { added: 0, updated: 0, already: 0, missing: 1, action: 0, events: 0 });
+  assert.deepEqual(await send([{ roblox_id: 7700000999, activity: more }]), { added: 0, updated: 0, already: 0, missing: 1, action: 0, events: 0, retired: 0 });
   assert.equal(await n(), was + 5); assert.equal((await t.sql('SELECT count(*)::int AS n FROM accounts'))[0].n, 1); await agree();
 });
 
@@ -63,7 +63,7 @@ test('a newer file renews the login and details, an older one never does', async
 
 test('strange values are left out, not broken on', async () => {
   const odd = rec(2, { utc_created: 'yesterday', roblox_id: 'abc', birth_year: 'x', city: 'Bo\u0000ise\ud800', device: { model: 'a\u0000b' }, uuid: 'not a uuid', activity: [{ utc: 1766000000, action: 'Keep Warm!', ip: 'nope' }, { utc: '2026-12-02 03:04:05', action: 'keep-warm', rows: [1] }] });
-  assert.deepEqual(await send([odd, odd]), { added: 1, updated: 0, already: 1, missing: 0, action: 0, events: 2 });
+  assert.deepEqual(await send([odd, odd]), { added: 1, updated: 0, already: 1, missing: 0, action: 0, events: 2, retired: 0 });
   const [a] = await t.sql(`SELECT * FROM accounts WHERE username = 'PlumOtter2'`); assert.equal(a.made_at, null); assert.equal(a.city.isWellFormed(), true);
   assert.deepEqual((await acts(a.num)).map((e) => [e.action, e.at.toISOString()]), [['keep_warm', '2025-12-17T19:33:20.000Z'], ['keep_warm', '2026-12-02T03:04:05.000Z']]); assert.deepEqual(t.errors, []);
 });
@@ -100,8 +100,8 @@ test('an account knows the order it was bought in, and can only be in one of its
 });
 
 test('a file about a sold account adds to its history and leaves the login its buyer has', async () => {
-  const [a] = await t.sql(`SELECT * FROM accounts JOIN account_vault USING (num) WHERE owner_id = $1 LIMIT 1`, [buyer.id]), i = Number(a.roblox_id) - 7700000000;
-  assert.deepEqual(await send([rec(i, { cookie: cookie('new'), password: 'made-up-pass-9', display_name: 'Changed', utc_last_activity: utc(20), activity: [{ utc: utc(20), action: 'keepwarm' }] })]), { added: 0, updated: 1, already: 0, missing: 0, action: 0, events: 1 });
+  const [a] = await t.sql(`SELECT * FROM accounts JOIN account_vault USING (num) WHERE owner_id = $1 AND roblox_id IS NOT NULL ORDER BY num LIMIT 1`, [buyer.id]), i = Number(a.roblox_id) - 7700000000;
+  assert.deepEqual(await send([rec(i, { cookie: cookie('new'), password: 'made-up-pass-9', display_name: 'Changed', utc_last_activity: utc(20), activity: [{ utc: utc(20), action: 'keepwarm' }] })]), { added: 0, updated: 1, already: 0, missing: 0, action: 0, events: 1, retired: 0 });
   const b = await one(i); assert.equal(b.cookie_sealed, a.cookie_sealed); assert.equal(b.password_sealed, a.password_sealed); assert.equal(b.display_name, a.display_name); assert.equal(b.owner_id, buyer.id);
 });
 
@@ -167,7 +167,7 @@ test('a database that already has accounts in it is brought up to date, with not
       SELECT 'acc_early' || lpad(i::text, 6, '0'), 'roblox', CASE WHEN i % 5 = 0 THEN 'delivered' ELSE 'available' END, CASE WHEN i % 5 <> 0 AND i % 7 = 0 THEN 'action' ELSE 'sale' END, CASE WHEN i % 5 = 0 THEN 'usr_early1' END, CASE WHEN i % 5 = 0 THEN now() END,
         CASE WHEN i % 2 = 0 THEN encode(sha256(i::text::bytea), 'hex') ELSE 'uuid:' || i END, CASE WHEN i % 11 <> 0 THEN 'us' END, CASE WHEN i % 11 <> 0 THEN 'City ' || i % 4 END, CASE WHEN i % 3 <> 0 THEN 7000000000 + i END, 2001, '{"name":"Pixel 6"}', 'sealed ' || i, 'sealed too', 'made up', now() + i * interval '1 second' FROM generate_series(1, 3000) i`);
     await c.query("UPDATE accounts SET roblox_id = 7100000001 WHERE id IN ('acc_early000005', 'acc_early000008')"); await c.query("UPDATE accounts SET roblox_id = 7100000002 WHERE id IN ('acc_early000011', 'acc_early000013')"); await c.query("UPDATE accounts SET roblox_id = 7100000003 WHERE id IN ('acc_early000010', 'acc_early000020')");
-    const ran = []; await migrate(d.ownerUrl, d.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 006_activity.sql', 'ran 007_orders.sql', 'ran 008_waitlist_and_jobs.sql', 'ran 009_payments.sql', 'ran 010_prices.sql']);
+    const ran = []; await migrate(d.ownerUrl, d.app, (m) => ran.push(m)); assert.deepEqual(ran, ['ran 006_activity.sql', 'ran 007_orders.sql', 'ran 008_waitlist_and_jobs.sql', 'ran 009_payments.sql', 'ran 010_prices.sql', 'ran 011_places_and_retired.sql']);
     const one = async (sql) => (await c.query(sql)).rows, ids = (n) => one(`SELECT id, status FROM accounts WHERE roblox_id = ${n}`);
     assert.deepEqual(await one('SELECT count(*)::int AS n, count(v.num)::int AS v, count(*) FILTER (WHERE v.cookie_sealed = \'sealed \' || right(a.id, 6)::int)::int AS same FROM accounts a LEFT JOIN account_vault v USING (num)'), [{ n: 2998, v: 2998, same: 2998 }]);
     assert.deepEqual(await ids(7100000001), [{ id: 'acc_early000005', status: 'delivered' }], 'the sold one stays'); assert.deepEqual(await ids(7100000002), [{ id: 'acc_early000013', status: 'available' }], 'the newest stays'); assert.deepEqual(await ids(7100000003), [{ id: 'acc_early000020', status: 'delivered' }]);

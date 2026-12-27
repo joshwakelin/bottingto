@@ -200,6 +200,30 @@ const ago = (iso) => {
   return mi < 1 ? 'just now' : mi < 60 ? mi + ' min ago' : mi < 1440 ? Math.floor(mi / 60) + ' hr ago' : 'on ' + date(iso);
 };
 const place = (l) => !l ? 'Any location' : l.city ? l.city + ', ' + l.country : l.country;
+// Choosing a place over a list of accounts, for the dashboard and the admin panel: anywhere, a country, or one of its cities.
+// `s` is { open, q: what is typed, cc, cn: the country's name, ci }, `d` is what the API says there is, { total, places }, and
+// `set` changes `s`. Picking a country shows its cities under it; a city, or anywhere, closes the list.
+const NOWHERE = { open: false, q: '', cc: '', cn: '', ci: '' };
+const placePicker = (s, d, set) => {
+  const L = d ? d.places : [], words = s.q.toLowerCase().split(/[\s,]+/).filter(Boolean), hit = (t) => words.every((w) => (' ' + t.toLowerCase()).includes(' ' + w));
+  const dot = (cc) => { const c = cc ? flag(cc, true) : 'gdot'; return cc && c === 'gdot' ? { c: 'lt', x: cc.toUpperCase() } : { c, x: '' }; };
+  const row = (t, n, cc, cn, ci, sub) => Object.assign({ t, sub: sub || '', n: f(n), k: ci && !sub ? 'ci' : '', dD: ci && !sub ? 'none' : '', on: String(s.cc === cc && s.ci === ci),
+    go: () => { const more = !ci && cc && !words.length && ((L.find((c) => c.code === cc) || {}).cities || []).length > 1; set({ cc, cn, ci, q: '', open: !!more }); if (!more) placePicker.back(); } }, dot(cc));
+  const rows = !d ? [] : words.length ? L.flatMap((c) => (hit(c.name) ? [row(c.name, c.n, c.code, c.name, '')] : []).concat(c.cities.filter((k) => hit(k.name) || hit(k.name + ' ' + c.name) && !hit(c.name)).map((k) => row(k.name, k.n, c.code, c.name, k.name, c.name)))).slice(0, 60)
+    : [row('Any location', d.total, '', '', '')].concat(...L.map((c) => [row(c.name, c.n, c.code, c.name, '')].concat(c.code === s.cc ? c.cities.map((k) => row(k.name, k.n, c.code, c.name, k.name)) : [])));
+  return Object.assign({ l: s.ci || s.cn || 'Any location', say: 'Location: ' + (s.ci ? s.ci + ', ' + s.cn : s.cn || 'any'), open: String(s.open), D: s.open ? 'block' : 'none', q: s.q, onQ: (e) => set({ q: e.target.value }), rows, ldD: d ? 'none' : 'block', noD: d && !rows.length ? 'block' : 'none', no: 'No place called \u201c' + s.q.trim() + '\u201d here.',
+    tgl: () => { set({ open: !s.open, q: '' }); if (!s.open) setTimeout(() => { const m = document.querySelector('.plm'), i = m && m.querySelector('input'); if (i) (matchMedia('(pointer: fine)').matches ? i : m).focus({ preventScroll: true }); }, 30); } }, dot(s.cc));
+};
+placePicker.back = () => setTimeout(() => { const b = document.querySelector('.plb'); if (b) b.focus({ preventScroll: true }); }, 30);
+// pressing elsewhere or Escape closes it, and the arrows go through it
+placePicker.watch = (open, close) => {
+  document.addEventListener('pointerdown', (e) => { if (open() && !e.target.closest('.plk')) close(); }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!open()) return; const l = [...document.querySelectorAll('.plm input, .plm .pli')].filter((x) => x.offsetWidth), i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -9;
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); placePicker.back(); } else if (l[to]) { e.preventDefault(); l[to].focus(); } else if (e.key === 'Tab' && (e.shiftKey ? i <= 0 : i === l.length - 1)) close();
+  }, true);
+};
+
 // An account's log, newest first, by day, for the dashboard and the admin panel. The same thing three times or more in a
 // row (kept warm, mostly) is one line, and `open` says which of those show each one. A long log starts with its first lines.
 const logView = (logs, open, set, all, setAll) => {

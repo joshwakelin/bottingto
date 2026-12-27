@@ -195,7 +195,8 @@ downloaded, and each change they pay for.
 | `GET /stock` | `{ "roblox": 17175, "discord": 7546, "instagram": 4018 }` | How many accounts are ready on each platform: the three platform cards on the homepage. Instagram's are never sold: they are the pool its likes, followers, comments and views come from. **Public**: it works without a session, takes no cookie and returns nothing but the counts. Count the same accounts as `stock` in the catalog, and cache it for a minute. Leave a platform out, or answer with an error, and its line isn't shown |
 | `GET /prices` | `{ "roblox.accounts": 40, "discord.accounts": 35, "discord.online_members": 85, … }`, in cents | The prices on the homepage. Only what is for sale is in it. **Public**, like `/stock`. Accounts that aren't in it say "Not for sale right now"; with an error, no price is shown |
 | `GET /roblox/catalog` | See below | Buy accounts, prices, stock, amount limits |
-| `GET /roblox/accounts?q=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `sort` is `newest` or `oldest`, by `delivered_at`. `total` counts matches |
+| `GET /roblox/accounts?q=&country=&city=&page=1&per_page=8&sort=newest` | `{ total, page, per_page, accounts: [Account] }`, only the ones this person has bought | My accounts, Newest accounts. `q` matches display name or username (a leading `@` is stripped before sending). `country` is a two-letter code and `city` a city in it; without them, everywhere. `sort` is `newest` or `oldest`, by `delivered_at`, `name`, by display name, or `place`, along the countries by name and then their cities, the ones with no place last. `total` counts matches |
+| `GET /roblox/accounts/places?q=` | `{ total, places: [{ code, name, n, cities: [{ name, n }] }] }`, the places with the most first | The choice of location over My accounts: where this person's accounts are, and how many in each. With `q`, only the ones it finds |
 | `GET /roblox/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
 | `GET /roblox/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
 | `GET /roblox/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
@@ -247,7 +248,7 @@ Log the download on each account included.
 | Path | File |
 | --- | --- |
 | `GET /roblox/accounts/{id}/cookie?format=csv` or `format=txt` | One account |
-| `GET /roblox/accounts/export?format=csv` | Every account. Add `&ids=acc_1,acc_2` for a selection, or `&q=` for a search |
+| `GET /roblox/accounts/export?format=csv` | Every account. Add `&ids=acc_1,acc_2` for a selection, or `&q=`, `&country=`, `&city=` and `&sort=` for what the list shows |
 | `GET /orders/{id}/cookies?format=csv` or `format=txt` | The accounts in one order |
 | `GET /orders/export?format=csv` | The order list |
 
@@ -271,7 +272,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 | `POST /roblox/orders/followers` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/friend_requests` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/game_likes` | `{ place, quantity, spread, total_cents, key }` |
-| `POST /roblox/orders/customize` | `{ account_ids, all, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
+| `POST /roblox/orders/customize` | `{ account_ids, all, location, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
 | `POST /orders/{id}/cancel` | none |
 
 - **Accounts:** `location.city` is `null` for a whole country; `location` is `null`
@@ -291,7 +292,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   `30d`. The order is `queued`, then `sending` with its `progress`, then `sent`. What couldn't be sent is refunded; when
   nothing was, it is `failed`.
 - **Customize:** send `account_ids`, or `all: true` for every
-  account. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
+  account. With `all`, `location: { country_code, city }` means every account in that place; it is left out for all of them. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.
   `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.
   Charge the prices in `customize_cents_per_account`, and log each change on each account. The order is

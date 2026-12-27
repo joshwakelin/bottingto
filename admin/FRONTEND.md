@@ -24,11 +24,11 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 - `me()` → `{ id, username, picture }`. 401 = not logged in; 403 = logged in but not an admin.
 
 ### Upload
-- `upload(platform, accounts, { purpose, onProgress })` → `{ added, updated, already, missing, action, events }`.
+- `upload(platform, accounts, { purpose, onProgress })` → `{ added, updated, already, missing, action, events, retired }`.
   - `platform`: `'roblox' | 'discord' | 'instagram'`. `accounts`: the parsed JSON array (format below).
   - `purpose`: `'sale'` (default) or `'action'` — **the two kinds of upload** (below). The admin chooses; pass it.
   - `onProgress(fraction)` optional; sent in batches for you, up to 500 accounts and about 4 MB each.
-  - `added` = newly stored. `updated` = already here, with something new in this file (actions, a newer cookie, details). `already` = already here, nothing new. `missing` = no cookie and not here, so left out. `action` = how many of the new ones went to the action pool. `events` = actions added to histories.
+  - `added` = newly stored. `updated` = already here, with something new in this file (actions, a newer cookie, details). `already` = already here, nothing new. `missing` = no cookie and not here, so left out. `action` = how many of the new ones went to the action pool. `events` = actions added to histories. `retired` = ones that stopped working and are off sale.
   - The same file twice changes nothing the second time. A later file may hold the whole history again or only what is new.
 
 ### Stock counts (for-sale only)
@@ -36,11 +36,16 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
   `Stock = { total, ungrouped, countries: [{ code, name, stock, cities: [{ name, stock }] }] }`.
 
 ### Account pool (both kinds; changing it)
-- `accounts({ platform, purpose, status, page, after })` → `{ accounts: [Account], total, page, per_page }` (50/page). Filters optional; `status` is `'available'|'sold'|'held'`. `after` is the last id of the page before: with it, page 20,000 is as quick as page 1.
+- `accounts({ platform, purpose, status, q, country, city, sort, page, after, places })` → `{ accounts: [Account], total, page, per_page }` (50/page). Filters optional.
+  - `status` is `'available'|'sold'|'held'|'retired'`. `country` is a two-letter code, `city` a city in it.
+  - `sort`: `'newest'` (default), `'oldest'` or `'place'`: along the countries by name, then their cities, the ones with no place last.
+  - `q`: the start of a username, a Roblox ID or an account's id. The answer then also has `counts`, how many it finds in each pool, in the form of the summary.
+  - `places: 1` adds `places: [{ code, name, n, cities: [{ name, n }] }]`: where the accounts of that list are, the most first.
+  - `after` is the last id of the page before: with it, page 20,000 is as quick as page 1. Along the places, `page` is as quick without it.
 - `accountLogs(id)` → `{ logs: [Log] }`, newest first, up to 1000. **Not built.** Until it is, the account opens without its logs. See Log below.
-- `accountsSummary()` → `{ roblox: { sale: { available, sold, held }, action: { available, sold, held } }, discord: …, instagram: … }`.
+- `accountsSummary()` → `{ roblox: { sale: { available, sold, held, retired }, action: { … } }, discord: …, instagram: … }`.
 - `accountPurpose(id, 'sale'|'action')` → the `Account`. Moves one between pools (only while not sold).
-- `accountRemove(id)` → `{ removed, id }`. Permanent; only while not sold.
+- `accountRemove(id)` → `{ removed, id }`. Permanent; only while not sold. A retired one can be removed, and can't be moved.
 - `accountsBulk(ids, 'purpose'|'remove', purpose?)` → `{ changed, skipped }`. Up to 5000; sold/missing are skipped.
 
 ### Prices
@@ -68,7 +73,7 @@ There is no page for admins: Users shows them with `show: 'admins'`, and each pe
 ---
 
 ## Shapes
-**Account**: `{ id, platform, purpose:'sale'|'action', status:'available'|'sold'|'held', sold_to, country, city, region, roblox_id, username, birth_year, tz, device, proxy_session, has_cookie, has_password, made_at, added_at, sold_at, held_at }`. `held` = its customer deleted their bots.sc account: nobody's, and never for sale again.
+**Account**: `{ id, platform, purpose:'sale'|'action', status:'available'|'sold'|'held'|'retired', retired_at, retired_why, sold_to, country, city, region, roblox_id, username, birth_year, tz, device, proxy_session, has_cookie, has_password, made_at, added_at, sold_at, held_at }`. `held` = its customer deleted their bots.sc account: nobody's, and never for sale again.
 **Log**: the customer's Log (`panel/API.md`) with one more field, `ip`: `{ id, at, action, message, ip, place: { country_code, country, region, city } | null, new_ip, outcome, note }`. Everything it needs is in `account_activity` and `places`; the customer's version is in `server/accounts/activity.js`. No cookie, password or proxy session in it.
 **UserRow**: `{ id, username, email, picture, balance_cents, spent_cents, orders, admin:bool, two_step:bool, suspended:bool, last_active_at }`
 **User**: `{ …UserRow fields…, created_at, logins:['Password','Google',…], suspended: null | { at, by, note } }`
@@ -91,6 +96,8 @@ An array of records, one for each account. What finds the account, in this order
 - **The login**: `cookie` (needed the first time an account is uploaded) and `password`. Both are encrypted as they are saved.
 - **The account**: `username`, `display_name`, `country`, `city`, `region`, `birth_year`, `tz`, `utc_created`, `utc_last_activity`, `proxy_session`, `device{…}`. `outcome`: only `'success'` is taken.
 - **What happened to it**: `activity`, a list of `{ utc, action, … }`. An action we already have (same account, moment and name) isn't added twice. `ip`, `city`, `region`, `country`, `outcome`, `note`, `new_name` and `rotated` are understood; anything else is kept.
+
+- **That it stopped working**: `"status": "retired"`, and `reason` if there is one, which admins see. It goes off sale at once, and is taken back from an order on the waitlist that it was set aside for. Only `roblox_id` or `uuid` is needed with it. `"status": "live"` brings it back, when `utc_last_activity` is newer than what we hold; an older file never does. A sold one stays its customer's either way.
 
 A record with only `roblox_id` or `uuid` and `activity` adds those actions to an account that is already here. A sold
 account gets its new actions too, but keeps the login its customer has.

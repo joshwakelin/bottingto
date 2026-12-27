@@ -3,6 +3,7 @@
 import { Refused } from './http.js';
 import { iso } from './shared.js';
 import { deviceName, placeOf, words } from './activity.js';
+import { CODES, byPlace, placeIn, tree } from './places.js';
 
 const LISTED = 'a.id, a.username, a.display_name, a.country_code AS country, a.region, a.city, a.made_at, a.delivered_at, v.device, v.tz, v.bio';
 const MOST_FILE = 50_000; // accounts in one file
@@ -60,20 +61,28 @@ export function ownedRoutes(app) {
   };
   app.ownedAll = async (userId) => (await db.q(`SELECT ${LISTED} ${FROM} WHERE a.owner_id = $1 ORDER BY a.delivered_at DESC, a.num DESC LIMIT ${MOST_FILE}`, [userId])).map(app.ownedView);
 
-  // What the list, its search and its files are about: all of theirs, some by id, or the ones a search finds
-  const which = (c) => {
+  // What the list, its search and its files are about: all of theirs, some by id, the ones in a place, or the ones a search
+  // finds. And in what order: `order` is made after everything else, since it adds to the arguments
+  const which = (c, { place = true } = {}) => {
     const sp = c.url.searchParams, args = [c.user.id], where = [MINE], find = (sp.get('q') || '').trim().replace(/^@/, '').slice(0, 60), ids = (sp.get('ids') || '').split(',').filter(Boolean).slice(0, 5000);
     if (find) { args.push('%' + find.replace(/[\\%_]/g, '\\$&') + '%'); where.push(`(a.username ILIKE $${args.length} OR a.display_name ILIKE $${args.length})`); }
     if (ids.length) { args.push(ids); where.push(`a.id = ANY($${args.length})`); }
-    return { args, sql: 'WHERE ' + where.join(' AND ') };
+    const { cc, city } = place ? placeIn(sp) : {}; if (cc) { args.push(cc); where.push(`a.country_code = $${args.length}`); if (city) { args.push(city); where.push(`a.city = $${args.length}`); } }
+    const sort = sp.get('sort'), n = args.length, way = sort === 'oldest' ? 'ASC' : 'DESC';
+    // the owner and platform are the same in all of them: naming them lets the index give the order
+    const order = sort === 'place' ? byPlace(n + 1) : sort === 'name' ? 'lower(coalesce(a.display_name, a.username, a.id)), a.num' : `a.owner_id ${way}, a.platform ${way}, a.delivered_at ${way}, a.num ${way}`;
+    return { args, all: n === 1, sql: 'WHERE ' + where.join(' AND '), order: 'ORDER BY ' + order, ordered: sort === 'place' ? [...args, CODES] : args };
   };
   const int = (c, name, least, most, or) => { const v = parseInt(c.url.searchParams.get(name), 10); return Number.isInteger(v) ? Math.min(most, Math.max(least, v)) : or; };
   on('GET /roblox/accounts', {}, async (c) => {
-    const { args, sql } = which(c), page = int(c, 'page', 1, 1_000_000, 1), per = int(c, 'per_page', 1, 100, 8), way = c.url.searchParams.get('sort') === 'oldest' ? 'ASC' : 'DESC', order = `ORDER BY a.owner_id ${way}, a.platform ${way}, a.delivered_at ${way}, a.num ${way}`;
-    const total = args.length === 1 ? (await app.owns(c.user.id)).roblox || 0 : (await db.q.one(`SELECT count(*)::int AS n FROM accounts a ${sql}`, args)).n;
-    const rows = total ? await db.q(`SELECT ${LISTED} FROM (SELECT * FROM accounts a ${sql} ${order} LIMIT ${per} OFFSET ${(page - 1) * per}) a JOIN account_vault v USING (num) ${order}`, args) : [];
+    const { args, all, sql, order, ordered } = which(c), page = int(c, 'page', 1, 1_000_000, 1), per = int(c, 'per_page', 1, 100, 8);
+    const total = all ? (await app.owns(c.user.id)).roblox || 0 : (await db.q.one(`SELECT count(*)::int AS n FROM accounts a ${sql}`, args)).n;
+    const rows = total ? await db.q(`SELECT ${LISTED} FROM (SELECT * FROM accounts a ${sql} ${order} LIMIT ${per} OFFSET ${(page - 1) * per}) a JOIN account_vault v USING (num) ${order}`, ordered) : [];
     return { total, page, per_page: per, accounts: rows.map(app.ownedView) };
   });
+
+  // Where they are, for the choice of places over the list: of all of theirs, or of what a search finds
+  on('GET /roblox/accounts/places', {}, async (c) => { const { args, sql } = which(c, { place: false }), rows = await db.q(`SELECT a.country_code AS cc, a.city, count(*)::int AS n FROM accounts a ${sql} GROUP BY 1, 2`, args); return { total: rows.reduce((n, r) => n + r.n, 0), places: tree(rows) }; });
 
   // ---- the logins. Each time one is copied or downloaded, it is in the account's history
   const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; }; // and never a formula, in a spreadsheet
@@ -91,7 +100,7 @@ export function ownedRoutes(app) {
     await db.tx(async (q) => { await app.did(q, rows.map((r) => r.id), 'cookie_downloaded', c.now, { format }); await audit(q, c, 'cookies_downloaded', { user: c.user.id, session: c.session.id, count: rows.length }); });
     return fileOf(c, rows, format, name);
   };
-  on('GET /roblox/accounts/export', {}, async (c) => { const { args, sql } = which(c); return loginsFile(c, 'accounts', `${sql} ORDER BY a.delivered_at DESC, a.num DESC`, args); });
+  on('GET /roblox/accounts/export', {}, async (c) => { const { sql, order, ordered } = which(c); return loginsFile(c, 'accounts', `${sql} ${order}`, ordered); });
   app.cookiesOf = (c, order) => loginsFile(c, order, `WHERE ${MINE} AND a.order_id = $2 ORDER BY a.num`, [c.user.id, order]);
   on('GET /roblox/accounts/:id/cookie', {}, async (c) => {
     const format = formatOf(c), r = await app.owned(c, LISTED + ', v.cookie_sealed'); await take(c, 'ownedCookie', c.user.id);

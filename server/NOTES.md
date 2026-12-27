@@ -132,8 +132,8 @@ One row for each account and one for each thing that happened to it, not a file 
   transaction. The words for it are in `DID` in `accounts/activity.js`.
 - **Never count accounts.** `pool_counts`, `stock_counts` and `owned_counts` are kept for you by a trigger.
 - **Lists go on with `after`**, the last id of the page before, not with a page number.
-- **An account has one state**: `available` (for sale, or for our actions), `delivered` (a customer's) or `held` (its
-  customer deleted their bots.sc account). The database itself refuses to put a sold or held one back on sale.
+- **An account has one state**: `available` (for sale, or for our actions), `kept` (set aside for an order), `delivered` (a
+  customer's), `held` (its customer deleted their bots.sc account) or `retired` (ours, and a file said it stopped working). The database itself refuses to put a sold or held one back on sale.
 
 ## What is not built yet
 
@@ -227,7 +227,8 @@ reaches it in two ways: files going in, and work coming out.
   the rest is paid back. After a day without a word it is given out again, with `sent` at how far it had got.
 - **`why` is shown to the customer**, so write it for them. An address in it is taken out.
 - **Nothing waits for ever.** A job nobody has finished a week after it should have been is over, and paid back.
-- **An account that has stopped working** has no way to be taken off sale. The file needs to say so.
+- **An account that has stopped working** goes off sale when a file says so: `{ "roblox_id": 7700000001, "status": "retired", "reason": "Cookie refused (401)" }`.
+  `admin/FRONTEND.md` has the rest. It is in Accounts, under Retired.
 - **A sold account's login** is its customer's. A file never changes it here, so if the tool renews the cookie of a sold
   account, the customer's copy stops working and they never see the new one.
 
