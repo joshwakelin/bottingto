@@ -86,12 +86,13 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
   "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
   "device": { "name": "Pixel 8", "android": "15", "screen": "1080 × 2400", "graphics": "Mali-G715", "fingerprint": "9f3ac21e7b04d618" },
   "tags": ["tag_Kd82mQ4xTz1b"],
+  "checked_at": "2026-12-25T21:54:02Z",
   "created_at": "2026-12-09T14:02:11Z",
   "delivered_at": "2026-12-12T18:05:42Z"
 }
 ```
 
-`tags` is the ids of the tags its owner has put on it (see Tags).
+`tags` is the ids of the tags its owner has put on it (see Tags), and `checked_at` when a ban check last looked at it, or `null`.
 
 Accounts are made ahead of time: `created_at` is when the account was made,
 `delivered_at` when it was delivered to this customer. My accounts shows and sorts by
@@ -240,14 +241,15 @@ for those accounts only.
 
 ## Ban check
 
-Roblox only for now (`manage` in `PLAT`). Goes through every account somebody has there and tags the moderated ones. It is there when `/me` has
+Roblox only for now (`manage` in `PLAT`). Goes through the accounts somebody picks, or every one they have, and tags the moderated ones. It is there when `/me` has
 `ban_check` in `selling`, and costs `ban_check_cents` in the catalog's `pricing` for **each account**, in cents, with parts of a cent like
 `account_cents`. The admin panel sets it on its Prices page, as `roblox.ban_check`.
 
 ```json
 {
-  "id": "chk_31", "status": "running", "progress": { "done": 300, "total": 1284 },
-  "moderated": 10, "new": 4, "unknown": 0, "tag": "tag_Kd82mQ4xTz1b", "total_cents": 128,
+  "id": "chk_31", "pick": "tags", "tags": ["tag_Kd82mQ4xTz1b"], "match": "any",
+  "status": "running", "progress": { "done": 300, "total": 414 },
+  "moderated": 10, "new": 4, "unknown": 0, "tag": "tag_Kd82mQ4xTz1b", "total_cents": 41,
   "created_at": "2026-12-27T19:04:11Z", "finished_at": null, "message": null
 }
 ```
@@ -255,8 +257,21 @@ Roblox only for now (`manage` in `PLAT`). Goes through every account somebody ha
 | Method and path | Answers |
 | --- | --- |
 | `GET /{platform}/ban-checks?per_page=4` | `{ tag, checks: [Check] }`, newest first, again every 2 seconds while one is running. `tag` is the tag that goes on: Moderated until they pick another, and again if that one is deleted |
-| `POST /{platform}/ban-checks` `{ total_cents, key }` | `201` with the `Check`. `total_cents` and `key` as for orders, and `402 insufficient_balance`, `409 price_changed` and `409 not_for_sale` too. One at a time for each person and platform |
+| `GET /{platform}/accounts/ids?q=&tags=&match=&checked=&sort=&limit=` | `{ ids: [...] }`: the accounts the list shows for the same address, by id alone, all of them or the first `limit`. The window for picking accounts by hand uses it to select many at once |
+| `POST /{platform}/ban-checks` `{ pick, …, total_cents, key }` | `201` with the `Check`. Which accounts it is for is under this table. `total_cents` and `key` as for orders, and `402 insufficient_balance`, `409 price_changed` and `409 not_for_sale` too. One at a time for each person and platform |
 | `POST /{platform}/ban-checks/tag` `{ tag }` | `{ tag }`. Counts from the next check on |
+
+**Which accounts**, in the body of a new check. The `Check` says the same, without the ids:
+
+| `pick` | With | Checks |
+| --- | --- | --- |
+| `all` | nothing | Every account they have there |
+| `newest` | `newest`: how many | The ones delivered last |
+| `tags` | `tags` and `match`, as for customizing | The ones with those tags, or with none |
+| `ids` | `account_ids` | The ones picked by hand. That can be thousands, so this body needs more room than the 8 KB other requests get |
+
+Accounts have `checked_at` for it: when a check last looked at them, or `null`. The lists of accounts, and `/accounts/ids`, take two more things because of it:
+`sort=checked` is the last checked first and `sort=stale` the ones not checked for longest first, with the never checked before them; `checked=never` is only those.
 
 - **`status`** is `running`, `done` or `failed`. A failed one is paid back, and `message` says what happened.
 - **`moderated`** is how many were found, **`new`** how many of those didn't have the tag yet, and **`unknown`** how many couldn't be found on Roblox at all.

@@ -42,10 +42,3 @@
 /* the bar for the accounts that are ticked: on a phone, Customize and Export are their icons */
 .fall span{overflow:hidden;text-overflow:ellipsis;line-height:1.4;text-decoration:underline;text-underline-offset:4px}
 @media (max-width:760px){.fbar[role=region]{box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);gap:2px;padding-left:14px}.fbar[role=region]>*{flex:none}.fbar[role=region]>button:not(.fw,.fall){padding:0 10px}.fbar[role=region]>.fall{flex:0 1 auto;min-width:0;padding:0 8px 0 0}.fbar[role=region]>span:has(+.fall:not([style*=none])){display:none}.fl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-/* ---- ban check */
-.bcs{display:flex;align-items:center;justify-content:space-between;gap:16px}.bcs .hp{max-width:52ch;text-wrap:pretty}.bcn{flex:none;font-size:20px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-button.bct{width:100%;padding:0 14px 0 9px;font:inherit;text-align:left;cursor:pointer}.bct .ic{width:13px;height:13px;margin-left:auto;color:var(--sub)}.bct[aria-expanded=true]{border-color:light-dark(#c9c9cf,#343946);background:light-dark(#fff,#0e1016)}
-.sr dd:has(>.tag){min-width:0;display:flex;justify-content:flex-end}.sr:has(dd>.tag){align-items:center}.btn.idle{opacity:.6;cursor:default}.btn.idle svg{display:none}
-/* on a phone it has a row of its own under the actions */
-.shlf{flex-wrap:wrap}.shlf>.lrow{flex:1 1 0;width:auto;min-width:max-content}.shlf>.lrow.mg{flex:1 1 100%;flex-direction:row;gap:10px;height:54px;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 11px 11px}.shlf>.lrow.mg svg{width:24px;height:24px}.shlf>.lrow.mg[aria-current=page]::after{bottom:3px}
-.bcr{text-align:right;font-size:14px;line-height:1.4;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}.bcr b{font-weight:500;color:var(--ink)}

@@ -9,7 +9,7 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../account/places.css"><link rel="stylesheet" href="tags.css">
+<link rel="stylesheet" href="../account/places.css"><link rel="stylesheet" href="tags.css"><link rel="stylesheet" href="bans.css">
 <script src="../account/menu.js"></script>
 <style>
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -320,8 +320,12 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="g2" style="display: {{bc.gD}}">
 <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
 <div class="card">
-<div class="stp"><div class="sh"><span class="sn">1</span><h2>Accounts</h2></div>
-<div class="bcs"><p class="hp">{{bc.rate}}Every {{pl.name}} account you have is checked.</p><span class="bcn">{{bc.n}}</span></div></div>
+<div class="stp"><div class="sh"><span class="sn">1</span><h2>Accounts</h2><span class="nt">{{bc.rate}}</span></div>
+<div class="gseg gtab" role="group" aria-label="Which accounts"><button type="button" aria-pressed="{{bcw.all}}" data-on-click="bcw.allG">All</button><button type="button" aria-pressed="{{bcw.new}}" data-on-click="bcw.newG">Most recent</button><button type="button" aria-pressed="{{bcw.tag}}" data-on-click="bcw.tagG">Tagged</button><button type="button" aria-pressed="{{bcw.pick}}" data-on-click="bcw.pickG">Custom</button></div>
+<div class="bcw" style="display: {{bcw.allD}}"><div class="bcs"><p class="hp">Every {{pl.name}} account you have.</p><span class="bcn">{{bcw.max}}</span></div></div>
+<div class="bcw" style="display: {{bcw.newD}}"><div class="bcs"><p class="hp">The ones delivered last, out of {{bcw.max}}.</p><div class="gstep"><button type="button" aria-label="Fewer accounts" data-on-click="bcw.dec"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"></path></svg></button><input inputmode="numeric" aria-label="How many of the newest accounts" value="{{bcw.n}}" data-on-input="bcw.on" data-on-change="ndX"><button type="button" aria-label="More accounts" data-on-click="bcw.inc"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button></div></div></div>
+<div class="bcw" style="display: {{bcw.tagD}}"><button type="button" class="fld bct" aria-haspopup="dialog" aria-expanded="{{tagX.who}}" aria-label="Check accounts by tag: {{bcw.tagT}}" data-on-click="tagO.who"><span class="ph_" style="display: {{bcw.phD}}; padding-left: 4px">Choose tags</span><template data-for="bcw.tags" data-as="t"><span class="tag {{t.c}}"><span>{{t.n}}</span></span></template><span style="white-space: nowrap; font-size: 15px; color: var(--ink)">{{bcw.more}}</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></button><p class="hp" style="margin-top: 12px; font-size: 14px; color: var(--ter)">{{bcw.tagT}}</p></div>
+<div class="bcw" style="display: {{bcw.pickD}}"><button type="button" class="fld bct pk_" aria-haspopup="dialog" data-on-click="bcw.open"><b style="color: var(--ink)">{{bcw.picked}}</b><span class="lk">Change</span></button></div></div>
 <div class="stp"><div class="sh"><span class="sn">2</span><h2>Tag</h2></div>
 <button type="button" class="fld bct" aria-haspopup="dialog" aria-expanded="{{tagX.ban}}" aria-label="Tag for moderated accounts: {{bc.tag}}. Change" data-on-click="tagO.ban"><span class="tag {{bc.tc}}"><span>{{bc.tag}}</span></span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></button>
 <p class="hp" style="margin-top: 12px; font-size: 14px; color: var(--ter)">Goes on each account that is moderated, and comes off again if it's back.</p></div>
@@ -331,7 +335,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <aside class="card sum" aria-labelledby="sbc">
 <h2 id="sbc" class="h2c">Order summary</h2>
 <dl style="margin: 14px 0 0">
-<div class="sr"><dt>{{bc.n}} {{bc.nT}}</dt><dd>{{bc.tot}}</dd></div>
+<div class="sr"><dt><span>{{bc.n}} {{bc.nT}}<small>{{bc.which}}</small></span></dt><dd>{{bc.tot}}</dd></div>
 <div class="sr"><dt>Tag</dt><dd><span class="tag {{bc.tc}}"><span>{{bc.tag}}</span></span></dd></div>
 <div class="sr"><dt>Last check</dt><dd>{{bc.last}}</dd></div>
 </dl>
@@ -393,6 +397,16 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div style="display: flex; gap: 8px"><button type="button" class="q" style="height: 44px" data-on-click="czX">Cancel</button><button type="button" class="btn black" style="flex: 1" aria-disabled="{{czDis}}" data-on-click="czGo">{{czBtn}}</button></div>
 </div>
 </div>
+<div class="scrim w" style="display: {{bp.sD}}" data-on-click="bp.x"></div>
+<div class="mdl bpm" role="dialog" aria-modal="true" aria-labelledby="hbp" style="display: {{bp.D}}">
+<div class="bph"><div><h2 id="hbp">Select accounts</h2><p>Only the ones you tick are checked.</p></div><button type="button" class="q" aria-label="Close" data-on-click="bp.x" style="width: 36px; height: 36px; padding: 0"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
+<div class="bpt"><label class="fld"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.9 2.7a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM10.2 10.2l3.1 3.1"></path></svg><input type="search" placeholder="Search names and usernames" aria-label="Search accounts" value="{{bp.q}}" data-on-input="bp.onQ"></label><button type="button" class="q plb tagt" aria-haspopup="dialog" aria-expanded="{{tagX.pick}}" aria-label="{{bpT.say}}" data-on-click="tagO.pick"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="display: {{bpT.iD}}"><use href="#g-tag"></use></svg><span class="tdots" aria-hidden="true" style="display: {{bpT.dD}}"><template data-for="bpT.dots" data-as="d"><i class="tdot {{d.c}}"></i></template></span><span class="tagtl">{{bpT.l}}</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></button><label class="sel"><span>Sort</span><select aria-label="Sort accounts" value="{{bp.sort}}" data-on-change="bp.onSort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="checked">Last checked</option><option value="stale">Not checked for longest</option><option value="name">Name</option><option value="tags">Tags</option></select><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></label></div>
+<div class="bpq"><span>Select the</span><label class="fld"><input inputmode="numeric" aria-label="How many" value="{{bp.qn}}" data-on-input="bp.onQn" data-on-keydown="bp.key"></label><label class="sel"><select aria-label="Which ones" value="{{bp.qk}}" data-on-change="bp.onQk"><option value="newest">newest</option><option value="oldest">oldest</option><option value="checked">last checked</option><option value="stale">not checked for longest</option><option value="never">never checked</option></select><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></label><button type="button" class="q sm" aria-disabled="{{bp.busy}}" data-on-click="bp.quick">Select</button></div>
+<p class="bpx" role="alert" style="display: {{bp.eD}}">{{bp.err}}</p>
+<div class="bpb"><span role="status">{{bp.cnt}}</span><button type="button" class="lk" data-on-click="bp.all">{{bp.allT}}</button><button type="button" class="lk" style="display: {{bp.clrX}}" data-on-click="bp.clr">Clear</button></div>
+<div class="bpl {{bp.dim}}" role="group" aria-label="Your accounts" data-on-scroll="bp.more"><template data-for="bp.rows" data-as="a"><button type="button" class="bpr" role="checkbox" aria-checked="{{a.on}}" data-on-click="a.go"><span class="cb" aria-hidden="true"><svg class="ic" viewBox="0 0 16 16"><path d="M2.9 8.7l3.4 3.4 6.8-7.6"></path></svg></span><span class="hs" aria-hidden="true"><img src="{{a.av}}" alt="" loading="lazy" data-on-error="noAv"></span><span style="min-width: 0"><b>{{a.dn}}</b><small>@{{a.un}}</small></span><span class="bpg"><template data-for="a.tags" data-as="t"><span class="tag {{t.c}}"><span>{{t.n}}</span></span></template><span class="tagm" style="display: {{a.mD}}">{{a.m}}</span></span><small>{{a.at}}</small></button></template><div aria-hidden="true" style="display: {{bp.ldD}}"><div class="skr" style="padding: 13px 24px; gap: 14px"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: var(--pfp, 10px)"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 118px"></i><i class="sk" style="width: 78px"></i></span></div><div class="skr" style="padding: 13px 24px; gap: 14px"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: var(--pfp, 10px)"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 118px"></i><i class="sk" style="width: 78px"></i></span></div><div class="skr" style="padding: 13px 24px; gap: 14px"><i class="sk" style="width: 18px; height: 18px; border-radius: 5px"></i><i class="sk" style="width: 36px; height: 36px; border-radius: var(--pfp, 10px)"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 118px"></i><i class="sk" style="width: 78px"></i></span></div></div><p class="hp" style="display: {{bp.noD}}; padding: 44px 24px; text-align: center">No accounts match. Clear the search or the tags to see the others.</p></div>
+<div class="bpf"><span>{{bp.have}}<small>{{bp.cost}}</small></span><button type="button" class="q" style="height: 44px" data-on-click="bp.x">Cancel</button><button type="button" class="btn black" aria-disabled="{{bp.dis}}" data-on-click="bp.use">{{bp.useL}}</button></div>
+</div>
 <div class="scrim w" style="display: {{wsD}}" data-on-click="wlX"></div>
 <div class="mdl" role="dialog" aria-modal="true" aria-labelledby="hwl" style="display: {{wlD}}">
 <span class="lic lg"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-waiting"></use></svg></span>
@@ -442,6 +456,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <noscript><p style="font: 16px/1.5 Inter, system-ui, sans-serif; padding: 24px">The dashboard needs JavaScript.</p></noscript>
 <script src="core.js"></script>
 <script src="tags.js"></script>
+<script src="bans.js"></script>
 <script>
 // The platforms, and what is sent on each. Which of them are open, and what is for sale there, is the admin panel's to say
 // (Prices): it comes from /me. `manage` is what can be done there with the accounts somebody has. `round` is for one whose profile pictures are circles. A new platform needs a line here, its actions in GR, its logo next to i-roblox, and its picture.
@@ -516,8 +531,8 @@ const madeUp = (id, plat) => {
 };
 // the place a list is narrowed to, for its address
 const inPlace = (l) => l.cc ? '&country=' + l.cc + (l.ci ? '&city=' + encodeURIComponent(l.ci) : '') : '';
-// what goes along to Add funds: the Buy accounts order and the forms under Actions
-const FORMS = ['plat', 'qa', 'co', 'ci', 'pf', 'g'];
+// what goes along to Add funds: the Buy accounts order, the forms under Actions, and the accounts of a ban check
+const FORMS = ['plat', 'qa', 'co', 'ci', 'pf', 'g', 'bw'];
 // orders that list accounts: the ones delivered, and the ones customized
 const hasAcc = (x) => !!x && (x.type === 'accounts' ? x.downloadable : x.type === 'customize' && x.status !== 'cancelled');
 // what an accounts order put on each account, or a customize order changed
@@ -540,6 +555,8 @@ class Component extends DCLogic {
       aq: '', pg: 1, sort: 'newest', lc: NOWHERE, sel: {}, allP: false, ai: '', cp: '',
       // tags (tags.js): theirs, the ones the list is narrowed to, the open choice, how many have each, and the ban checks
       tags: null, noTags: false, tf: NOTAGS, tg: SHUT, tn: null, chk: null,
+      // the ban check (bans.js): which accounts, the window for picking them, its list, and how many have the chosen tags
+      bw: WHO, bm: PICKER, pkl: null, bn: null,
       cz: false, czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false, czAll: false, of: '',
       // from the API; null until loaded
       me: null, cat: null, accs: null, plc: null, acc: null, logs: null, ord: null, act: null, rco: null, newest: null, pv: null,
@@ -574,6 +591,7 @@ class Component extends DCLogic {
       if (pd && s.pm && e.key === 'Enter' && e.target.matches('input') && !e.isComposing) { e.preventDefault(); const on = pd.querySelector('.pdo.on'); if (on) on.click(); return; }
       if (pd && s.pm && e.key === 'Tab') setTimeout(() => this.setState({ pm: false }));
       if (e.key !== 'Escape') return;
+      if (s.bm.open) return this.bpShut();
       if (s.am) { this.setState({ am: false }); const b = document.querySelector('.acct'); if (b) b.focus(); }
       else if (s.pm) this.shut();
       else if (s.wl) this.setState({ wl: false });
@@ -583,7 +601,7 @@ class Component extends DCLogic {
     };
     // Tab goes round inside an open panel, not into the page behind it
     this.ot = (e) => {
-      const d = e.key === 'Tab' && this.panel(); if (!d) return;
+      const d = e.key === 'Tab' && !this.state.tg.on && this.panel(); if (!d) return; // the choice of tags keeps Tab to itself
       const l = [...d.querySelectorAll('button,a[href],input,textarea,select')].filter((x) => x.offsetWidth && x.tabIndex >= 0), a = document.activeElement, one = l[0], end = l[l.length - 1]; if (!one) return;
       if (!d.contains(a) || (e.shiftKey ? a === one || l.indexOf(a) < 0 : a === end)) { e.preventDefault(); (e.shiftKey ? end : one).focus(); }
     };
@@ -633,7 +651,7 @@ class Component extends DCLogic {
       k[name] = key; clearTimeout(this['w_' + name]);
       if (wait) this['w_' + name] = setTimeout(fn, wait); else fn();
     };
-    if (!s.noTags) { if (!s.tags || ['ac', 'acct', 'ord', 'bc'].indexOf(s.vw) >= 0) want('tags', 1, () => this.loadTags()); if (s.vw === 'bc') want('chk', 1, () => this.loadChk()); if (this.tagsCounts(s.tg)) want('tn', this.tagsAbout(s.tg), () => this.loadTn()); this.tagsPlace(); }
+    if (!s.noTags) { if (!s.tags || ['ac', 'acct', 'ord', 'bc'].indexOf(s.vw) >= 0) want('tags', 1, () => this.loadTags()); if (s.vw === 'bc') { want('chk', 1, () => this.loadChk()); this.banWants(want); } if (this.tagsCounts(s.tg)) want('tn', this.tagsAbout(s.tg), () => this.loadTn()); this.tagsPlace(); }
     if (s.vw === 'ov') { want('act', 1, () => this.loadAct()); want('new', 1, () => this.loadNewest()); want('rco', 1, () => this.loadRco()); }
     if (s.vw === 'buy') { want('cat', 1, () => this.loadCat()); }
     if (s.vw === 'ac') { const q = s.aq.trim(); want('accs', [q, s.pg, s.sort, s.lc.cc, s.lc.ci, inTags(s.tf)].join('|'), () => this.loadAccs(), q !== this.lastQ ? 250 : 0); this.lastQ = q; if (s.lc.open) want('plc', q + inTags(s.tf), () => this.loadPlc()); }
@@ -659,7 +677,7 @@ class Component extends DCLogic {
     this.loadMe();
   }
   // To another platform: the same page of it where it has one. What was loaded, picked and searched for on this one is let go of.
-  leaving(id) { return id === this.state.plat ? {} : { plat: id, cat: null, accs: null, plc: null, newest: null, act: null, rco: null, ord: null, rec: {}, sel: {}, allP: false, lc: NOWHERE, tf: NOTAGS, tg: SHUT, tn: null, chk: null, aq: '', pg: 1, sort: 'newest', co: '', ci: '', gq: '', pf: { av: false, dn: false, bio: false, rot: false }, of: '', cz: false, wl: false, toast: '' }; }
+  leaving(id) { return id === this.state.plat ? {} : { plat: id, cat: null, accs: null, plc: null, newest: null, act: null, rco: null, ord: null, rec: {}, sel: {}, allP: false, lc: NOWHERE, tf: NOTAGS, tg: SHUT, tn: null, chk: null, bw: WHO, bm: PICKER, pkl: null, bn: null, aq: '', pg: 1, sort: 'newest', co: '', ci: '', gq: '', pf: { av: false, dn: false, bio: false, rot: false }, of: '', cz: false, wl: false, toast: '' }; }
   onto(id, vw) {
     if (id === this.state.plat && !vw) return this.setState({ pm: false });
     const now = this.state.vw, v = vw || (now === 'acct' ? 'ac' : now === 'ord' ? 'or' : COMMON.indexOf(now) >= 0 ? now : 'ov');
@@ -691,7 +709,8 @@ class Component extends DCLogic {
   fail(e, key) {
     if (e && e.status === 401) return;
     if ((key === 'tags' || key === 'chk') && unbuilt(e)) return this.setState(key === 'tags' ? { noTags: true, tg: SHUT, tf: NOTAGS } : { chk: { tag: '', checks: [] } });
-    if (key === 'tn') return this.tagFail(e);
+    if (key === 'tn' || key === 'bn') return this.tagFail(e);
+    if (key === 'pkl') return this.bm({ err: why(e) });
     if (key === 'one' && e && e.status === 404) { this.swap = true; this.toast("That order wasn't found.", { vw: 'or', oi: '', one: null }, true); return; }
     if (key === 'acc' && e && e.status === 404) { this.toast("That account wasn't found.", { vw: 'ac', ai: '' }, true); return; }
     this.setState({ err: why(e) });
@@ -808,7 +827,7 @@ class Component extends DCLogic {
     // navigation
     const show = (v, patch, e) => {
       const soft = v === s.vw && !Object.keys(patch).length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.setState(Object.assign({ vw: v, am: false, nav: false, as: false, pm: false, cz: false, wl: false }, patch));
+      this.setState(Object.assign({ vw: v, am: false, nav: false, as: false, pm: false, cz: false, wl: false, bm: PICKER }, patch));
       const sc = e && e.currentTarget && e.currentTarget.closest && e.currentTarget.closest('.app');
       const el = sc && sc.querySelector('.scroll'), to = { top: 0, behavior: soft ? 'smooth' : 'auto' }; if (el) el.scrollTo(to);
       if (sc && window.matchMedia('(max-width: 760px)').matches) window.scrollTo(to);
@@ -1204,7 +1223,7 @@ class Component extends DCLogic {
   }
 }
 
-Object.assign(Component.prototype, TagWork);
+Object.assign(Component.prototype, TagWork, BanWork);
 
 // Start
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
@@ -1226,7 +1245,7 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) app.refresh(); });
 window.addEventListener('popstate', () => {
   popping = true;
   const to = fromHash();
-  app.setState(Object.assign(app.leaving(to.plat), { vw: to.vw, ai: to.ai || app.state.ai, oi: to.oi || app.state.oi, am: false, nav: false, as: false, pm: false, cz: false, wl: false }));
+  app.setState(Object.assign(app.leaving(to.plat), { vw: to.vw, ai: to.ai || app.state.ai, oi: to.oi || app.state.oi, am: false, nav: false, as: false, pm: false, cz: false, wl: false, bm: PICKER }));
 });
 </script>
 </body>
