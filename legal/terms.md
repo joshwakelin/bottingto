@@ -8,10 +8,6 @@ art: shake
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
-* g-profile | Aliqua aute occaecat | Laboris esse quis in adipiscing aliquip deserunt ad consectetur.
-* g-orders | Laboris irure | Sunt fugiat aliquip enim sunt cupidatat lorem amet enim ut anim.
-* g-prices | Nulla enim | Excepteur occaecat nulla ad aliqua deserunt do labore veniam cillum excepteur.
-
 ## Agreeing to these terms
 
 > In short: Adipiscing qui aliqua nostrud amet laborum ipsum, qui fugiat lorem ut ut.

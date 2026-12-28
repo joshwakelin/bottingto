@@ -8,10 +8,6 @@ art: keep
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
 
-* g-security | Qui proident ipsum | Elit anim tempor irure velit duis in non.
-* g-waiting | Voluptate do | Enim laboris dolor nulla ad sunt voluptate sint.
-* g-settings | Occaecat in ea | Esse sunt commodo eiusmod nostrud dolore et eiusmod.
-
 ## What we collect
 
 > In short: Ipsum consequat quis pariatur lorem proident elit ullamco, id ullamco anim do et sint.
