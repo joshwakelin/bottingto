@@ -4,10 +4,11 @@
 .low .in{padding-top:138px}
 .low .t{max-width:none;text-wrap:balance}
 .up{margin:16px 0 0;font-size:17px;color:#d5d8e2}
-@media(min-width:901px) and (max-width:1180px){.cover.low{--s:.82}}
+/* both pans of the scales stay in view, so they stand nearer the middle */
+.cover.scales{--s:.66}@media(min-width:1101px) and (max-width:1240px){.cover.vault{--s:.8}}
 @media(min-width:1921px){.cover.low{--c:4px;--W:2560px;--H:688px;--X:1696px;height:660px}}
 @media(min-width:2561px){.cover.low{--c:5px;--W:3200px;--H:860px;--X:2120px;height:820px}}
-@media(max-width:900px){.cover.low:not(.sm){--W:900px;--H:564px;--X:471px;--s:.53;height:560px;min-height:0}.low .in{padding-top:calc(var(--hh) + 14px)}.up{margin-top:8px;font-size:16px}}
+@media(max-width:1100px){.cover.low:not(.sm){--W:1104px;--H:564px;--X:573px;--s:.53;height:560px;min-height:0}.low .in{padding-top:calc(var(--hh) + 14px)}.up{margin-top:8px;font-size:16px}}
 
 /* ---------- three columns: the list, the words, and what they come to ---------- */
 .lg{display:grid;grid-template-columns:212px minmax(0,1fr);gap:0 64px;padding:clamp(24px,3vw,40px) 0 0}
