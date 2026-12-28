@@ -1,9 +1,9 @@
 // The pictures behind the titles of /terms/ and /privacy/:   node design/legal-art.mjs [OUT]      (writes into legal/art unless told otherwise)
 // They are painted exactly as the homepage paints its scenes: its steel, light, shadows, colours and dither, taken from "gears", with things from
 // its other scenes in them. Privacy is a vault door driven by cogs. Terms is a pair of scales, with the Earth from the globe in one pan and,
-// weighing more, the tortoise from the beach in the other: the world is said to rest on one. Nothing is ever out of focus or has a line drawn round it, and colour comes from things that shine or
+// weighing more, a set of brass weights in the other, the gold of the key in the captcha scene. Nothing is ever out of focus or has a line drawn round it, and colour comes from things that shine or
 // are really that colour.
-import { writeFileSync, mkdirSync } from 'node:fs'; import { deflateSync } from 'node:zlib'; import { fileURLToPath } from 'node:url'; import { png } from '../blog/art/png.js'; import { EARTH, TORTOISE } from './from-homepage.js'; import { INK } from '../blog/art/ink.js';
+import { writeFileSync, mkdirSync } from 'node:fs'; import { deflateSync } from 'node:zlib'; import { fileURLToPath } from 'node:url'; import { png } from '../blog/art/png.js'; import { EARTH } from './from-homepage.js';
 
 // ---------- the homepage's own noise, dither and colour picking ----------
 const TAU = Math.PI * 2, BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -70,7 +70,7 @@ export function vault({ w, h, cx, cy, s, quiet }) {
   });
 }
 
-// ---------- the scales: the tortoise against the world ----------
+// ---------- the scales: the terms against the world ----------
 // a part sets how lit it is by the key light (k), which way it faces there (for coloured light), a colour of its own if it has one, and what it shines with (e)
 const F = { k: 0, nx: 0, ny: 0, nz: 1, c: null, e: null }, set = (k, nx = 0, ny = 0, nz = 1, c = null, e = null) => { F.k = k; F.nx = nx; F.ny = ny; F.nz = nz; F.c = c; F.e = e; return true; };
 const edge = (k, e, nx, ny, up) => (e < 1.5 ? set(k + chamfer(e, nx, ny, up), nx * 0.86, ny * 0.86, 0.5) : set(k));
@@ -83,14 +83,18 @@ const turned = (P) => { const R = (v) => { for (let i = 1; i < P.length; i++) if
 const bent = (P) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, r] of P) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); } return (x, y, dim = 1) => { if (x < x0 || x > x1 || y < y0 || y > y1) return false; let b = 1, B = null; for (let i = 1; i < P.length; i++) { const [ax, ay, ar] = P[i - 1], [bx, by, br] = P[i], dx = bx - ax, dy = by - ay, t = cl(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)), qx = x - ax - dx * t, qy = y - ay - dy * t, r = mix(ar, br, t), d = Math.hypot(qx, qy) / r; if (d < b) { b = d; B = [qx / r, qy / r]; } } if (!B) return false; const z = Math.sqrt(Math.max(0, 1 - b * b)), d = (B[0] * LX + B[1] * LY) * 0.86 + z * 0.46; return set((0.07 + 0.5 * Math.max(0, d) + 0.62 * Math.max(0, d) ** 9 + (B[1] > 0.62 ? 0.1 : 0)) * dim, B[0], B[1], z); }; };
 const boss = (x, y, X, Y, R) => { const dx = x - X, dy = y - Y, d = Math.hypot(dx, dy); if (d > R) return false; const a = Math.atan2(dy, dx), nx = dx / (d || 1), ny = dy / (d || 1); let k = 0.27 + sheen(a) * 1.1 + 0.04 * (vn(d * 1.6, 3) - 0.5) + chamfer(R - d, nx, ny, 0.75); if (d < R * 0.74) k = 0.14 + sheen(a) * 0.7 + chamfer(R * 0.74 - d, -nx, -ny, 0.6); if (d < R * 0.4) { const t = d / (R * 0.4), z = Math.sqrt(1 - t * t), q = (nx * t * LX + ny * t * LY) * 0.82 + z * 0.5; k = 0.06 + 0.5 * Math.max(0, q) + 0.8 * Math.max(0, q) ** 14; } return set(k, nx * 0.6, ny * 0.6, 0.6); };
 const GLOBE = [[3, 8, 20], [5, 13, 32], [6, 20, 48], [8, 28, 64], [10, 38, 82], [12, 50, 102], [22, 80, 138], [44, 124, 174], [16, 34, 16], [30, 60, 26], [54, 92, 40], [94, 122, 60], [92, 90, 54], [152, 146, 92], [84, 64, 40], [118, 90, 56], [184, 148, 96], [212, 178, 122], [30, 36, 48], [72, 80, 98], [132, 140, 158], [200, 206, 220], [136, 88, 34], [238, 174, 78], [18, 32, 80], [28, 50, 124], [40, 76, 176], [60, 112, 224], [96, 152, 250], [150, 196, 255], [204, 228, 255]];
-// the homepage's colours that the tortoise is made of, as bright and as dark as it gets here
-const HIDE = (() => { const S = new Set(), near = (c) => { let b = 1e9, k = 0; INK.forEach((q, i) => { const d = 2 * (q[0] - c[0]) ** 2 + 4 * (q[1] - c[1]) ** 2 + 3 * (q[2] - c[2]) ** 2; if (d < b) { b = d; k = i; } }); return k; }, N = new Map(); for (const T of Object.values(TORTOISE)) { const b = Buffer.from(T.rgba, 'base64'); for (let i = 0; i < b.length; i += 4) if (b[i + 3]) for (const m of [0.55, 0.9, 1.25]) { const k = near([b[i] * m, b[i + 1] * m, b[i + 2] * m]); N.set(k, (N.get(k) || 0) + 1); } } return [...N].sort((a, b) => b[1] - a[1]).slice(0, 44).map(([k]) => INK[k]); })();
+// brass, the gold of the key in the captcha scene: deep in the shade, pale where the light strikes it
+const GOLD = [230, 152, 52], brass = (k) => { const a = cl((k - 0.5) / 0.42); return set(Math.min(1, 0.05 + k ** 1.12 * 1.42), F.nx, F.ny, F.nz, GOLD.map((v, i) => mix(v, [255, 236, 184][i], a * a))); };
+const BRASS = [0.1, 0.18, 0.28, 0.4, 0.54, 0.68, 0.84, 1].map((m) => GOLD.map((v) => Math.round(v * m))).concat([[238, 172, 82], [244, 192, 112], [250, 212, 144], [255, 228, 172], [255, 240, 204]]);
+const SIGN = [' ### ', '#   #', '#    ', ' ##  ', '#  # ', '#   #', ' #  #', '  ## ', '    #', '#   #', ' ### ']; // a section of the terms
+// a weight as they are turned for scales: a foot, a body, a shoulder and a knob to lift it by. Rings curve, as we look a little down on it
+const weight = (R, H) => { const P = [[-H, 0.5], [-H * 0.985, R * 0.3], [-H * 0.93, R * 0.45], [-H * 0.86, R * 0.42], [-H * 0.79, R * 0.2], [-H * 0.73, R * 0.22], [-H * 0.69, R * 0.62], [-H * 0.64, R * 0.92], [-H * 0.6, R * 0.95], [-H * 0.585, R * 0.88], [-H * 0.56, R * 0.95], [-H * 0.12, R * 0.95], [-H * 0.105, R * 0.88], [-H * 0.08, R], [0.01, R]], T = turned(P), sag = R * 0.13; return (x, y) => { const u = x / R; if (Math.abs(u) > 1) return false; const v = y - sag * Math.sqrt(Math.max(0, 1 - u * u)); return T(x, v) && brass(F.k); }; };
 export function scales({ w, h, cx, py, half, hang, rx, z, floor, load, lean, foot = 1, quiet }) {
   const dip = 5 * z, E = EARTH[load.earth], cells_ = Buffer.from(E.rgb, 'base64'), fat = (r) => Math.max(0.95, r * z);
-  // the arms: out of the middle, up, and down again to a scroll at each end that the pan hangs from. The tortoise, on the right, is the heavier
+  // the arms: out of the middle, up, and down again to a scroll at each end that the pan hangs from. The weights, on the right, are the heavier
   // side, so the whole of it leans to them by `lean` degrees; the pans hang straight down whatever it does
   const arm = (g) => { const P = []; for (let i = 0; i <= 44; i++) { const u = i / 44, X = u * (half + 1 * z), Y = -13 * z * Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 1.15 * (1 - 0.35 * u) + 5 * z * u ** 3; P.push([cx + g * X, py + Y, fat(mix(5.2, 2.1, u ** 0.8))]); } const [ex, ey] = P[P.length - 1]; for (let i = 1; i <= 26; i++) { const t = i / 26, a = Math.PI / 2 - t * TAU * 1.12, r = mix(6.4, 2.4, t) * z; P.push([ex + g * Math.cos(a) * r, ey - 6.4 * z + Math.sin(a) * r, fat(mix(2.1, 1.1, t))]); } const c = Math.cos(lean * Math.PI / 180), q = Math.sin(lean * Math.PI / 180); return P.map(([x, y, r]) => [cx + (x - cx) * c - (y - py) * q, py + (x - cx) * q + (y - py) * c, r]); };
-  const arms = [arm(-1), arm(1)], left = bent(arms[0]), right = bent(arms[1]), PANS = arms.map((P) => { const [x, y] = P[44]; return { x, tip: y, top: y + 13 * z, pan: y + 13 * z + hang }; }), [L, R] = PANS, ec = [L.x, L.pan - E.r + 2 * z];
+  const arms = [arm(-1), arm(1)], left = bent(arms[0]), right = bent(arms[1]), PANS = arms.map((P) => { const [x, y] = P[44]; return { x, tip: y, top: y + 13 * z, pan: y + 13 * z + hang }; }), [L, R] = PANS, ec = [L.x, L.pan - E.r + dip + 3.4 * z];
   // the arch each pan hangs from, wide enough to pass round what stands in it, and the links it hangs by
   const arch = (p) => { const P = []; for (let i = 0; i <= 40; i++) { const a = -Math.PI / 2 + (i / 40) * Math.PI, c = Math.sin(a), e = Math.cos(a); P.push([p.x + Math.sign(c) * Math.abs(c) ** 0.86 * rx * 0.985, p.pan - hang * e ** 0.8, fat(1.5)]); } return bent(P); }, front = PANS.map(arch);
   const link = (x, y, p) => { const v = y - p.tip, l = 13 * z; if (v < 0 || v > l + 1) return false; const q = l / 3, n = Math.floor(v / q), t = (v - n * q) / q * 2 - 1, d = Math.abs(x - p.x), a = Math.max(1.5, 2.2 * z); return n % 2 ? d < 0.8 && set(0.62 - 0.2 * t, 0, 0, 1) : d < a * Math.sqrt(Math.max(0, 1.15 - t * t)) + 0.3 && (d > a * 0.42 || Math.abs(t) > 0.72) && set(x < p.x ? 0.66 : 0.3, 0, 0, 1); };
@@ -99,31 +103,35 @@ export function scales({ w, h, cx, py, half, hang, rx, z, floor, load, lean, foo
   const step = (x, y, R, y0, T) => { const u = (x - cx) / R; if (Math.abs(u) > 1) return false; const c = Math.sqrt(1 - u * u), e = R * 0.13, a = y0 - e * c, b = y0 + e * c; if (y >= a && y < b) return set(0.2 + 0.3 * Math.exp(-(((u + 0.34) / 0.26) ** 2)) + 0.1 * Math.exp(-(((u - 0.6) / 0.16) ** 2)) + (y > b - 1.2 ? 0.3 * Math.max(0.2, 1 - Math.abs(u + 0.3)) : 0), 0, -0.9, 0.4); return y >= b && y < b + T && set(chrome(u * 0.98, 0) * (y - b > T - 1 ? 0.45 : 0.92), u, 0, c); };
   const rimAt = (x, p, g) => p.pan + g * dip * Math.sqrt(Math.max(0, 1 - ((x - p.x) / rx) ** 2));
   const bowl = (x, y, p) => { const u = (x - p.x) / rx, D = 13 * z; if (Math.abs(u) > 1) return false; const y0 = rimAt(x, p, 1), y1 = y0 + D * (1 - u * u) ** 0.72, T = Math.max(1.9, 2.6 * z), e = y - y0 + 0.6; if (e < 0 || y > Math.max(y1, y0 + T * 0.7)) return false; if (e < T) return set((e < 1.2 ? 0.62 : 0.26) + 0.36 * Math.exp(-(((u + 0.45) / 0.16) ** 2)) + 0.12 * Math.exp(-(((u - 0.7) / 0.1) ** 2)), u * 0.6, e < 1.2 ? -0.7 : 0.3, 0.5); const v = (y - y0) / D; return set((chrome(u * 0.93, 0.12) + 0.02) * (1 - 0.5 * v) + (v > 0.86 ? 0.05 : 0), u * 0.85, 0.5 + 0.4 * v, 0.3); };
-  const inside = (x, y, p) => { const u = (x - p.x) / rx; if (Math.abs(u) > 1) return false; const a = rimAt(x, p, -1), b = rimAt(x, p, 1); return y >= a - 0.9 && y <= b && set(y < a + 0.6 ? 0.5 - 0.2 * Math.abs(u) : 0.12 + 0.16 * Math.max(0, u), 0, y < a + 0.6 ? -0.5 : 0.2, 0.6); };
+  const inside = (x, y, p) => { const u = (x - p.x) / rx; if (Math.abs(u) > 1) return false; const a = rimAt(x, p, -1), b = rimAt(x, p, 1); return y >= a - 0.9 && y <= b && set(y < a + 0.6 ? 0.5 - 0.2 * Math.abs(u) : 0.12 + 0.16 * Math.max(0, u), 0, y < a + 0.6 ? -0.5 : 0.2, 0.6) && ((F.k *= y < a + 0.6 ? 1 : p === R ? Math.min(1, 0.25 + W.reduce((m, [X], i) => Math.min(m, Math.max(0, Math.abs(x - X) / (rx / 46) - [7.6, 12, 18.5][i]) / 9), 1)) : Math.min(1, 0.25 + Math.max(0, Math.abs(x - ec[0]) - E.r * 0.5) / (E.r * 0.7))), true); };
   const earth = (x, y) => { const X = Math.floor(x - ec[0] + E.w / 2), Y = Math.floor(y - ec[1] + E.h / 2); if (Math.hypot(x - ec[0], y - ec[1]) > E.r + 0.3) return false; const i = (Y * E.w + X) * 3; return set(1, 0, 0, 1, [cells_[i], cells_[i + 1], cells_[i + 2]]); };
-  const T = TORTOISE[load.tortoise], hide = Buffer.from(T.rgba, 'base64'), tx = Math.round(R.x - T.w / 2), ty = Math.round(R.pan + 3 * z) - T.h, tortoise = (x, y) => { const X = Math.floor(x) - tx, Y = Math.floor(y) - ty; if (X < 0 || Y < 0 || X >= T.w || Y >= T.h) return false; const i = (Y * T.w + X) * 4; return hide[i + 3] > 0 && set(1, 0, -0.4, 0.6, [hide[i], hide[i + 1], hide[i + 2]]); };
+  // three brass weights, the small ones in front; the large one bears the sign for a section of the terms. A pan is a bowl, so what is in it
+  // stands lower than its rim, which hides the foot of it; toward the side the bowl is shallower
+  const W = [[-27, 7.6, 22], [21, 12, 34], [-4, 18.5, 56]].map(([x, r, t]) => [R.x + x * rx / 46, R.pan + dip * Math.sqrt(1 - (x / 46) ** 2) + (4.2 - 1.6 * Math.abs(x) / 30) * z, weight(r * rx / 46, t * rx / 46)]), sx = Math.round(W[2][0]) - 2, sy = Math.round(W[2][1] - 56 * rx / 46 * 0.37) - 5 + 1;
+  const weights = (x, y) => { for (const [i, [X, Y, f]] of W.entries()) if (f(x - X, y - Y)) { const lit = F.k; for (const [A, B, g] of W.slice(0, i)) if (g(x + 2 * z - A, y - B) || g(x - 2 * z - A, y - 1.5 * z - B)) { f(x - X, y - Y); F.k = lit * 0.5; break; } else f(x - X, y - Y); if (i === 2) { const a = Math.floor(x) - sx, b = Math.floor(y) - sy, cut = (q, w) => SIGN[w] && SIGN[w][q] === '#'; if (cut(a, b)) F.k *= 0.3; else if (cut(a - 1, b - 1)) F.k = Math.min(1, F.k * 1.3); } return true; } return false; };
   const PARTS = [ // from the front: how far it stands off what is behind it
     [1.8, (x, y) => boss(x, y, cx, py, 10.5 * z)],
     [2.0, (x, y) => left(x, y) || right(x, y)],
     [1.0, (x, y) => link(x, y, L) || link(x, y, R)],
     [1.8, (x, y) => bowl(x, y, L) || bowl(x, y, R)],
     [1.2, (x, y) => front[0](x, y) || front[1](x, y)],
-    [1.6, (x, y) => tortoise(x, y) || earth(x, y)],
+    [1.6, (x, y) => weights(x, y) || earth(x, y)],
     [0.8, (x, y) => inside(x, y, L) || inside(x, y, R)],
     [3.4, (x, y) => post(x - cx, y - py) || step(x, y, 20 * z * mix(1, foot, 0.5), floor - 20 * z, 4 * z) || step(x, y, 31 * z * foot, floor - 13 * z, 4.5 * z) || step(x, y, 41 * z * foot, floor - 5 * z, 5 * z)],
   ];
   const back = (X, Y) => { const br = fbm(X * 0.09, Y * 0.012, 3), pw = 96, u = ((X + 24) % pw + pw) % pw, ry = ((Y + 6) % 22 + 22) % 22 - 11; let k = 0.05 + 0.075 * br + hash(X, Y * 7) * 0.022; if (u < 1) k = 0.012; else if (u < 2) k += 0.07; for (const c of [8, pw - 8]) { const e = Math.hypot(u - c, ry); if (e < 2.2) k = 0.13 + 0.2 * Math.max(-0.4, ((u - c) * LX + ry * LY) / 2.2); } return k; };
   const look = (X, Y) => {
     const x = X + 0.5, y = Y + 0.5; let n = 0; for (; n < PARTS.length; n++) if (PARTS[n][1](x, y)) break; const bg = n === PARTS.length; if (bg) set(back(X, Y)); let k = F.k; const { nx, ny, nz, c, e } = F, world = n === 5 && x < cx;
+    if (n === 5) { const p = world ? L : R, q = rimAt(x, p, 1) - y; if (q < 5 * z) { const m = mix(0.45, 1, cl(q / (5 * z))); if (world) F.c = c.map((v) => v * m); else k *= m; } } // the shade at the foot of what stands in a pan
     let off = 0; if (!world) for (let j = n - 1; j >= 0; j--) { off += PARTS[j][0]; if (PARTS[j][1](x - 0.9 * off, y - 1.8 * off)) { k *= bg ? 0.42 : 0.5; break; } }
     if (!world) { k *= 0.62 + 0.8 * Math.exp(-((X - cx + 30 * z) ** 2 / (2 * (170 * z) ** 2) + (Y - py - 34 * z) ** 2 / (2 * (110 * z) ** 2))); if (quiet) k *= mix(0.42, 1, sm(quiet[0], quiet[1], X)); } k = Math.max(0, k);
     // the light of the Earth's own blue edge, on whatever is turned to it
     const wd = Math.hypot(x - ec[0], y - ec[1]) - E.r, wl = Math.max(0, (nx * (ec[0] - x) + ny * (ec[1] - y)) / (wd + E.r || 1)), wg = world ? 0 : wd < 0 ? 0.12 : bg ? 0.62 * Math.exp(-wd / (2.6 * z)) + 0.2 * Math.exp(-wd / (13 * z)) : (0.95 * wl + 0.2 * nz) * Math.exp(-wd / (12 * z));
-    const warm = c ? 0 : Math.max(0, k - 0.5) * 1.5, v = 255 * Math.min(1.05, k), base = world ? c : c ? c.map((q) => q * Math.min(1.1, k * 1.12)) : [v * 0.96 + warm * 34, v * 0.985 + warm * 18, v * 1.03 - warm * 6];
+    const warm = c ? 0 : Math.max(0, k - 0.5) * 1.5, v = 255 * Math.min(1.05, k), base = world ? F.c : c ? c.map((q) => q * Math.min(1.1, k * 1.12)) : [v * 0.96 + warm * 34, v * 0.985 + warm * 18, v * 1.03 - warm * 6];
     return base.map((q, i) => q + [70, 124, 240][i] * wg + (e ? e[i] : 0));
   };
   // the floor is dark and polished: it shows what stands over it, dimmer the further down
-  return cells(w, h, [...STEEL, ...GLOW, ...HIDE, ...GLOBE], 7, (X, Y) => { let foot = false; if (Y >= floor) { foot = PARTS[7][1](X + 0.5, Y + 0.5); if (!foot) { const d = Y - floor, up = look(X + Math.round((vn(X * 0.3, Y * 1.7) - 0.5) * 1.6), Math.max(0, Math.round(2 * floor - Y))), q = 0.34 * Math.exp(-d / (26 * z)), g = d < 1 ? 0.1 : 0.03 + 0.02 * hash(X, Y); return up.map((c, i) => c * q + 255 * g * [0.96, 0.985, 1.05][i] * (quiet ? mix(0.42, 1, sm(quiet[0], quiet[1], X)) : 1)); } } return look(X, Y); });
+  return cells(w, h, [...STEEL, ...GLOW, ...BRASS, ...GLOBE], 7, (X, Y) => { let foot = false; if (Y >= floor) { foot = PARTS[7][1](X + 0.5, Y + 0.5); if (!foot) { const d = Y - floor, up = look(X + Math.round((vn(X * 0.3, Y * 1.7) - 0.5) * 1.6), Math.max(0, Math.round(2 * floor - Y))), q = 0.34 * Math.exp(-d / (26 * z)), g = d < 1 ? 0.1 : 0.03 + 0.02 * hash(X, Y); return up.map((c, i) => c * q + 255 * g * [0.96, 0.985, 1.05][i] * (quiet ? mix(0.42, 1, sm(quiet[0], quiet[1], X)) : 1)); } } return look(X, Y); });
 }
 
 const [out = fileURLToPath(new URL('../legal/art/', import.meta.url)), only] = process.argv.slice(2); mkdirSync(out, { recursive: true });
@@ -131,10 +139,10 @@ const size = (z, floor) => ({ z, floor, py: Math.round(floor - 107 * z), half: 9
 const SET = {
   // one drawing for each range of screens (legal/legal.css says which), each as large as the room beside or under the title allows
   scales: [scales, {
-    wide: { w: 640, h: 190, cx: 428, ...size(1.15, 160), half: 94, rx: 46, load: { earth: 31, tortoise: 100 }, quiet: [150, 330] },
-    laptop: { w: 460, h: 190, cx: 304, ...size(1.05, 160), half: 76, rx: 41, load: { earth: 28, tortoise: 88 }, quiet: [50, 190] },
-    tablet: { w: 380, h: 190, cx: 252, ...size(0.88, 158), half: 64, rx: 34, load: { earth: 23, tortoise: 73 }, quiet: [40, 160] },
-    stack: { w: 306, h: 200, cx: 153, ...size(0.88, 171), half: 60, rx: 33.5, load: { earth: 23, tortoise: 73 } },
-    phone: { w: 190, h: 194, cx: 95, ...size(0.74, 163), py: 76, half: 38, hang: 47, rx: 27, foot: 0.74, load: { earth: 18, tortoise: 58 } } }],
+    wide: { w: 640, h: 190, cx: 428, ...size(1.15, 160), half: 94, rx: 46, load: { earth: 31 }, quiet: [150, 330] },
+    laptop: { w: 460, h: 190, cx: 304, ...size(1.05, 160), half: 76, rx: 41, load: { earth: 28 }, quiet: [50, 190] },
+    tablet: { w: 380, h: 190, cx: 252, ...size(0.88, 158), half: 64, rx: 34, load: { earth: 23 }, quiet: [40, 160] },
+    stack: { w: 306, h: 200, cx: 153, ...size(0.88, 171), half: 60, rx: 33.5, load: { earth: 23 } },
+    phone: { w: 190, h: 194, cx: 95, ...size(0.74, 163), py: 76, half: 38, hang: 47, rx: 27, foot: 0.74, load: { earth: 18 } } }],
   vault: [vault, { wide: { w: 640, h: 190, cx: 428, cy: 92, s: 0.86, quiet: [150, 330] }, tall: { w: 368, h: 188, cx: 191, cy: 145, s: 0.46 } }] };
 for (const [k, [draw, boxes]] of Object.entries(SET)) for (const [n, box] of Object.entries(boxes)) if (!only || only === k) writeFileSync(`${out}/${k}-${n}.png`, await png(draw(box), (x) => deflateSync(x, { level: 9 })));
