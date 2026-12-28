@@ -9,11 +9,11 @@ const when = (d) => new Date((String(d).length === 10 ? d + 'T12:00:00Z' : d) ||
 export const day = (d, short) => when(d).toLocaleDateString('en-US', { month: short ? 'short' : 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const iso = (d) => when(d).toISOString().slice(0, 10), byDate = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id));
 const live = (P) => P.filter((p) => p.status !== 'draft').sort(byDate);
-const opts = (o = {}) => { const root = o.root ?? '../'; return { root, link: (p) => root + p.replace(/^\//, ''), asset: (p, n) => `${root}blog/${p.slug}/${n}.png`, ...o }; };
-const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export const opts = (o = {}) => { const root = o.root ?? '../'; return { root, link: (p) => root + p.replace(/^\//, ''), asset: (p, n) => `${root}blog/${p.slug}/${n}.png`, ...o }; };
+export const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // ---------- shared ----------
-const shell = (o, h, body) => `<!DOCTYPE html>
+export const shell = (o, h, body) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -36,7 +36,7 @@ ${body}
 </body>
 </html>
 `;
-export const header = (o, over) => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['API', '/index.html#api'], ['Blog', '/blog/']].map(([t, p]) => `<a href="${o.link(p)}"${t === 'Blog' ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
+export const header = (o, over, here = 'Blog') => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['Docs', '/docs/'], ['Blog', '/blog/']].map(([t, p]) => `<a href="${o.link(p)}"${t === here ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
 <header class="site${over ? '' : ' page solid'}" id="site"${over ? ' data-over' : ''}>
  <div class="in bar">
   <a class="word" href="${o.link('/index.html')}" aria-label="bots.sc home">bots<span>.sc</span></a>
@@ -55,10 +55,10 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
  <div class="in fg">
   <div class="fb"><a class="word" href="${o.link('/index.html')}">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
   <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram engagement', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
-  <nav aria-label="Developers"><h4>Developers</h4>${L('API', '/index.html#api')}</nav>
-  <nav aria-label="Blog"><h4>Blog</h4>${L('All posts', '/blog/')}<a href="${o.root}blog/feed.xml">RSS</a></nav>
+  <nav aria-label="Developers"><h4>Developers</h4>${L('Docs', '/docs/')}${L('API', '/index.html#api')}${L('Status', '/status/')}</nav>
+  <nav aria-label="Company"><h4>Company</h4>${L('About', '/about/')}${L('Blog', '/blog/')}${L('Contact', '/contact/')}</nav>
  </div>
- <div class="in fl"><span>© ${new Date().getUTCFullYear()} bots.sc</span></div>
+ <div class="in fl"><span>© ${new Date().getUTCFullYear()} bots.sc</span><span>${L('Privacy', '/privacy/')}${L('Terms', '/terms/')}</span></div>
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>`; };
 // the art behind a title: the wide picture, or the upright one on a phone. It carries its scene, so page.js can play it live on top
@@ -114,7 +114,7 @@ ${html}
   </div>${about(o, p, others)}</div>${beside}</div>
  </article>
  <div class="in">
-${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/index.html#api')}">See the API</a></div></section>
+${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/docs/')}">Read the docs</a></div></section>
  </div>
 </main>
 ${footer(o)}`;

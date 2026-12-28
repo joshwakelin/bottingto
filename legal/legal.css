@@ -1,0 +1,80 @@
+/* Terms and Privacy. Everything they share with the site (tokens, header, cover, text, footer) is in blog/blog.css; this is only what is theirs. */
+/* ---------- the picture: day while the page is light, night while it is dark ---------- */
+.cover.low{--H:516px;--X:1272px;height:510px;background:#15409c}
+.low .in{padding-top:138px}
+.low .t{max-width:none;text-wrap:balance}
+.up{margin:16px 0 0;font-size:17px;color:#fff}
+.low .night{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .low .day{display:none}:root:not([data-theme=light]) .low .night{display:block}:root:not([data-theme=light]) .low{background:#0e1238}}
+:root[data-theme=dark] .low .day{display:none}:root[data-theme=dark] .low .night{display:block}:root[data-theme=dark] .low{background:#0e1238}
+@media(min-width:1921px){.cover.low{--c:4px;--W:2560px;--H:688px;--X:1696px;height:660px}}
+@media(min-width:2561px){.cover.low{--c:5px;--W:3200px;--H:860px;--X:2120px;height:820px}}
+@media(max-width:720px){.cover.low:not(.sm){--W:720px;--H:564px;--X:384px;--s:.53;height:560px;min-height:0}.low .in{padding-top:calc(var(--hh) + 14px)}.up{margin-top:8px;font-size:16px}}
+
+/* ---------- three columns: the list, the words, and what they come to ---------- */
+.lg{display:grid;grid-template-columns:212px minmax(0,1fr);gap:0 64px;padding:clamp(24px,3vw,40px) 0 0}
+.row{display:grid;grid-template-columns:minmax(0,600px) minmax(0,236px);justify-content:space-between;gap:0 48px}
+.side{position:sticky;top:32px;align-self:start;transition:top var(--t3) var(--ease)}
+body:has(.site:not(.away)) .side{top:104px}
+.docs{width:100%;margin:0 0 22px;overflow:visible;box-shadow:inset 0 0 0 1px light-dark(transparent,var(--line))}
+.docs .tab{flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;text-decoration:none}
+.docs [aria-current]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06)}
+.doc .docs{display:none}
+.side .toc{display:block;position:static;max-height:calc(100svh - 200px);margin:0 -8px 0 0;padding:0 8px 0 0;scrollbar-width:thin}
+.side .toc a{position:relative;display:grid;grid-template-columns:20px 1fr;gap:10px;padding:6px 0}
+.no{color:var(--ter);font-variant-numeric:tabular-nums}
+.side .toc .no{text-align:right}
+/* where you are: the small mint square the site marks things with */
+.side .toc a[aria-current]{font-weight:500}
+.side .toc a[aria-current] .no{color:transparent}
+.side .toc a[aria-current]::before{content:"";position:absolute;left:11px;top:13px;width:6px;height:6px;background:var(--mint);box-shadow:0 0 0 3px var(--mintbg)}
+
+.doc>.open .lede{margin:0}
+.nt .pr{margin-left:auto}.open .nt{display:flex;align-items:flex-start}
+.gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:36px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r3);background:var(--panel)}
+.gl li{padding:22px 24px 24px}.gl li+li{border-left:1px solid var(--line)}
+.ti{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--mintbg);color:var(--mint)}
+.gl h2{margin:16px 0 4px;font:500 17px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.008em}
+.gl p{margin:0;font-size:15px;line-height:1.55;color:var(--sub)}
+
+/* ---------- a part ---------- */
+section.row{margin-top:56px;padding-top:44px;border-top:1px solid var(--line)}
+section.row h2{position:relative;grid-column:1;margin:0 0 18px;font:400 30px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance;scroll-margin-top:12px}
+section.row h2 .no{margin-right:14px}
+section.row .prose{grid-column:1}
+section.row .prose h3 .no{margin-right:10px;font-weight:500}
+section.row aside{grid-column:2;grid-row:1/span 2;align-self:start;margin-top:5px;padding:0 0 0 18px;border-left:3px solid var(--mint);font-size:15px;line-height:1.55;color:var(--sub)}
+.nt b{display:block;margin-bottom:4px;font-weight:500;color:var(--ink)}.nt p{margin:0}
+.legal .tbl{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel)}
+.legal th,.legal td{padding:13px 18px}.legal th:last-child,.legal td:last-child{padding-right:18px}
+.legal td:first-child{font-weight:500}.legal td:not(:first-child){color:var(--sub)}
+
+.ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:72px}
+.ends a{position:relative;padding:22px 52px 24px 24px;border:1px solid var(--line);border-radius:var(--r3);background:var(--panel);color:inherit;text-decoration:none;transition:border-color var(--t1)}
+.ends a:hover{border-color:var(--line2)}.ends b{display:block;font-weight:500;font-size:18px;line-height:1.4}.ends span{display:block;margin-top:4px;font-size:15px;line-height:1.5;color:var(--sub)}
+.ends svg{position:absolute;right:22px;top:28px;color:var(--ter);transition:transform var(--t2) var(--ease)}.ends a:hover svg{transform:translateX(3px);color:var(--ink)}
+
+/* ---------- on a small screen the list folds away under one line that stays in reach ---------- */
+.onp{display:none}
+@media(max-width:1160px){.lg{gap:0 48px}.row{grid-template-columns:minmax(0,640px)}section.row aside{grid-column:1;grid-row:auto;margin:0 0 24px}.open .nt{margin-top:20px}.nt .pr{margin-left:0}}
+@media(max-width:900px){
+ .lg{display:block;padding-top:24px}.side{display:none}.row{grid-template-columns:minmax(0,1fr)}.doc .docs{display:flex;max-width:340px;margin-bottom:24px}.docs .tab{min-height:44px}
+ .onp{display:block;position:sticky;top:0;z-index:20;border-block:1px solid var(--line);background:var(--bg);transition:top var(--t3) var(--ease)}
+ body:has(.site.solid:not(.away)) .onp{top:var(--hh)}
+ .onp summary{list-style:none;cursor:pointer}.onp summary::-webkit-details-marker{display:none}.onp summary:focus-visible{outline-offset:-3px}
+ .onp summary .in{display:flex;align-items:center;gap:12px;min-height:52px;font-size:16px;font-weight:500}.now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .onp i{flex:none;width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--t2)}.onp[open] i{transform:translateY(4px) rotate(225deg)}
+ .onp ol{margin:0;padding:0 0 12px;list-style:none;max-height:min(60svh,560px);overflow:auto}
+ .onp li a{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;min-height:44px;color:var(--sub);text-decoration:none}.onp a[aria-current]{color:var(--ink);font-weight:500}.onp a[aria-current] .no{color:var(--mint)}
+ section.row h2{scroll-margin-top:52px}
+}
+@media(max-width:720px){
+ .lede{font-size:19px}.gl{grid-template-columns:minmax(0,1fr)}.gl li{display:grid;grid-template-columns:40px 1fr;gap:0 16px;padding:18px 20px}.gl li+li{border-left:0;border-top:1px solid var(--line)}.gl h2{margin:0 0 2px}.gl .ti{grid-row:1/span 2}
+ section.row{margin-top:44px;padding-top:36px}section.row h2{font-size:26px}.ends{grid-template-columns:minmax(0,1fr);margin-top:52px}
+ /* a row of a table becomes a small list of its own */
+ .legal .tbl table,.legal .tbl tbody,.legal .tbl tr,.legal .tbl td{display:block}.legal .tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .legal .tbl tr{padding:14px 18px}.legal .tbl tr+tr{border-top:1px solid var(--line)}.legal .tbl td,.legal .tbl td:last-child{padding:3px 0;border:0}.legal .tbl td:first-child{font-size:17px}
+ .legal .tbl td:not(:first-child){display:grid;grid-template-columns:92px 1fr;gap:12px}.legal .tbl td:not(:first-child)::before{content:attr(data-h);color:var(--ter)}
+}
+/* ---------- on paper: only the words ---------- */
+@media print{:root{color-scheme:light!important}html,body{background:#fff}.cover.low{height:auto;color:#111;background:none!important}.low .cells,.low .fade,.side,.onp,.doc .docs,.pr,.gl,.ends,.anc{display:none!important}.low .in{padding:0}.up{color:#444}.low .t{font-size:32px}.lg,.row{display:block}section.row{margin-top:24px;padding-top:18px}section.row h2{font-size:20px;break-after:avoid}.prose{font-size:12pt;line-height:1.5}section.row aside{margin:0 0 12px}}

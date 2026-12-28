@@ -713,13 +713,13 @@ pre .c{color:var(--ter);font-style:normal}
 <header class="site" id="site">
  <div class="in bar">
   <a class="word" href="#hero" aria-label="bots.sc home">bots<span>.sc</span></a>
-  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">API</a></nav>
+  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="status/">Status</a></nav>
   <div class="acts">
    <a class="signin" href="login/">Log in</a>
    <a class="btn prime sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">API</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
+  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="status/">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
  </div>
 </header>
 <script>BotsAccount.header()</script>
@@ -905,7 +905,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
      <div><dt>Access</dt><dd>Same API key as your accounts</dd></div>
     </dl>
-    <div class="pb"><a class="btn prime sm" href="signup/" data-in="panel">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn plain sm" href="#api">See the API</a></div>
+    <div class="pb"><a class="btn prime sm" href="signup/" data-in="panel">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn plain sm" href="docs/">Explore the docs</a></div>
    </div>
    <!-- the captcha art: a clear acrylic padlock that its brass key opens (5:4) -->
    <div class="art" data-scene="lock" data-seed="5" data-reveal role="img" aria-label="Pixel art of a clear acrylic padlock on a dark cutting mat: a brass key slides into the keyway, the pins inside line up on the shear line with a mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint"><canvas></canvas><div class="dots"></div></div>
@@ -1048,6 +1048,7 @@ pre .c{color:var(--ter);font-style:normal}
    <p class="fcap" aria-hidden="true"><b>Choose a platform and region</b><span>Roblox or Discord, down to the city.</span></p>
    <div class="ctas">
     <a class="btn prime sm" href="signup/" data-in="panel">Get an API key</a>
+    <a class="btn plain sm" href="docs/">Read the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    </div>
   </div>
   <div class="lc">
@@ -1138,9 +1139,10 @@ curl https://api.bots.sc/v1/captchas/solve \
  <div class="in fg">
   <div class="fb"><a class="word" href="#hero">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram engagement</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#geo">Geotargeting</a><a href="#features">Batch orders</a></nav>
-  <nav aria-label="Account"><h4>Get started</h4><a href="signup/">Sign up</a><a href="login/">Log in</a><a href="#api">API</a></nav>
+  <nav aria-label="Developers"><h4>Developers</h4><a href="docs/">Docs</a><a href="#api">API</a><a href="status/">Status</a></nav>
+  <nav aria-label="Company"><h4>Company</h4><a href="about/">About</a><a href="blog/">Blog</a><a href="contact/">Contact</a></nav>
  </div>
- <div class="in fl"><span>© 2026 bots.sc</span></div>
+ <div class="in fl"><span>© 2026 bots.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 <script>
