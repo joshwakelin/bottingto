@@ -19,7 +19,7 @@ const words = (s, n) => {
   return html.replace(/<table>[\s\S]*?<\/table>/g, (t) => { const H = [...t.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')); return t.replace(/<tr>([\s\S]*?)<\/tr>/g, (r) => { let i = 0; return r.replace(/<td/g, () => `<td data-h="${esc(H[i++] || '')}"`); }); });
 };
 // every picture is drawn more than once: for each, the widest screen it is meant for, and one for anything wider
-const FITS = { scales: [['phone', 560], ['stack', 900], ['tablet', 1120], ['laptop', 1360]], vault: [['tall', 1100]] };
+const FITS = { shake: [['phone', 560], ['stack', 900], ['tablet', 1120], ['laptop', 1360]], vault: [['tall', 1100]] };
 const art = (k) => `<div class="cells"><picture>${FITS[k].map(([n, to]) => `<source media="(max-width:${to}px)" srcset="${o.root}legal/art/${k}-${n}.png">`).join('')}<img src="${o.root}legal/art/${k}-wide.png" alt="" fetchpriority="high"></picture><i class="dots"></i></div>`;
 const PRINT = '<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.2 1.9h7.6c.9 0 1.6.7 1.6 1.6v1.7H4.6V3.5c0-.9.7-1.600 1.6-1.600zM4 6.600h12c1.500 0 2.600 1.200 2.600 2.700v3.900c0 1.300-1 2.300-2.300 2.300h-.2v-2.200c0-1-.8-1.800-1.800-1.800H5.700c-1 0-1.800.8-1.800 1.800v2.200h-.2c-1.300 0-2.300-1-2.300-2.300V9.300C1.400 7.800 2.500 6.600 4 6.600zM6.700 13h6.600c.6 0 1.100.5 1.100 1.100v2.700c0 .8-.6 1.400-1.400 1.400H7c-.8 0-1.400-.6-1.400-1.400v-2.700c0-.6.5-1.100 1.100-1.100z"/></svg>';
 

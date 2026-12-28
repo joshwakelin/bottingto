@@ -3,7 +3,7 @@ title: Terms of Service
 about: The terms for using bots.sc.
 updated: 2026-12-28
 draft: yes
-art: scales
+art: shake
 ---
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
