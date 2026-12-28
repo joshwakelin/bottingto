@@ -3661,12 +3661,16 @@ const SC={
     const gr=fbm(X*.05+k,Z*.9,3),rg=.5+.5*Math.sin((Z*3.1+gr*7)*1.4),fine=fbm(X*.4,Z*6+3,2);return[.72,.6,.46].map(v=>v*(.84+.12*rg)*(.88+.2*fine))};
    const outside=(X,Y)=>{// the street across the road at blue hour: deep sky, roofs and hedges against it, warm windows
     const u=cl((Y-14)/32),sky=[mix(66,12,u),mix(96,24,u),mix(150,64,u)],roof=ROOF(X);
-    if(Y<roof){const s=cl((Y-10)/(roof-10));return[mix(8,16,s),mix(9,19,s),mix(18,34,s)]}return sky};
+    for(const lx of POST)if(Math.abs(X-lx)<.2&&Y<17.2)return[13,14,22];
+    if(Y<roof){const s=cl((Y-10)/(roof-10)),q=pane(X,Y);if(q)return[24,33,58];if(roof-Y<.5)return[30,38,62];return[mix(8,16,s),mix(9,19,s),mix(18,34,s)]}return sky};
+   const POST=[13.4,24.6,40.2];
+   // which pane of which house a point across the road is in: three across, two floors
+   const pane=(X,Y)=>{const hx=Math.floor((X+40)/7.5),fx=(X+40)/7.5-hx,cx2=Math.floor((fx-.1)/.29),in1=(fx-.1)/.29-cx2,fl=Y<14.9?0:1,y0=fl?15.7:12;return cx2<0||cx2>2||in1<.24||in1>.8||Y<y0||Y>y0+1.9?null:[hx,cx2,fl]};
    const ROOF=X=>{const hx=Math.floor((X+40)/7.5),fx=(X+40)/7.5-hx,ht=19.2+hash(hx,k+50)*3.4,gab=hash(hx,k+51)>.45?(1-Math.abs(fx-.5)*2)*2.6:0;return fx<.06||fx>.94?ht-3:ht+gab};
    const wallCol=[.41,.385,.35],frame=[.84,.83,.79];
    const winPart=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X<=x0||X>=x1||Y<=y0||Y>=y1)return 0;if(X-x0<1.3||x1-X<1.3||Y-y0<1.3||y1-Y<1.3||Math.abs(X-MX)<.55)return 1;return 2};
-   // the lamp, seen from a point: soft shadows from five spots on its shade, falling off with distance
-   const SPD=nrm([0-LP[0],4-LP[1],-2-LP[2]]),LS=[[0,0,0],[1.6,.4,.6],[-1.2,1.1,-.5],[-.6,-1.3,.9],[1,-.8,-1.2]].map(o=>[LP[0]+o[0]*2.4,LP[1]+o[1]*2.4,LP[2]+o[2]*2.4]);
+   // the lamp, seen from a point: five spots close together on its bulb, so shadows are crisp, falling off with distance
+   const SPD=nrm([0-LP[0],4-LP[1],-2-LP[2]]),LS=[[0,0,0],[1.6,.4,.6],[-1.2,1.1,-.5],[-.6,-1.3,.9],[1,-.8,-1.2]].map(o=>[LP[0]+o[0]*.6,LP[1]+o[1]*.6,LP[2]+o[2]*.6]);
    const lamp=(p,nn)=>{const L=nrm([LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]]),ndl=dot(nn,L);if(ndl<=0)return{e:0,L};const o=[p[0]+nn[0]*.02,p[1]+nn[1]*.02,p[2]+nn[2]*.02];let vis=0;
     for(const s of LS){const d=[s[0]-o[0],s[1]-o[1],s[2]-o[2]],l=Math.hypot(d[0],d[1],d[2]);if(!occl(o,[d[0]/l,d[1]/l,d[2]/l],l))vis+=.2}
     const dd=Math.hypot(LP[0]-p[0],LP[1]-p[1],LP[2]-p[2]),sp=sm(.88,.99,-(L[0]*SPD[0]+L[1]*SPD[1]+L[2]*SPD[2]));return{e:ndl*vis*(.3+.7*sp)/(1+(dd/78)**2),L,vis}};
@@ -3720,32 +3724,27 @@ const SC={
     return{col,t,win,id}};
    const IDp=new Int32Array(n);
    for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D);DP[i]=q.t*dot(D,fw);IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=q.col[0];Bv[i*3+1]=q.col[1];Bv[i*3+2]=q.col[2]}
-   // ---- clean edges: a pixel on the border of a part takes four more rays (the wall, frame and window are blurred anyway)
-   {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],bgd=v=>v>=3&&v<=5;for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,id=IDp[i];let e=false;
-     for(const j of[c>0?i-1:-1,c<w-1?i+1:-1,r>0?i-w:-1,r<h-1?i+w:-1]){if(j<0)continue;const v=IDp[j];if(v!==id&&!(bgd(v)&&bgd(id))){e=true;break}}if(!e)continue;
-     let a0=Bv[i*3],a1=Bv[i*3+1],a2=Bv[i*3+2];for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));a0+=q.col[0];a1+=q.col[1];a2+=q.col[2]}Bv[i*3]=a0/5;Bv[i*3+1]=a1/5;Bv[i*3+2]=a2/5}}
-   // ---- depth of field: the router sharp, the wall just soft, the street through the window melted to bokeh
-   const sc=h/100,zf=40,coc=new Float32Array(n);for(let i=0;i<n;i++){const z=DP[i];coc[i]=z>zf+3?Math.min(3.2*sc,9*sc*(z-zf-3)/z):z<zf-14?Math.min(1.4*sc,4*sc*(zf-14-z)/z):0}
-   const B2=new Float32Array(n*3),RM=Math.ceil(3.2*sc),OF=[];for(let dy=-RM;dy<=RM;dy++)for(let dx=-RM;dx<=RM;dx++){const d=Math.hypot(dx,dy);if(d<=RM+.5)OF.push([dx,dy,d])}OF.sort((a,b)=>a[2]-b[2]);
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,ci=coc[i],zi=DP[i];let wt=0,a0=0,a1=0,a2=0;
-    for(let q=0;q<OF.length;q++){const o=OF[q],d=o[2];if(d>RM+.5)break;const rr=r+o[1],cc=c+o[0];if(rr<0||rr>=h||cc<0||cc>=w)continue;const j=rr*w+cc,cj=coc[j];
-     if(d>cj+.5&&j!==i)continue;if(j!==i&&DP[j]>zi+1.5&&d>ci+.5)continue;const ww=1/(cj*cj+1),j3=j*3;wt+=ww;a0+=Bv[j3]*ww;a1+=Bv[j3+1]*ww;a2+=Bv[j3+2]*ww}
-    const i3=i*3;B2[i3]=a0/wt;B2[i3+1]=a1/wt;B2[i3+2]=a2/wt}
-   // ---- lights across the road (house windows and street lamps), as soft discs; some come on as the evening goes
-   const BK=[];for(let q=0;q<18;q++){const X=WIN[0]+2.5+hash(q,k+60)*(WIN[2]-WIN[0]-5),lamp2=q<3,Y=lamp2?11.8+hash(q,k+61)*.8:13+hash(q,k+62)*Math.max(.5,ROOF(X)-15.5);
-    if(Math.abs(X-MX)<1.4)continue;const[sx,sy]=P(X,Y,WZ);BK.push([sx,sy,(lamp2?1.2:.8+hash(q,63)*.5)*sc*1.9,hash(q,64),hash(q,65),lamp2])}
+   // ---- clean edges: a pixel on the border of a part is nine rays, and so is the street, which is small and far away
+   {const SA=[];for(let a=0;a<9;a++)SA.push([(a%3+.5)/3,(Math.floor(a/3)+.5)/3]);for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,id=IDp[i];let e=id===4;
+     for(const j of[c>0?i-1:-1,c<w-1?i+1:-1,r>0?i-w:-1,r<h-1?i+w:-1]){if(j<0)continue;const v=IDp[j];if(v!==id){e=true;break}}if(!e)continue;
+     let a0=0,a1=0,a2=0;for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));a0+=q.col[0];a1+=q.col[1];a2+=q.col[2]}Bv[i*3]=a0/9;Bv[i*3+1]=a1/9;Bv[i*3+2]=a2/9}}
+   const sc=h/100;
+   // ---- the lights across the road: the panes people are home behind, some of which come on and go off as the evening goes, and the street lamps
+   const PN=new Map(),BK=[];for(const i of WINpx){const D=rayD(i%w+.5,Math.floor(i/w)+.5),t=(WZ-C[2])/D[2],X=C[0]+D[0]*t,Y=C[1]+D[1]*t,q=pane(X,Y);if(q&&Y<ROOF(X)-.6&&!POST.some(a=>Math.abs(X-a)<.3)){const id=q.join();if(!PN.has(id))PN.set(id,[]);PN.get(id).push(i)}
+    for(const a of POST){const d=Math.hypot(X-a,(Y-17.6)*1.5);if(d<2.6)BK.push([i,d<.62?1.5:.34*(1-d/2.6)**2])}}
+   const HM=[...PN].map(([id,px])=>{const[a,b,c]=id.split(',').map(Number),q=a*7+b*3+c;return[px,hash(q,k+64),hash(q,k+65),hash(q,k+66)]}).filter(o=>o[1]<.44);
    // ---- the status lights, where they land on screen, and the glow they throw on the shelf in front
    const LD=LED.map(([X,Y,Z],q)=>{const[sx,sy,sz]=P(X,Y,Z),c=Math.round(sx-.5),r=Math.round(sy-.5),spill=[];
     for(let rr=r;rr<=Math.min(h-1,r+Math.ceil(5*sc));rr++)for(let cc=c-3;cc<=c+3;cc++){if(cc<0||cc>=w)continue;const i=rr*w+cc,a=(cc+.5-cx)/f,bb=-(rr+.5-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]);if(D[1]>=0)continue;
      const t=-C[1]/D[1],px=C[0]+D[0]*t,pz=C[2]+D[2]*t;if(pz<7||pz>ZF||Math.abs(DP[i]-t*dot(D,fw))>1)continue;const d2=(px-X)**2+(pz-7.4)**2;spill.push([i,.32*Math.exp(-d2/1.6)])}
     return[c,r,sz,q,spill]});
-   g.D={B2,DP,BK,LD,coc};g.img=x.createImageData(w,h);g.base=new Uint8ClampedArray(n*4);
-   const d=g.base;for(let i=0;i<n;i++){d[i*4]=B2[i*3];d[i*4+1]=B2[i*3+1];d[i*4+2]=B2[i*3+2];d[i*4+3]=255}g.img.data.set(d);x.putImageData(g.img,0,0)},
-  fr(x,w,h,t,k,g){const{DP,BK,LD}=g.D,O=g.img.data;O.set(g.base);
+   g.D={DP,BK,HM,LD};g.img=x.createImageData(w,h);g.base=new Uint8ClampedArray(n*4);
+   const d=g.base;for(let i=0;i<n;i++){d[i*4]=Bv[i*3];d[i*4+1]=Bv[i*3+1];d[i*4+2]=Bv[i*3+2];d[i*4+3]=255}g.img.data.set(d);x.putImageData(g.img,0,0)},
+  fr(x,w,h,t,k,g){const{DP,BK,HM,LD}=g.D,O=g.img.data;O.set(g.base);
    const add=(c,r,col,v)=>{if(c<0||r<0||c>=w||r>=h||v<=0)return;const j=(r*w+c)*4;O[j]+=col[0]*v;O[j+1]+=col[1]*v;O[j+2]+=col[2]*v};
-   // bokeh: the houses' windows glow steadily, a few switch on and off; the street lamps are amber
-   BK.forEach(([bx,by,R,h1,h2,sl])=>{const cyc=hash(Math.floor(t/7+h2*5),(h1*97)|0),on=sl?1:h1<.3?(cyc>.4?1:0):1,v=on*(sl?1.15:.8+.35*h2);if(v<.02)return;const col=sl?[255,168,70]:h1>.6?[255,212,140]:[255,184,104];
-    for(let r=Math.floor(by-R-1);r<=by+R+1;r++)for(let c=Math.floor(bx-R-1);c<=bx+R+1;c++){const d=Math.hypot(c+.5-bx,r+.5-by)/R;if(d>1||c<0||r<0||c>=w||r>=h||DP[r*w+c]<300)continue;add(c,r,col,v*(.75+.45*sm(.5,1,d)+.5*(1-sm(0,.45,d)))*(1-sm(.88,1.02,d)))}});
+   // the houses' windows glow steadily, a few switch on and off; the street lamps are amber
+   HM.forEach(([px,h1,h2,h3])=>{if(h1<.2&&hash(Math.floor(t/7+h2*5),(h1*997)|0)<.4)return;const v=.62+.4*h2,c=h3>.6?[255,212,140]:[255,178,96];for(const i of px){const j=i*4;O[j]+=c[0]*v;O[j+1]+=c[1]*v;O[j+2]+=c[2]*v}});
+   BK.forEach(([i,v])=>{const j=i*4;O[j]+=255*v;O[j+1]+=172*v;O[j+2]+=84*v});
    // the status lights: power and internet steady, the radios flicker with traffic, the ports blink in bursts
    const MINT=[125,255,192],WHT=[225,255,240];
    LD.forEach(([c,r,sz,q,spill])=>{if(c<0||r<0||c>=w||r>=h||DP[r*w+c]<sz-1)return;let v;
