@@ -37,7 +37,7 @@ section.row h2{position:relative;grid-column:1;margin:0 0 18px;font:400 30px/1.2
 section.row h2 .no{margin-right:14px}
 section.row .prose{grid-column:1}
 section.row .prose h3 .no{margin-right:10px;font-weight:500}
-section.row aside{grid-column:2;grid-row:1/span 2;align-self:start;margin-top:5px;padding:0 0 0 18px;border-left:3px solid var(--mint);font-size:15px;line-height:1.55;color:var(--sub)}
+section.row aside{grid-column:2;grid-row:1/span 2;align-self:start;margin-top:5px;padding:0 0 0 18px;border-left:2px solid var(--line2);font-size:15px;line-height:1.55;color:var(--sub)}
 .nt b{display:block;margin-bottom:4px;font-weight:500;color:var(--ink)}.nt p{margin:0}
 .legal .tbl{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel)}
 .legal th,.legal td{padding:13px 18px}.legal th:last-child,.legal td:last-child{padding-right:18px}
