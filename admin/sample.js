@@ -11,18 +11,21 @@
     { id: 'hosting', name: 'Hosting', about: 'The site itself', balance_cents: 5200, day_cents: 240, low: false, url: null },
     { id: 'email', name: 'Email', about: 'Codes and receipts', balance_cents: 310, day_cents: 145, low: true, url: null }
   ] }));
-  const types = [{ id: '3090', gpu: 'RTX 3090', gpus: 1, vram_gb: 24, hour_cents: 21, available: true }, { id: '4090', gpu: 'RTX 4090', gpus: 1, vram_gb: 24, hour_cents: 37, available: true }, { id: '4090x2', gpu: 'RTX 4090', gpus: 2, vram_gb: 48, hour_cents: 74, available: true }, { id: 'a100', gpu: 'A100', gpus: 1, vram_gb: 80, hour_cents: 128, available: false }];
-  const one = (x) => Object.assign({ gpus: 1, gpu_use: 0, status: 'running', stopped_at: null, cost_cents: null, file: null }, x), list = [
-    one({ id: '33817204', label: 'roblox-1', platform: 'roblox', gpu: 'RTX 4090', gpus: 2, place: 'Texas, US', started_at: iso(t0 - 3 * HOUR - 12 * MIN), hour_cents: 74, gpu_use: 91 }),
-    one({ id: '33809961', label: 'discord-1', platform: 'discord', gpu: 'RTX 3090', place: 'Quebec, CA', started_at: iso(t0 - 28 * HOUR - 40 * MIN), hour_cents: 21, gpu_use: 64 }),
+  const one = (x) => Object.assign({ gpus: 1, gpu_use: 0, workers: 0, workers_wanted: 0, status: 'running', stopped_at: null, cost_cents: null, file: null }, x), list = [
+    one({ id: '33817204', label: 'roblox-1', platform: 'roblox', gpu: 'RTX 4090', gpus: 2, place: 'Texas, US', started_at: iso(t0 - 3 * HOUR - 12 * MIN), hour_cents: 74, gpu_use: 91, workers: 4, workers_wanted: 4 }),
+    one({ id: '33809961', label: 'discord-1', platform: 'discord', gpu: 'RTX 3090', place: 'Quebec, CA', started_at: iso(t0 - 28 * HOUR - 40 * MIN), hour_cents: 21, gpu_use: 64, workers: 2, workers_wanted: 2 }),
     one({ id: '33820457', label: 'pod-33820457', platform: null, gpu: 'RTX 4090', place: 'Poland', started_at: iso(t0 - 26 * MIN), hour_cents: 37 })
   ];
   const find = (id) => list.find((x) => x.id === id), later = (ms, fn) => new Promise((ok) => setTimeout(() => ok(fn()), ms)), no = (status, message) => { throw { status, code: 'refused', message }; };
   or('instances', () => ({ sample: true, instances: list.map((x) => ({ ...x })) }));
-  or('instanceTypes', () => ({ sample: true, types }));
-  or('instanceStart', ({ platform, type }) => later(700, () => {
-    const t = types.find((x) => x.id === type), x = one({ id: String(33820500 + list.length), label: platform + '-' + (list.filter((y) => y.platform === platform).length + 1), platform, gpu: t.gpu, gpus: t.gpus, place: 'Oregon, US', status: 'starting', started_at: null, hour_cents: t.hour_cents });
-    list.unshift(x); setTimeout(() => { x.status = 'running'; x.started_at = iso(Date.now()); }, 6000); return { ...x };
+  or('instanceStart', ({ platform }) => later(700, () => {
+    const x = one({ id: String(33820500 + list.length), label: platform + '-' + (list.filter((y) => y.platform === platform).length + 1), platform, gpu: 'RTX 4090', place: 'Oregon, US', status: 'starting', started_at: null, hour_cents: 37 });
+    list.unshift(x); setTimeout(() => { x.status = 'running'; x.started_at = iso(Date.now()); x.workers = x.workers_wanted = 1; }, 6000); return { ...x };
+  }));
+  // one more, or one less, every couple of seconds until there are as many as were asked for
+  or('instanceWorkers', (id, n) => later(900, () => {
+    const x = find(id), step = () => { if (x.status !== 'running' || x.workers === x.workers_wanted) { x.tick = 0; return; } x.workers += x.workers < x.workers_wanted ? 1 : -1; setTimeout(step, 2000); };
+    x.workers_wanted = n; if (!x.tick) { x.tick = 1; setTimeout(step, 2000); } return { ...x };
   }));
   or('instancePlatform', (id, platform) => { const x = find(id); if (x.platform) no(409, 'This server already has a platform.'); x.platform = platform; return { ...x }; });
   or('instanceStop', (id) => { const x = find(id); x.status = 'stopping'; return later(1400, () => { const at = Date.now(); Object.assign(x, { status: 'stopped', stopped_at: iso(at), cost_cents: Math.round(x.hour_cents * (at - Date.parse(x.started_at)) / HOUR), file: { name: x.label + '-' + iso(at).slice(0, 10) + '.json' } }); return { ...x }; }); });

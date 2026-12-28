@@ -86,7 +86,7 @@ class Component extends DCLogic {
       prs: null, prE: null, pv: {}, pe: {}, pb: '', pfo: false, pfq: '',      // the prices; what is being typed over one, what is wrong with it, and the one being saved
       q: '', show: 'all', sort: 'newest', pg: 1, us: null, usE: null, usB: false, mn: null, // the users, whether another page is on its way, and whose menu is open
       u: null, uE: null, ht: 'orders', hp: 1, h: null, hE: null,        // the open user, then their orders or balance changes
-      svc: null, svcE: null, ins: null, insE: null, insF: '', vm: VWIN, vty: null, logs: null, came: null, cmE: null, cmB: false, cm: CAME, // the Overview: balances, servers, the file being fetched, the window that is open, what can be started and what one has written, then money in
+      svc: null, svcE: null, ins: null, insE: null, insF: '', iw: {}, vm: VWIN, logs: null, came: null, cmE: null, cmB: false, cm: CAME, // the Overview: balances, servers, the file being fetched, how many instances were just asked for, the window that is open and what one has written, then money in
       pf: 'roblox'
     }, route());
   }
@@ -391,11 +391,12 @@ class Component extends DCLogic {
 
     // prices: one platform at a time
     const all = s.prs || [], price = (id) => all.find((x) => x.id === id), sells = (k) => all.filter((x) => x.platform === k && x.selling).length, tag = (x) => (!x.cents ? 'free' : x.per === 1 ? rateOf(x.cents) : money(x.cents)) + (x.per === 1 ? ' per account' : ' per 100');
-    // which platform, as a choice with a search, so that there can be many. Prices and Accounts have the same one
-    const pw = s.pfq.trim().toLowerCase(), pk = PFS.filter((k) => (' ' + PF[k].name.toLowerCase()).indexOf(' ' + pw) >= 0), choice = (n, to) => ({ open: String(s.pfo), D: on(s.pfo), q: s.pfq, on: (e) => this.setState({ pfq: e.target.value }), say: 'Platform: ' + P.name, tl: pf, ic: '#i-' + pf, name: P.name,
+    // which platform, as a choice with a search, so that there can be many. Prices, Accounts and a new server have the same one
+    const pw = s.pfq.trim().toLowerCase(), pk = PFS.filter((k) => (' ' + PF[k].name.toLowerCase()).indexOf(' ' + pw) >= 0), choice = (n, pick, now) => ({ open: String(s.pfo), D: on(s.pfo), q: s.pfq, on: (e) => this.setState({ pfq: e.target.value }), say: 'Platform: ' + (now ? PF[now].name : 'none yet'), tl: now, ic: now ? '#i-' + now : '', name: now ? PF[now].name : 'Choose a platform',
       tgl: () => { const open = !this.state.pfo; this.setState({ pfo: open, pfq: '' }); if (open) setTimeout(placePicker.enter, 30); }, noD: on(!pk.length), no: 'No platform called \u201c' + s.pfq.trim() + '\u201d.',
-      rows: pk.map((k) => ({ tl: k, ic: '#i-' + k, name: PF[k].name, n: n(k), on: String(k === pf), go: () => { this.setState({ pfo: false, pfq: '' }); location.hash = to(k); placePicker.back('.pfk'); } })) });
-    o.pq = choice((k) => (!s.prs ? '' : sells(k) ? f(sells(k)) + ' on sale' : 'Off'), (k) => 'prices' + (k === 'roblox' ? '' : '/' + k)); o.pa = choice((k) => (held(k) == null ? '' : f(held(k))), (k) => toList(k, FIRST(k)).slice(1));
+      rows: pk.map((k) => ({ tl: k, ic: '#i-' + k, name: PF[k].name, n: n(k), on: String(k === now), go: () => { this.setState({ pfo: false, pfq: '' }); pick(k); placePicker.back('.pfk'); } })) });
+    o.pq = choice((k) => (!s.prs ? '' : sells(k) ? f(sells(k)) + ' on sale' : 'Off'), (k) => { location.hash = 'prices' + (k === 'roblox' ? '' : '/' + k); }, pf); o.pa = choice((k) => (held(k) == null ? '' : f(held(k))), (k) => { location.hash = toList(k, FIRST(k)).slice(1); }, pf);
+    o.vp = choice(() => '', (k) => this.vm({ pf: k, er: '' }), s.vm.pf); o.vp.tD = s.vm.pf ? '' : 'none'; o.vp.c = s.vm.pf ? '' : 'non';
     o.pp = {
       okD: s.prs ? 'grid' : 'none', ldD: !s.prs && !s.prE ? 'grid' : 'none', erD: fx(!s.prs && s.prE), er: s.prE ? oops(s.prE) : '', again: () => this.loadPrs(),
       // the whole platform at once. With nothing on, it isn't in the dashboard

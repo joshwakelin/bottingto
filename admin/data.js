@@ -40,9 +40,9 @@ const AdminData = (() => {
     services: () => call('GET', '/admin/services'),
     // -> { instances: [Instance] }   our servers on Vast.ai, the newest first
     instances: () => call('GET', '/admin/instances'),
-    // -> { types: [{ id, gpu, gpus, vram_gb, hour_cents, available }] }   the ones that can be started
-    instanceTypes: () => call('GET', '/admin/instances/types'),
     // ({ platform, type }) -> the Instance, starting
+    // how many of our instances should run on that server. The answer is the server
+    instanceWorkers: (id, workers) => call('POST', pod(id) + '/workers', { workers }),
     instanceStart: (what) => call('POST', '/admin/instances', what),
     // (id, platform) -> the Instance   which platform it is for, once: 409 if it already has one
     instancePlatform: (id, platform) => call('POST', pod(id) + '/platform', { platform }),
