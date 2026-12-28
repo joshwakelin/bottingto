@@ -228,9 +228,15 @@ export function compose(title, { seed = 1, avoid = [], details = '' } = {}) {
 }
 // puts a subject in its place: the land, sky and light around it, and a camera that leaves the left clear for the title.
 // `make(R, c)` gives the subject's things, standing on 0; `h` is how tall they are together. Claude's ideas are staged here too.
+// The sun falls on the side of the subject that we see. It keeps to the side it was given, but never so far round that a front is left in
+// its own shade: at most 46 degrees from the way the subject faces, where a wall is well lit and its logs and ledges still throw shadows.
+const FACED = new Set(['cabin', 'hut', 'castle', 'clocktower', 'windmill', 'observatory', 'doorway', 'tent', 'postbox', 'chest', 'monitor', 'laptop', 'container', 'signpost', 'phone', 'camera', 'columns', 'stairs', 'padlock']);
+export const sunny = (light, things) => { const t = (things || []).find((q) => q && FACED.has(q.kind)); if (!t || !light || !Number.isFinite(light.azimuth)) return light; const face = ((Number(t.turn) || 0) + 540) % 360 - 180; if (Math.abs(face) > 70) return light; const off = light.azimuth - face; light.azimuth = face + Math.max(-46, Math.min(46, off)); return light; };
+// what is only true once the lamps are on
+const UNLIT = / with its lights on| with its lamp lit|, a lamp lit at its centre|(?<=a path of )lit |^glowing (?=tents)/;
 export function stage(R, { name, place, mood, say, make, h, wide = 1, high = 0, lamps, idea, alt }) {
   const P = PLACES[place], M = MOODS[mood](R), dark = DARK.includes(mood);
-  const s = 1 + Math.floor(R() * 900), water = P.on === 'sea', base = P.make(R, s), things = make(R, { place, water, dark, s: s % 97 }).filter(Boolean);
+  const s = 1 + Math.floor(R() * 900), water = P.on === 'sea', base = P.make(R, s), things = make(R, { place, water, dark, s: s % 97 }).filter(Boolean); sunny(M.light, things); if (!dark) say = say.replace(UNLIT, '');
   const dist = h * between(R, 1.95, 2.35) * wide + 1.1, swing = between(R, -14, 14) * Math.PI / 180, up = high || pick(R, [0.13, 0.19, 0.27]);
   const from = [Math.sin(swing) * dist, high ? dist * up : Math.max(water ? 0.8 : 0.75, h * up + (water ? 0.35 : 0.2)), Math.cos(swing) * dist], to = [0, high ? h * 0.26 : h * between(R, 0.36, 0.44), 0]; if (place === 'orbit') { from[1] = 1.0; to[1] = 0.5; }
   for (const t of base.things) if (t.kind === 'land') { if (high) { t.near = 13; t.clear = 6.5; } else t.near = Math.max(t.near, dist * 0.95); if ((SUBJECTS[name] || {}).open) { t.clear = 7; t.trees = Math.round((t.trees || 0) * 0.55); } t.front = dist + 2; }
