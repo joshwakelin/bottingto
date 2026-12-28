@@ -4,6 +4,7 @@
 //   <link rel="stylesheet" href="/account/menu.css"><script src="/account/menu.js"></script>
 // and this right after its header (the one with id="site"):
 //   <script>BotsAccount.header()</script>
+// The switch between light and dark comes with the header. A page without that header puts <theme-switch></theme-switch> where it wants it.
 //
 // A button that starts with signing up can go straight to the place itself for somebody who is logged in:
 //   <a href="signup/" data-in="panel#buy">
@@ -27,11 +28,46 @@
   const ask = (method, path) => window.BOTS_MOCK ? window.BOTS_MOCK.request(method, path) : fetch(API + path, { method, credentials: 'include', headers: { Accept: 'application/json' } })
     .then((r) => r.ok ? r.json().catch(() => null) : Promise.reject(Object.assign(new Error(''), { status: r.status })));
 
-  // light or dark: a choice made in the settings holds on every page. With none made, the dashboard and the settings are light and
-  // the rest of the site follows the device.
-  const theme = () => { const t = read(THEME); return t === 'light' || t === 'dark' || t === 'auto' ? t : ''; };
-  const paint = () => { const t = theme() || (app ? 'light' : ''); if (t === 'light' || t === 'dark') HTML.dataset.theme = t; else delete HTML.dataset.theme; };
-  paint();
+  // light or dark: one choice, and every page has it. Until somebody makes one, every page follows their device.
+  const sys = matchMedia('(prefers-color-scheme:dark)'); let kept = ''; // kept: the choice, in a browser that won't store one
+  const theme = () => { const t = read(THEME) || kept; return t === 'light' || t === 'dark' || t === 'auto' ? t : ''; };
+  const dark = () => (HTML.dataset.theme || (sys.matches ? 'dark' : 'light')) === 'dark';
+  const paint = () => {
+    const t = theme(), set = t === 'light' || t === 'dark'; if (set) HTML.dataset.theme = t; else delete HTML.dataset.theme;
+    // the browser's own bar, on the pages that colour it for each theme
+    document.querySelectorAll('meta[name=theme-color][media]').forEach((m) => { if (!m.dataset.own) m.dataset.own = m.media; m.media = !set ? m.dataset.own : m.dataset.own.includes(t) ? 'all' : 'not all'; });
+    document.querySelectorAll('theme-switch').forEach(show); dispatchEvent(new Event('bots:theme'));
+  };
+  // everything changes at once: without this, each piece would fade at its own speed
+  const choose = (t) => {
+    const still = document.createElement('style'); still.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(still);
+    kept = t; write(THEME, t); paint(); getComputedStyle(document.body).color; requestAnimationFrame(() => requestAnimationFrame(() => still.remove()));
+  };
+
+  // <theme-switch></theme-switch>: the switch between light and dark, wherever a page puts one. One press, anywhere on it, turns it over.
+  // It draws itself in a shadow root, so it is the same on every page, and takes light or dark from where it stands.
+  // "Match my device" is in the settings.
+  const SWITCH = `<style>
+:host{display:inline-flex;flex:none;vertical-align:middle}:host([hidden]){display:none}
+button{position:relative;display:grid;grid-template-columns:28px 28px;place-items:center;box-sizing:border-box;width:62px;height:34px;margin:0;padding:3px;border:0;border-radius:17px;background:light-dark(#e6e6ea,#1a1d26);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:light-dark(#141416,#eef0f4);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button::after{content:"";position:absolute;inset:-5px}
+button:focus-visible{outline:2px solid var(--focus,currentColor);outline-offset:2px}
+i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,light-dark(#fff,#4a5061),light-dark(#f6f6f7,#343947));box-shadow:0 1px 2px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5)),0 0 0 .5px light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));transition:transform .28s cubic-bezier(.3,.8,.25,1)}
+svg{position:relative;width:16px;height:16px;fill:currentColor;transition:transform .4s cubic-bezier(.3,.8,.25,1),opacity .2s}
+[aria-checked=true] i{transform:translateX(28px)}
+[aria-checked=true] .sun{opacity:.55;transform:rotate(-90deg) scale(.88)}[aria-checked=false] .moon{opacity:.55;transform:rotate(35deg) scale(.88)}
+button:hover svg{opacity:1}
+@media (prefers-reduced-motion:reduce){i,svg{transition:none}}
+@media (forced-colors:active){button{border:1px solid ButtonText;padding:2px}i{top:2px;left:2px;background:Highlight;forced-color-adjust:none}svg{fill:ButtonText}}
+</style><button type="button" role="switch" aria-label="Dark mode"><i></i><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.9"/><path d="M10 1.9v1.7M10 16.4v1.7M1.9 10h1.7M16.4 10h1.7M4.27 4.27l1.2 1.2M14.53 14.53l1.2 1.2M4.27 15.73l1.2-1.2M14.53 5.47l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.9 12.2A7.6 7.6 0 1 1 7.8 3.1a6.4 6.4 0 0 0 9.1 9.1z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></button>`;
+  const show = (el) => { const b = el.shadowRoot && el.shadowRoot.querySelector('button'); if (b) { b.setAttribute('aria-checked', dark()); b.title = dark() ? 'Switch to light' : 'Switch to dark'; } };
+  if (window.customElements && !customElements.get('theme-switch')) customElements.define('theme-switch', class extends HTMLElement {
+    connectedCallback() {
+      if (!this.shadowRoot) { this.attachShadow({ mode: 'open' }).innerHTML = SWITCH; this.shadowRoot.querySelector('button').addEventListener('click', () => choose(dark() ? 'light' : 'dark')); }
+      show(this);
+    }
+  });
+  paint(); sys.addEventListener('change', paint);
 
   let me = note(), ui = null;
   const mark = () => HTML.classList.toggle('me', !!me || app);
@@ -67,12 +103,15 @@
     if (on) { const m = ui.site.querySelector('#menu[aria-expanded=true]'); if (m) m.click(); ui.site.classList.remove('away'); } else if (back) ui.b.focus();
   }
 
-  // Puts the menu where Log in and Sign up are, and hides those two while someone is logged in.
+  // Puts the menu where Log in and Sign up are, and hides those two while someone is logged in. The switch between light and dark goes
+  // before them; on a phone it is in the site's menu instead.
   function header() {
     const site = document.getElementById('site'), acts = site && site.querySelector('.acts');
     if (!acts || ui) return;
+    const links = site.querySelector('#links'); acts.prepend(document.createElement('theme-switch'));
+    if (links) { const row = document.createElement('div'); row.className = 'thr'; row.innerHTML = '<span>Dark mode</span><theme-switch></theme-switch>'; links.append(row); }
     const dash = document.createElement('a'), box = document.createElement('div'), here = location.href.split('#')[0];
-    dash.className = 'btn white sm am-d'; dash.href = to('panel');
+    dash.className = 'btn plain sm am-d'; dash.href = to('panel');
     dash.innerHTML = 'Dashboard <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     box.className = 'am';
     box.innerHTML = '<button type="button" class="am-b" aria-expanded="false" aria-controls="am-m"><span class="am-p" aria-hidden="true"></span></button><div class="am-m" id="am-m" role="group" aria-label="Account" hidden>'
@@ -105,5 +144,5 @@
   addEventListener('storage', (e) => { if (e.key === THEME) paint(); if (e.key === ME) { const m = note(); me = m && Object.assign({}, me, m); draw(); } });
   addEventListener('pageshow', (e) => { if (!e.persisted) return; paint(); me = note() && Object.assign({}, me, note()); draw(); if (me && ui && !app) check(); });
 
-  window.BotsAccount = { header, remember, forget, leave, picture, face, hidden, link: to, theme: (t) => { if (t) { write(THEME, t); paint(); if (!theme()) HTML.dataset.theme = t; } return theme(); } };
+  window.BotsAccount = { header, remember, forget, leave, picture, face, hidden, link: to, theme: (t) => { if (t) choose(t); return theme(); } };
 })();

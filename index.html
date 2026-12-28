@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="account/menu.css"><script src="account/menu.js"></script>
+<link rel="stylesheet" href="account/buttons.css"><link rel="stylesheet" href="account/menu.css"><script src="account/menu.js"></script>
 <style>
 /* ---------- tokens ---------- */
 :root{color-scheme:light dark;
@@ -59,16 +59,12 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 /* .sc is the Seychelles flag: official colours, five bands fanning from the foot of the "s" at the flag's 1:2 proportions; the dot takes the hoist blue. A hairline edge keeps the letters' shape where the white band meets a light background. */
 .word span{padding-right:.06em;margin-right:-.06em;background:conic-gradient(from 0deg at .215em 1.015em,#003F87 0 33.7deg,#FCD856 0 53.1deg,#D62828 0 71.6deg,#fff 0 80.5deg,#007A3D 0 180deg,#003F87 0 360deg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;-webkit-text-stroke:.5px light-dark(rgba(20,20,22,.3),rgba(255,255,255,.42))}.site:not(.page) .word span{-webkit-text-stroke:.6px rgba(255,255,255,.66)}@media (forced-colors:active){.word span{background:none;-webkit-text-fill-color:currentColor}}
 
-/* buttons: unchanged */
+/* buttons: their size. Their two colours are in account/buttons.css */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 24px;border-radius:10px;font:500 18px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
 .btn:active{transform:scale(.98)}
 .btn:focus-visible,.tab:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
-.white{background:linear-gradient(180deg,#fff 0%,#fafafa 48%,#ececec 100%);color:#111;border:1.5px solid #d9d9d9;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.22)}
-.white:hover{background:linear-gradient(180deg,#fff 0%,#fff 48%,#f2f2f2 100%)}
-.black{background:linear-gradient(180deg,#444 0%,#1c1c1c 48%,#050505 100%);color:#fff;border:1.5px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.35)}
-.black:hover{background:linear-gradient(180deg,#505050 0%,#262626 48%,#0a0a0a 100%)}
+.btn:not(.sm){--up:0 1px 2px rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.22)}
 .btn.sm{min-height:44px;padding:0 16px;gap:8px;border-radius:9px;font-size:15px}
-.white.sm{box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.12)}
 .signup{min-width:140px}
 .btn:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
@@ -87,15 +83,15 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 .acts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .signup.sm{min-width:0}
 #menu{display:none;width:44px;padding:0;flex-direction:column;gap:4px}
-#menu span{display:block;width:20px;height:3.5px;border-radius:2px;background:#fff;transition:transform var(--t2),opacity var(--t2)}
+#menu span{display:block;width:20px;height:3.5px;border-radius:2px;background:currentColor;transition:transform var(--t2),opacity var(--t2)}
 #menu[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
 #menu[aria-expanded=true] span:nth-child(2){opacity:0}
 #menu[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
-#links{position:absolute;right:0;top:calc(var(--hh) - 4px);z-index:5;display:none;flex-direction:column;min-width:240px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#2a2a2a,#0b0b0b 40%,#050505);border:1.5px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.5)}
+#links{position:absolute;right:0;top:calc(var(--hh) - 4px);z-index:5;display:none;flex-direction:column;min-width:240px;padding:8px;border-radius:12px;background:light-dark(#fff,#111319);border:1px solid light-dark(#e4e4e7,#262a34);box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 44px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.55))}
 #links.open{display:flex}
-#links a{color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:500;font-size:16px}
-#links a:hover{background:rgba(255,255,255,.12)}
-#links hr{width:100%;height:1px;margin:6px 0;border:0;background:rgba(255,255,255,.12)}
+#links a{color:light-dark(#141416,#eef0f4);text-shadow:none;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:500;font-size:16px}
+#links a:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+#links hr{width:100%;height:1px;margin:6px 0;border:0;background:light-dark(#e4e4e7,#262a34)}
 @media(max-width:900px){.nav,.signin{display:none}#menu{display:inline-flex}}
 
 /* ---------- hero copy ---------- */
@@ -201,10 +197,10 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .pcv{position:relative;overflow:hidden;container-type:inline-size;background:#0b0c12;border-left:1px solid var(--line)}
 .pcv>.art{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
 /* the whole banner is the button; its glossy tile sits in the corner */
-.pexp{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:inherit;background:none;color:#111;cursor:pointer}
+.pexp{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:inherit;background:none;color:light-dark(#111,#fff);cursor:pointer}
 .pexp:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-.pexp-i{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,#fff 0%,#fafafa 48%,#ececec 100%);border:1.5px solid #d9d9d9;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.08);transition:transform .15s,background-color .15s}
-.pexp:hover .pexp-i{background:linear-gradient(180deg,#fff 0%,#fff 48%,#f2f2f2 100%)}
+.pexp-i{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,light-dark(#fff,#444) 0%,light-dark(#fafafa,#1c1c1c) 48%,light-dark(#ececec,#050505) 100%);border:1.5px solid light-dark(#d9d9d9,#000);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.3)),inset 0 -1px 0 rgba(0,0,0,.05),0 0 0 1px light-dark(transparent,rgba(255,255,255,.1)),0 1px 2px rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.08);transition:transform .15s,background-color .15s}
+.pexp:hover .pexp-i{background:linear-gradient(180deg,light-dark(#fff,#505050) 0%,light-dark(#fff,#262626) 48%,light-dark(#f2f2f2,#0a0a0a) 100%)}
 .pexp:active .pexp-i{transform:scale(.94)}
 .pexp-i svg{transition:transform var(--t2) var(--ease)}
 .pexp:hover .pexp-i svg{transform:scale(1.12)}
@@ -740,8 +736,8 @@ pre .c{color:var(--ter);font-style:normal}
   <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a></nav>
   <div class="acts">
    <a class="signin" href="login/">Log in</a>
-   <a class="btn white sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-   <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+   <a class="btn prime sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
   <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
  </div>
@@ -759,8 +755,8 @@ pre .c{color:var(--ter);font-style:normal}
    <h1>The infrastructure for programmatic actions</h1>
    <p class="sub">Ethically sourced Roblox and Discord accounts with real, fully customizable footprints, Instagram engagement, and captchas solved in seconds. One API.</p>
    <div class="ctas">
-    <a class="btn white" href="signup/" data-in="panel">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    <a class="btn black" href="#api"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.9 1.49Q9.62 3.42 13.03 5.9Q13.23 6.05 13.41 6.23Q13.58 6.42 13.72 6.64Q13.85 6.86 13.94 7.1Q14.03 7.34 14.07 7.59Q14.11 7.84 14.1 8.1Q14.09 8.36 14.03 8.61Q13.97 8.85 13.86 9.09Q13.75 9.32 13.6 9.53Q13.36 9.86 13.03 10.1Q9.62 12.58 5.9 14.51Q5.67 14.63 5.42 14.7Q5.18 14.77 4.92 14.79Q4.67 14.81 4.41 14.78Q4.16 14.76 3.91 14.68Q3.67 14.6 3.45 14.48Q3.22 14.35 3.03 14.19Q2.83 14.02 2.67 13.82Q2.51 13.62 2.39 13.4Q2.12 12.88 2.1 12.29Q1.95 8 2.1 3.71Q2.11 3.45 2.17 3.2Q2.23 2.95 2.33 2.72Q2.44 2.49 2.59 2.28Q2.74 2.07 2.93 1.9Q3.12 1.72 3.33 1.59Q3.55 1.45 3.79 1.36Q4.03 1.27 4.28 1.23Q4.54 1.19 4.79 1.2Q5.38 1.22 5.9 1.49z"/></svg>Watch the tutorial</a>
+    <a class="btn prime" href="signup/" data-in="panel">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="btn plain" href="#api"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.9 1.49Q9.62 3.42 13.03 5.9Q13.23 6.05 13.41 6.23Q13.58 6.42 13.72 6.64Q13.85 6.86 13.94 7.1Q14.03 7.34 14.07 7.59Q14.11 7.84 14.1 8.1Q14.09 8.36 14.03 8.61Q13.97 8.85 13.86 9.09Q13.75 9.32 13.6 9.53Q13.36 9.86 13.03 10.1Q9.62 12.58 5.9 14.51Q5.67 14.63 5.42 14.7Q5.18 14.77 4.92 14.79Q4.67 14.81 4.41 14.78Q4.16 14.76 3.91 14.68Q3.67 14.6 3.45 14.48Q3.22 14.35 3.03 14.19Q2.83 14.02 2.67 13.82Q2.51 13.62 2.39 13.4Q2.12 12.88 2.1 12.29Q1.95 8 2.1 3.71Q2.11 3.45 2.17 3.2Q2.23 2.95 2.33 2.72Q2.44 2.49 2.59 2.28Q2.74 2.07 2.93 1.9Q3.12 1.72 3.33 1.59Q3.55 1.45 3.79 1.36Q4.03 1.27 4.28 1.23Q4.54 1.19 4.79 1.2Q5.38 1.22 5.9 1.49z"/></svg>Watch the tutorial</a>
    </div>
   </div>
  </div>
@@ -828,13 +824,13 @@ pre .c{color:var(--ter);font-style:normal}
   <div class="pmore">
    <p>More platforms are on the roadmap.</p>
    <!-- point this at the all-platforms page once it exists -->
-   <a class="btn white sm" href="#platforms">View all platforms <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="btn plain sm" href="#platforms">View all platforms <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
  </div>
 </section>
 
 <dialog class="pdlg" id="pd-roblox" aria-labelledby="pdh-roblox">
- <div class="pd-bar"><span class="pd-grab" aria-hidden="true"></span><button class="btn white sm pd-x" type="button" data-close aria-label="Close"><svg width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div class="pd-bar"><span class="pd-grab" aria-hidden="true"></span><button class="btn plain sm pd-x" type="button" data-close aria-label="Close"><svg width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <div class="pd-in">
   <div class="pd-hd">
    <div class="pd-l">
@@ -842,7 +838,7 @@ pre .c{color:var(--ter);font-style:normal}
     <h2 id="pdh-roblox">Roblox accounts</h2>
     <p>Accounts with custom avatars and display names in the regions you choose, ready for QA, load tests and automated play across experiences.</p>
     <p class="pd-st" data-stock="roblox" hidden></p>
-    <div class="pd-cta"><a class="btn black sm" href="signup/?next=/panel/%23buy" data-in="panel#buy">Order Roblox accounts</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <div class="pd-cta"><a class="btn prime sm" href="signup/?next=/panel/%23buy" data-in="panel#buy">Order Roblox accounts</a><a class="btn plain sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Custom avatars, display names and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you choose</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Built for QA, load tests and automated play</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Profiles that rotate across a batch</li></ul>
   </div>
@@ -866,7 +862,7 @@ pre .c{color:var(--ter);font-style:normal}
  </div>
 </dialog>
 <dialog class="pdlg" id="pd-discord" aria-labelledby="pdh-discord">
- <div class="pd-bar"><span class="pd-grab" aria-hidden="true"></span><button class="btn white sm pd-x" type="button" data-close aria-label="Close"><svg width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div class="pd-bar"><span class="pd-grab" aria-hidden="true"></span><button class="btn plain sm pd-x" type="button" data-close aria-label="Close"><svg width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <div class="pd-in">
   <div class="pd-hd">
    <div class="pd-l">
@@ -874,7 +870,7 @@ pre .c{color:var(--ter);font-style:normal}
     <h2 id="pdh-discord">Discord accounts</h2>
     <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches straight to your stack for bots, tooling and automations.</p>
     <p class="pd-st" data-stock="discord" hidden></p>
-    <div class="pd-cta"><a class="btn black sm" href="signup/" data-in="panel">Order Discord accounts</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <div class="pd-cta"><a class="btn prime sm" href="signup/" data-in="panel">Order Discord accounts</a><a class="btn plain sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own usernames, pictures, statuses and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Account cookies, online server members and offline bots</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered in batches straight to your stack</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Matched to the region of your proxies</li></ul>
   </div>
@@ -899,7 +895,7 @@ pre .c{color:var(--ter);font-style:normal}
  </div>
 </dialog>
 <dialog class="pdlg" id="pd-instagram" aria-labelledby="pdh-instagram">
- <div class="pd-bar"><span class="pd-grab" aria-hidden="true"></span><button class="btn white sm pd-x" type="button" data-close aria-label="Close"><svg width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div class="pd-bar"><span class="pd-grab" aria-hidden="true"></span><button class="btn plain sm pd-x" type="button" data-close aria-label="Close"><svg width="16" height="16" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <div class="pd-in">
   <div class="pd-hd">
    <div class="pd-l">
@@ -907,7 +903,7 @@ pre .c{color:var(--ter);font-style:normal}
     <h2 id="pdh-instagram">Instagram engagement</h2>
     <p>Likes, followers, comments and views that arrive over days instead of all at once.</p>
     <p class="pd-st" data-stock="instagram" hidden></p>
-    <div class="pd-cta"><a class="btn black sm" href="signup/" data-in="panel">Order for Instagram</a><a class="btn white sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <div class="pd-cta"><a class="btn prime sm" href="signup/" data-in="panel">Order for Instagram</a><a class="btn plain sm" href="#api" data-close>See the API <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>For any public profile, post or reel</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>From our own pool of accounts</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>You choose how many days it takes</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Ordered from your dashboard or the API</li></ul>
   </div>
@@ -941,7 +937,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
      <div><dt>Access</dt><dd>Same API key as your accounts</dd></div>
     </dl>
-    <div class="pb"><a class="btn white sm" href="signup/" data-in="panel">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn black sm" href="#api">Explore the docs</a><a class="pdemo" href="#api"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.9 1.49Q9.62 3.42 13.03 5.9Q13.23 6.05 13.41 6.23Q13.58 6.42 13.72 6.64Q13.85 6.86 13.94 7.1Q14.03 7.34 14.07 7.59Q14.11 7.84 14.1 8.1Q14.09 8.36 14.03 8.61Q13.97 8.85 13.86 9.09Q13.75 9.32 13.6 9.53Q13.36 9.86 13.03 10.1Q9.62 12.58 5.9 14.51Q5.67 14.63 5.42 14.7Q5.18 14.77 4.92 14.79Q4.67 14.81 4.41 14.78Q4.16 14.76 3.91 14.68Q3.67 14.6 3.45 14.48Q3.22 14.35 3.03 14.19Q2.83 14.02 2.67 13.82Q2.51 13.62 2.39 13.4Q2.12 12.88 2.1 12.29Q1.95 8 2.1 3.71Q2.11 3.45 2.17 3.2Q2.23 2.95 2.33 2.72Q2.44 2.49 2.59 2.28Q2.74 2.07 2.93 1.9Q3.12 1.72 3.33 1.59Q3.55 1.45 3.79 1.36Q4.03 1.27 4.28 1.23Q4.54 1.19 4.79 1.2Q5.38 1.22 5.9 1.49z"/></svg>Watch a demo</a></div>
+    <div class="pb"><a class="btn prime sm" href="signup/" data-in="panel">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn plain sm" href="#api">Explore the docs</a><a class="pdemo" href="#api"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.9 1.49Q9.62 3.42 13.03 5.9Q13.23 6.05 13.41 6.23Q13.58 6.42 13.72 6.64Q13.85 6.86 13.94 7.1Q14.03 7.34 14.07 7.59Q14.11 7.84 14.1 8.1Q14.09 8.36 14.03 8.61Q13.97 8.85 13.86 9.09Q13.75 9.32 13.6 9.53Q13.36 9.86 13.03 10.1Q9.62 12.58 5.9 14.51Q5.67 14.63 5.42 14.7Q5.18 14.77 4.92 14.79Q4.67 14.81 4.41 14.78Q4.16 14.76 3.91 14.68Q3.67 14.6 3.45 14.48Q3.22 14.35 3.03 14.19Q2.83 14.02 2.67 13.82Q2.51 13.62 2.39 13.4Q2.12 12.88 2.1 12.29Q1.95 8 2.1 3.71Q2.11 3.45 2.17 3.2Q2.23 2.95 2.33 2.72Q2.44 2.49 2.59 2.28Q2.74 2.07 2.93 1.9Q3.12 1.72 3.33 1.59Q3.55 1.45 3.79 1.36Q4.03 1.27 4.28 1.23Q4.54 1.19 4.79 1.2Q5.38 1.22 5.9 1.49z"/></svg>Watch a demo</a></div>
    </div>
    <!-- the captcha art: a clear acrylic padlock that its brass key opens (5:4) -->
    <div class="art" data-scene="lock" data-seed="5" data-reveal role="img" aria-label="Pixel art of a clear acrylic padlock on a dark cutting mat: a brass key slides into the keyway, the pins inside line up on the shear line with a mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint"><canvas></canvas><div class="dots"></div></div>
@@ -1083,8 +1079,8 @@ pre .c{color:var(--ter);font-style:normal}
    </ol>
    <p class="fcap" aria-hidden="true"><b>Choose a platform and region</b><span>Roblox or Discord, down to the city.</span></p>
    <div class="ctas">
-    <a class="btn black sm" href="signup/" data-in="panel">Get an API key</a>
-    <a class="btn white sm" href="#api">Read the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="btn prime sm" href="signup/" data-in="panel">Get an API key</a>
+    <a class="btn plain sm" href="#api">Read the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    </div>
   </div>
   <div class="lc">
@@ -1094,7 +1090,7 @@ pre .c{color:var(--ter);font-style:normal}
      <button class="tab" role="tab" id="t-py" aria-controls="p-py" aria-selected="false" tabindex="-1">Python</button>
      <button class="tab" role="tab" id="t-sh" aria-controls="p-sh" aria-selected="false" tabindex="-1">cURL</button>
     </div>
-    <button class="btn white sm" id="copy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.3 2.8h4.1a2.8 2.8 0 0 1 2.8 2.8v4.1"></path><path d="M4.1 6.9h3.8a1.2 1.2 0 0 1 1.2 1.2v3.8a1.2 1.2 0 0 1-1.2 1.2H4.1a1.2 1.2 0 0 1-1.2-1.2V8.1a1.2 1.2 0 0 1 1.2-1.2z" fill="currentColor" stroke-width="2.8"></path></svg><span>Copy</span></button>
+    <button class="btn plain sm" id="copy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.3 2.8h4.1a2.8 2.8 0 0 1 2.8 2.8v4.1"></path><path d="M4.1 6.9h3.8a1.2 1.2 0 0 1 1.2 1.2v3.8a1.2 1.2 0 0 1-1.2 1.2H4.1a1.2 1.2 0 0 1-1.2-1.2V8.1a1.2 1.2 0 0 1 1.2-1.2z" fill="currentColor" stroke-width="2.8"></path></svg><span>Copy</span></button>
    </div>
    <div class="lb">
 <pre id="p-js" role="tabpanel" aria-labelledby="t-js"><code>import Bots from "@bots-sc/sdk";
@@ -1167,8 +1163,8 @@ curl https://api.bots.sc/v1/captchas/solve \
   <h2 class="big">Put your bots<br>on real infrastructure.</h2>
   <p class="sub">Pick a platform, choose a region and place your first batch or send your first solve in a few minutes.</p>
   <div class="ctas">
-   <a class="btn white" href="signup/" data-in="panel">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-   <a class="btn black" href="#cta">Talk to sales</a>
+   <a class="btn prime" href="signup/" data-in="panel">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="btn plain" href="#cta">Talk to sales</a>
   </div>
  </div>
 </section>

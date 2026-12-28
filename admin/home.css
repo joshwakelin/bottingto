@@ -4,6 +4,8 @@
 
 /* hello, in front of the mountains (sky.js), with the lines between the cells drawn over them */
 .hi{position:relative;display:flex;align-items:center;min-height:216px;border-radius:16px;overflow:hidden;background:#0c1230;color:#fff}
+/* its picture is always of the night, so what stands on it is the dark theme's. On a phone the words are under the picture instead */
+@media (min-width:761px){.hi{color-scheme:dark}}
 .sky{position:absolute;inset:0;overflow:hidden}.sky canvas{display:block;image-rendering:pixelated}
 .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,3,10,.3) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(rgba(2,3,10,.3) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(90deg,rgba(6,8,24,.66),rgba(6,8,24,.5) 34%,rgba(6,8,24,0) 62%)}
 .hit{position:relative;padding:24px 32px;max-width:560px}.hit p{margin:0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.86)}.hit h1{margin:4px 0 0;font-size:34px;font-weight:500;line-height:1.14;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}.hit .hin{margin-top:8px;font-size:16px}

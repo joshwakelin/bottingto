@@ -27,7 +27,7 @@ const shell = (o, h, body) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${o.root}blog/blog.css"><link rel="stylesheet" href="${o.root}blog/flags.css">
+<link rel="stylesheet" href="${o.root}account/buttons.css"><link rel="stylesheet" href="${o.root}blog/blog.css"><link rel="stylesheet" href="${o.root}blog/flags.css">
 <link rel="stylesheet" href="${o.root}account/menu.css"><script src="${o.root}account/menu.js"></script>${h.extra || ''}
 </head>
 <body>
@@ -43,8 +43,8 @@ export const header = (o, over) => { const nav = [['Platforms', '/index.html#pla
   <nav class="nav" aria-label="Main">${nav}</nav>
   <div class="acts">
    <a class="signin" href="${o.link('/login/')}">Log in</a>
-   <a class="btn white sm signup" href="${o.link('/signup/')}">Sign up ${ARROW}</a>
-   <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+   <a class="btn prime sm signup" href="${o.link('/signup/')}">Sign up ${ARROW}</a>
+   <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
   <nav id="links" aria-label="Menu">${nav}<hr><a href="${o.link('/login/')}">Log in</a><a href="${o.link('/signup/')}">Sign up</a></nav>
  </div>
@@ -71,7 +71,7 @@ const pic = (o, a, size) => `<span class="av${size ? ' ' + size : ''}"><img src=
 const edited = (p) => (p.updated && iso(p.updated) > [iso(p.date), p.first ? iso(p.first) : ''].sort()[1] ? p.updated : null);
 // the line under the picture. The editor shows the same one
 export const byline = (p, options) => { const o = opts(options), a = p.author; return `<div class="who">${a ? pic(o, a) : ''}<div>${a ? `<b>${esc(a.username)}</b>` : ''}<p>${[`<time datetime="${iso(p.date)}">${day(p.date, 1)}</time>`, `${minutes(p.markdown)} min read`, p.category && (o.link ? `<a href="${esc(o.link('/blog/#in=' + encodeURIComponent(p.category)))}">${esc(p.category)}</a>` : esc(p.category)), edited(p) && `Updated <time datetime="${iso(p.updated)}">${day(p.updated, 1)}</time>`].filter(Boolean).map((t) => `<span>${t}</span>`).join(' ')}</p></div></div>`; };
-const LINK = '<button type="button" class="btn white sm" data-link><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.229q.213.349.504.654a3.56 3.56 0 0 0 4.454.59q.391-.24.73-.59l3.239-3.372c1.43-1.49 1.43-3.904 0-5.394a3.564 3.564 0 0 0-5.183 0l-.714.743"/><path d="m10.97 18.14l-.713.743a3.564 3.564 0 0 1-5.184 0c-1.43-1.49-1.43-3.905 0-5.394l3.24-3.372a3.564 3.564 0 0 1 5.183 0q.291.305.504.654"/></svg><span>Copy link</span></button>';
+const LINK = '<button type="button" class="btn plain sm" data-link><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.229q.213.349.504.654a3.56 3.56 0 0 0 4.454.59q.391-.24.73-.59l3.239-3.372c1.43-1.49 1.43-3.904 0-5.394a3.564 3.564 0 0 0-5.183 0l-.714.743"/><path d="m10.97 18.14l-.713.743a3.564 3.564 0 0 1-5.184 0c-1.43-1.49-1.43-3.905 0-5.394l3.24-3.372a3.564 3.564 0 0 1 5.183 0q.291.305.504.654"/></svg><span>Copy link</span></button>';
 // and who that was, once the post has been read
 const about = (o, p, others) => { const a = p.author, more = a && others.some((q) => q.author && q.author.username === a.username); return a ? `<section class="bio" aria-label="Written by ${esc(a.username)}">${pic(o, a, 'l')}<div><b>${esc(a.username)}</b>${a.role ? `<span>${esc(a.role)}</span>` : ''}${a.bio ? `<p>${esc(a.bio)}</p>` : ''}${more ? `<a href="${esc(o.link('/blog/#by=' + encodeURIComponent(a.username)))}">More by ${esc(a.username)}</a>` : ''}</div>${LINK}</section>` : ''; };
 const meta = (p) => `${p.category ? esc(p.category) + ' · ' : ''}<time datetime="${iso(p.date)}">${day(p.date, 1)}</time>`, small = (o, p) => (p.author ? `${pic(o, p.author, 's')}<span><b>${esc(p.author.username)}</b> · ${meta(p)}</span>` : meta(p));
@@ -114,7 +114,7 @@ ${html}
   </div>${about(o, p, others)}</div>${beside}</div>
  </article>
  <div class="in">
-${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn black" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn white" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
+${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
  </div>
 </main>
 ${footer(o)}`;

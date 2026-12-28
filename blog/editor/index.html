@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../blog.css"><link rel="stylesheet" href="../flags.css"><link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="../../account/buttons.css"><link rel="stylesheet" href="../blog.css"><link rel="stylesheet" href="../flags.css"><link rel="stylesheet" href="editor.css"><script src="../../account/menu.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -17,7 +17,7 @@
 <script type="module">
 import { connect } from './store.js'; import { mount } from './editor.js';
 const app = document.getElementById('app');
-connect().then(({ api, can }) => mount(app, { api, can }), () => { app.innerHTML = '<main class="in ls"><div class="lh"><div><h1>Posts</h1><p>Log in with an account that can edit the blog.</p></div><a class="btn black" href="../../login/">Log in</a></div></main>'; });
+connect().then(({ api, can }) => mount(app, { api, can }), () => { app.innerHTML = '<main class="in ls"><div class="lh"><div><h1>Posts</h1><p>Log in with an account that can edit the blog.</p></div><a class="btn prime" href="../../login/">Log in</a></div></main>'; });
 </script>
 </body>
 </html>

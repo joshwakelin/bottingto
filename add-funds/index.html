@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&display=swap">
-<link rel="stylesheet" href="../account/menu.css"><link rel="stylesheet" href="../account/page.css"><link rel="stylesheet" href="add-funds.css">
+<link rel="stylesheet" href="../account/menu.css"><link rel="stylesheet" href="../account/buttons.css"><link rel="stylesheet" href="../account/page.css"><link rel="stylesheet" href="add-funds.css">
 <script src="../account/menu.js"></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
   <a class="word" href="../" aria-label="bots.sc home">bots<span>.sc</span></a>
   <nav class="nav" aria-label="Main"><a href="../#platforms">Platforms</a><a href="../#captcha">Captcha</a><a href="../#api">Docs</a></nav>
   <div class="acts">
-   <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+   <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
   <nav id="links" aria-label="Menu"><a href="../#platforms">Platforms</a><a href="../#captcha">Captcha</a><a href="../#api">Docs</a></nav>
  </div>
@@ -34,7 +34,7 @@
 <div style="display: {{shD}}">
 <h1 id="hsh" tabindex="-1">Add funds</h1>
 <div class="g2 nyt"><div class="stw"><div class="stm"><div class="pap"><div class="pic"><span class="px" aria-hidden="true"></span></div></div></div></div>
-<section role="status"><h2>Adding funds isn’t open yet</h2><p class="hp">Your balance stays as it is until then.</p><a class="btn sm white" href="{{shH}}">Back to the dashboard<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></a></section></div>
+<section role="status"><h2>Adding funds isn’t open yet</h2><p class="hp">Your balance stays as it is until then.</p><a class="btn sm prime" href="{{shH}}">Back to the dashboard<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></a></section></div>
 </div>
 <div style="display: {{pyF}}">
 <a class="bk" href="{{bkH}}" style="display: {{bkD}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 3.4 5.6 8l4.6 4.6"></path></svg>{{bkL}}</a>
@@ -60,7 +60,7 @@
 <div class="sr" style="display: {{afOrD}}"><dt><span>Your order<small>{{afOrS}}</small></span></dt><dd>{{afOrT}}</dd></div>
 <div class="sr"><dt>{{afBalL}}</dt><dd>{{afBal}}</dd></div>
 </dl>
-<button type="button" class="btn white" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+<button type="button" class="btn prime" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
 </aside>
 </div>
 <section class="pyl" aria-labelledby="hpys"><h2 id="hpys">Payments</h2>
@@ -78,11 +78,11 @@
 <div class="pyb"><div aria-live="polite"><h1 id="hpy" tabindex="-1">{{py.h}}</h1><p class="hp">{{py.p}}</p></div>
 <div class="cry" style="display: {{py.crD}}"><span class="qr"><svg viewBox="{{py.qv}}" role="img" aria-label="Code to scan with your wallet"><path fill="#000" d="{{py.qd}}"></path></svg></span><div><span class="lab">{{py.sumL}}</span><div class="cpy"><span>{{py.sum}}</span><button type="button" class="q sm" aria-label="Copy the amount" data-on-click="py.cpA">{{py.cpAL}}</button></div><span class="lab">To this address</span><div class="cpy" style="margin: 0"><span>{{py.adr}}</span><button type="button" class="q sm" aria-label="Copy the address" data-on-click="py.cpB">{{py.cpBL}}</button></div><p class="hp" style="margin-top: 12px; font-size: 14px">{{py.net}}</p></div></div>
 <p class="pyt" style="display: {{py.tD}}"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px"><use href="#g-waiting"></use></svg><span>{{py.t}}</span><b>{{py.left}}</b></p>
-<div class="pyg" style="display: {{py.btD}}"><button type="button" class="btn sm white" style="display: {{py.goD}}" aria-disabled="{{py.goX}}" data-on-click="py.go">{{py.goL}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button><a class="btn sm white" href="{{py.toH}}" style="display: {{py.toD}}">{{py.toL}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="btn sm black" href="{{py.uri}}" style="display: {{py.uriD}}">Open in wallet</a><a class="q" href="{{py.rc}}" download style="display: {{py.rcD}}; height: 44px"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>Receipt</a></div>
+<div class="pyg" style="display: {{py.btD}}"><button type="button" class="btn sm prime" style="display: {{py.goD}}" aria-disabled="{{py.goX}}" data-on-click="py.go">{{py.goL}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button><a class="btn sm prime" href="{{py.toH}}" style="display: {{py.toD}}">{{py.toL}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="btn sm prime" href="{{py.uri}}" style="display: {{py.uriD}}">Open in wallet</a><a class="q" href="{{py.rc}}" download style="display: {{py.rcD}}; height: 44px"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>Receipt</a></div>
 </div>
 </section>
 </div>
-<div class="mbar {{pyMb}}"><p>{{afMb}}<small>{{afMbS}}</small></p><button type="button" class="btn sm white" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
+<div class="mbar {{pyMb}}"><p>{{afMb}}<small>{{afMbS}}</small></p><button type="button" class="btn sm prime" aria-disabled="{{afDis}}" data-on-click="payGo">{{afBtn}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
 </div>
 <div class="fbar" role="status" style="display: {{tsD}}"><span>{{tsT}}</span><button type="button" aria-label="Dismiss" data-on-click="tsX"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
 </template>

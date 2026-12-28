@@ -1,0 +1,12 @@
+/* The two kinds of button, the same on every page.
+
+   .prime is what a page or a card is for: black on light, white on dark. One to a card.
+   .plain is anything beside it, the other way round: white on light, black on dark.
+
+   They go by the ground they stand on (color-scheme), and never name a colour of their own. So on a picture that is always dark, like
+   the homepage's beach, they are the dark theme's in both themes. How big a button is, is each page's own; --up is its shadow. */
+.btn{--up:0 1px 2px light-dark(rgba(0,0,0,.14),rgba(0,0,0,.3))}
+.prime,.prime:hover{color:light-dark(#fff,#111);border:1.5px solid light-dark(#000,#d9d9d9);background:linear-gradient(180deg,light-dark(#444,#fff) 0%,light-dark(#1c1c1c,#fafafa) 48%,light-dark(#050505,#ececec) 100%);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.3),#fff),inset 0 -1px 0 light-dark(rgba(255,255,255,.05),rgba(0,0,0,.05)),var(--up)}
+.plain,.plain:hover{color:light-dark(#111,#fff);border:1.5px solid light-dark(#d9d9d9,#000);background:linear-gradient(180deg,light-dark(#fff,#444) 0%,light-dark(#fafafa,#1c1c1c) 48%,light-dark(#ececec,#050505) 100%);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.3)),inset 0 -1px 0 light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05)),0 0 0 1px light-dark(transparent,rgba(255,255,255,.1)),var(--up)}
+.prime:hover{background:linear-gradient(180deg,light-dark(#505050,#fff) 0%,light-dark(#262626,#fff) 48%,light-dark(#0a0a0a,#f2f2f2) 100%)}
+.plain:hover{background:linear-gradient(180deg,light-dark(#fff,#505050) 0%,light-dark(#fff,#262626) 48%,light-dark(#f2f2f2,#0a0a0a) 100%)}

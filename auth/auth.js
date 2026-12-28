@@ -205,6 +205,6 @@ const FROM = { access_denied: 'That was cancelled. Pick a way to continue.', no_
   }
   function frame(now) { if (still.matches) return; requestAnimationFrame(frame); if (!seen || now - last < 100) return; last = now; draw(now / 1000); }
   new ResizeObserver(() => lay()).observe(document.documentElement); new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
-  const again = () => pick().catch(() => {}); sys.addEventListener('change', again); small.addEventListener('change', again); still.addEventListener('change', () => { draw(3); requestAnimationFrame(frame); }); again(); requestAnimationFrame(frame);
+  const again = () => pick().catch(() => {}); addEventListener('bots:theme', again); small.addEventListener('change', again); still.addEventListener('change', () => { draw(3); requestAnimationFrame(frame); }); again(); requestAnimationFrame(frame);
 })();
 })();

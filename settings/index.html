@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../blog/flags.css"><link rel="stylesheet" href="../account/menu.css"><link rel="stylesheet" href="../account/page.css"><link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="../blog/flags.css"><link rel="stylesheet" href="../account/menu.css"><link rel="stylesheet" href="../account/buttons.css"><link rel="stylesheet" href="../account/page.css"><link rel="stylesheet" href="settings.css">
 <script src="../account/menu.js"></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
   <a class="word" href="../" aria-label="bots.sc home">bots<span>.sc</span></a>
   <nav class="nav" aria-label="Main"><a href="../#platforms">Platforms</a><a href="../#captcha">Captcha</a><a href="../#api">Docs</a></nav>
   <div class="acts">
-   <button class="btn black sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+   <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
   <nav id="links" aria-label="Menu"><a href="../#platforms">Platforms</a><a href="../#captcha">Captcha</a><a href="../#api">Docs</a></nav>
  </div>
@@ -38,7 +38,7 @@
 <div class="scn">
 <div style="display: {{se0}}">
 <section class="card scd" aria-labelledby="hs2"><h2 id="hs2" class="h2c">Username</h2>
-<form class="unf" data-on-submit="unGo"><label class="fld"><span class="vh">Username</span><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px"><use href="#g-profile"></use></svg><input id="un" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="unn" aria-invalid="{{unBad}}" value="{{unV}}" data-on-input="onUn"></label><button type="submit" class="btn black sm" aria-disabled="{{unDis}}">{{unB}}</button></form>
+<form class="unf" data-on-submit="unGo"><label class="fld"><span class="vh">Username</span><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true" style="width: 16px; height: 16px"><use href="#g-profile"></use></svg><input id="un" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="unn" aria-invalid="{{unBad}}" value="{{unV}}" data-on-input="onUn"></label><button type="submit" class="btn prime sm" aria-disabled="{{unDis}}">{{unB}}</button></form>
 <p class="ferr {{unC}}" id="unn" role="status">{{unN}}</p></section>
 <section class="card scd" aria-labelledby="hs3"><h2 id="hs3" class="h2c">Appearance</h2>
 <div class="gseg gtab" role="group" aria-label="Appearance" style="margin: 14px 0 14px"><button type="button" aria-pressed="{{pr.th0}}" data-on-click="pick.th0">Light</button><button type="button" aria-pressed="{{pr.th1}}" data-on-click="pick.th1">Dark</button><button type="button" aria-pressed="{{pr.th2}}" data-on-click="pick.th2">Match my device</button></div></section>
@@ -91,7 +91,7 @@
 <div class="fg" style="display: {{d.codeD}}"><label class="lab" for="d-code">{{d.codeL}}</label><div class="fld cdi"><input id="d-code" type="text" inputmode="{{d.codeM}}" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="{{d.codeX}}" placeholder="000000" aria-describedby="d-code-n" aria-invalid="{{d.codeB}}" value="{{d.codeV}}" data-on-input="d.codeOn"></div><p class="ferr {{d.codeC}}" id="d-code-n" role="status">{{d.codeN}}</p></div>
 <div class="fg" style="display: {{d.delD}}"><label class="lab" for="d-del">{{d.delL}}</label><div class="fld "><input id="d-del" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="d-del-n" aria-invalid="{{d.delB}}" value="{{d.delV}}" data-on-input="d.delOn"></div><p class="ferr {{d.delC}}" id="d-del-n" role="status">{{d.delN}}</p></div>
 <button type="button" class="lk" style="display: {{d.reD}}; margin-top: 4px" data-on-click="d.re">{{d.reT}}</button>
-<div class="sdb"><button type="button" class="q" style="display: {{d.noD}}" data-on-click="d.x">Cancel</button><button type="submit" class="btn black sm" aria-disabled="{{d.dis}}">{{d.b}}</button></div>
+<div class="sdb"><button type="button" class="q" style="display: {{d.noD}}" data-on-click="d.x">Cancel</button><button type="submit" class="btn prime sm" aria-disabled="{{d.dis}}">{{d.b}}</button></div>
 </form>
 </div>
 <div class="fbar" role="status" style="display: {{tsD}}"><span>{{tsT}}</span><button type="button" aria-label="Dismiss" data-on-click="tsX"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
