@@ -1,20 +1,16 @@
 /* Terms and Privacy. Everything they share with the site (tokens, header, cover, text, footer) is in blog/blog.css; this is only what is theirs. */
 /* ---------- the picture: the same by day and by night, as the homepage's scenes are ---------- */
-.cover.low{--H:570px;--X:1272px;height:560px;background:#050508}
+/* it stands beside the title while there is room for both, and under it on small tablets and phones */
+.cover.low{--H:570px;--X:1272px;--s:.7;height:560px;background:#050508}
 .low .in{padding-top:154px}
 .low .t{max-width:none;text-wrap:balance}
 .up{margin:16px 0 0;font-size:17px;color:#d5d8e2}
-/* the handshake: beside the title while there is room for both, under it on small tablets and phones */
-.cover.shake{--s:.7}
-@media(max-width:1360px){.cover.shake:not(.sm){--W:1380px;--X:954px}}
-@media(max-width:1120px){.cover.shake:not(.sm){--W:1140px;--X:786px}}
-@media(max-width:900px){.cover.shake:not(.sm){--W:918px;--H:564px;--X:459px;--s:.5;height:560px;min-height:0}.shake .in{padding-top:calc(var(--hh) + 14px)}.shake .up{margin-top:8px;font-size:16px}}
-@media(max-width:560px){.cover.shake:not(.sm){--W:570px;--H:516px;--X:285px;height:510px}}
-/* the vault */
-@media(min-width:1101px) and (max-width:1240px){.cover.vault{--s:.8}}
 @media(min-width:1921px){.cover.low{--c:4px;--W:2560px;--H:760px;--X:1696px;height:740px}}
 @media(min-width:2561px){.cover.low{--c:5px;--W:3200px;--H:950px;--X:2120px;height:920px}}
-@media(max-width:1100px){.cover.vault:not(.sm){--W:1104px;--H:564px;--X:573px;--s:.53;height:560px;min-height:0}.vault .in{padding-top:calc(var(--hh) + 14px)}.vault .up{margin-top:8px;font-size:16px}}
+@media(max-width:1360px){.cover.low:not(.sm){--W:1380px;--X:954px}}
+@media(max-width:1120px){.cover.low:not(.sm){--W:1140px;--X:786px}}
+@media(max-width:900px){.cover.low:not(.sm){--W:918px;--H:564px;--X:459px;--s:.5;height:560px;min-height:0}.low .in{padding-top:calc(var(--hh) + 14px)}.up{margin-top:8px;font-size:16px}}
+@media(max-width:560px){.cover.low:not(.sm){--W:570px;--X:285px}}
 
 /* ---------- three columns: the list, the words, and what they come to ---------- */
 .lg{display:grid;grid-template-columns:212px minmax(0,1fr);gap:0 64px;padding:clamp(24px,3vw,40px) 0 0}
