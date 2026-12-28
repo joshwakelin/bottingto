@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bots.sc</title>
 <meta name="description" content="Bot accounts for Roblox and Discord, Instagram likes, followers, comments and views, and captcha solving for 5+ vendors, on one network and one API.">
-<meta name="claude:search" content="The bots.sc homepage: bot accounts for Roblox and Discord, Instagram likes, followers, comments and views, plus captcha solving and bot unblockers, on one network. A visible sticky navigation bar, the animated pixel-art Seychelles beach hero (pink granite, palms, a walking giant tortoise, a boat flying the Seychelles flag) with the headline &quot;Bot accounts and captcha solving on one network&quot;, a proof strip of figures, three wide platform banners for Roblox, Discord and Instagram, each with an order card and a delivered-accounts card on a blank pixel canvas, opening a detail dialog (a bottom sheet on phones) with a checklist, prices, customizations and links to the other platforms, a dark captcha section with vendors, speed, routing and access plus a Watch a demo button, a numbered network section, a section headed &quot;Match your accounts to your proxies&quot; with a spinning pixel-art globe of real coastlines, a satellite that beams down to the chosen city, region or country, example Roblox and Discord account cards, and a target panel with country, region and city, coordinates, local time, the proxy to pair with, a code snippet with the amount and the full country, region and city names, a Location section with a search box, a scrolling row of an Any option and countries, and a tray below it with the chosen country's cities, both with arrow buttons, an Amount stepper from 1 to 10,000 accounts, and a demo cursor that searches, scrolls and changes the amount during the tour, a features grid led by batch orders with a close-up of steel gears in mesh for customizable accounts, the API sample and the closing highway band.">
 <link rel="icon" href="favicon.ico?v=2" sizes="32x32"><link rel="icon" href="brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,8 +151,6 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .sh.tt h2{font-size:clamp(28px,2.7vw,38px);line-height:1.18;letter-spacing:-.024em}
 .sh.tt h2 span{color:var(--sub)}
 @media(min-width:721px){.sh.tt h2 span{display:block}}
-.pmore{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-top:clamp(28px,4vw,52px);padding-top:24px;border-top:1px solid var(--line)}
-.pmore p{margin:0;font-size:16px;color:var(--sub)}
 .art{position:relative;overflow:hidden;background:#111;border-radius:var(--r3);aspect-ratio:4/3}
 .tl{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color var(--t1)}
 .tl:hover{text-decoration-color:currentColor}
@@ -228,25 +225,14 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .pd-ck li{display:flex;gap:12px;font-size:16px;line-height:1.45}
 .pd-ck i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mintbg);color:var(--mint)}
 .pd-ck svg{width:12px;height:12px}
-/* in the dialog the art slot is a quiet placeholder for now (the platform's larger art comes later), holding the pricing and a sample delivery */
-.pcv.pcl{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;gap:28px;margin-top:clamp(32px,4vw,48px);min-height:440px;padding:40px;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;border:1px solid var(--line);border-radius:18px}
+/* in the dialog: the prices, on a quiet ground */
+.pcv.pcl{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;gap:28px;margin-top:clamp(32px,4vw,48px);padding:clamp(28px,4vw,56px) 40px;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;border:1px solid var(--line);border-radius:18px}
 .pui{position:relative;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 40px -16px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.65))}
-.pcl .pui-s{flex:0 1 480px;margin-bottom:44px;padding:20px 22px 8px}
+.pcl .pui-s{flex:0 1 560px;padding:20px 22px 8px}
 .pui-s h3{margin:0 0 6px;font:500 16px/1.3 Inter,system-ui,sans-serif}
 .pui-s .spec div{padding:11px 0;font-size:15px}
-.pui-a{width:226px;margin-top:96px;padding:12px 14px 10px}
 /* a short line runs from the order to what it delivered */
-.pui-a::before{content:"";position:absolute;right:calc(100% + 1px);top:28px;width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--mint))}
-.pui-a::after{content:"";position:absolute;right:calc(100% + 25px);top:26px;width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--mint) 55%,transparent)}
-@container (max-width:600px){.pcl .pui-a{display:none}.pcl .pui-s{margin:0}}
 .pu-l{margin:0 0 4px;color:var(--sub)}
-.pui-a ul{margin:0;padding:0;list-style:none}
-.pui-a li{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px}
-.pui-a code{font:500 14px/1 "Geist Mono",ui-monospace,monospace}
-.pui-a b{font-weight:500;font-variant-numeric:tabular-nums}
-.pui-a em{display:inline-flex;align-items:center;gap:6px;font-style:normal;color:var(--mint)}
-.pui-a em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pui-a li.more{height:26px;color:var(--sub)}
 .pd-more{margin-top:clamp(32px,4vw,48px)}
 .pd-more h3{font:500 18px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em}
 .pd-mr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -430,12 +416,6 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .capl .lede{margin-bottom:30px}
 .capl .spec div:last-child{border-bottom:1px solid var(--line)}
 .capl .pb{padding:30px 0 0;align-items:center}
-.pdemo{display:inline-flex;align-items:center;gap:9px;margin-left:10px;padding:6px 2px;border-radius:6px;font:500 15px/1.2 Inter,system-ui,sans-serif;color:rgba(238,240,244,.78);text-decoration:none;white-space:nowrap;transition:color var(--t2)}
-.pdemo svg{flex:none;transition:transform var(--t2)}
-.pdemo:hover,.pdemo:focus-visible{color:#fff}
-.pdemo:hover svg{transform:scale(1.08)}
-.pdemo:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-@media(max-width:520px){.pdemo{margin-left:0}}
 .js .capx .capl{transition:opacity .5s ease,transform .6s var(--ease)}
 .js .capx:not(.on) .capl{opacity:0;transform:translateY(16px)}
 .capx .art{aspect-ratio:5/4;border-radius:var(--r3)}
@@ -733,13 +713,13 @@ pre .c{color:var(--ter);font-style:normal}
 <header class="site" id="site">
  <div class="in bar">
   <a class="word" href="#hero" aria-label="bots.sc home">bots<span>.sc</span></a>
-  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a></nav>
+  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">API</a></nav>
   <div class="acts">
    <a class="signin" href="login/">Log in</a>
    <a class="btn prime sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">Docs</a><a href="#cta">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
+  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="#api">API</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
  </div>
 </header>
 <script>BotsAccount.header()</script>
@@ -756,7 +736,7 @@ pre .c{color:var(--ter);font-style:normal}
    <p class="sub">Ethically sourced Roblox and Discord accounts with real, fully customizable footprints, Instagram engagement, and captchas solved in seconds. One API.</p>
    <div class="ctas">
     <a class="btn prime" href="signup/" data-in="panel">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    <a class="btn plain" href="#api"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.9 1.49Q9.62 3.42 13.03 5.9Q13.23 6.05 13.41 6.23Q13.58 6.42 13.72 6.64Q13.85 6.86 13.94 7.1Q14.03 7.34 14.07 7.59Q14.11 7.84 14.1 8.1Q14.09 8.36 14.03 8.61Q13.97 8.85 13.86 9.09Q13.75 9.32 13.6 9.53Q13.36 9.86 13.03 10.1Q9.62 12.58 5.9 14.51Q5.67 14.63 5.42 14.7Q5.18 14.77 4.92 14.79Q4.67 14.81 4.41 14.78Q4.16 14.76 3.91 14.68Q3.67 14.6 3.45 14.48Q3.22 14.35 3.03 14.19Q2.83 14.02 2.67 13.82Q2.51 13.62 2.39 13.4Q2.12 12.88 2.1 12.29Q1.95 8 2.1 3.71Q2.11 3.45 2.17 3.2Q2.23 2.95 2.33 2.72Q2.44 2.49 2.59 2.28Q2.74 2.07 2.93 1.9Q3.12 1.72 3.33 1.59Q3.55 1.45 3.79 1.36Q4.03 1.27 4.28 1.23Q4.54 1.19 4.79 1.2Q5.38 1.22 5.9 1.49z"/></svg>Watch the tutorial</a>
+    <a class="btn plain" href="#api">See the API</a>
    </div>
   </div>
  </div>
@@ -765,7 +745,6 @@ pre .c{color:var(--ter);font-style:normal}
 <main id="main">
 <!-- ============ PROOF STRIP ============ -->
 <section class="proof" aria-label="Platforms and coverage">
- <!-- 40+ and 500+ are still the pre-launch figures from the current page: confirm before launch -->
  <div class="in">
   <div class="prail">
    <p class="pbt">Bot infrastructure for</p>
@@ -821,11 +800,6 @@ pre .c{color:var(--ter);font-style:normal}
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram engagement: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
    </article>
   </div>
-  <div class="pmore">
-   <p>More platforms are on the roadmap.</p>
-   <!-- point this at the all-platforms page once it exists -->
-   <a class="btn plain sm" href="#platforms">View all platforms <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-  </div>
  </div>
 </section>
 
@@ -842,7 +816,6 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Custom avatars, display names and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you choose</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Built for QA, load tests and automated play</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Profiles that rotate across a batch</li></ul>
   </div>
-  <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
@@ -856,7 +829,6 @@ pre .c{color:var(--ter);font-style:normal}
       </ul></dd></div>
      </dl>
    </div>
-   <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>LA_0421</code><em>Ready</em></li><li><code>LA_0422</code><em>Ready</em></li><li><code>LA_0423</code><em>Ready</em></li><li class="more">+247 more</li></ul></div>
   </div>
   <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small data-price="discord.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
@@ -874,7 +846,6 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own usernames, pictures, statuses and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Account cookies, online server members and offline bots</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered in batches straight to your stack</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Matched to the region of your proxies</li></ul>
   </div>
-  <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
@@ -889,7 +860,6 @@ pre .c{color:var(--ter);font-style:normal}
       </ul></dd></div>
      </dl>
    </div>
-   <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li><code>tor.0187</code><em>Ready</em></li><li><code>tor.0188</code><em>Ready</em></li><li><code>tor.0189</code><em>Ready</em></li><li class="more">+497 more</li></ul></div>
   </div>
   <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small data-price="roblox.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-instagram"><span class="holder sm"><span class="logo ig"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span></span><span><b>Instagram engagement</b><small>Likes, followers, comments and views</small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
@@ -907,7 +877,6 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>For any public profile, post or reel</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>From our own pool of accounts</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>You choose how many days it takes</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Ordered from your dashboard or the API</li></ul>
   </div>
-  <!-- art slot: the larger pixel art for this platform goes here later; for now a quiet placeholder holds the pricing and a sample delivery -->
   <div class="pcv pcl">
    <div class="pui pui-s"><h3>What you can order</h3>
 <dl class="spec">
@@ -917,7 +886,6 @@ pre .c{color:var(--ter);font-style:normal}
       <div><dt>Views</dt><dd>Reels<span data-price="instagram.views" hidden></span></dd></div>
      </dl>
    </div>
-   <div class="pui pui-a" aria-hidden="true"><p class="pu-l">Delivered</p><ul><li>Likes<b>1,000</b></li><li>Followers<b>250</b></li><li>Comments<b>40</b></li><li>Views<b>5,000</b></li></ul></div>
   </div>
   <div class="pd-more"><h3>More platforms</h3><div class="pd-mr"><button class="pd-mc" type="button" data-open="pd-roblox"><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span><span><b>Roblox accounts</b><small data-price="roblox.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="pd-mc" type="button" data-open="pd-discord"><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span><span><b>Discord accounts</b><small data-price="discord.accounts" hidden></small></span><svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
  </div>
@@ -937,7 +905,7 @@ pre .c{color:var(--ter);font-style:normal}
      <div><dt>Routing</dt><dd>Solved from the session’s region</dd></div>
      <div><dt>Access</dt><dd>Same API key as your accounts</dd></div>
     </dl>
-    <div class="pb"><a class="btn prime sm" href="signup/" data-in="panel">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn plain sm" href="#api">Explore the docs</a><a class="pdemo" href="#api"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.9 1.49Q9.62 3.42 13.03 5.9Q13.23 6.05 13.41 6.23Q13.58 6.42 13.72 6.64Q13.85 6.86 13.94 7.1Q14.03 7.34 14.07 7.59Q14.11 7.84 14.1 8.1Q14.09 8.36 14.03 8.61Q13.97 8.85 13.86 9.09Q13.75 9.32 13.6 9.53Q13.36 9.86 13.03 10.1Q9.62 12.58 5.9 14.51Q5.67 14.63 5.42 14.7Q5.18 14.77 4.92 14.79Q4.67 14.81 4.41 14.78Q4.16 14.76 3.91 14.68Q3.67 14.6 3.45 14.48Q3.22 14.35 3.03 14.19Q2.83 14.02 2.67 13.82Q2.51 13.62 2.39 13.4Q2.12 12.88 2.1 12.29Q1.95 8 2.1 3.71Q2.11 3.45 2.17 3.2Q2.23 2.95 2.33 2.72Q2.44 2.49 2.59 2.28Q2.74 2.07 2.93 1.9Q3.12 1.72 3.33 1.59Q3.55 1.45 3.79 1.36Q4.03 1.27 4.28 1.23Q4.54 1.19 4.79 1.2Q5.38 1.22 5.9 1.49z"/></svg>Watch a demo</a></div>
+    <div class="pb"><a class="btn prime sm" href="signup/" data-in="panel">Get an API key <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn plain sm" href="#api">See the API</a></div>
    </div>
    <!-- the captcha art: a clear acrylic padlock that its brass key opens (5:4) -->
    <div class="art" data-scene="lock" data-seed="5" data-reveal role="img" aria-label="Pixel art of a clear acrylic padlock on a dark cutting mat: a brass key slides into the keyway, the pins inside line up on the shear line with a mint flash, the key turns, the shackle springs open and the acrylic's edges glow mint"><canvas></canvas><div class="dots"></div></div>
@@ -1080,7 +1048,6 @@ pre .c{color:var(--ter);font-style:normal}
    <p class="fcap" aria-hidden="true"><b>Choose a platform and region</b><span>Roblox or Discord, down to the city.</span></p>
    <div class="ctas">
     <a class="btn prime sm" href="signup/" data-in="panel">Get an API key</a>
-    <a class="btn plain sm" href="#api">Read the docs <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    </div>
   </div>
   <div class="lc">
@@ -1102,17 +1069,17 @@ const order = await bots.orders.create({
   quantity: 250,
   geo: { country: "US", region: "CA" },
   profile: "tpl_support_team",
-  webhook: "https://api.example.com/hooks/bots",
+  webhook: process.env.WEBHOOK_URL,
 });
 
 const solve = await bots.captchas.solve({
   type: "turnstile",
-  url: "https://app.example.com/login",
-  sitekey: "0x4AAAAAAA-example",
+  url: form.url,
+  sitekey: form.sitekey,
   geo: { country: "US", region: "CA" },
 });
 
-console.log(order.id, solve.token); // ord_7Kc2 0.Zx9q…</code></pre>
+console.log(order.id, solve.token);</code></pre>
 <pre id="p-py" role="tabpanel" aria-labelledby="t-py" hidden><code>from bots_sc import Bots
 
 bots = Bots()  # reads BOTS_API_KEY
@@ -1126,8 +1093,8 @@ order = bots.orders.create(
 
 solve = bots.captchas.solve(
     type="recaptcha_v2",
-    url="https://app.example.com/signup",
-    sitekey="6Le-example",
+    url=form.url,
+    sitekey=form.sitekey,
 )
 
 for account in order.wait().accounts:
@@ -1141,13 +1108,13 @@ print(solve.token)</code></pre>
     "quantity": 500,
     "geo": { "country": "DE" },
     "profile": "tpl_support_team",
-    "webhook": "https://api.example.com/hooks/bots"
+    "webhook": "'"$WEBHOOK_URL"'"
   }'
 
 curl https://api.bots.sc/v1/captchas/solve \
   -H "Authorization: Bearer $BOTS_API_KEY" \
-  -d '{ "type": "hcaptcha", "url": "https://app.example.com",
-        "sitekey": "example-sitekey" }'</code></pre>
+  -d '{ "type": "hcaptcha", "url": "'"$PAGE_URL"'",
+        "sitekey": "'"$SITEKEY"'" }'</code></pre>
     <p class="res" aria-hidden="true"><span class="rl">Response</span><span class="rt">202 Accepted · ord_7Kc2 · 250 discord in US, CA</span></p>
    </div>
   </div>
@@ -1164,7 +1131,6 @@ curl https://api.bots.sc/v1/captchas/solve \
   <p class="sub">Pick a platform, choose a region and place your first batch or send your first solve in a few minutes.</p>
   <div class="ctas">
    <a class="btn prime" href="signup/" data-in="panel">Start building <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-   <a class="btn plain" href="#cta">Talk to sales</a>
   </div>
  </div>
 </section>
@@ -1172,10 +1138,9 @@ curl https://api.bots.sc/v1/captchas/solve \
  <div class="in fg">
   <div class="fb"><a class="word" href="#hero">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram engagement</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#geo">Geotargeting</a><a href="#features">Batch orders</a></nav>
-  <nav aria-label="Developers"><h4>Developers</h4><a href="#api">API reference</a><a href="#api">SDKs</a><a href="#api">Webhooks</a><a href="#cta">Status</a></nav>
-  <nav aria-label="Company"><h4>Company</h4><a href="#cta">About</a><a href="#cta">Contact</a></nav>
+  <nav aria-label="Account"><h4>Get started</h4><a href="signup/">Sign up</a><a href="login/">Log in</a><a href="#api">API</a></nav>
  </div>
- <div class="in fl"><span>© 2026 bots.sc</span><span><a href="#cta">Privacy</a><a href="#cta">Terms</a></span></div>
+ <div class="in fl"><span>© 2026 bots.sc</span></div>
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 <script>
@@ -4666,7 +4631,7 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
    g.sep.setAttribute('aria-hidden','true');rail.appendChild(g.sep);
    g.el.type='button';g.el.dataset.cc=cc;g.el.setAttribute('aria-pressed','false');g.el.setAttribute('aria-expanded','false');g.el.setAttribute('aria-controls','g-tray');g.el.innerHTML=`<i class="bub f-${cc.toLowerCase()}"></i>${esc(c.c)}`;rail.appendChild(g.el);
    C.forEach((q,i)=>{if(q.cc!==cc)return;const b=mk('button','gchip');b.type='button';b.dataset.i=i;b.hidden=true;b.setAttribute('aria-pressed','false');b.innerHTML=`<i class="bub f-${cc.toLowerCase()}"></i>${esc(q.n)}`;crail.appendChild(b);g.cs.push(b)});G.push(g)});
-  const none=mk('span','gnone');none.hidden=true;none.textContent='No match in these examples';rail.appendChild(none);
+  const none=mk('span','gnone');none.hidden=true;none.textContent='No match';rail.appendChild(none);
   const norm=v=>v.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
   const AL={GB:'uk britain england',US:'usa america',AE:'uae'};
   // a scrolling row with its two arrows

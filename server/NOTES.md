@@ -152,7 +152,10 @@ One row for each account and one for each thing that happened to it, not a file 
   `accounts/payments.js` says what it has to do. The page already knows cards.
 - **Refunds.** Crypto can't be pulled back, so there is nothing that sends money back to a payer: it is sent by hand from
   the wallet, and an admin takes it off the balance.
-- **An account's history for admins** (`accountLogs` in `admin/FRONTEND.md`).
+- **An account's history for admins** (`accountLogs` in `admin/FRONTEND.md`), and **the balances and Vast.ai servers** on the
+  panel's first page (`/admin/services`, `/admin/instances`). Their cards stay hidden until then.
+- **Tags and ban checks** (`/tags`, `/{platform}/accounts/tags` and `/{platform}/ban-checks` in `panel/API.md`). The pages are
+  there and show none.
 
 ## Orders and money
 

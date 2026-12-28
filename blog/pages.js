@@ -36,7 +36,7 @@ ${body}
 </body>
 </html>
 `;
-export const header = (o, over) => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['Docs', '/index.html#api'], ['Blog', '/blog/']].map(([t, p]) => `<a href="${o.link(p)}"${t === 'Blog' ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
+export const header = (o, over) => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['API', '/index.html#api'], ['Blog', '/blog/']].map(([t, p]) => `<a href="${o.link(p)}"${t === 'Blog' ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
 <header class="site${over ? '' : ' page solid'}" id="site"${over ? ' data-over' : ''}>
  <div class="in bar">
   <a class="word" href="${o.link('/index.html')}" aria-label="bots.sc home">bots<span>.sc</span></a>
@@ -55,7 +55,7 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
  <div class="in fg">
   <div class="fb"><a class="word" href="${o.link('/index.html')}">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
   <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram engagement', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
-  <nav aria-label="Developers"><h4>Developers</h4>${L('API reference', '/index.html#api')}${L('Webhooks', '/index.html#api')}</nav>
+  <nav aria-label="Developers"><h4>Developers</h4>${L('API', '/index.html#api')}</nav>
   <nav aria-label="Blog"><h4>Blog</h4>${L('All posts', '/blog/')}<a href="${o.root}blog/feed.xml">RSS</a></nav>
  </div>
  <div class="in fl"><span>© ${new Date().getUTCFullYear()} bots.sc</span></div>
@@ -89,7 +89,7 @@ ${P.length >= 4 ? `  <div class="find" role="search"><div class="cats" role="gro
 ` : ''}${first ? `  <div data-top>
    <div class="led"><a class="cover lead" href="${o.link(`/blog/${first.slug}/`)}" ${dark(first)}>${art(o, first, 'hero', 1)}<div class="tx"><h2 class="t">${dress(first.title, first.fills)}</h2><p class="m">${small(o, first)}</p></div></a></div>
 ${cards.length ? `   <ul class="cds">${cards.map((p) => card(o, p)).join('')}</ul>\n` : ''}  </div>
-${more.length ? `  <ul class="rows" data-more>${more.map((p) => row(o, p)).join('')}</ul>\n` : ''}${P.length >= 4 ? `  <div data-found hidden><ul class="rows" style="margin-top:0;border-top:0">${P.map((p) => row(o, p)).join('')}</ul><p class="none" hidden>No posts match that.</p></div>\n` : ''}` : `  <p class="none">Nothing here yet. The first post is on its way.</p>
+${more.length ? `  <ul class="rows" data-more>${more.map((p) => row(o, p)).join('')}</ul>\n` : ''}${P.length >= 4 ? `  <div data-found hidden><ul class="rows" style="margin-top:0;border-top:0">${P.map((p) => row(o, p)).join('')}</ul><p class="none" hidden>No posts match that.</p></div>\n` : ''}` : `  <p class="none">No posts yet.</p>
 `} </div>
 </main>
 ${footer(o)}`;
@@ -114,7 +114,7 @@ ${html}
   </div>${about(o, p, others)}</div>${beside}</div>
  </article>
  <div class="in">
-${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/index.html#api')}">Read the docs</a></div></section>
+${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/index.html#api')}">See the API</a></div></section>
  </div>
 </main>
 ${footer(o)}`;

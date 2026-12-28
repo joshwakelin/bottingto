@@ -12,10 +12,9 @@
 .hib{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 
 /* the cards: money beside the balances, as tall as each other, and the servers under them */
-.hg{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(312px,1fr);gap:16px;margin-top:16px}.srv{grid-column:1/-1}
+.hg{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(312px,1fr);gap:16px;margin-top:16px}.srv{grid-column:1/-1}.hg.solo{grid-template-columns:minmax(0,1fr)}
 .hc{display:flex;flex-direction:column;min-width:0}.hch{display:flex;align-items:center;gap:10px;min-height:66px;padding:11px 20px 11px 22px}.hch>:is(.btn,.gseg){margin-left:auto}.hch .btn{min-height:40px;padding:0 14px;font-size:14px}.hch .btn .ic{stroke-width:2.8}
 .hcn{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
-.exm{padding:1px 7px;border:1px dashed var(--line2);border-radius:7px;font-style:normal;font-size:13px;line-height:18px;color:var(--sub);cursor:help}
 .hno{margin:0;padding:18px 22px;border-top:1px solid var(--line);font-size:15px;color:var(--sub)}.hc .msg.in{width:auto;max-width:none;padding:16px 22px}.hc .msg .q{flex:none}
 .svn{min-width:0;line-height:1.35}.svn b,.svb b,.wyv b{display:block;font-size:15px;font-weight:500}.svn small,.svb small,.wyv small{display:block;font-size:14px;color:var(--sub)}.svn :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* how much of something there is, in one line */

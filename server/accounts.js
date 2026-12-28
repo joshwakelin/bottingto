@@ -19,6 +19,7 @@ import { oauthRoutes, discord, google } from './accounts/oauth.js';
 import { meRoutes } from './accounts/me.js';
 import { adminRoutes } from './accounts/admin.js';
 import { usersRoutes } from './accounts/users.js';
+import { moneyRoutes } from './accounts/money.js';
 import { priceRoutes } from './accounts/prices.js';
 import { stockRoutes } from './accounts/stock.js';
 import { activityRoutes } from './accounts/activity.js';
@@ -212,7 +213,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null, hook: !!opts.hook }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); actionRoutes(app); paymentRoutes(app, ways);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); moneyRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); actionRoutes(app); paymentRoutes(app, ways);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {

@@ -711,6 +711,8 @@ class Component extends DCLogic {
   fail(e, key) {
     if (e && e.status === 401) return;
     if (key === 'tags' && TAGGED.indexOf(this.state.vw) < 0) return; // fetched ahead of time, for a page that shows them
+    // the API has no tags or ban checks yet: there are none, which is no reason to say something went wrong
+    if (e && (e.status === 404 || e.status === 501) && (key === 'tags' || key === 'chk')) { this.setState({ [key]: key === 'tags' ? [] : { checks: [], total: 0, tag: null } }); return; }
     if (key === 'tn' || key === 'bn') return this.tagFail(e);
     if (key === 'pkl') return this.bm({ err: why(e) });
     if (key === 'one' && e && e.status === 404) { this.swap = true; this.toast("That order wasn't found.", { vw: 'or', oi: '', one: null }, true); return; }

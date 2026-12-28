@@ -1,6 +1,8 @@
 // The admin panel's Overview: what is left with everything bots.sc pays for, the servers it has running on Vast.ai, and the money that
 // came in. The page (index.html) gives its class everything in HomeWork, and calls homeVals from renderVals. What it asks the API
 // for is in data.js, and in FRONTEND.md under "Overview".
+// the API has no such thing, or not yet
+const unmade = (e) => !!e && (e.status === 404 || e.status === 501);
 const MIN = 6e4, HOUR = 60 * MIN, DAY = 24 * HOUR;
 // how far back Money in goes: days, or `own`, the two dates that were picked
 const SPANS = [['1', 'Day'], ['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['90', '90 days'], ['own', 'Custom']];
@@ -35,7 +37,7 @@ const HomeWork = {
     let n = 0; clearInterval(this.hb);
     this.hb = setInterval(() => {
       if (this.state.tab !== 5) { this.sky.hold(true); return clearInterval(this.hb); } if (document.hidden) return; n++; this.sky.set(skyAt(new Date().getHours()));
-      if (!(n % 3)) this.loadIns(); if (!(n % 15)) { this.loadSvc(); this.loadCame(); } this.setState({});
+      if (!(n % 3) && !unmade(this.state.insE)) this.loadIns(); if (!(n % 15)) { if (!unmade(this.state.svcE)) this.loadSvc(); this.loadCame(); } this.setState({});
     }, 20000);
   },
   loadSvc() { return AdminData.services().then((svc) => this.setState({ svc, svcE: null }), (e) => this.setState({ svcE: e || {} })); },
@@ -126,14 +128,16 @@ const HomeWork = {
 };
 
 const homeVals = (c, o) => {
+  // the balances and the servers are only there once the API has them
   const s = c.state, on = (v) => (v ? 'block' : 'none'), fx = (v) => (v ? 'flex' : 'none'), now = Date.now();
   // what is left, and how long that lasts at the rate it goes. A full bar is a month
   const V = s.svc, days = (x) => (x.day_cents > 0 && x.balance_cents != null ? x.balance_cents / x.day_cents : null), isLow = (x) => x.low || days(x) != null && days(x) < 3, left = (x) => { const d = days(x); return d == null ? '' : d < 1 ? 'Under a day left' : units(Math.round(d), 'day') + ' left'; };
-  o.sv = { D: V && V.services.length ? 'flex' : 'none', ld: fx(!V && !s.svcE), er: s.svcE && !V ? oops(s.svcE) : '', erD: fx(s.svcE && !V), again: () => c.loadSvc(), exD: V && V.sample ? '' : 'none', noD: on(V && !V.services.length),
+  o.sv = { D: V && V.services.length ? 'flex' : 'none', on: V || s.svcE && !unmade(s.svcE) ? '' : 'none', er: s.svcE && !V ? oops(s.svcE) : '', erD: fx(s.svcE && !V), again: () => c.loadSvc(), noD: on(V && !V.services.length),
     rows: !V ? [] : V.services.map((x) => { const bad = x.balance_cents == null; return { n: x.name, i: x.name.charAt(0).toUpperCase(), t: x.about || '', href: x.url || '#', aD: x.url ? '' : 'none', b: bad ? '\u2014' : money(x.balance_cents), c: bad || isLow(x) ? 'low' : '', l: bad ? "Couldn't be checked" : left(x) || (x.low ? 'Running low' : ''), rD: bad || days(x) == null ? 'none' : '', w: Math.max(3, Math.min(100, (days(x) || 0) / 30 * 100)).toFixed(1) + '%' }; }) };
+  o.hgC = o.sv.on ? 'solo' : '';
   // the servers: what is running first, then the ones that have stopped and what they made
   const I = s.ins, l = I ? I.instances : [], live = l.filter((x) => x.status !== 'stopped'), each = live.reduce((t, x) => t + (x.hour_cents || 0), 0), kind = (x) => (x.gpus > 1 ? x.gpus + '\u00d7 ' : '') + x.gpu;
-  o.vi = { D: on(l.length), ld: on(!I && !s.insE), er: s.insE && !I ? oops(s.insE) : '', erD: fx(s.insE && !I), again: () => c.loadIns(), exD: I && I.sample ? '' : 'none', noD: fx(I && !l.length), add: () => c.vmOpen('new'),
+  o.vi = { D: on(l.length), on: I || s.insE && !unmade(s.insE) ? '' : 'none', er: s.insE && !I ? oops(s.insE) : '', erD: fx(s.insE && !I), again: () => c.loadIns(), noD: fx(I && !l.length), add: () => c.vmOpen('new'),
     n: live.length ? f(live.length) + ' running, ' + money(each) + ' an hour' : '',
     rows: live.concat(l.filter((x) => x.status === 'stopped')).map((x) => {
       const st = x.status, off = st === 'stopped', from = x.started_at ? Date.parse(x.started_at) : null, ms = from == null ? 0 : (off && x.stopped_at ? Date.parse(x.stopped_at) : now) - from, cost = off && x.cost_cents != null ? x.cost_cents : (x.hour_cents || 0) * ms / HOUR, p = PF[x.platform], wait = s.insF === x.id;
@@ -156,7 +160,7 @@ const homeVals = (c, o) => {
   const M = s.came, m = s.cm, bars = M ? M.bars : [], top = roof(Math.max(0, ...bars.map((b) => b.cents))), n = bars.length, at = m.at >= 0 && m.at < n ? m.at : -1, B = bars[at], by = M ? M.by : 'day', slim = matchMedia('(max-width:760px)').matches, gap = slim ? Math.ceil(n / 4) : n <= 7 ? 1 : n <= 14 ? 2 : n <= 24 ? 4 : n <= 31 ? 5 : Math.ceil(n / 6);
   const when = (b, long) => { const d = new Date(by === 'hour' ? b.at : b.at.slice(0, 10) + 'T12:00'); return by === 'hour' ? d.toLocaleTimeString('en-US', { hour: 'numeric' }) + (long ? ', ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') : by === 'month' ? d.toLocaleDateString('en-GB', { month: long ? 'long' : 'short', year: long ? 'numeric' : undefined }) : (long && by === 'week' ? 'Week of ' : '') + d.toLocaleDateString('en-GB', { weekday: long && by === 'day' ? 'short' : undefined, day: 'numeric', month: 'short' }); };
   const paid = (k) => units(k, 'payment'), was = M ? M.before_cents : null, diff = M ? M.total_cents - was : 0, span = m.k === '1' ? 'the day before' : m.k === 'own' ? 'the same time before' : 'the ' + m.k + ' days before';
-  o.mi = { D: fx(M), ld: fx(!M && !s.cmE), er: s.cmE && !M ? oops(s.cmE) : '', erD: fx(s.cmE && !M), again: () => c.loadCame(), exD: M && M.sample ? '' : 'none', busy: String(!!s.cmB && !!M),
+  o.mi = { D: fx(M), ld: fx(!M && !s.cmE), er: s.cmE && !M ? oops(s.cmE) : '', erD: fx(s.cmE && !M), again: () => c.loadCame(), busy: String(!!s.cmB && !!M),
     spans: SPANS.map(([k, t]) => ({ t, on: String(m.k === k), go: () => c.cameGo(k) })), ownD: fx(m.k === 'own'), from: m.from, to: m.to, max: ymd(new Date()), onFrom: (e) => c.cameDate({ from: e.target.value }), onTo: (e) => c.cameDate({ to: e.target.value }),
     tot: M ? money(M.total_cents) : '', cmp: !M ? '' : [paid(M.payments), was == null ? '' : !was && !diff ? '' : !diff ? 'the same as ' + span : money(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than ' + span].filter(Boolean).join(', '),
     top: short(top), half: short(top / 2), n: String(n), chD: fx(M && M.total_cents), noD: on(M && !M.total_cents), say: M ? 'Money in, ' + money(M.total_cents) + ' in all. Use the arrow keys to go through it.' : '',
@@ -167,5 +171,5 @@ const homeVals = (c, o) => {
   // the greeting, and in a line, how things are
   const d0 = new Date(), low = (V ? V.services : []).filter(isLow);
   o.hi = { day: d0.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), h: hello(d0.getHours()) + (s.me ? ', ' + s.me.username : ''),
-    p: [!I ? '' : live.length ? (live.length === 1 ? 'One server is' : f(live.length) + ' servers are') + ' running at ' + money(each) + ' an hour.' : 'No servers are running.', low.length ? (low.length > 2 ? f(low.length) + ' balances are' : low.map((x) => x.name).join(' and ') + (low.length > 1 ? ' are' : ' is')) + ' running low.' : V && V.services.length ? 'Every balance is fine.' : ''].filter(Boolean).join(' ') };
+    p: [!I ? '' : live.length ? (live.length === 1 ? 'One server is' : f(live.length) + ' servers are') + ' running at ' + money(each) + ' an hour.' : 'No servers are running.', low.length ? (low.length > 2 ? f(low.length) + ' balances are' : low.map((x) => x.name).join(' and ') + (low.length > 1 ? ' are' : ' is')) + ' running low.' : V && V.services.length ? 'Every balance is fine.' : ''].filter(Boolean).join(' ') || (M && M.total_cents ? money(M.total_cents) + ' came in over ' + (m.k === '1' ? 'the last day.' : m.k === 'own' ? 'those days.' : 'the last ' + m.k + ' days.') : '') };
 };
