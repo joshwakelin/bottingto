@@ -3,8 +3,9 @@ Every glyph is one solid shape in the text colour, with round corners, sides tha
 The set before this one, cut by the bands of the Seychelles flag, is kept in design/glyphs/flag.svg and is not used on any page.
 
 The blog and its editor still use Hugeicons, free set (Stroke Rounded), from the npm package @hugeicons/core-free-icons, until the blog gets glyphs of its own. The licence below is for those.
-Brand logos and payment marks are not from either set. The coins' symbols (design/coins.mjs) belong to their projects:
-Bitcoin's and Monero's shapes are from cryptocurrency-icons (CC0) and Litecoin's is from @web3icons/core (MIT, Copyright (c) 0xa3k5). The coins themselves are drawn for bots.sc.
+Brand logos and payment marks are not from either set. The coins' logos (design/coins.mjs) belong to their projects and keep
+their own shapes and colours: Litecoin's and Monero's outlines are from Simple Icons (CC0), checked against litecoin.com and getmonero.org, and Bitcoin's is from
+cryptocurrency-icons (CC0). Only the light on them is ours.
 
 MIT License
 

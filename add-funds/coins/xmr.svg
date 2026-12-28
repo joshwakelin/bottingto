@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 <defs>
-<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9547"/><stop offset=".5" stop-color="#ff6600"/><stop offset="1" stop-color="#d14a00"/></linearGradient>
-<radialGradient id="edge" cx=".5" cy=".38" r=".66"><stop offset=".62" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></radialGradient>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<linearGradient id="foot" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".2"/></linearGradient>
 </defs>
-<circle cx="32" cy="32" r="32" fill="url(#face)"/><circle cx="32" cy="32" r="32" fill="url(#edge)"/>
-<circle cx="32" cy="33" r="27.6" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2"/><circle cx="32" cy="32" r="27.6" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
-<path transform="translate(2.56 4.56) scale(1.84)" fill="#000" fill-opacity=".26" stroke="#000" stroke-opacity=".26" stroke-width="0.35" stroke-linejoin="round" d="M15.97 5.235c5.985 0 10.825 4.84 10.825 10.824a11.07 11.07 0 01-.558 3.432h-3.226v-9.094l-7.04 7.04-7.04-7.04v9.094H5.704a11.07 11.07 0 01-.557-3.432c0-5.984 4.84-10.824 10.824-10.824zM14.358 19.02L16 20.635l1.613-1.614 3.051-3.08v5.72h4.547a10.806 10.806 0 01-9.24 5.192c-3.902 0-7.334-2.082-9.24-5.192h4.546v-5.72l3.08 3.08z"/>
-<path transform="translate(2.56 2.56) scale(1.84)" fill="#fff" stroke="#fff" stroke-width="0.35" stroke-linejoin="round" d="M15.97 5.235c5.985 0 10.825 4.84 10.825 10.824a11.07 11.07 0 01-.558 3.432h-3.226v-9.094l-7.04 7.04-7.04-7.04v9.094H5.704a11.07 11.07 0 01-.557-3.432c0-5.984 4.84-10.824 10.824-10.824zM14.358 19.02L16 20.635l1.613-1.614 3.051-3.08v5.72h4.547a10.806 10.806 0 01-9.24 5.192c-3.902 0-7.334-2.082-9.24-5.192h4.546v-5.72l3.08 3.08z"/>
-<path d="M32 1.6c14.6 0 26.8 9.6 29 22.6-6.8 6.4-17.2 9.2-29 9.2S9.8 30.6 3 24.2C5.2 11.2 17.4 1.6 32 1.6z" fill="url(#gloss)"/>
-<circle cx="32" cy="32" r="31.4" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.2"/>
+<path fill="#fff" d="M12 .15a11.85 11.85 0 1 0 0 23.7 11.85 11.85 0 0 0 0-23.7z"/>
+<path fill="#f60" d="M12 0C5.365 0 0 5.373 0 12.015c0 1.335.228 2.607.618 3.81h3.577V5.729L12 13.545l7.805-7.815v10.095h3.577c.389-1.203.618-2.475.618-3.81C24 5.375 18.635 0 12 0z"/><path fill="url(#foot)" d="M12 0C5.365 0 0 5.373 0 12.015c0 1.335.228 2.607.618 3.81h3.577V5.729L12 13.545l7.805-7.815v10.095h3.577c.389-1.203.618-2.475.618-3.81C24 5.375 18.635 0 12 0z"/>
+<path fill="#4c4c4c" d="M10.212 15.307l-3.417-3.421v6.351H1.758C3.87 21.689 7.678 24 12 24s8.162-2.311 10.245-5.764h-5.04v-6.351l-3.386 3.421-1.788 1.79-1.814-1.79z"/><path fill="url(#foot)" d="M10.212 15.307l-3.417-3.421v6.351H1.758C3.87 21.689 7.678 24 12 24s8.162-2.311 10.245-5.764h-5.04v-6.351l-3.386 3.421-1.788 1.79-1.814-1.79z"/>
+<path fill="url(#gloss)" d="M12 .5c5.5 0 10.1 3.7 11.2 8.7-2.7 2.1-6.7 3.1-11.2 3.1S3.500 11.300.8 9.200C1.900 4.200 6.500.5 12 .5z"/>
+<circle cx="12" cy="12" r="11.75" fill="none" stroke="#000" stroke-opacity=".14" stroke-width=".5"/>
 </svg>

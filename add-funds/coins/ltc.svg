@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
 <defs>
-<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9ae0"/><stop offset=".5" stop-color="#345d9d"/><stop offset="1" stop-color="#1f3f75"/></linearGradient>
-<radialGradient id="edge" cx=".5" cy=".38" r=".66"><stop offset=".62" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></radialGradient>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<linearGradient id="foot" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".2"/></linearGradient>
 </defs>
-<circle cx="32" cy="32" r="32" fill="url(#face)"/><circle cx="32" cy="32" r="32" fill="url(#edge)"/>
-<circle cx="32" cy="33" r="27.6" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2"/><circle cx="32" cy="32" r="27.6" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
-<path transform="translate(4.48 6.48) scale(2.2933)" fill="#000" fill-opacity=".26" stroke="#000" stroke-opacity=".26" stroke-width="0.7" stroke-linejoin="round" d="M6.43 15.21 5 15.77 5.69 13l1.44-.58L9.21 4h5.13l-1.52 6.2 1.41-.57-.68 2.74-1.42.58-.85 3.621H19L18.13 20H5.25z"/>
-<path transform="translate(4.48 4.48) scale(2.2933)" fill="#fff" stroke="#fff" stroke-width="0.7" stroke-linejoin="round" d="M6.43 15.21 5 15.77 5.69 13l1.44-.58L9.21 4h5.13l-1.52 6.2 1.41-.57-.68 2.74-1.42.58-.85 3.621H19L18.13 20H5.25z"/>
-<path d="M32 1.6c14.6 0 26.8 9.6 29 22.6-6.8 6.4-17.2 9.2-29 9.2S9.8 30.6 3 24.2C5.2 11.2 17.4 1.6 32 1.6z" fill="url(#gloss)"/>
-<circle cx="32" cy="32" r="31.4" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.2"/>
+<path fill="#345d9d" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24z"/><path fill="url(#foot)" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24z"/>
+<path fill="#fff" d="M11.738 3.678h2.584a.343.343 0 0 1 .33.435l-2.031 6.918 1.906-.582-.408 1.385-1.924.56-1.248 4.213h6.676a.343.343 0 0 1 .328.438l-.582 2a.459.459 0 0 1-.44.33H6.732l1.723-5.822-1.906.58.42-1.361 1.91-.58 2.422-8.18a.456.456 0 0 1 .437-.334z"/>
+<path fill="url(#gloss)" d="M12 .5c5.5 0 10.1 3.7 11.2 8.7-2.7 2.1-6.7 3.1-11.2 3.1S3.500 11.300.8 9.200C1.900 4.200 6.500.5 12 .5z"/>
+<circle cx="12" cy="12" r="11.75" fill="none" stroke="#000" stroke-opacity=".14" stroke-width=".5"/>
 </svg>
