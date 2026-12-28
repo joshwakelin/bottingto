@@ -94,7 +94,7 @@ const rack = (x, y, X, Y, W, H, D, up, U) => {
   const t = v - H; if (t >= 0 && t < up) { const o = u - t * D / up; if (o >= 0 && o < W) return set(t < 1 ? 0.66 : (Math.floor(o) % 3 === 0 && t > 1 && t < up - 1 ? 0.08 : 0.34), 0, -0.9, 0.4); } return false; };
 const GLOBE = [[3, 8, 20], [5, 13, 32], [6, 20, 48], [8, 28, 64], [10, 38, 82], [12, 50, 102], [22, 80, 138], [44, 124, 174], [16, 34, 16], [30, 60, 26], [54, 92, 40], [94, 122, 60], [92, 90, 54], [152, 146, 92], [84, 64, 40], [118, 90, 56], [184, 148, 96], [212, 178, 122], [30, 36, 48], [72, 80, 98], [132, 140, 158], [200, 206, 220], [136, 88, 34], [238, 174, 78], [18, 32, 80], [28, 50, 124], [40, 76, 176], [60, 112, 224], [96, 152, 250], [150, 196, 255], [204, 228, 255]];
 const LAMPS = Object.values(LAMP).flatMap((c) => [0.12, 0.25, 0.42, 0.66, 1].map((m) => c.map((v) => Math.round(v * m)))).concat([[6, 14, 28], [10, 28, 56], [18, 50, 96]]);
-export function scales({ w, h, cx, py, half, pan, rx, z, load, cogs, quiet }) {
+export function scales({ w, h, cx, py, half, pan, rx, z, load, quiet }) {
   const Lx = cx - half, Rx = cx + half, dip = 5.5 * z, E = EARTH[load.earth], cells_ = Buffer.from(E.rgb, 'base64'), ec = [Rx, pan - E.r + 1.5 * z], r0 = 60 * z, span = 0.62;
   const beam = (x, y) => { const u = Math.abs(x - cx) / half; if (u > 1) return false; const top = py - (4 + 15 * (1 - u * u)) * mix(z, 1, 0.15), bot = py + (3.5 + 5 * (1 - u)) * mix(z, 1, 0.15); if (y < top || y > bot) return false; const slope = (30 * z * (x - cx)) / (half * half), l = Math.hypot(slope, 1), a = (y - top) / l, b = bot - y, T = Math.max(2.1, 3.3 * z); // a truss: two chords and a zigzag between them
     if (a < T) return edge(0.37 + 0.14 * Math.exp(-(((x - cx + half * 0.35) / (half * 0.3)) ** 2)), a, slope / l, -1 / l, 0.75); if (b < T) return edge(0.24, b, 0, 1); if (T - a > -1.3) return set(0.16, 0, 0.6, 0.6); const step = 19 * z, q = ((Math.abs(x - cx) / step) % 1 + 1) % 1, H = bot - top - 2 * T, f = (y - top - T) / Math.max(1, H), want = q < 0.5 ? q * 2 : 2 - q * 2, d = Math.abs(f - want) * H * 0.62, W = Math.max(1, 1.7 * z); if (H > 3 && d < W) return set(0.27 + 0.2 * (1 - d / W), 0, 0, 1); return H <= 3 ? set(0.24) : false; };
@@ -116,7 +116,6 @@ export function scales({ w, h, cx, py, half, pan, rx, z, load, cogs, quiet }) {
     [2.2, (x, y) => { const [d, a, nx, ny] = arc(x, y); if (d < r0 - 9 * z || d > r0 + 5 * z || Math.abs(a) > span) return false; const M_ = z < 0.8 ? 6 : 12, p = a / span * M_, f = Math.abs(p - Math.round(p)) * span / M_ * d, big = Math.round(p) % (M_ / 2) === 0; if (d < r0 + 2.4 * z && d > r0 - (big ? 5.5 : 1.5) * z && f < (big ? 0.95 : 0.5)) return set(big ? 0.74 : 0.5); return edge(0.23 + 0.5 * sheen(Math.atan2(ny, nx) + 0.55), Math.min(d - r0 + 9 * z, r0 + 5 * z - d), d < r0 - 2 * z ? -nx : nx, d < r0 - 2 * z ? -ny : ny); }],
     [2.0, (x, y) => cogwheel(x, y, [cx, py, 27 * z, 28, 0.06], 4, 0.92)],
     [3.4, (x, y) => { const v = y - py; if (v < 0) return false; for (const [t, R, H] of [[86, 17, 5], [97, 21, 4], [104, 27, 60]]) if (v > t * z && v < (t + H) * z && Math.abs(x - cx) < R * z) return set(across((x - cx) / (R * z), 1, 0) + chamfer(v - t * z, 0, -1), (x - cx) / (R * z), 0, 0.5); const R = mix(9, 12.5, cl(v / (90 * z))) * z; return Math.abs(x - cx) < R && set(across((x - cx) / R, 1, 0), (x - cx) / R, 0, 0.5); }],
-    [4.6, (x, y) => { for (const [i, c] of cogs.entries()) if (cogwheel(x, y, c, 30 + i, 0.46)) return true; return false; }],
   ];
   const back = (X, Y) => { const br = fbm(X * 0.09, Y * 0.012, 3), pw = 96, u = ((X + 24) % pw + pw) % pw, ry = ((Y + 6) % 22 + 22) % 22 - 11; let k = 0.05 + 0.075 * br + hash(X, Y * 7) * 0.022; if (u < 1) k = 0.012; else if (u < 2) k += 0.07; for (const c of [8, pw - 8]) { const e = Math.hypot(u - c, ry); if (e < 2.2) k = 0.13 + 0.2 * Math.max(-0.4, ((u - c) * LX + ry * LY) / 2.2); } return k; };
   return cells(w, h, [...STEEL, ...GLOW, ...LAMPS, ...GLOBE], 7, (X, Y) => {
@@ -124,7 +123,7 @@ export function scales({ w, h, cx, py, half, pan, rx, z, load, cogs, quiet }) {
     let off = 0; if (!world) for (let j = n - 1; j >= 0; j--) { off += PARTS[j][0]; if (PARTS[j][1](x - 0.9 * off, y - 1.8 * off)) { k *= c ? 0.5 : 0.36; break; } }
     if (!world) { k *= 0.6 + 0.78 * Math.exp(-((X - cx + 30 * z) ** 2 / (2 * (170 * z) ** 2) + (Y - py - 34 * z) ** 2 / (2 * (110 * z) ** 2))); if (quiet) k *= mix(0.42, 1, sm(quiet[0], quiet[1], X)); } k = Math.max(0, k);
     // the light of the Earth's own blue edge, on whatever is turned to it
-    const wd = Math.hypot(x - ec[0], y - ec[1]) - E.r, wl = Math.max(0, (nx * (ec[0] - x) + ny * (ec[1] - y)) / (wd + E.r || 1)), wg = world ? 0 : wd < 0 ? 0.12 : bg || n === 10 ? 0.62 * Math.exp(-wd / (2.6 * z)) + 0.2 * Math.exp(-wd / (13 * z)) : (0.95 * wl + 0.2 * nz) * Math.exp(-wd / (12 * z));
+    const wd = Math.hypot(x - ec[0], y - ec[1]) - E.r, wl = Math.max(0, (nx * (ec[0] - x) + ny * (ec[1] - y)) / (wd + E.r || 1)), wg = world ? 0 : wd < 0 ? 0.12 : bg ? 0.62 * Math.exp(-wd / (2.6 * z)) + 0.2 * Math.exp(-wd / (13 * z)) : (0.95 * wl + 0.2 * nz) * Math.exp(-wd / (12 * z));
     const warm = c ? 0 : Math.max(0, k - 0.5) * 1.5, v = 255 * Math.min(1.05, k), base = world ? c : c ? c.map((q) => q * Math.min(1.1, k * 1.12)) : [v * 0.96 + warm * 34, v * 0.985 + warm * 18, v * 1.03 - warm * 6];
     return base.map((q, i) => q + [70, 124, 240][i] * wg + (e ? e[i] : 0));
   });
@@ -133,7 +132,7 @@ export function scales({ w, h, cx, py, half, pan, rx, z, load, cogs, quiet }) {
 const [out = fileURLToPath(new URL('../legal/art/', import.meta.url)), only] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 const SET = {
   scales: [scales, {
-    wide: { w: 640, h: 172, cx: 428, py: 45, half: 98, pan: 120, rx: 39, z: 1, load: { earth: 27, x: -23, W: 34, H: 45, D: 12, up: 5, U: 5 }, cogs: [[322, 36, 46, 30, 0.1], [548, 24, 52, 34, 0.16], [372, 146, 34, 22, 0.05], [500, 144, 40, 26, 0.12], [610, 114, 44, 28, 0.2]], quiet: [150, 330] },
-    tall: { w: 368, h: 188, cx: 191, py: 74, half: 39, pan: 137, rx: 23.5, z: 0.64, load: { earth: 16, x: -14, W: 21, H: 27, D: 7, up: 3, U: 4 }, cogs: [[112, 112, 32, 22, 0.1], [272, 100, 36, 26, 0.16], [318, 150, 34, 24, 0.05], [58, 158, 34, 24, 0.12], [326, 72, 24, 18, 0.3]] } }],
+    wide: { w: 640, h: 172, cx: 428, py: 45, half: 98, pan: 120, rx: 39, z: 1, load: { earth: 27, x: -23, W: 34, H: 45, D: 12, up: 5, U: 5 }, quiet: [150, 330] },
+    tall: { w: 368, h: 188, cx: 191, py: 74, half: 39, pan: 137, rx: 23.5, z: 0.64, load: { earth: 16, x: -14, W: 21, H: 27, D: 7, up: 3, U: 4 } } }],
   vault: [vault, { wide: { w: 640, h: 172, cx: 428, cy: 92, s: 0.86, quiet: [150, 330] }, tall: { w: 368, h: 188, cx: 191, cy: 145, s: 0.46 } }] };
 for (const [k, [draw, boxes]] of Object.entries(SET)) for (const [n, box] of Object.entries(boxes)) if (!only || only === k) writeFileSync(`${out}/${k}-${n}.png`, await png(draw(box), (x) => deflateSync(x, { level: 9 })));
