@@ -1,6 +1,6 @@
 // The pictures behind the titles of /terms/ and /privacy/:   node design/legal-art.mjs [OUT] [which]      (writes into legal/art unless told)
 // They are painted exactly as the homepage paints its scenes: its steel, light, shadows, colours and dither, taken from "gears". Terms is an
-// agreement: two robots shaking hands. Privacy is a shut padlock, safe in the same hand. Nothing is ever out of focus or has a line drawn round it.
+// agreement: two robots shaking hands. Privacy is the door of a vault, shut. Nothing is ever out of focus or has a line drawn round it.
 import { writeFileSync, mkdirSync } from 'node:fs'; import { deflateSync } from 'node:zlib'; import { fileURLToPath } from 'node:url'; import { png } from '../blog/art/png.js'; import { Worker, isMainThread, workerData } from 'node:worker_threads';
 
 // ---------- the homepage's own noise, dither and colour picking ----------
@@ -27,30 +27,24 @@ const block = (a, b, w, t, r, side, m, cut = 0) => { const X = unit(sub(b, a)), 
 const pin = (c, ax, r, h, m, e = 0.12) => { const A = unit(ax); return { c, R: Math.hypot(r, h) + 0.1, m, X: A, d: (x, y, z) => { const p = x - c[0], q = y - c[1], s = z - c[2], u = p * A[0] + q * A[1] + s * A[2], v = Math.sqrt(Math.max(0, p * p + q * q + s * s - u * u)) - r + e, k = Math.abs(u) - h + e; return Math.min(0, Math.max(v, k)) + Math.hypot(Math.max(v, 0), Math.max(k, 0)) - e; } }; };
 const cone = (a, b, ra, rb, m) => { const ab = sub(b, a), L = dot(ab, ab), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; return { c, R: Math.sqrt(L) / 2 + Math.max(ra, rb) + 0.1, m, X: unit(ab), d: (x, y, z) => { const p = x - a[0], q = y - a[1], s = z - a[2], t = cl((p * ab[0] + q * ab[1] + s * ab[2]) / L); return (len(p - ab[0] * t, q - ab[1] * t, s - ab[2] * t) - mix(ra, rb, t)) * 0.98; } }; };
 // one right hand and its arm, reaching to the right with its thumb up and its back to us
-const POSES = {
+const GRIP = {
   // shaking another: the first finger lies along the other hand; the rest go under its edge and close on its back, which is where we see the tips
   // of the fingers that hold this one
-  shake: { F: [[1.0, [-0.3, 3.15, 1.7], [3.9, 1.85, 1.85], [6.5, -0.5, 1.65], [7.6, -3.1, 1.0]], [1.04, [0.0, 1.1, 1.8], [4.1, -0.75, 1.95], [5.5, -4.4, 1.7], [5.5, -5.6, -1.5], [5.1, -3.3, -3.75]],
+  F: [[1.0, [-0.3, 3.15, 1.7], [3.9, 1.85, 1.85], [6.5, -0.5, 1.65], [7.6, -3.1, 1.0]], [1.04, [0.0, 1.1, 1.8], [4.1, -0.75, 1.95], [5.5, -4.4, 1.7], [5.5, -5.6, -1.5], [5.1, -3.3, -3.75]],
     [1.0, [-0.3, -1.05, 1.75], [3.2, -2.95, 1.85], [3.5, -5.3, 0.9], [3.2, -5.6, -1.9], [2.85, -3.3, -3.75]], [0.88, [-0.9, -3.0, 1.55], [1.4, -4.75, 1.3], [1.2, -5.6, -1.2], [0.95, -5.3, -2.7], [0.7, -3.5, -3.6]]],
-  T: [[-8.2, 2.9, 1.1], [-4.6, 5.3, 1.0], [-1.2, 6.2, -0.5], [1.1, 5.2, -2.2]], V: [[0.15, 0.3, 1], [0.15, 0.3, 1], [0, -1, 0.2], [0, -0.3, -1]] },
-  // holding something as thick as a padlock against its palm: the fingers go behind it, round its side, and lie on its face
-  hold: { F: [[1.0, [-0.2, 3.2, 1.7], [4.6, 3.35, 1.5], [6.9, 3.2, -1.7], [6.6, 3.0, -5.0], [2.6, 2.6, -6.5]], [1.04, [0.1, 1.1, 1.8], [5.0, 1.15, 1.5], [7.2, 1.0, -1.8], [6.9, 0.8, -5.1], [2.7, 0.6, -6.6]],
-    [1.0, [-0.1, -1.05, 1.75], [4.8, -1.05, 1.5], [7.0, -1.2, -1.7], [6.7, -1.3, -5.0], [2.6, -1.35, -6.5]], [0.88, [-0.6, -3.0, 1.6], [4.3, -3.15, 1.4], [6.5, -3.25, -1.5], [6.2, -3.25, -4.8], [2.8, -3.2, -6.3]]],
-  T: [[-8.4, 2.9, 0.9], [-8.6, 5.0, -2.6], [-7.0, 4.6, -6.0], [-3.9, 3.1, -6.9]], V: [[0, 0, 1], [1, 0, 0.5], [1, 0, -0.2], [0.1, 0, -1]] },
+  T: [[-8.2, 2.9, 1.1], [-4.6, 5.3, 1.0], [-1.2, 6.2, -0.5], [1.1, 5.2, -2.2]], V: [[0.15, 0.3, 1], [0.15, 0.3, 1], [0, -1, 0.2], [0, -0.3, -1]],
 };
-function hand(m, pose = 'shake') {
+function hand(m) {
   const P = [], put = (...a) => P.push(...a), Z = [0, 0, 1], M = m, D = 'dark', J = 'joint', screw = (x, y, z, r = 0.26) => put(pin([x, y, z], Z, r, 0.1, 'screw', 0.04));
   // the back of the hand: a body that widens to the knuckles, two plates over it, and a turned disc where they meet
   put(block([-9.4, -0.35, 1.25], [-1.3, -0.1, 1.45], 3.55, 1.1, 0.8, Z, J), block([-11.4, -0.4, 1.2], [-8.6, -0.35, 1.25], 2.1, 1.05, 0.5, Z, J), block([-6.6, 2.1, 1.75], [-0.9, 2.25, 1.95], 1.85, 1.05, 0.5, Z, M), block([-6.6, -2.2, 1.7], [-1.2, -2.1, 1.85], 1.75, 1.05, 0.5, Z, M), block([-10.9, -0.75, 1.7], [-6.3, -0.6, 1.8], 2.3, 1.05, 0.75, Z, M));
   put(pin([-6.7, -0.05, 2.75], Z, 2.35, 0.42, 'disc', 0.14), pin([-6.7, -0.05, 3.2], Z, 1.5, 0.2, 'disc', 0.08), pin([-6.7, -0.05, 3.42], Z, 0.62, 0.2, 'disc', 0.12)); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; screw(-6.7 + Math.cos(a) * 1.95, -0.05 + Math.sin(a) * 1.95, 3.15, 0.2); }
   for (const [x, y] of [[-1.9, 3.2], [-1.9, 1.2], [-2.1, -1.2], [-2.1, -3.0], [-10.2, 0.6], [-10.2, -2.2]]) screw(x, y, x < -9 ? 2.85 : 2.98);
   // four fingers and a thumb: how thick each is, its knuckle and the joints after it
-  const { F, T, V } = POSES[pose]; for (const [w, ...J_] of F) { const up = (p, q, v) => { const x = unit(sub(q, p)); return unit(crs(crs(x, v), x)); };
+  const { F, T, V } = GRIP; for (const [w, ...J_] of F) { const up = (p, q, v) => { const x = unit(sub(q, p)); return unit(crs(crs(x, v), x)); };
     J_.slice(1).forEach((b, i) => { const a = J_[i], last = i === J_.length - 2, f = w * (1 - i * 0.06), v = V[i], u = up(a, b, v), x = unit(sub(b, a)), y = unit(crs(u, x)); put(pin(a, y, (i ? 0.94 : 1.08) * f, 1.0 * f, J));
-      if (last && pose === 'hold') { const c = [0, 1, 2].map((k) => mix(a[k], b[k], 0.72)); put(block(a, c, 0.94 * f, 0.9 * f, 0.4, u, M, 0.5), cone(c, b, 0.84 * f, 0.7 * f, M)); for (const o of [-0.4, 0.4]) { const g = [0, 1, 2].map((k) => mix(a[k], c[k], 0.5) + u[k] * (0.9 * f - 0.02) + y[k] * o * w); put(block(g.map((q, k) => q - x[k] * 0.5), g.map((q, k) => q + x[k] * 0.5), 0.09, 0.08, 0.04, u, D)); } return; }
       if (last) { put(cone([mix(a[0], b[0], 0.34), mix(a[1], b[1], 0.34), mix(a[2], b[2], 0.34)], b, 0.9 * f, 0.74 * f, M)); return; } put(block(a, b, 0.96 * f, 0.93 * f, 0.42, u, M, 0.72)); if (i < 2) for (const o of [-0.42, 0.42]) { const g = [0, 1, 2].map((k) => (a[k] + b[k]) / 2 + u[k] * (0.93 * f - 0.02) + y[k] * o * w); put(block(g.map((q, k) => q - x[k] * 0.62), g.map((q, k) => q + x[k] * 0.62), 0.09, 0.08, 0.04, u, D)); } }); }
-put(cone([-9.0, 1.6, 0.5], [-8.4, 2.7, 0.9], 1.5, 1.7, M), pin(T[0], [0.1, 0.1, 1], 1.7, 1.55, 'disc', 0.2), block(T[0], T[1], 1.18, 1.15, 0.5, Z, M, 1.1), pin(T[1], [0, 0.2, 1], 1.22, 1.3, 'disc', 0.16), block(T[1], T[2], 1.05, 1.02, 0.45, Z, M, 0.8), pin(T[2], [0, 0.35, 1], 1.02, 1.1, J), ...(pose === 'hold' ? [] : [cone([mix(T[2][0], T[3][0], 0.25), mix(T[2][1], T[3][1], 0.25), mix(T[2][2], T[3][2], 0.25)], T[3], 1.05, 0.82, M)]));
-  if (pose === 'hold') { const c = [0, 1, 2].map((k) => mix(T[2][k], T[3][k], 0.66)), x = unit(sub(T[3], T[2])), u = unit(crs(crs(x, [0, 0, -1]), x)), y = unit(crs(u, x)); put(block(T[2], c, 1.12, 1.0, 0.45, u, M, 0.4), cone(c, T[3], 1.0, 0.84, M)); for (const o of [-0.46, 0.46]) { const g = [0, 1, 2].map((k) => mix(T[2][k], c[k], 0.55) + u[k] * 0.98 + y[k] * o); put(block(g.map((q, k) => q - x[k] * 0.55), g.map((q, k) => q + x[k] * 0.55), 0.09, 0.08, 0.04, u, D)); } }
+put(cone([-9.0, 1.6, 0.5], [-8.4, 2.7, 0.9], 1.5, 1.7, M), pin(T[0], [0.1, 0.1, 1], 1.7, 1.55, 'disc', 0.2), block(T[0], T[1], 1.18, 1.15, 0.5, Z, M, 1.1), pin(T[1], [0, 0.2, 1], 1.22, 1.3, 'disc', 0.16), block(T[1], T[2], 1.05, 1.02, 0.45, Z, M, 0.8), pin(T[2], [0, 0.35, 1], 1.02, 1.1, J), cone([mix(T[2][0], T[3][0], 0.25), mix(T[2][1], T[3][1], 0.25), mix(T[2][2], T[3][2], 0.25)], T[3], 1.05, 0.82, M));
   // the wrist, and an arm of rings and shells round a dark shaft, with a ram on either side
   const W0 = [-11.4, -0.35, 1.3], dir = unit([-1, -0.34, -0.03]), at = (t, o = 0, z = 0) => [W0[0] + dir[0] * t - dir[1] * o, W0[1] + dir[1] * t + dir[0] * o, W0[2] + dir[2] * t + z], ring = (t, r, l, k = M, e = 0.16) => put(pin(at(t), dir, r, l, k, e));
   put(pin(at(30), dir, 2.0, 32, D)); ring(0.7, 2.5, 1.0, J); ring(1.9, 3.1, 0.34); ring(2.7, 3.35, 0.34); ring(3.5, 3.1, 0.34); ring(4.4, 2.6, 0.5, J); for (const o of [-1, 1]) { put(pin(at(8.2, o * 2.5, 0.8), dir, 0.55, 4.6, 'rod', 0.05), pin(at(11, o * 2.5, 0.8), dir, 0.98, 2.2, M, 0.18), pin(at(5.2, o * 2.5, 0.8), dir, 0.9, 0.42, J, 0.1)); } for (let i = 0; i < 6; i++) ring(6 + i * 0.95, 1.62, 0.3, J, 0.1);
@@ -58,8 +52,8 @@ put(cone([-9.0, 1.6, 0.5], [-8.4, 2.7, 0.9], 1.5, 1.7, M), pin(T[0], [0.1, 0.1, 
 }
 // the other hand is the same one turned half way round, so the two fit
 const turned180 = (P, m) => P.map((p) => ({ ...p, c: [-p.c[0], p.c[1], -p.c[2]], m: p.m === 'steel' ? m : p.m === 'disc' ? 'gundisc' : p.m, X: p.X && [-p.X[0], p.X[1], -p.X[2]], d: (x, y, z) => p.d(-x, y, -z) }));
-export function trace(PARTS, { w, h, cx, cy, s, quiet, turn: yaw = 0, wallZ = -13 }) {
-  const ca = Math.cos(yaw * Math.PI / 180), sa = Math.sin(yaw * Math.PI / 180), EYE = [95 * sa, 3, 95 * ca], L = unit([-0.5, 0.78, 0.62]), RIM = unit([0.75, 0.35, -0.55]), FILL = unit([0.7, 0.55, 0.5]);
+export function trace(PARTS, { w, h, cx, cy, s, quiet, menu, turn: yaw = 0, wallZ = -13, light = [-0.5, 0.78, 0.62] }) {
+  const ca = Math.cos(yaw * Math.PI / 180), sa = Math.sin(yaw * Math.PI / 180), EYE = [95 * sa, 3, 95 * ca], L = unit(light), RIM = unit([0.75, 0.35, -0.55]), FILL = unit([0.7, 0.55, 0.5]);
   let hit = null; const map = (x, y, z, near) => { let b = 1e9; for (const p of PARTS) { const q = len(x - p.c[0], y - p.c[1], z - p.c[2]) - p.R; if (q >= b) continue; if (q > 1.2) { b = q; if (near) hit = p; continue; } const d = p.d(x, y, z); if (d < b) { b = d; if (near) hit = p; } } return b; };
   const march = (o, d, t0, t1, eps = 0.012) => { let t = t0; for (let i = 0; i < 110 && t < t1; i++) { const v = map(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t); if (v < eps) return t; t += Math.max(v * 0.94, 0.012); } return -1; };
   const soft = (o, d, t1) => march(o, d, 0.12, t1, 0.02) < 0 ? 1 : 0;
@@ -72,30 +66,35 @@ export function trace(PARTS, { w, h, cx, cy, s, quiet, turn: yaw = 0, wallZ = -1
     const nl = dot(n, L), sh = nl > 0 ? soft([p[0] + n[0] * 0.05, p[1] + n[1] * 0.05, p[2] + n[2] * 0.05], L, 40) : 0, v = dot(n, d), R = [d[0] - 2 * v * n[0], d[1] - 2 * v * n[1], d[2] - 2 * v * n[2]], rl = Math.max(0, dot(R, L));
     // steel shows the room: a bright window high on the left, a dark band under it, a thin gleam low on the right
     const band = (a, c, q) => Math.exp(-(((a - c) / q) ** 2)), room = 0.05 + 0.55 * sm(0.35, 0.8, R[1] * 0.8 - R[0] * 0.45 + R[2] * 0.2) - 0.05 * band(R[1], 0.2, 0.12) + 0.12 * band(R[1], -0.45, 0.16), rim = Math.max(0, dot(n, RIM)) * (1 - Math.abs(v)) ** 1.5, bar = n[0] * 0.8 - n[1] * 0.35, bands = m === 'chrome' ? 0.34 * band(bar, -0.62, 0.13) - 0.3 * band(bar, -0.22, 0.17) - 0.16 * band(bar, 0.42, 0.14) + 0.22 * band(bar, 0.78, 0.08) : 0;
-    const br = part.X ? (vn(dot(sub(p, part.c), part.Y || [0, 1, 0]) * 9 + 40, dot(sub(p, part.c), part.X) * 0.5 + 9) - 0.5) * 0.05 : 0, K = { steel: [0.38, 0.68, 1.05, 1], gun: [0.25, 0.54, 1.05, 1.5], disc: [0.24, 0.34, 0.5, 0.8], gundisc: [0.16, 0.3, 0.5, 1.2], joint: [0.1, 0.3, 0.6, 0.9], dark: [0.025, 0.05, 0.2, 0.2], rod: [0.42, 1, 1, 1], chrome: [0.34, 0.6, 1, 1.2], black: [0.17, 0.38, 0.85, 1.4], screw: [0.1, 0.3, 0.4, 0.3] }[m];
+    const br = part.X ? (vn(dot(sub(p, part.c), part.Y || [0, 1, 0]) * 9 + 40, dot(sub(p, part.c), part.X) * 0.5 + 9) - 0.5) * 0.05 : 0, K = { steel: [0.38, 0.68, 1.05, 1], gun: [0.25, 0.54, 1.05, 1.5], disc: [0.24, 0.34, 0.5, 0.8], gundisc: [0.16, 0.3, 0.5, 1.2], joint: [0.1, 0.3, 0.6, 0.9], dark: [0.025, 0.05, 0.2, 0.2], rod: [0.42, 1, 1, 1], chrome: [0.34, 0.6, 1, 1.2], screw: [0.1, 0.3, 0.4, 0.3] }[m];
     let turn = 0; if ((m === 'disc' || m === 'gundisc') && Math.abs(dot(n, part.X)) > 0.9) { const q = sub(p, part.c), r = len(q[0], q[1], 0); turn = (sheen(Math.atan2(-q[1], q[0])) * 1.25 + 0.05 * (vn(r * 7, 3) - 0.5)) * (m === 'disc' ? 1.15 : 0.85); }
     const k = Math.max(0, 0.02 + bands * (0.45 + 0.55 * sh) + turn * sh + K[0] * (0.13 + Math.max(0, nl) * sh) + K[1] * room * (0.35 + 0.65 * sh) + K[2] * rl ** 26 * sh * 0.8 + K[0] * 0.42 * Math.max(0, dot(n, FILL)) + K[1] * 0.3 * Math.max(0, dot(R, FILL)) ** 9 + br * K[0]) * (0.25 + 0.75 * ao); return [k * mix(fall, 1.25, 0.45), rim * K[3] * ao]; };
-  return cells(w, h, STEEL, 7, (X, Y) => { let k = 0, r = 0; for (const [a, b] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { const q = one(X + a, Y + b); k += q[0] / 4; r += q[1] / 4; } const warm = Math.max(0, k - 0.5) * 1.5, v = 255 * Math.min(1.05, k); return [v * 0.96 + warm * 34 + r * 62, v * 0.985 + warm * 18 + r * 78, v * 1.03 - warm * 6 + r * 112]; });
+  // `menu`: how much of the light is left at the very top, where the site's menu lies over the picture
+  return cells(w, h, STEEL, 7, (X, Y) => { let k = 0, r = 0; for (const [a, b] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { const q = one(X + a, Y + b); k += q[0] / 4; r += q[1] / 4; } if (menu) { const q = mix(menu, 1, sm(12, 46, Y)); k *= q; r *= q; } const warm = Math.max(0, k - 0.5) * 1.5, v = 255 * Math.min(1.05, k); return [v * 0.96 + warm * 34 + r * 62, v * 0.985 + warm * 18 + r * 78, v * 1.03 - warm * 6 + r * 112]; });
 }
 export const shake = (box) => { const A = hand('steel'); return trace([...A, ...turned180(A, 'gun')], box); };
 
-// ---------- the padlock: shut, in the same steel hand ----------
-const bow = (cx_, y0, z0, R, r, leg, m) => ({ c: [cx_, y0 + (R - leg) / 2, z0], R: Math.hypot(R + r, (R + leg) / 2 + r) + 0.2, m, X: [0, 0, 1], d: (x, y, z) => { const p = x - cx_, q = y - y0, k = z - z0; return q > 0 ? Math.hypot(Math.hypot(p, q) - R, k) - r : Math.hypot(Math.abs(p) - R, Math.max(0, -q - leg), k) - r; } });
-export const keep = (box) => {
-  const O = [1.0, -0.5, 3.0], P = [], put = (...a) => P.push(...a), U = [0, 1, 0], Z = [0, 0, 1], slab = (y0, y1, w, t, r, m, z = 0, x = 0) => block([O[0] + x, O[1] + y0, O[2] + z], [O[0] + x, O[1] + y1, O[2] + z], w, t, r, Z, m);
-  put(slab(-4.9, 4.7, 5.55, 2.35, 0.55, 'black'), slab(-3.75, 3.55, 4.4, 0.3, 0.16, 'gun', 2.38), slab(4.3, 5.35, 4.95, 1.95, 0.3, 'gun'), slab(-5.45, -4.55, 5.05, 2.0, 0.25, 'gun')); // body, face, collar and foot
-  for (const y of [-2.9, -1.1, 0.7, 2.5]) put(block([O[0] - 5.52, O[1] + y, O[2] - 1.6], [O[0] - 5.52, O[1] + y, O[2] + 1.6], 0.12, 0.12, 0.03, U, 'dark')); // grooves down its side
-  put(bow(O[0], O[1] + 7.6, O[2] - 0.1, 3.15, 1.02, 3.2, 'chrome')); for (const g of [-1, 1]) put(pin([O[0] + g * 3.15, O[1] + 5.35, O[2] - 0.1], U, 1.42, 0.32, 'joint', 0.12));
-  const f = O[2] + 2.75; put(pin([O[0], O[1] - 0.1, f], Z, 2.65, 0.34, 'disc', 0.16), pin([O[0], O[1] - 0.1, f + 0.32], Z, 1.85, 0.2, 'disc', 0.1), pin([O[0], O[1] + 0.25, f + 0.5], Z, 0.6, 0.12, 'dark', 0.03), block([O[0], O[1] + 0.2, f + 0.5], [O[0], O[1] - 1.25, f + 0.5], 0.32, 0.12, 0.03, Z, 'dark'));
-  for (const x of [-4.85, 4.85]) for (const y of [-4.1, 3.95]) put(pin([O[0] + x, O[1] + y, O[2] + 2.36], Z, 0.34, 0.12, 'screw', 0.05));
-  return trace([...P, ...turned180(hand('steel', 'hold'), 'steel')], box);
+// ---------- the vault: a round door, shut, as thick as an arm is long ----------
+const hoop = (c, R, r, m) => ({ c, R: R + r + 0.1, m, X: [0, 0, 1], d: (x, y, z) => Math.hypot(Math.hypot(x - c[0], y - c[1]) - R, z - c[2]) - r });
+export const vault = (box) => {
+  const P = [], put = (...a) => P.push(...a), Z = [0, 0, 1], Y = [0, 1, 0], plate = (r, z0, z1, m, e = 0.25, x = 0, y = 0) => put(pin([x, y, (z0 + z1) / 2], Z, r, (z1 - z0) / 2, m, e)), at = (a, r, z) => [Math.cos(a) * r, Math.sin(a) * r, z];
+  // the frame it closes into, the door in its steps, and a turned boss in the middle
+  plate(22.6, -4, -2.1, 'gundisc', 0.4); plate(19.7, -2.4, -1.75, 'dark', 0.05); plate(19.0, -2.4, 1.7, 'disc', 0.5); plate(17.2, 1.6, 1.95, 'dark', 0.05); plate(16.6, 1.6, 2.75, 'gundisc', 0.35); plate(8.9, 2.6, 3.7, 'disc', 0.35); plate(6.9, 3.6, 3.85, 'dark', 0.05); plate(6.4, 3.6, 4.7, 'disc', 0.3);
+  for (let i = 0; i < 24; i++) put(pin(at(i / 24 * TAU + 0.13, 21.2, -2.0), Z, 0.62, 0.32, 'joint', 0.12)); for (let i = 0; i < 24; i++) put(pin(at(i / 24 * TAU, 18.0, 1.75), Z, 0.36, 0.14, 'screw', 0.05));
+  // eight bars, thrown out from the middle, through two guides each, into the frame
+  for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU, d = at(a, 1, 0); put(pin(at(a, 13.6, 3.75), d, 1.02, 6.0, 'chrome', 0.2)); for (const r of [10.6, 14.9]) put(block(at(a, r - 0.95, 3.4), at(a, r + 0.95, 3.4), 1.75, 1.55, 0.3, Z, 'steel')); for (const r of [10.6, 14.9]) for (const o of [-1.36, 1.36]) { const q = at(a, r, 4.95); put(pin([q[0] - d[1] * o, q[1] + d[0] * o, 4.95], Z, 0.25, 0.1, 'screw', 0.04)); } }
+  // the wheel on its shaft, five spokes through the rim, and a grip on the end of each
+  put(pin([0, 0, 6.6], Z, 1.5, 2.4, 'joint', 0.1), pin([0, 0, 9.0], Z, 2.7, 0.75, 'disc', 0.25), pin([0, 0, 9.95], Z, 1.35, 0.4, 'disc', 0.25), hoop([0, 0, 8.9], 8.2, 0.72, 'chrome')); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.31; put(cone(at(a, 2.2, 8.9), at(a, 9.2, 8.9), 0.66, 0.5, 'chrome'), cone(at(a, 9.3, 8.9), at(a, 11.0, 8.9), 0.72, 0.95, 'steel')); }
+  // the hinge: a barrel in three knuckles, and two arms across the door
+  for (const [y, h] of [[8.2, 3.7], [0, 4.1], [-8.2, 3.7]]) put(pin([23.4, y, 0.6], Y, 2.15, h, 'steel', 0.4)); put(pin([23.4, 0, 0.6], Y, 1.6, 12.6, 'dark', 0.2), pin([23.4, 12.5, 0.6], Y, 1.5, 0.7, 'joint', 0.3), pin([23.4, -12.5, 0.6], Y, 1.5, 0.7, 'joint', 0.3)); for (const g of [-1, 1]) put(block([23.0, g * 8.2, 1.6], [16.2, g * 6.4, 3.0], 1.9, 1.05, 0.35, Z, 'gun'));
+  return trace(P, { ...box, wallZ: -3.6, light: [-0.55, 0.6, 1.25] });
 };
 
 // one drawing for each range of screens (legal/legal.css says which): beside the title, or below it on small tablets and phones
-const BOX = { wide: { w: 640, h: 190, cx: 424 }, laptop: { w: 460, h: 190, cx: 318 }, tablet: { w: 380, h: 190, cx: 262 }, stack: { w: 306, h: 188, cx: 153 }, phone: { w: 190, h: 188, cx: 95 } }, fit = (own) => Object.fromEntries(Object.entries(BOX).map(([n, b]) => [n, { ...b, ...own.all, ...own[n], cx: b.cx + (own[n].dx || 0) }]));
+const BOX = { wide: { w: 640, h: 190, cx: 424 }, laptop: { w: 460, h: 190, cx: 318 }, tablet: { w: 380, h: 190, cx: 262 }, stack: { w: 306, h: 188, cx: 153 }, phone: { w: 190, h: 188, cx: 95 } }, fit = (own) => Object.fromEntries(Object.entries(BOX).filter(([n]) => own[n]).map(([n, b]) => [n, { ...b, ...own.all, ...own[n], cx: b.cx + (own[n].dx || 0) }]));
 const SET = {
   shake: [shake, fit({ wide: { cy: 97, s: 8.8, quiet: [120, 300] }, laptop: { cy: 99, s: 7.7, quiet: [50, 200] }, tablet: { cy: 101, s: 6.7, quiet: [30, 160] }, stack: { cy: 107, s: 7 }, phone: { cy: 109, s: 5.7 } })],
-  keep: [keep, fit({ all: { turn: -21 }, wide: { cy: 113, s: 8.7, dx: -41, quiet: [120, 290] }, laptop: { cy: 113, s: 8.6, dx: -34, quiet: [50, 180] }, tablet: { cy: 118, s: 7.6, dx: -8, quiet: [30, 160] }, stack: { cy: 125, s: 6.3 }, phone: { cy: 124, s: 6.1, dx: -5 } })],
+  vault: [vault, fit({ all: { turn: -26 }, wide: { cy: 94, s: 5.9, dx: 4, menu: 0.3, quiet: [120, 300] }, laptop: { cy: 94, s: 5.6, dx: 4, menu: 0.3, quiet: [50, 190] }, tablet: { cy: 95, s: 5, dx: 8, menu: 0.3, quiet: [30, 160] }, stack: { cy: 130, s: 3.4 }, phone: { cy: 124, s: 3.05, dx: 1 } })],
 };
 // every drawing in a thread of its own
 if (isMainThread) { const [out = fileURLToPath(new URL('../legal/art/', import.meta.url)), only] = process.argv.slice(2); mkdirSync(out, { recursive: true }); for (const [k, [, boxes]] of Object.entries(SET)) for (const n of Object.keys(boxes)) if (!only || only === k) new Worker(new URL(import.meta.url), { workerData: [k, n, out] }).on('error', (e) => { throw e; }); }
