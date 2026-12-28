@@ -187,8 +187,8 @@ One row for each account and one for each thing that happened to it, not a file 
 
 ## Adding funds
 
-- **BTCPay Server** takes the money (`accounts/btcpay.js`, `README.md` "Taking payments"). The coins on the page are the ones
-  turned on in its store. On this computer, with none set up, a stand-in answers instead: a payment made with it is
+- **BTCPay Server** takes the money (`accounts/btcpay.js`, `README.md` "Taking payments"). The coins on the page are
+  Bitcoin, Litecoin and Monero, those of them that are turned on in its store. On this computer, with none set up, a stand-in answers instead: a payment made with it is
   "paid" after 25 seconds and nothing is sent (`accounts/practice.js`). A real site never uses it, and answers `501`.
 - **A call from BTCPay is only a nudge.** It has to be signed, and even then only makes us ask BTCPay what has arrived. The
   same is asked while the payment's page is open, and by `api.collect()` every minute, so a call that is lost, repeated

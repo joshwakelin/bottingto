@@ -9,6 +9,9 @@ export const plain = (v) => { const s = (v < 0n ? -v : v).toString().padStart(19
 // What so much of a coin is worth at a rate in dollars, in whole cents. What doesn't make a cent isn't counted.
 export const worth = (v, rate) => Number((v * rate * 100n) / (ONE * ONE));
 
+// The coins we take, in the order the page shows them. One that is on in BTCPay but not here isn't offered. Each has a logo on the page
+// (design/coins.mjs), so a new one needs that too.
+export const TAKEN = ['BTC', 'LTC', 'XMR'];
 const NAMES = { BTC: 'Bitcoin', LTC: 'Litecoin', XMR: 'Monero', DOGE: 'Dogecoin', DASH: 'Dash', BCH: 'Bitcoin Cash', ETH: 'Ethereum', SOL: 'Solana', TRX: 'TRON', USDT: 'USDT', USDC: 'USDC' };
 const NETS = { CHAIN: null, LN: 'Lightning', TRON: 'Tron', TRC20: 'Tron', ETH: 'Ethereum', ERC20: 'Ethereum', SOL: 'Solana', POLYGON: 'Polygon' };
 export const coinName = (code) => NAMES[code] || code;

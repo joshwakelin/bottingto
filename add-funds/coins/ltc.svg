@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9ae0"/><stop offset=".5" stop-color="#345d9d"/><stop offset="1" stop-color="#1f3f75"/></linearGradient>
+<radialGradient id="edge" cx=".5" cy=".38" r=".66"><stop offset=".62" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></radialGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<circle cx="32" cy="32" r="32" fill="url(#face)"/><circle cx="32" cy="32" r="32" fill="url(#edge)"/>
+<circle cx="32" cy="33" r="27.6" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2"/><circle cx="32" cy="32" r="27.6" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2"/>
+<path transform="translate(4.48 6.48) scale(2.2933)" fill="#000" fill-opacity=".26" stroke="#000" stroke-opacity=".26" stroke-width="0.7" stroke-linejoin="round" d="M6.43 15.21 5 15.77 5.69 13l1.44-.58L9.21 4h5.13l-1.52 6.2 1.41-.57-.68 2.74-1.42.58-.85 3.621H19L18.13 20H5.25z"/>
+<path transform="translate(4.48 4.48) scale(2.2933)" fill="#fff" stroke="#fff" stroke-width="0.7" stroke-linejoin="round" d="M6.43 15.21 5 15.77 5.69 13l1.44-.58L9.21 4h5.13l-1.52 6.2 1.41-.57-.68 2.74-1.42.58-.85 3.621H19L18.13 20H5.25z"/>
+<path d="M32 1.6c14.6 0 26.8 9.6 29 22.6-6.8 6.4-17.2 9.2-29 9.2S9.8 30.6 3 24.2C5.2 11.2 17.4 1.6 32 1.6z" fill="url(#gloss)"/>
+<circle cx="32" cy="32" r="31.4" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.2"/>
+</svg>

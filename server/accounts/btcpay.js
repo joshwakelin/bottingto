@@ -5,7 +5,7 @@
 // It is one of the ways to pay that payments.js can use; the top of that file says what each has to do.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Refused } from './http.js';
-import { coin, plain, worth, coinName, netName, wallet } from './coins.js';
+import { TAKEN, coin, plain, worth, coinName, netName, wallet } from './coins.js';
 
 const MIN = 60_000, PAY_WITHIN = 30, WATCH = 24 * 60; // minutes: to pay at the rate that was shown, and after that, for money that arrives late
 
@@ -22,13 +22,14 @@ export function btcpay({ url, store, key, secret, fetch = globalThis.fetch }) {
     catch (e) { const other = under === '/invoices/' ? `/stores/${store}/invoices/` : '/invoices/'; if (e.status !== 404) throw e; const r = await ask('GET', other + encodeURIComponent(id) + more); under = other; return r; }
   };
 
-  // The coins the store takes: "BTC-CHAIN", "BTC-LN", "LTC-CHAIN". Turn one on or off in BTCPay and it follows here
+  // The coins the store takes: "BTC-CHAIN", "BTC-LN", "LTC-CHAIN". Turn one on or off in BTCPay and it follows here, as long as it is one
+  // of ours (TAKEN in coins.js)
   const parts = (id) => { const i = id.lastIndexOf('-'), code = i < 0 ? id : id.slice(0, i), kind = i < 0 ? 'CHAIN' : id.slice(i + 1); return { code: code.toUpperCase(), kind: kind === 'LightningNetwork' ? 'LN' : kind.toUpperCase() }; };
   let known = null, at = 0;
   const coins = async (now) => {
     if (known && +now - at < 5 * MIN) return known;
     try {
-      const l = (await ask('GET', `/stores/${store}/payment-methods?onlyEnabled=true`)).filter((m) => m && m.enabled !== false && typeof m.paymentMethodId === 'string' && /^[A-Za-z0-9_-]{2,40}$/.test(m.paymentMethodId)).map((m) => ({ ref: m.paymentMethodId, ...parts(m.paymentMethodId) })).filter((m) => m.kind !== 'LNURL' && m.kind !== 'LNURLPAY');
+      const l = (await ask('GET', `/stores/${store}/payment-methods?onlyEnabled=true`)).filter((m) => m && m.enabled !== false && typeof m.paymentMethodId === 'string' && /^[A-Za-z0-9_-]{2,40}$/.test(m.paymentMethodId)).map((m) => ({ ref: m.paymentMethodId, ...parts(m.paymentMethodId) })).filter((m) => TAKEN.includes(m.code) && m.kind !== 'LNURL' && m.kind !== 'LNURLPAY').sort((a, b) => TAKEN.indexOf(a.code) - TAKEN.indexOf(b.code));
       known = l.map((m) => ({ id: m.ref.toLowerCase(), ref: m.ref, code: m.code, name: coinName(m.code), network: netName(m.kind) })); at = +now;
     } catch (e) { if (!known) throw e; at = +now - 4 * MIN; } // what it took a moment ago, until it can be asked again
     return known;

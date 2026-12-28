@@ -203,8 +203,8 @@ Add funds takes crypto through [BTCPay Server](https://docs.btcpayserver.org/), 
 money goes straight to your own wallet, and the wallet's keys are on neither server. On your own computer you can leave
 it out: Add funds then uses a stand-in where nothing is really paid.
 
-1. Set up BTCPay Server, make a store in it, and connect a wallet for each coin you want to take. Those are the coins the
-   page shows.
+1. Set up BTCPay Server, make a store in it, and connect a wallet for each coin you want to take. We take
+   Bitcoin, Litecoin and Monero (`TAKEN` in `accounts/coins.js`): the page shows the ones of those that are on in the store.
 2. In the store's settings, copy the **store ID** to `BTCPAY_STORE`. `BTCPAY_URL` is the server's own address.
 3. Under Account, Manage account, API keys, make a key **for that store only**, with these three permissions and no others:
    `btcpay.store.cancreateinvoice`, `btcpay.store.canviewinvoices`, `btcpay.store.canviewstoresettings`. It goes in

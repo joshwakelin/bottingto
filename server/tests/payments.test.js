@@ -12,7 +12,7 @@ import { coin, plain, worth, wallet } from '../accounts/coins.js';
 const STORE = 'StoreMadeUp1234567890', KEY = 'made-up-api-key', SECRET = 'made-up-webhook-secret', URL_ = 'https://pay.test', MIN = 60_000, HOUR = 60 * MIN;
 // A BTCPay Server of our own making. `pay(id, value, status)` sends coins; `now` is its clock
 function fakeBtcpay({ old = false } = {}) {
-  const b = { invoices: new Map(), asked: [], rate: { BTC: '100000.00', LTC: '100.00' }, methods: ['BTC-CHAIN', 'BTC-LN', 'BTC-LNURL', 'LTC-CHAIN'], now: 0, down: false, n: 0, link: null };
+  const b = { invoices: new Map(), asked: [], rate: { BTC: '100000.00', LTC: '100.00' }, methods: ['XMR-CHAIN', 'BTC-CHAIN', 'BTC-LN', 'BTC-LNURL', 'USDT-TRON', 'DOGE-CHAIN', 'LTC-CHAIN'], now: 0, down: false, n: 0, link: null };
   const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } }), code = (m) => m.split('-')[0];
   const sum = (i, ok = () => true) => i.payments.filter(ok).reduce((a, p) => a + coin(p.value), 0n);
   b.fetch = async (url, o = {}) => {
@@ -53,7 +53,9 @@ test('coins are counted exactly', () => {
 
 test('the page gets the amounts and the coins the store takes, without asking BTCPay each time', async () => {
   const b = await t.signup(), o = must(await b.get('/billing/options'), 200).body; assert.equal(o.min_cents, 500); assert.equal(o.max_cents, 200_000); assert.equal(o.default_cents, 2500); assert.deepEqual(o.presets.map((p) => p.amount_cents), [1000, 2500, 10000, 50000]);
-  assert.deepEqual(o.methods, [{ fee_percent: 0, fee_cents: 0, id: 'crypto', kind: 'crypto', name: 'Crypto', note: null, icon: 'crypto', coins: [{ id: 'btc-chain', name: 'Bitcoin', network: null }, { id: 'btc-ln', name: 'Bitcoin', network: 'Lightning' }, { id: 'ltc-chain', name: 'Litecoin', network: null }] }]);
+  assert.deepEqual(o.methods, [{ fee_percent: 0, fee_cents: 0, id: 'crypto', kind: 'crypto', name: 'Crypto', note: null, icon: 'crypto', coins: [{ id: 'btc-chain', name: 'Bitcoin', network: null }, { id: 'btc-ln', name: 'Bitcoin', network: 'Lightning' }, { id: 'ltc-chain', name: 'Litecoin', network: null }, { id: 'xmr-chain', name: 'Monero', network: null }] }]);
+  // Dogecoin and USDT are on in the store too, but aren't coins we take: not shown, and refused when asked for anyway
+  for (const coin of ['doge-chain', 'usdt-tron']) assert.equal(must(await b.post('/billing/payments', { amount_cents: 1000, method: 'crypto', coin }), 400).error, 'bad_coin');
   const n = pay.asked.length; await b.get('/billing/options'); assert.equal(pay.asked.length, n); assert.equal((await t.browser().get('/billing/options')).status, 401);
 });
 
@@ -141,6 +143,6 @@ test('money that arrives goes to the order that was waiting for it', async () =>
 });
 
 test('on this computer it can be tried with no BTCPay at all', async () => {
-  const u = await start(); try { const b = await u.signup(), o = (await b.get('/billing/options')).body; assert.match(o.methods[0].note, /nothing is really paid/); const p = must(await b.post('/billing/payments', { amount_cents: 2500, method: 'crypto', coin: 'btc' }), 201).body, st = async () => (await b.get('/billing/payments/' + p.id)).body.status; assert.equal(await st(), 'waiting'); u.tick(16_000); assert.equal(await st(), 'confirming'); u.tick(11_000); assert.equal(await st(), 'paid'); assert.equal((await b.get('/me')).body.balance_cents, 2500); } finally { await u.close(); }
+  const u = await start(); try { const b = await u.signup(), o = (await b.get('/billing/options')).body; assert.deepEqual(o.methods[0].coins.map((c) => c.name), ['Bitcoin', 'Litecoin', 'Monero']); const p = must(await b.post('/billing/payments', { amount_cents: 2500, method: 'crypto', coin: 'btc' }), 201).body, st = async () => (await b.get('/billing/payments/' + p.id)).body.status; assert.equal(await st(), 'waiting'); u.tick(16_000); assert.equal(await st(), 'confirming'); u.tick(11_000); assert.equal(await st(), 'paid'); assert.equal((await b.get('/me')).body.balance_cents, 2500); } finally { await u.close(); }
   await assert.rejects(accounts({ config: { ...t.config, secure: true }, mail: null }), ConfigError);
 });

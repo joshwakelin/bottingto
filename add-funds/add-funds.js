@@ -8,6 +8,10 @@ const hashOf = (s) => s.pid ? '#payment/' + encodeURIComponent(s.pid) : '';
 const OPEN = ['waiting', 'confirming'], PST = { waiting: 'Not paid yet', confirming: 'Confirming', paid: 'Paid', failed: 'Declined', expired: 'Expired', refunded: 'Refunded', cancelled: 'Cancelled' };
 // a card is always shown as its own brand. The empty tile with a plus is for one that hasn't been typed in yet.
 const MARKS = ['visa', 'mastercard', 'amex', 'discover', 'diners', 'jcb', 'unionpay', 'apple_pay', 'google_pay', 'paypal', 'crypto'], known = (i) => (MARKS.indexOf(i) >= 0 ? i : 'add'), mark = (i) => '#pm-' + known(i), called = (m) => (known(m.icon) === 'add' && !m.last4 ? 'New card' : m.name) + (m.last4 ? ' •••• ' + m.last4 : '');
+// a coin is shown as its own logo, from coins/ (design/coins.mjs). BTCPay calls one by its code and network, "btc-chain"; a payment has the code
+const LOGOS = ['btc', 'ltc', 'xmr'], codeOf = (c) => String((c && (c.id || c.coin)) || '').split('-')[0].toLowerCase(), hasLogo = (c) => LOGOS.includes(codeOf(c)), logo = (c) => 'coins/' + (hasLogo(c) ? codeOf(c) : LOGOS[0]) + '.svg';
+// under its name: the network, where that isn't the coin's own, or the letters it goes by
+const coinLine = (c) => (c.network && c.network !== c.name ? c.network : codeOf(c).toUpperCase());
 const applePay = (() => { try { return !!(window.ApplePaySession && ApplePaySession.canMakePayments()); } catch (e) { return false; } })();
 // the dashboard's pages, for the way back
 const PANEL = BotsAccount.link('panel'), BACK = { '': 'Overview', buy: 'Buy accounts', accounts: 'My accounts', account: 'the account', followers: 'Followers', 'friend-requests': 'Friend requests', 'game-likes': 'Game likes', 'online-members': 'Online members', 'offline-members': 'Offline members', likes: 'Likes', comments: 'Comments', views: 'Views', orders: 'Orders', order: 'the order' };
@@ -148,14 +152,17 @@ class Component extends DCLogic {
     const feeOf = (m, c) => Math.round(c * (m.fee_percent || 0) / 100) + (m.fee_cents || 0), coin = way && way.coins ? way.coins.find((c) => c.id === s.coin) || way.coins[0] : null;
     const many = ways.length > 5 && !s.moreM && ways.indexOf(way) < 4;
     const list = many ? ways.slice(0, 4) : ways, choose = (m) => this.setState({ how: m.id, fail: null });
-    o.pmD = list.length ? 'grid' : 'none';
+    const coinsOf = (m) => (m.coins || []).map((c) => ({ n: c.name, s: coinLine(c), ic: logo(c), icD: hasLogo(c) ? '' : 'none', on: String(m === way && c === coin), pick: () => this.setState({ how: m.id, coin: c.id, fail: null }) }));
+    // with crypto as the only way there is nothing to pick but the coin
+    const sole = ways.length === 1 && ways[0].kind === 'crypto'; o.cnD = sole ? 'grid' : 'none'; o.coins = sole ? coinsOf(ways[0]) : [];
+    o.pmD = list.length && !sole ? 'grid' : 'none';
     o.pms = list.map((m, i) => ({
       id: 'way-' + i, name: m.name, last4: m.last4 || '', lD: m.last4 ? 'inline' : 'none', note: m.note || (m.expires ? 'Expires ' + m.expires : ''), nD: m.note || m.expires ? 'block' : 'none', sD: m.kind === 'saved' ? 'inline' : 'none',
       k: 'k-' + known(m.icon), ic: mark(m.icon), on: String(m === way), ti: m === way ? '0' : '-1', pick: () => choose(m),
       // the arrow keys walk the list, as they do in any set of radio buttons
       key: (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + list.length) % list.length; choose(list[n]); const el = document.getElementById('way-' + n); if (el) el.focus(); },
       fee: (m.fee_percent ? m.fee_percent + '%' : '') + (m.fee_percent && m.fee_cents ? ' + ' : '') + (m.fee_cents ? money(m.fee_cents) : '') + ' fee', fD: m.fee_percent || m.fee_cents ? 'inline' : 'none',
-      cD: m === way && m.coins && m.coins.length > 1 ? 'block' : 'none', coins: (m.coins || []).map((c) => ({ t: c.name + (c.network ? ' on ' + c.network : ''), on: String(c === coin), pick: () => this.setState({ coin: c.id }) }))
+      cD: m === way && m.coins && m.coins.length > 1 ? 'block' : 'none', coins: coinsOf(m)
     }));
     o.pmMD = many ? 'inline' : 'none'; o.pmM = () => this.setState({ moreM: true });
     o.afFlD = s.fail ? 'block' : 'none'; o.afFlT = s.fail ? s.fail.t : ''; o.afFlP = s.fail ? s.fail.p : '';
@@ -200,7 +207,7 @@ class Component extends DCLogic {
         : Py.message ? Py.message : wait && cr ? (part ? cr.received + ' of ' + sumT + ' has arrived. Send the other ' + dueT + ' to the same address.' : money(Py.amount_cents) + ' goes on your balance once it arrives. You can leave this page and come back to it from Add funds.')
         : wait ? 'This payment of ' + money(Py.amount_cents) + ' was started but not finished.' : stt === 'confirming' ? (cr ? 'We can see your ' + sumT + '. Your balance goes up as soon as the network confirms it. You can leave this page.' : 'This page updates by itself once it goes through.')
         : stt === 'expired' ? 'Nothing arrived in time, so nothing was added.' : stt === 'refunded' ? money(Py.amount_cents) + ' went back to where it came from.' : 'Nothing was charged.',
-      crD: cr && wait ? 'grid' : 'none', qv: code ? code.v : '0 0 1 1', qd: code ? code.d : '', sumL: part ? 'Send the rest' : 'Send exactly', sum: dueT, adr: !cr ? '' : cr.address.length > 100 ? cr.address.slice(0, 34) + '\u2026' + cr.address.slice(-14) : cr.address, net: cr ? 'Send ' + cr.coin + (cr.network ? ' on the ' + cr.network + ' network' : '') + ' only. Any fee your wallet adds goes on top.' : '',
+      crD: cr && wait ? 'grid' : 'none', qv: code ? code.v : '0 0 1 1', qd: code ? code.d : '', sumL: part ? 'Send the rest' : 'Send exactly', sum: dueT, cn: logo(cr), cnD: hasLogo(cr) ? '' : 'none', adr: !cr ? '' : cr.address.length > 100 ? cr.address.slice(0, 34) + '\u2026' + cr.address.slice(-14) : cr.address, net: cr ? 'Send ' + cr.coin + (cr.network ? ' on the ' + cr.network + ' network' : '') + ' only. Any fee your wallet adds goes on top.' : '',
       cpA: () => { if (cr) this.copyText('pyA', dueT.split(' ')[0]); }, cpB: () => { if (cr) this.copyText('pyB', cr.address); }, cpAL: s.cp === 'pyA' ? 'Copied' : 'Copy', cpBL: s.cp === 'pyB' ? 'Copied' : 'Copy',
       tD: cr && wait && cr.expires_at ? 'flex' : 'none', t: secs ? 'Waiting for your payment' : 'Checking for your payment', left: secs ? Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' left' : '',
       uri: cr && wait && cr.uri ? cr.uri : '#', uriD: cr && wait && cr.uri ? 'inline-flex' : 'none', rc: paid || stt === 'refunded' ? rcOf(Py) : '#', rcD: paid || stt === 'refunded' ? 'inline-flex' : 'none', goD: 'none', toD: 'none', toH: PANEL
@@ -209,9 +216,10 @@ class Component extends DCLogic {
     o.py.btD = [o.py.goD, o.py.toD, o.py.uriD, o.py.rcD].some((x) => x !== 'none') ? 'flex' : 'none'; o.py.goX = String(!!s.busy || (ready && s.mp));
 
     // payments so far
+    const isCoin = (p) => hasLogo(p.crypto);
     const Ps = s.pays ? s.pays.payments : null;
     o.pays = (Ps || []).map((p) => ({
-      t: money(p.amount_cents), by: (p.method ? called(p.method) + ', ' : '') + (Date.now() - new Date(p.created_at).getTime() < 6e4 ? 'just now' : day(p.created_at)), ic: mark(p.method && p.method.icon), k: 'k-' + known(p.method && p.method.icon), st: p.status === 'paid' ? '' : PST[p.status] || p.status, stC: p.status === 'paid' ? '' : p.status === 'failed' ? 'pst fail' : 'pst',
+      t: money(p.amount_cents), by: (p.method ? called(p.method) + ', ' : '') + (Date.now() - new Date(p.created_at).getTime() < 6e4 ? 'just now' : day(p.created_at)), ic: mark(p.method && p.method.icon), k: 'k-' + known(p.method && p.method.icon), pD: isCoin(p) ? 'none' : '', cD: isCoin(p) ? '' : 'none', cn: logo(p.crypto), st: p.status === 'paid' ? '' : PST[p.status] || p.status, stC: p.status === 'paid' ? '' : p.status === 'failed' ? 'pst fail' : 'pst',
       rc: rcOf(p), rcD: p.status === 'paid' || p.status === 'refunded' ? 'inline-flex' : 'none', opD: OPEN.indexOf(p.status) >= 0 ? 'inline-flex' : 'none', op: () => { this.seen = ''; this.setState({ pid: p.id, pay: p }); },
       rtD: ['failed', 'expired', 'cancelled'].indexOf(p.status) >= 0 ? 'inline-flex' : 'none', rt: () => this.again(p)
     }));
