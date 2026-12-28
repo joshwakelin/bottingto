@@ -35,7 +35,7 @@ const AdminData = (() => {
     // -> { id, username, picture }   the admin who is looking (403 if not an admin)
     me: () => call('GET', '/admin/me'),
 
-    // ---- the overview. What each answer holds is in admin/FRONTEND.md. A card is hidden while the API has no answer for it
+    // ---- the overview. What each answer holds is in admin/FRONTEND.md.
     // -> { services: [{ id, name, about, balance_cents, day_cents, low, url }] }   what is left with everything we pay for
     services: () => call('GET', '/admin/services'),
     // -> { instances: [Instance] }   our servers on Vast.ai, the newest first

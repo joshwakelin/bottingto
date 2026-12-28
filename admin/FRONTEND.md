@@ -24,8 +24,8 @@ their shapes so the frontend knows what it can build on — not a design. Talk t
 - `me()` → `{ id, username, picture }`. 401 = not logged in; 403 = logged in but not an admin.
 
 ### Overview
-The panel's first page: `home.js` (the page) and `sky.js` (the mountains behind the greeting). `GET /admin/money` is there. **The rest isn't built yet**: while one
-answers `404` or `501`, its card stays hidden, and it shows by itself once there is an answer. All of them are for admins only, like the rest of `/admin`.
+The panel's first page: `home.js` (the page) and `sky.js` (the mountains behind the greeting). A `404` or `501` is taken as there being none, and the
+card says so. All of them are for admins only, like the rest of `/admin`.
 
 | Method and path | Answers | |
 | --- | --- | --- |
