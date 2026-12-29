@@ -1,5 +1,5 @@
 // Paints a scene, or part of it, away from the page. Which painter it needs depends on the scene, and only that one is fetched.
-export const painterFor = (scene) => import(scene.studio === 'stage' ? './stage.js' : scene.studio ? './studio.js' : './outdoor.js');
+export const painterFor = (scene) => import(scene.studio ? './studio.js' : './outdoor.js');
 let E, W, V, B, key, R, ink;
 const framed = (m) => { const shape = JSON.stringify(m.frame); if (!V || V.w !== m.w || V.h !== m.h || V.shape !== shape) { V = E.view(W, m.w, m.h, m.frame); V.shape = shape; B = null; } return V; };
 onmessage = async ({ data: m }) => {

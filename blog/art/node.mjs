@@ -23,5 +23,5 @@ export async function enlarge(b) {
 
 if (!isMainThread && workerData === 'paint') {
   const { SHAPES, tone, frameOf } = await import('./shapes.js'), painter = {};
-  parentPort.on('message', async ({ scene, name }) => { try { const k = scene.studio === 'stage' ? 'stage' : scene.studio ? 'studio' : 'outdoor', { prepare, view, buffers, trace, develop } = (painter[k] = painter[k] || (await import(`./${k}.js`))), W = prepare(scene), s = SHAPES[name], V = view(W, s.w, s.h, frameOf(scene, s)), B = buffers(V); trace(W, V, B, 0, s.h); const p = develop(W, V, B); parentPort.postMessage({ file: await png(name === 'share' ? big(p) : p, squeeze), tone: tone({ [name]: p }, scene) }); } catch (e) { parentPort.postMessage({ error: String(e && e.message) }); } });
+  parentPort.on('message', async ({ scene, name }) => { try { const k = scene.studio ? 'studio' : 'outdoor', { prepare, view, buffers, trace, develop } = (painter[k] = painter[k] || (await import(`./${k}.js`))), W = prepare(scene), s = SHAPES[name], V = view(W, s.w, s.h, frameOf(scene, s)), B = buffers(V); trace(W, V, B, 0, s.h); const p = develop(W, V, B); parentPort.postMessage({ file: await png(name === 'share' ? big(p) : p, squeeze), tone: tone({ [name]: p }, scene) }); } catch (e) { parentPort.postMessage({ error: String(e && e.message) }); } });
 }
