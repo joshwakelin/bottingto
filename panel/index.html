@@ -9,7 +9,7 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../account/buttons.css"><link rel="stylesheet" href="../account/places.css"><link rel="stylesheet" href="tags.css"><link rel="stylesheet" href="bans.css">
+<link rel="stylesheet" href="../account/buttons.css"><link rel="stylesheet" href="../account/places.css"><link rel="stylesheet" href="tags.css"><link rel="stylesheet" href="bans.css"><link rel="stylesheet" href="resolve.css">
 <script src="../account/menu.js"></script>
 <style>
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -150,6 +150,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <template data-for="sent" data-as="g"><button type="button" class="nv" style="display: {{g.D}}" aria-current="{{g.cur}}" data-on-click="g.open"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="{{g.ic}}"></use></svg>{{g.title}}</button></template>
 <p class="ngh" style="display: {{so.mg}}">Management</p>
 <button type="button" class="nv" style="display: {{so.mg}}" aria-current="{{nc.bc}}" data-on-click="go.bc"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-ban"></use></svg>Ban check</button>
+<button type="button" class="nv" style="display: {{so.mg}}" aria-current="{{nc.rv}}" data-on-click="go.rv"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-game"></use></svg>Server resolution</button>
 </nav>
 <div class="side-b">
 <div class="sbal"><div style="line-height: 1.3"><div style="font-size: 14px; color: var(--ter)">Balance</div><div style="font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums">{{balT}}</div></div><a href="{{afH}}" class="btn plain" data-on-click="toAf" style="min-height: 38px; padding: 0 13px; font-size: 14px">Add funds</a></div>
@@ -347,6 +348,54 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 </div>
 <div class="mbar" data-on="{{bc.on}}"><div style="flex: 1; min-width: 0; line-height: 1.35"><div class="cut" style="font-size: 20px; font-weight: 500">{{bc.tot}}</div><div class="cut" style="font-size: 14px; color: var(--ter)">{{bc.b2}}</div></div><button type="button" class="btn prime {{bc.idle}}" aria-disabled="{{bc.dis}}" data-on-click="bc.go">{{bc.S}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
 </section>
+<section class="vw" aria-labelledby="hrv" style="display: {{vd.rv}}">
+<div class="ph"><div><h1 id="hrv">Server resolution</h1><p>Join a public server of a game with one of your accounts, and see the server it landed in.</p></div></div>
+<div class="card emp" style="display: {{rv.zD}}"><span class="lic lg"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-game"></use></svg></span><h2 class="h2c" style="margin-top: 14px">No accounts to run it with yet</h2><p class="hp">Accounts you buy can resolve a server here at any time.</p><button type="button" class="btn prime" style="display: {{so.buy}}; margin-top: 18px" data-on-click="go.buy">Buy accounts<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>
+<div class="g2" style="display: {{rv.gD}}">
+<div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<div class="card">
+<div class="rvf">
+<div><label id="lrva">Account</label><button type="button" class="fld rva" aria-haspopup="dialog" aria-labelledby="lrva" data-on-click="rv.accPick"><b>{{rv.acc}}</b><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 5.8 8 10.4l4.6-4.6"></path></svg></button><p class="hp">Random picks any of your accounts, or choose one.</p></div>
+<div><label for="rvpl">Game</label><input id="rvpl" class="fld" inputmode="url" autocomplete="off" placeholder="Game link or place ID" value="{{rv.place}}" data-on-input="rv.onPlace" data-on-change="rv.onPlaceC"></div>
+<div><label for="rvjb">Server <span style="color: var(--ter); font-weight: 400">· optional</span></label><input id="rvjb" class="fld" autocomplete="off" spellcheck="false" placeholder="Job ID, or blank for a random server" value="{{rv.job}}" data-on-input="rv.onJob" data-on-change="rv.onJobC"><p class="hp">A job ID checks that one server. Blank joins a random public server.</p></div>
+<button type="button" class="btn prime {{rv.idle}}" style="height: 48px" aria-disabled="{{rv.dis}}" data-on-click="rv.go">{{rv.L}}<svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+</div>
+</div>
+<section class="card" style="padding: 20px 22px 10px" aria-labelledby="rrvh"><h2 id="rrvh" class="h2c" style="margin-bottom: 4px">Recent</h2><template data-for="rv.rec" data-as="x"><button type="button" class="rvrow" aria-current="{{x.on}}" data-on-click="x.go"><span style="min-width: 0; overflow: hidden"><span class="j">{{x.job}}</span><span class="m"> · {{x.place}}</span></span><span class="r"><span class="st {{x.sC}}">{{x.st}}</span><div class="w">{{x.when}}</div></span></button></template><div role="status" style="display: {{rv.L0}}; padding: 8px 0 14px"><span class="vh">Loading recent resolutions</span><div class="skr sm"><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 52%"></i><i class="sk" style="width: 34%"></i></span></div></div><p class="cem" style="display: {{rv.E}}">No resolutions yet.</p></section>
+</div>
+<aside class="card sum" aria-labelledby="srvh">
+<h2 id="srvh" class="h2c">Result</h2>
+<div class="rvempty emp" style="display: {{rr.eD}}"><span class="lic lg"><svg class="ic gl" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-game"></use></svg></span><p class="hp">Run a resolution and the server shows here.</p></div>
+<div class="rvr" style="display: {{rr.D}}">
+<div style="margin-top: 14px"><span class="rvst {{rr.sC}}"><span class="rvd"></span>{{rr.st}}</span></div>
+<p class="rvnone" style="display: {{rr.noJob}}">That game had no public server to join.</p>
+<p class="rvmsg" style="display: {{rr.msgD}}">{{rr.msg}}</p>
+<dl class="rvg">
+<div class="sr" style="display: {{rr.jobD}}"><dt>Job ID</dt><dd class="rvjob"><code>{{rr.job}}</code><button type="button" class="rvcp {{rr.copC}}" data-on-click="rr.copy">{{rr.copied}}</button></dd></div>
+<div class="sr"><dt>Region</dt><dd>{{rr.region}}</dd></div>
+<div class="sr"><dt>Players</dt><dd>{{rr.players}}</dd></div>
+<div class="sr" style="display: {{rr.fillD}}"><dt>Fill</dt><dd class="rvfl"><span class="rvbar"><span style="width: {{rr.fillW}}"></span></span>{{rr.fillT}}</dd></div>
+<div class="sr"><dt>Game</dt><dd>{{rr.place}}</dd></div>
+<div class="sr"><dt>Account</dt><dd>{{rr.acc}}</dd></div>
+<div class="sr"><dt>Started</dt><dd>{{rr.start}}</dd></div>
+<div class="sr"><dt>Finished</dt><dd>{{rr.fin}}</dd></div>
+</dl>
+</div>
+</aside>
+</div>
+</section>
+<div class="scrim w" style="display: {{rvp.sD}}" data-on-click="rvp.x"></div>
+<div class="mdl rvm" role="dialog" aria-modal="true" aria-labelledby="hrvp" style="display: {{rvp.D}}">
+<div class="bph"><div><h2 id="hrvp">Choose an account</h2><p>The one that joins the server, or a random account.</p></div><button type="button" class="q" aria-label="Close" data-on-click="rvp.x" style="width: 36px; height: 36px; padding: 0"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
+<div class="bpt"><label class="fld"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.9 2.7a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM10.2 10.2l3.1 3.1"></path></svg><input type="search" placeholder="Search names and usernames" aria-label="Search accounts" value="{{rvp.q}}" data-on-input="rvp.onQ"></label></div>
+<div class="bpb"><span role="status">{{rvp.cnt}}</span></div>
+<div class="rvl {{rvp.dim}}" role="radiogroup" aria-label="Your accounts" data-on-scroll="rvp.more">
+<button type="button" class="rvpr rvrnd" role="radio" aria-checked="{{rvp.rndOn}}" data-on-click="rvp.rnd"><span class="hs" style="display: grid; place-items: center; color: var(--sub)"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><use href="#g-waiting"></use></svg></span><span style="min-width: 0"><b>Random account</b><small>Any of your accounts</small></span><svg class="tk" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<template data-for="rvp.rows" data-as="a"><button type="button" class="rvpr" role="radio" aria-checked="{{a.on}}" data-on-click="a.go"><span class="hs" aria-hidden="true"><img src="{{a.av}}" alt="" loading="lazy"></span><span style="min-width: 0"><b>{{a.dn}}</b><small>{{a.un}}</small></span><svg class="tk" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></template>
+<p class="cem" style="display: {{rvp.noD}}; padding: 28px 24px">No accounts like that.</p>
+<div role="status" style="display: {{rvp.ldD}}; padding: 14px 24px"><span class="vh">Loading</span><div class="skr sm"><i class="sk" style="width: 36px; height: 36px; border-radius: 10px"></i><span style="display: grid; gap: 8px; flex: 1"><i class="sk" style="width: 55%"></i><i class="sk" style="width: 38%"></i></span></div></div>
+</div>
+</div>
 <section class="vw" aria-labelledby="hor" style="display: {{vd.or}}">
 <div class="ph"><div><h1 id="hor">Orders</h1><p>Accounts arrive instantly as cookies. Download any accounts order as CSV or TXT.</p></div><div><button type="button" class="q" style="height: 44px" data-on-click="exOrd"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V6M3 13.6h10"></path><path d="M8 9.5 5.5 6.5h5z" fill="currentColor"></path></svg>Export</button></div></div>
 <div style="margin-top: 22px; overflow-x: auto"><div class="gseg" role="group" aria-label="Show" style="width: max-content"><template data-for="ofs" data-as="f"><button type="button" aria-pressed="{{f.on}}" data-on-click="f.go">{{f.t}}</button></template></div></div>
@@ -436,6 +485,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="bsh shlf" role="dialog" aria-modal="true" aria-labelledby="hacts" style="display: {{asD}}"><h2 id="hacts" class="vh">Actions</h2>
 <template data-for="sent" data-as="g"><button type="button" class="lrow" style="display: {{g.D}}" aria-current="{{g.cur}}" data-on-click="g.open"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="{{g.ic}}"></use></svg><b>{{g.title}}</b></button></template>
 <button type="button" class="lrow mg" style="display: {{so.mg}}" aria-current="{{nc.bc}}" data-on-click="go.bc"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#g-ban"></use></svg><b>Ban check</b></button>
+<button type="button" class="lrow mg" style="display: {{so.mg}}" aria-current="{{nc.rv}}" data-on-click="go.rv"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#g-game"></use></svg><b>Server resolution</b></button>
 <button type="button" class="vh" tabindex="-1" data-on-click="shX">Close</button></div>
 <div class="bsh" role="dialog" aria-modal="true" aria-labelledby="hacct" style="display: {{acD}}">
 <div class="bsh-h"><div style="display: flex; align-items: center; gap: 12px"><span class="av" aria-hidden="true" style="background-image: {{meP}}">{{meI}}</span><h2 id="hacct" class="h2c">{{meN}}</h2></div><button type="button" class="q" aria-label="Close" data-on-click="shX" style="width: 40px; height: 40px; padding: 0"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button></div>
@@ -457,11 +507,12 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <script src="core.js"></script>
 <script src="tags.js"></script>
 <script src="bans.js"></script>
+<script src="resolve.js"></script>
 <script>
 // The platforms, and what is sent on each. Which of them are open, and what is for sale there, is the admin panel's to say
 // (Prices): it comes from /me. `manage` is what can be done there with the accounts somebody has. `round` is for one whose profile pictures are circles. A new platform needs a line here, its actions in GR, its logo next to i-roblox, and its picture.
 const PLAT = {
-  roblox: { name: 'Roblox', tile: 'rbx', sent: ['fo', 'fr', 'gl'], manage: ['bc'], to: 'profile or game', grow: 'Grow them', art: 'roblox-bricks', alt: 'Pixel art of plastic toy bricks stacked on a green baseplate by a sunny window' },
+  roblox: { name: 'Roblox', tile: 'rbx', sent: ['fo', 'fr', 'gl'], manage: ['bc', 'rv'], to: 'profile or game', grow: 'Grow them', art: 'roblox-bricks', alt: 'Pixel art of plastic toy bricks stacked on a green baseplate by a sunny window' },
   discord: { name: 'Discord', tile: 'dsc', round: true, sent: ['mo', 'mf'], to: 'server', grow: 'Fill a server', art: 'discord-desk', alt: 'Pixel art of a desk at night: a bright monitor, a microphone, a headset on its stand and a glowing keyboard' },
   instagram: { name: 'Instagram', tile: 'ig', round: true, sent: ['li', 'iw', 'cm', 'vi'], to: 'profile or post', grow: 'Grow a profile', art: 'instagram-shore', alt: 'Pixel art of a beach at sunset, with a camera on a tripod filming the sea' }
 };
@@ -490,8 +541,8 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 // Each view has its own address, so the back button and reloads work: #accounts, #orders, #order/ord_7Kc2, #account/acc_8f2k.
 // The other platforms have their name in front: #discord, #discord/accounts, #instagram/likes.
-const SLUG = { ov: '', buy: 'buy', ac: 'accounts', acct: 'account', or: 'orders', ord: 'order', fo: 'followers', fr: 'friend-requests', gl: 'game-likes', mo: 'online-members', mf: 'offline-members', li: 'likes', iw: 'followers', cm: 'comments', vi: 'views', bc: 'ban-check' };
-const TITLE = Object.assign({ ov: 'Overview', buy: 'Buy accounts', ac: 'My accounts', acct: 'Account', or: 'Orders', ord: 'Order', bc: 'Ban check' }, ...Object.keys(GR).map((k) => ({ [k]: GR[k].title })));
+const SLUG = { ov: '', buy: 'buy', ac: 'accounts', acct: 'account', or: 'orders', ord: 'order', fo: 'followers', fr: 'friend-requests', gl: 'game-likes', mo: 'online-members', mf: 'offline-members', li: 'likes', iw: 'followers', cm: 'comments', vi: 'views', bc: 'ban-check', rv: 'server' };
+const TITLE = Object.assign({ ov: 'Overview', buy: 'Buy accounts', ac: 'My accounts', acct: 'Account', or: 'Orders', ord: 'Order', bc: 'Ban check', rv: 'Server resolution' }, ...Object.keys(GR).map((k) => ({ [k]: GR[k].title })));
 function fromHash() {
   const p = location.hash.slice(1).split('/'), plat = PLAT[p[0]] ? p.shift() : 'roblox', id = p[1] ? decodeURIComponent(p[1]) : '';
   if (p[0] === 'account') return { plat, vw: id ? 'acct' : 'ac', ai: id, oi: '' };
@@ -509,7 +560,7 @@ const INIT = fromHash();
 
 // The dashboard holds no data of its own: everything below comes from the bots.sc API
 // (see API.md next to this page). Until it answers, lists show loading rows.
-const VIEWS = ['ov', 'buy', 'ac', 'acct', 'or', 'ord', 'bc', ...Object.keys(GR)];
+const VIEWS = ['ov', 'buy', 'ac', 'acct', 'or', 'ord', 'bc', 'rv', ...Object.keys(GR)];
 const LIM0 = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000], online_members: [10, 10000], offline_members: [10, 10000], likes: [100, 100000], comments: [10, 10000], views: [100, 1000000] };
 // On a phone the total and Send wait until there is an order to send: who it's for is filled in, or the last step has been answered.
 const ready = (g) => g.v.trim().length > 2 || !!g.t;
@@ -557,6 +608,8 @@ class Component extends DCLogic {
       tags: null, tf: NOTAGS, tg: SHUT, tn: null, chk: null,
       // the ban check (bans.js): which accounts, the window for picking them, its list, and how many have the chosen tags
       bw: WHO, bm: PICKER, pkl: null, bn: null,
+      // server resolution (resolve.js): the form, the account-picker window, its list, and the recent runs
+      rv: { place: '', job: '', acc: null }, rvm: { open: false, q: '' }, rvp: null, rvi: '', res: null,
       cz: false, czAv: 0, czDn: 0, czNm: '', czBio: '', czRot: false, czAll: false, of: '',
       // from the API; null until loaded
       me: null, cat: null, accs: null, plc: null, acc: null, logs: null, ord: null, act: null, rco: null, newest: null, pv: null,
@@ -645,7 +698,7 @@ class Component extends DCLogic {
     if (s.plat !== this.lastPlat) { this.lastPlat = s.plat; this.keys = {}; this.loadCat(); if (s.vw !== 'ov') this.loadAct(); return this.componentDidUpdate(); }
     if (s.vw !== this.lastVw) { this.lastVw = s.vw; this.keys = {}; return this.componentDidUpdate(); }
     // not every platform has a ban check
-    if (s.vw === 'bc' && !PLAT[s.plat].manage) { this.swap = true; return this.setState({ vw: 'ov' }); }
+    if ((s.vw === 'bc' || s.vw === 'rv') && (PLAT[s.plat].manage || []).indexOf(s.vw) < 0) { this.swap = true; return this.setState({ vw: 'ov' }); }
     const want = (name, key, fn, wait) => {
       if (k[name] === key) return;
       k[name] = key; clearTimeout(this['w_' + name]);
@@ -653,6 +706,7 @@ class Component extends DCLogic {
     };
     if (!s.tags || TAGGED.indexOf(s.vw) >= 0) want('tags', 1, () => this.loadTags());
     if (s.vw === 'bc') { want('chk', 1, () => this.loadChk()); this.banWants(want); }
+    if (s.vw === 'rv') { want('res', 1, () => this.loadRes()); if (s.rvm.open) { want('rvl', this.rvAbout(), () => this.loadRvl(1), s.rvm.q !== this.lastRq ? 250 : 0); this.lastRq = s.rvm.q; } }
     if (this.tagsCounts(s.tg)) want('tn', this.tagsAbout(s.tg), () => this.loadTn()); this.tagsPlace();
     if (s.vw === 'ov') { want('act', 1, () => this.loadAct()); want('new', 1, () => this.loadNewest()); want('rco', 1, () => this.loadRco()); }
     if (s.vw === 'buy') { want('cat', 1, () => this.loadCat()); }
@@ -691,6 +745,7 @@ class Component extends DCLogic {
     if (document.hidden || s.err) return;
     if (s.vw === 'ord' && s.one && s.one.id === s.oi && ACTIVE.indexOf(s.one.status) >= 0) this.loadOne();
     if (s.vw === 'bc' && s.chk && s.chk.checks.some((x) => x.status === 'running')) this.loadChk();
+    if (s.vw === 'rv' && s.res && s.res.list.some((x) => x.status === 'running')) this.loadRes();
     if (!(s.act && s.act.length)) return;
     this.loadMe(); this.loadAct();
     if (s.vw === 'ov') this.loadNewest();
@@ -712,6 +767,7 @@ class Component extends DCLogic {
     if (e && e.status === 401) return;
     if (key === 'tags' && TAGGED.indexOf(this.state.vw) < 0) return; // fetched ahead of time, for a page that shows them
     // no such thing at the API is the same as having none, and not something that went wrong
+    if (e && (e.status === 404 || e.status === 501) && key === 'res') { this.setState({ res: { list: [] } }); return; }
     if (e && (e.status === 404 || e.status === 501) && (key === 'tags' || key === 'chk')) { this.setState({ [key]: key === 'tags' ? [] : { checks: [], total: 0, tag: null } }); return; }
     if (key === 'tn' || key === 'bn') return this.tagFail(e);
     if (key === 'pkl') return this.bm({ err: why(e) });
@@ -846,7 +902,7 @@ class Component extends DCLogic {
     const plat = (id) => me && (me.platforms || []).find((p) => p.id === id), here = plat(s.plat), PF = PLAT[s.plat];
     // what an admin has switched on (/me says), and with that, which pages there are
     const has = (id, k) => { const p = plat(id); return !(p && p.selling) || p.selling.indexOf(k) >= 0; }, sells = (k) => has(s.plat, k);
-    const can = (id, v) => v === 'ov' || v === 'or' || (v === 'bc' ? (PLAT[id].manage || []).indexOf(v) >= 0 : v === 'buy' ? has(id, 'accounts') : v === 'ac' ? has(id, 'accounts') || !!(plat(id) && plat(id).accounts) : has(id, GR[v].type));
+    const can = (id, v) => v === 'ov' || v === 'or' || (v === 'bc' || v === 'rv' ? (PLAT[id].manage || []).indexOf(v) >= 0 : v === 'buy' ? has(id, 'accounts') : v === 'ac' ? has(id, 'accounts') || !!(plat(id) && plat(id).accounts) : has(id, GR[v].type));
     const nAcc = here ? here.accounts : 0, acts = (id) => PLAT[id].sent.filter((k) => has(id, GR[k].type));
     const cnt = (p) => !me ? '' : p && p.accounts ? f(p.accounts) + ' account' + (p.accounts === 1 ? '' : 's') : p && !has(p.id, 'accounts') && acts(p.id).length ? cap(listed(acts(p.id).map((k) => GR[k].unit))) : 'No accounts yet';
     const bal = me ? me.balance_cents : null;
@@ -867,13 +923,13 @@ class Component extends DCLogic {
     o.shD = s.as || s.nav ? 'block' : 'none'; o.shX = () => this.setState({ as: false, nav: false });
     // what is off sale is gone from the menus, and its page says so (so does the catalog)
     const PR = (cat && cat.pricing) || {}, seen = (v) => v ? '' : 'none', shut = (k, c) => !sells(k) || (!!cat && c == null) ? 'shut' : '', on = acts(s.plat), G1 = GR[on[0] || PF.sent[0]];
-    o.so = { ac: seen(can(s.plat, 'ac')), buy: seen(sells('accounts')), act: seen(on.length), mg: seen(can(s.plat, 'bc')), shf: seen(on.length || can(s.plat, 'bc')), cz: seen(Object.values(PK).some(sells)) };
+    o.so = { ac: seen(can(s.plat, 'ac')), buy: seen(sells('accounts')), act: seen(on.length), mg: seen(can(s.plat, 'bc') || can(s.plat, 'rv')), shf: seen(on.length || can(s.plat, 'bc') || can(s.plat, 'rv')), cz: seen(Object.values(PK).some(sells)) };
     o.sh = { buy: shut('accounts', PR.account_cents) };
     const units = on.map((k) => GR[k].unit), verb = (g) => g.add ? 'Add' : 'Send';
     o.pl = { name: PF.name, tile: PF.tile, round: String(!!PF.round), ic: '#i-' + s.plat, art: 'assets/' + PF.art + '.png', artM: 'assets/' + PF.art + '-phone.png', alt: PF.alt, grow: PF.grow, growT: verb(G1) + ' ' + listed(units, 'or') + '.', first: go[on[0]], firstL: G1.add ? 'Add members' : 'Send ' + G1.unit, firstT: G1.title,
       about: (sells('accounts') ? 'Accounts made in the places you choose' + (units.length ? ', plus ' + listed(units) + ' for any ' + PF.to : ', each with its own home and proxy') : units.length ? cap(listed(units)) + ' for any ' + PF.to : 'Nothing is for sale here right now. What you have works as before') + '.' };
-    const tabs = COMMON.filter((v) => can(s.plat, v)).concat(on.length || can(s.plat, 'bc') ? ['act'] : []), tab = tabs.indexOf(s.as || GR[s.vw] || s.vw === 'bc' ? 'act' : COMMON.find((v) => nc[v] === 'page'));
-    o.ncAct = GR[s.vw] || s.vw === 'bc' ? 'page' : 'false'; o.tabN = String(tabs.length); if (tab >= 0) this.tab = tab; o.tabI = String(this.tab || 0); o.tabL = tab < 0 ? '0' : '1'; o.tabT = s.as || s.nav ? 'sheet' : (s.vw === 'buy' ? s.cat : s.vw === 'bc' ? nAcc : GR[s.vw] && ready(s.g[s.vw])) ? 'total' : 'none';
+    const tabs = COMMON.filter((v) => can(s.plat, v)).concat(on.length || can(s.plat, 'bc') || can(s.plat, 'rv') ? ['act'] : []), tab = tabs.indexOf(s.as || GR[s.vw] || s.vw === 'bc' || s.vw === 'rv' ? 'act' : COMMON.find((v) => nc[v] === 'page'));
+    o.ncAct = GR[s.vw] || s.vw === 'bc' || s.vw === 'rv' ? 'page' : 'false'; o.tabN = String(tabs.length); if (tab >= 0) this.tab = tab; o.tabI = String(this.tab || 0); o.tabL = tab < 0 ? '0' : '1'; o.tabT = s.as || s.nav ? 'sheet' : (s.vw === 'buy' ? s.cat : (s.vw === 'bc' || s.vw === 'rv') ? nAcc : GR[s.vw] && ready(s.g[s.vw])) ? 'total' : 'none';
     o.tc = {}; ['ov', 'ac', 'buy', 'or'].forEach((v) => { o.tc[v] = s.as ? 'false' : nc[v]; });
     // in a list an order is just what was bought; who it is for is in its details
     const brief = (x) => { const u = UNIT[x.type]; return u && x.quantity ? f(x.quantity) + ' ' + u : x.title; };
@@ -1053,7 +1109,7 @@ class Component extends DCLogic {
     o.saN = f(total) + (tagd ? ' ' + tagd : '') + (spot ? ' in ' + spot : '');
     o.fbD = (selN || s.allP) && !s.cz && s.vw === 'ac' ? 'flex' : 'none';
     o.selX = () => this.setState({ sel: {}, allP: false });
-    tagVals(this, o); banVals(this, o, nAcc, { rate: P.ban_check_cents, bal, busy: s.busy, off: P.ban_check_cents === undefined ? '' : shut('ban_check', P.ban_check_cents), pay: toAf });
+    tagVals(this, o); banVals(this, o, nAcc, { rate: P.ban_check_cents, bal, busy: s.busy, off: P.ban_check_cents === undefined ? '' : shut('ban_check', P.ban_check_cents), pay: toAf }); resolveVals(this, o, nAcc);
     // customize drawer
     const each = (k, n) => CZ[k] == null ? null : forAll(CZ[k], n);
     // with nothing ticked it is for every account; what was chosen the last time never carries over, because it costs money
@@ -1227,7 +1283,7 @@ class Component extends DCLogic {
   }
 }
 
-Object.assign(Component.prototype, TagWork, BanWork);
+Object.assign(Component.prototype, TagWork, BanWork, ResolveWork);
 
 // Start
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });

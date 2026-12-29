@@ -1,0 +1,35 @@
+/* Server resolution: the form, the result panel, the recent list, and the window an account is picked in */
+.rvf{display:grid;gap:16px}
+.rvf label{display:block;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:7px}
+.rvf .hp{margin:7px 0 0;font-size:13px;color:var(--ter)}
+button.rva{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 12px 0 10px;font:inherit;text-align:left;cursor:pointer}
+.rva .hs{width:28px;height:28px;border-radius:var(--pfp,8px);flex:none;background:var(--rec) center/cover}.rva.rnd .hs{display:grid;place-items:center;color:var(--sub)}
+.rva b{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rva .ph_{color:var(--ter)}.rva .lk{margin-left:auto;flex:none}.rva .ic{width:13px;height:13px;margin-left:auto;color:var(--sub)}
+/* the result panel */
+.rvr{display:grid;gap:0}
+.rvst{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500}
+.rvd{width:8px;height:8px;border-radius:50%;background:var(--sub)}.rvst.ok .rvd{background:var(--ok,#2f9a72)}.rvst.run .rvd{background:var(--am,#e0a43b);animation:rvp 1s ease-in-out infinite}.rvst.fail .rvd{background:var(--bad)}
+@keyframes rvp{50%{opacity:.35}}
+.rvg{margin-top:14px}
+.rvg .sr{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.rvg .sr dt{color:var(--ter);flex:none}.rvg .sr dd{margin:0;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rvjob{display:flex;align-items:center;gap:8px}
+.rvjob code{font:13px/1.4 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvcp{flex:none;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--elev);color:var(--sub);font:500 13px Inter,system-ui,sans-serif;cursor:pointer}.rvcp:hover{color:var(--ink)}.rvcp.ok{color:var(--ok,#2f9a72);border-color:color-mix(in srgb,var(--ok,#2f9a72) 40%,var(--line))}
+.rvfl{display:flex;align-items:center;gap:10px;min-width:0;flex:1;justify-content:flex-end}
+.rvbar{flex:1;max-width:120px;height:6px;border-radius:999px;background:var(--rec);overflow:hidden}.rvbar>span{display:block;height:100%;border-radius:inherit;background:var(--ink);transition:width .3s ease}
+.rvmsg{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad);font-size:14px}
+.rvnone{margin:12px 0 0;font-size:14px;color:var(--ter)}
+.rvempty{flex-direction:column;gap:6px;text-align:center;padding:36px 20px}.rvempty .hp{margin:0;max-width:34ch}
+/* the recent list reuses .prow; a job id in monospace */
+.rvrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.rvrow:first-child{border-top:0}
+.rvrow:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.rvrow[aria-current=true]{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.rvrow .j{font:500 14px/1.4 "Geist Mono",ui-monospace,monospace;color:var(--ink)}.rvrow .m{font-size:13px;color:var(--ter)}
+.rvrow .r{text-align:right;flex:none}.rvrow .r .st{font-size:14px;font-weight:500}.rvrow .r .st.run{color:var(--am,#e0a43b)}.rvrow .r .st.fail{color:var(--bad)}.rvrow .r .w{font-size:13px;color:var(--ter)}
+/* the account picker window (built on the ban-check window) */
+.mdl.rvm{width:560px;height:min(680px,calc(100% - 40px));padding:0;overflow:hidden}
+.rvl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;transition:opacity .12s}.rvl.dim{opacity:.5}
+.rvpr{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;min-height:58px;padding:9px 24px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:400 15px/1.35 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.rvpr:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.rvpr[aria-checked=true]{background:color-mix(in srgb,var(--ink) 6%,transparent)}.rvpr:focus-visible{outline-offset:-3px}
+.rvpr .hs{width:36px;height:36px;border-radius:var(--pfp,10px);background:var(--rec) center/cover}.rvpr b,.rvpr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvpr b{font-weight:500}.rvpr small{font-size:14px;color:var(--ter)}.rvpr .tk{width:18px;height:18px;color:var(--ink);opacity:0}.rvpr[aria-checked=true] .tk{opacity:1}
+.rvrnd{border-bottom:1px solid var(--line)}.rvrnd .hs{display:grid;place-items:center;color:var(--sub)}
+@media (max-width:760px){.mdl.rvm{width:auto;height:calc(100dvh - 24px)}.rvpr{padding:12px 18px}}

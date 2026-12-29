@@ -278,6 +278,36 @@ Accounts have `checked_at` for it: when a check last looked at them, or `null`. 
   takes up to 100 ids. Asked once with `true` and once with `false`, an id that is only in the second answer is banned, and one in neither is `unknown`.
   This shows accounts that are terminated; whether it shows ones that are only suspended for a while hasn't been checked. Never use the account's cookie for it: that login is its customer's.
 
+## Server resolution
+
+Roblox only for now (`manage` in `PLAT`). One of the customer's accounts joins a public server of a game and reports that server back: its
+job ID, region, how full it is, and when. It takes no person to find — there is no "follow a user", and the result carries no server IP. It is
+public server metadata only, the same a game's own server browser shows.
+
+```json
+{
+  "id": "res_8Zk2", "status": "running",
+  "account": { "id": "acc_1", "username": "player1" },
+  "place": 920587237, "requested_job": null,
+  "job_id": "835e3f41-9c2a-4d7b-a1e8-6f0b2c9d7a44", "region": "US-East",
+  "players": 23, "max_players": 50,
+  "created_at": "2026-12-29T19:04:11Z", "finished_at": null, "message": null
+}
+```
+
+| Method and path | Answers |
+| --- | --- |
+| `GET /{platform}/resolutions?per_page=6` | `{ resolutions: [Resolution] }`, newest first, again every 2 seconds while one is running |
+| `POST /{platform}/resolutions` `{ account, place, job }` | `201` with the `Resolution` |
+
+**The body.** `account` is one account's id, or `null` for a random account. `place` is the game's place ID. `job` is an optional job ID to
+join that one server; `null` or absent joins a random public server. Nothing else is accepted: there is no field for a user to follow.
+
+- **`status`** is `running`, `done` or `failed`. A failed one puts the reason in `message`.
+- **`job_id`** is the server the account landed in, or `null` when the game had no public server to join. **`region`** is where that server runs,
+  **`players`** and **`max_players`** how full it is. There is no IP: the result never includes a network address.
+- **`account`** is the one that joined (the random pick, when none was given), by id and username.
+
 ## Reading
 
 | Method and path | Returns | Used for |
