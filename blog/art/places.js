@@ -1,23 +1,23 @@
 // What a cover can show: whole places, dark and full of small things. The telephone exchange is the measure of them all: the left is
 // nearly black, for the title; the rest is hundreds of crisp little things in dark steel, under one hard light; a few bright colours, used
 // thinly; and small lamps in mint and amber, which blink when the cover is alive. Built from solids.js, in centimetres, the middle at 0, 0, 0.
-// rigs: the light it is seen in, best first (studio.js). look: how it is framed (whole: never stepped closer to; small: how far to the side in a small picture; lamp: where its light falls; hush: it fades out towards the title). words: what a title says that means it, plainest first.
+// rigs: the light it is seen in, best first (studio.js). look: how it is framed (whole: never stepped closer to; small: how far to the side in a small picture; lamp: where its light falls). words: what a title says that means it, plainest first.
 // names: what a writer who wants it calls it. say: what it shows, for people who cannot see it
 import { TAU, RAD, X, Y, Z, at, box, pin, cone, ball, hoop, ridged, tube, curve, place, together, moved } from './solids.js';
 import { LAND } from './earth.js';
-export const MINT = '*#7dffc0', AMBER = '*#ffb04a', RED = '*#ff5a3c', BLUE = '*#66b4ff', OFF = '~#16262a', CREAM = '~#e8dfcb', INK = '~#1b1e25';
-export const PAINT = ['#a8473a', '#b98f3c', '#3c6791', '#3f7a68', '#b5b1a6', '#a9653a'], DULL = ['#3b4653', '#46525f', '#333d49', '#4d5863'];
-export const BRIGHT = ['#d0402c', '#e9b32a', '#2f74c4', '#2f9a72', '#e8e2d4', '#d9702a'], CARD = ['~#8f6b45', '~#7d5b39', '~#9b7750', '~#a59d8e', '~#86633f', '~#3a5a80', '~#8a6641'];
+const MINT = '*#7dffc0', AMBER = '*#ffb04a', RED = '*#ff5a3c', BLUE = '*#66b4ff', OFF = '~#16262a', CREAM = '~#e8dfcb', INK = '~#1b1e25';
+const PAINT = ['#a8473a', '#b98f3c', '#3c6791', '#3f7a68', '#b5b1a6', '#a9653a'], DULL = ['#3b4653', '#46525f', '#333d49', '#4d5863'];
+const BRIGHT = ['#d0402c', '#e9b32a', '#2f74c4', '#2f9a72', '#e8e2d4', '#d9702a'], CARD = ['~#8f6b45', '~#7d5b39', '~#9b7750', '~#a59d8e', '~#86633f', '~#3a5a80', '~#8a6641'];
 // luck that comes out the same every time
-export const luck = (s) => { const n = (s.seed || 1) * 3.31; return (a, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + n) * 43758.5453; return v - Math.floor(v); }; }, of = (L, k) => L[Math.floor(k * L.length) % L.length];
-export const lamp = (k) => (k > 0.93 ? RED : k > 0.72 ? AMBER : MINT), bulb = (x, y, z, r, m) => pin([x, y, z], Z, r, 0.12, m, 0.03), slab = (x, y, z, w, h, d, m, r = 0.06) => box([x, y, z], X, Z, w, h, d, r, m);
+const luck = (s) => { const n = (s.seed || 1) * 3.31; return (a, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + n) * 43758.5453; return v - Math.floor(v); }; }, of = (L, k) => L[Math.floor(k * L.length) % L.length];
+const lamp = (k) => (k > 0.93 ? RED : k > 0.72 ? AMBER : MINT), bulb = (x, y, z, r, m) => pin([x, y, z], Z, r, 0.12, m, 0.03), slab = (x, y, z, w, h, d, m, r = 0.06) => box([x, y, z], X, Z, w, h, d, r, m);
 // the usual way of looking at a wall of things: from the left, its near edge just past the title
-export const WALL = { size: 13, turn: -30, wall: -0.6, dist: 60, dx: 0.15, many: 1 }, LEFT = -13, RIGHT = 43;
-export const sheet = (m, y0 = -17, y1 = 17, z = -0.3) => slab((LEFT + RIGHT) / 2, (y0 + y1) / 2, z, (RIGHT - LEFT) / 2, (y1 - y0) / 2, 0.28, m, 0.1);
+const WALL = { size: 13, turn: -30, wall: -0.6, dist: 60, dx: 0.15, many: 1 }, LEFT = -13, RIGHT = 43;
+const sheet = (m, y0 = -17, y1 = 17, z = -0.3) => slab((LEFT + RIGHT) / 2, (y0 + y1) / 2, z, (RIGHT - LEFT) / 2, (y1 - y0) / 2, 0.28, m, 0.1);
 
 // the same wall on either side of an aisle, with lamps overhead and a lit door at the far end
-export const AISLE = { size: 13, turn: -4, pitch: 2, floor: -14, dist: 40, dx: 0.42, dy: -0.04, lamp: [0, 0.02], many: 1, aisle: 1, whole: 1, small: 0.02 };
-export const aisle = (P, door, gap = 9) => [...moved(P, { yaw: -90, to: [gap, 0, -15] }), ...moved(P, { yaw: 90, to: [-gap, 0, 15] }), slab(0, 0, -29, 20, 20, 0.4, '#20262e'), ...together([slab(0, -7, -28.5, 4.2, 7.2, 0.2, 'gun', 0.1), slab(0, -7.4, -28.2, 3.3, 6.5, 0.1, door, 0.05), slab(0, -7.4, -28.05, 0.12, 6.5, 0.1, '#20262e', 0.02), slab(-1.65, -4.4, -28.05, 0.9, 1.4, 0.1, '#20262e', 0.02), slab(1.65, -4.4, -28.05, 0.9, 1.4, 0.1, '#20262e', 0.02)]), ...[-24, -15, -6, 3, 12].flatMap((z) => together([box([0, 14.6, z], Z, Y, 2.6, 0.5, 0.16, 0.04, '*#dfe9ea'), box([0, 14.95, z], Z, Y, 2.9, 0.75, 0.2, 0.05, 'gun')]))];
+const AISLE = { size: 13, turn: -4, pitch: 2, floor: -14, dist: 40, dx: 0.42, dy: -0.04, lamp: [0, 0.02], many: 1, aisle: 1, whole: 1, small: 0.02 };
+const aisle = (P, door, gap = 9) => [...moved(P, { yaw: -90, to: [gap, 0, -15] }), ...moved(P, { yaw: 90, to: [-gap, 0, 15] }), slab(0, 0, -29, 20, 20, 0.4, '#20262e'), ...together([slab(0, -7, -28.5, 4.2, 7.2, 0.2, 'gun', 0.1), slab(0, -7.4, -28.2, 3.3, 6.5, 0.1, door, 0.05), slab(0, -7.4, -28.05, 0.12, 6.5, 0.1, '#20262e', 0.02), slab(-1.65, -4.4, -28.05, 0.9, 1.4, 0.1, '#20262e', 0.02), slab(1.65, -4.4, -28.05, 0.9, 1.4, 0.1, '#20262e', 0.02)]), ...[-24, -15, -6, 3, 12].flatMap((z) => together([box([0, 14.6, z], Z, Y, 2.6, 0.5, 0.16, 0.04, '*#dfe9ea'), box([0, 14.95, z], Z, Y, 2.9, 0.75, 0.2, 0.05, 'gun')]))];
 // a wall bent round the one who looks at it
 const bent = (P, R = 36, mid = 14) => moved(P, ([x]) => { const a = (x - mid) / R; return { yaw: (-a / RAD), to: [mid + Math.sin(a) * R - x * Math.cos(a), 0, R - Math.cos(a) * R - x * Math.sin(a)] }; });
 
@@ -25,7 +25,7 @@ const bent = (P, R = 36, mid = 14) => moved(P, ([x]) => { const a = (x - mid) / 
 const robot = (skin, chest, eye, wave) => [box([0, 5.05, 0], X, Z, 1.05, 0.78, 0.85, 0.2, skin), box([0, 5.05, 0.62], X, Z, 0.84, 0.46, 0.3, 0.1, 'black'), { ...slab(-0.36, 5.08, 0.93, 0.13, 0.2, 0.04, eye, 0.02), eye: 1 }, { ...slab(0.36, 5.08, 0.93, 0.13, 0.2, 0.04, eye, 0.02), eye: 1 }, pin([0, 4.15, 0], Y, 0.4, 0.25, 'dark', 0.05), box([0, 3.02, 0], X, Z, 1.1, 0.95, 0.7, 0.16, chest), slab(0, 3.2, 0.7, 0.55, 0.3, 0.06, eye === OFF ? 'black' : eye, 0.03), slab(0, 2.32, 0.7, 0.7, 0.08, 0.04, skin, 0.02), box([-1.42, 2.75, 0], Y, Z, 1, 0.26, 0.32, 0.12, skin), box([1.42, wave ? 4.6 : 2.75, 0], Y, Z, 1, 0.26, 0.32, 0.12, skin), box([-0.5, 1.02, 0], Y, Z, 1, 0.34, 0.4, 0.1, skin), box([0.5, 1.02, 0], Y, Z, 1, 0.34, 0.4, 0.1, skin), slab(-0.5, 0.18, 0.16, 0.4, 0.2, 0.62, 'black'), slab(0.5, 0.18, 0.16, 0.4, 0.2, 0.62, 'black'), cone([0.6, 5.8, 0], [0.6, 6.45, 0], 0.07, 0.07, 'steel'), ball([0.6, 6.55, 0], 0.16, eye === OFF ? chest : eye)];
 const parcel = (x, y, z, w, h, d, k) => [box([x, y + h, z], X, Z, w, h, d, 0.05, of(CARD, k)), box([x, y + h * 2, z], X, Y, w * 1.005, 0.16, 0.03, 0.01, '~#efe4c8'), slab(x + w * 0.3, y + h * 0.9, z + d, 0.34, 0.24, 0.03, '~#f3efe6', 0.01), slab(x, y + h * 1.7, z + d, 0.16, h * 0.3, 0.02, '~#efe4c8', 0.01)];
 // a cable hanging between two points of a wall
-export const cord = (a, b, sag, z, r, m) => { const lo = Math.min(a[1], b[1]) - sag; return tube(curve([[a[0], a[1], 1.2], [a[0], a[1] - 0.8, z + 0.4], [a[0] * 0.75 + b[0] * 0.25, lo + sag * 0.22, z], [(a[0] + b[0]) / 2, lo, z], [a[0] * 0.25 + b[0] * 0.75, lo + sag * 0.22, z], [b[0], b[1] - 0.8, z + 0.4], [b[0], b[1], 1.2]], 4), r, m); };
+const cord = (a, b, sag, z, r, m) => { const lo = Math.min(a[1], b[1]) - sag; return tube(curve([[a[0], a[1], 1.2], [a[0], a[1] - 0.8, z + 0.4], [a[0] * 0.75 + b[0] * 0.25, lo + sag * 0.22, z], [(a[0] + b[0]) / 2, lo, z], [a[0] * 0.25 + b[0] * 0.75, lo + sag * 0.22, z], [b[0], b[1] - 0.8, z + 0.4], [b[0], b[1], 1.2]], 4), r, m); };
 
 // little pictures for the captcha wall, 12 by 12. One letter, one colour
 const INKS = { '.': [0.36, 0.55, 0.74], s: [0.52, 0.7, 0.84], g: [0.24, 0.42, 0.25], G: [0.16, 0.31, 0.2], r: [0.78, 0.22, 0.16], R: [0.55, 0.13, 0.11], y: [0.93, 0.72, 0.2], w: [0.92, 0.9, 0.84], k: [0.09, 0.1, 0.13], d: [0.25, 0.27, 0.32], a: [0.44, 0.46, 0.5], b: [0.18, 0.4, 0.7], o: [0.87, 0.46, 0.17], t: [0.17, 0.55, 0.47], n: [0.42, 0.28, 0.19], l: [0.5, 1, 0.76] };
