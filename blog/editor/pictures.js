@@ -19,7 +19,7 @@ let tones; const toneOf = async (name) => ((tones = tones || await (await fetch(
 // a cover in all its shapes: { pics: { hero, tall, card, share }, tone }
 export async function coverOf(cover, o) {
   if (cover.ready) return { pics: await loadReady(cover.ready), tone: await toneOf(cover.ready) };
-  const r = await kept(cover.scene, COVER, { ...o, first: true }); return { pics: Object.fromEntries(COVER.map((n) => [n, colour(r[n])])), tone: tone(r) };
+  const r = await kept(cover.scene, COVER, { ...o, first: true }); return { pics: Object.fromEntries(COVER.map((n) => [n, colour(r[n])])), tone: tone(r, cover.scene) };
 }
 export async function sceneUrl(scene, o) { const r = await kept(scene, ['inline'], o); return URL.createObjectURL(new Blob([await png(r.inline)], { type: 'image/png' })); }
 
