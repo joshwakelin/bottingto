@@ -149,7 +149,12 @@ const handle = blog({
   isEditor: async (request) => false, // your sign-in check: true only for people who may publish
   who: async (request) => null,      // who that is: { username, picture, role, bio }. Only username is needed
   idea: hasKey() ? claude() : null,
+  readers: {                         // new posts by email, kept by accounts() below. Leave it out to do without
+    count: () => api.readers(), announce: (post) => api.announce(post), recall: (id) => api.recall(id),
+  },
 });
+
+setInterval(() => handle.due(), 60 * 1000);        // puts out the posts whose time has come
 ```
 
 Nobody can edit until `isEditor` says so. The author comes from `who` and never from the page, so nobody can sign a post as
@@ -166,7 +171,7 @@ import { accounts, readConfig, clientIp } from './server/accounts.js';
 const config = readConfig();                       // reads the environment, and throws ConfigError when a secret is missing or weak
 const api = await accounts({
   config,
-  mail: async ({ to, subject, text }) => { /* hand it to your email provider */ },
+  mail: async ({ to, subject, text, headers }) => { /* hand it to your email provider */ },
   geo: async (ip) => null,                         // optional: { city, country, country_code } for the list of sessions
 });
 
@@ -177,11 +182,14 @@ setInterval(() => api.sweep(), 60 * 60 * 1000);    // deletes accounts whose 14 
 setInterval(() => api.maps(), 15 * 1000);          // draws the small maps of cities that came in with an upload
 setInterval(() => api.fill(), 60 * 1000);          // fills what is on the waitlist, and cancels what has waited 48 hours
 setInterval(() => api.collect(), 60 * 1000);       // asks about payments on their way, in case nobody told us
+setInterval(() => api.letters(), 60 * 1000);       // sends new blog posts to the people who asked for them, 40 at a time
 ```
 
 - **Email.** There is no email sender in this repo, deliberately: the usual Node mail library had a run of
   advisories when this was written, and which sender to use is a choice for where it runs (`SECURITY.md`). Pass `mail`, a function that sends one plain-text email. Without it the API refuses to start
   on anything but localhost, because the stand-in prints codes to the log. It must not log what it sends.
+- **New posts by email** carry two `headers`, `List-Unsubscribe` and `List-Unsubscribe-Post`: pass them on with the email.
+  They are the unsubscribe button in people's mail programs, and Gmail and Yahoo turn away bulk mail without one.
 - **The pages and the API must share one origin.** Cookies are `__Host-` cookies and every write checks `Origin`.
 - **The database connection.** Each connection sends nine settings of its own as start-up options (`search_path`,
   `DateStyle` and the others listed in `SECURITY.md`), so that nothing stored on the role can change them, and the
@@ -193,7 +201,7 @@ setInterval(() => api.collect(), 60 * 1000);       // asks about payments on the
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.
 - **`TRUST_PROXY`** must be the real number of proxies, and the outermost one must overwrite `X-Forwarded-For`.
-- **Run `api.sweep()`** every hour, and **`api.fill()`** and **`api.collect()`** every minute, on timers in one process. All
+- **Run `api.sweep()`** every hour, and **`api.fill()`**, **`api.collect()`** and **`api.letters()`** every minute, on timers in one process. All
   are safe to run more often, or in several.
 - **The blog's `isEditor`** is yours to write. Nothing here makes anyone an editor.
 

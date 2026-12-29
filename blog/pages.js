@@ -8,7 +8,7 @@ export const CATEGORIES = ['Product', 'Guides', 'Engineering', 'Company'];
 const when = (d) => new Date((String(d).length === 10 ? d + 'T12:00:00Z' : d) || Date.now());
 export const day = (d, short) => when(d).toLocaleDateString('en-US', { month: short ? 'short' : 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const iso = (d) => when(d).toISOString().slice(0, 10), byDate = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id));
-const live = (P) => P.filter((p) => p.status !== 'draft').sort(byDate);
+const live = (P) => P.filter((p) => !['draft', 'scheduled'].includes(p.status)).sort(byDate);
 export const opts = (o = {}) => { const root = o.root ?? '../'; return { root, link: (p) => root + p.replace(/^\//, ''), asset: (p, n) => `${root}blog/${p.slug}/${n}.png`, ...o }; };
 export const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -80,6 +80,9 @@ const meta = (p) => `${p.category ? esc(p.category) + ' · ' : ''}<time datetime
 // marks the one being read. list: { id, text, no? }
 export const contents = (list) => { const L = list.map((t) => `<li><a href="#${t.id}">${t.no ? `<span class="no">${t.no}</span>` : ''}${esc(t.text)}</a></li>`).join(''); return { bar: `<details class="onp"><summary><span class="in"><span class="now">On this page</span><span class="of"></span><i></i></span></summary><div class="in"><ol>${L}</ol></div></details>`, side: `<nav class="side" aria-labelledby="otp"><h2 id="otp">On this page</h2><ol>${L}</ol></nav>` }; };
 
+// asking for new posts by email. page.js sends it, and says what happened where the form was
+const ask = `<form class="ask1" data-mail novalidate><div><label class="em"><span>Email address</span><input type="email" name="email" id="_email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Email address" aria-describedby="_email-n"></label><button class="btn prime">Get new posts</button></div><p id="_email-n" role="status"></p></form>`;
+
 // ---------- blog home ----------
 const card = (o, p, h = 'h2') => `<li data-c="${esc(p.category || '')}"><a class="cd" href="${o.link(`/blog/${p.slug}/`)}"><div class="cover sm" ${dark(p)}>${art(o, p, 'card')}<${h} class="t">${dress(p.title, p.fills)}</${h}></div>${p.description ? `<p>${esc(p.description)}</p>` : ''}<p class="by">${small(o, p)}</p></a></li>`;
 const row = (o, p) => `<li data-c="${esc(p.category || '')}" data-s="${esc(p.slug)}" data-d="${esc(p.description || '')}" data-a="${esc(p.author ? p.author.username : '')}"><a href="${o.link(`/blog/${p.slug}/`)}"><b>${esc(p.title)}</b><span>${esc(p.category || '')}</span><time datetime="${iso(p.date)}">${day(p.date, 1)}</time></a></li>`;
@@ -87,7 +90,7 @@ export function homeBody(posts, options) {
   const o = opts(options), P = live(posts), [first, ...rest] = P, cards = rest.slice(0, rest.length === 1 || rest.length === 3 ? rest.length - 1 || 1 : 4), more = rest.slice(cards.length), cats = CATEGORIES.filter((c) => P.some((p) => p.category === c)).concat([...new Set(P.map((p) => p.category).filter((c) => c && !CATEGORIES.includes(c)))]);
   return `${header(o)}
 <main id="main">
- <div class="in bh"><h1>Blog</h1><p>What we ship, how it works and how to use it.</p></div>
+ <div class="in bh"><div><h1>Blog</h1><p>What we ship, how it works and how to use it.</p></div>${ask}</div>
  <div class="in" id="posts">
 ${P.length >= 4 ? `  <div class="find" role="search"><div class="cats" role="group" aria-label="Category"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 17l4 4m-2-10a8 8 0 1 0-16 0a8 8 0 0 0 16 0"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"></label><a class="rss" href="${o.root}blog/feed.xml">RSS</a></div>
 ` : ''}${first ? `  <div data-top>
@@ -115,7 +118,8 @@ export function postBody(p, posts, options) {
   <div class="in top">${byline(p, o)}${LINK}</div></header>
 ${C.bar ? `  ${C.bar}\n` : ''}  <div class="in pb${beside ? '' : ' solo'}"><div>${p.description ? `<p class="lede">${esc(p.description)}</p>` : ''}<div class="prose">
 ${html}
-  </div>${about(o, p, others)}</div>${beside}</div>
+  </div>${about(o, p, others)}
+  <section class="mail" aria-labelledby="_mail"><h2 id="_mail">Get the next one by email</h2><p>One email for each new post, and nothing else.</p>${ask}</section></div>${beside}</div>
  </article>
  <div class="in">
 ${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/docs/')}">Read the docs</a></div></section>
@@ -127,6 +131,27 @@ export function postPage(p, posts, options) {
   const o = opts({ root: '../../', ...options }), url = `${SITE}/blog/${p.slug}/`, about = p.description || p.title, image = url + 'share.png';
   const data = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: about, image, datePublished: iso(p.date), dateModified: iso(edited(p) || p.date), mainEntityOfPage: url, author: p.author ? { '@type': 'Person', name: p.author.username, ...(p.author.role ? { jobTitle: p.author.role } : {}) } : { '@type': 'Organization', name: 'bots.sc', url: SITE }, publisher: { '@type': 'Organization', name: 'bots.sc', url: SITE } };
   return shell(o, { title: `${p.title} · bots.sc`, name: p.title, about, url, image, alt: (p.cover && p.cover.alt) || '', type: 'article', extra: `\n<meta property="article:published_time" content="${iso(p.date)}">${edited(p) ? `<meta property="article:modified_time" content="${iso(p.updated)}">` : ''}${p.author ? `<meta name="author" content="${esc(p.author.username)}"><meta name="twitter:label1" content="Written by"><meta name="twitter:data1" content="${esc(p.author.username)}">` : ''}<meta name="twitter:label2" content="Reading time"><meta name="twitter:data2" content="${minutes(p.markdown)} min">\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` }, postBody(p, posts, o));
+}
+
+// ---------- the page the links in our emails open ----------
+export const MAIL = { studio: 'post', rig: 'lamp', seed: 7, mark: 'post/lamp/right', idea: 'Letters in the sorting office', alt: 'Pixel art of a wall of letters in a sorting office' };
+// It asks before it does anything: programs that check the links in an email open them too, and must not answer for somebody
+export function mailPage(options) {
+  const o = opts({ root: '../../', ...options }), p = { slug: 'mail', title: 'New posts by email', cover: { scene: MAIL, tone: { shade: 0, top: 0.5 } } }, say = (k, h, t, b, hide = ' hidden') => `<section data-say="${k}"${hide}><h2>${h}</h2><p>${t}</p>${b}</section>`, home = `<div class="ctas"><a class="btn plain" href="${o.link('/blog/')}">Go to the blog</a></div>`;
+  return shell(o, { title: 'New posts by email · bots.sc', name: 'New posts by email', about: 'Start or stop getting new posts from the bots.sc blog by email.', url: `${SITE}/blog/mail/`, extra: '\n<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n<script type="module" src="mail.js"></script>' }, `${header(o, 1)}
+<main id="main">
+ <div class="cover big ph short" ${dark(p)}>${art({ ...o, asset: (q, n) => `${n}.png` }, p, 'hero', 1)}<div class="in"><h1 class="t">${p.title}</h1></div><i class="fade"></i></div>
+ <div class="in says">
+  ${say('none', 'Open this from an email', 'This page needs the link from one of our emails. To get new posts, leave your email address on the blog.', home, '')}
+  ${say('confirm', 'Send you new posts?', 'We’ll email you once for each new post, and nothing else.', '<div class="ctas"><button type="button" class="btn prime" data-do="confirm">Yes, send them</button></div>')}
+  ${say('confirmed', 'You’re in', 'The next post will come to <b data-who></b>.', home)}
+  ${say('stop', 'Stop getting new posts?', 'We’ll take your email address off the list and delete it.', '<div class="ctas"><button type="button" class="btn prime" data-do="stop">Stop the emails</button></div>')}
+  ${say('stopped', 'Stopped', 'Your email address is off the list, and you won’t get any more posts from us.', home)}
+  ${say('old', 'That link has run out', 'It works for three days. Leave your email address on the blog again and we’ll send a new one.', home)}
+  <p class="bad" role="alert"></p>
+ </div>
+</main>
+${footer(o)}`);
 }
 
 // ---------- for readers and search engines ----------

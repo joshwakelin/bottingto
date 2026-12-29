@@ -21,6 +21,7 @@ export function enhance(root) {
 
   parts();
   finder();
+  mail();
   off.push(moving(root));
   charts(root);
   return () => off.forEach((f) => f());
@@ -36,6 +37,19 @@ export function enhance(root) {
     }, soon = () => { if (!wait) { wait = true; requestAnimationFrame(mark); } };
     on(window, 'scroll', soon, { passive: true }); on(window, 'resize', soon); mark(); if (document.fonts) document.fonts.ready.then(mark);
     on(box, 'click', (e) => { if (e.target.closest('a')) box.open = false; }); on(document, 'keydown', (e) => { if (e.key === 'Escape' && box.open) { box.open = false; $('summary', box).focus(); } }); on(document, 'pointerdown', (e) => { if (box.open && !box.contains(e.target)) box.open = false; });
+  }
+
+  // Asking for new posts by email
+  function mail() {
+    for (const f of $$('[data-mail]')) on(f, 'submit', async (e) => {
+      e.preventDefault(); const box = $('input', f), b = $('button', f), say = $('[role=status]', f), email = box.value.trim(), tell = (t) => { say.textContent = t; f.classList.add('bad'); box.setAttribute('aria-invalid', 'true'); box.focus(); }; f.classList.remove('bad'); box.removeAttribute('aria-invalid'); say.textContent = '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return tell(email ? 'That doesn’t look like an email address. Check it for typos.' : 'Type your email address first.'); b.disabled = true;
+      try {
+        const r = await fetch('/api/v1/readers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) }), j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error((j && j.error && j.error.message) || ''); f.classList.add('sent');
+        const who = document.createElement('b'); who.textContent = email; say.replaceChildren('Check your inbox. We sent a link to ', who, '. Open it to start.');
+      } catch (x) { tell((x instanceof TypeError ? '' : x.message) || 'That didn’t work. Check your connection and try again.'); }
+      b.disabled = false;
+    });
   }
 
   // Category and search: the stories make way for a plain list of what matches, best first. Both are kept in the address, so that they are

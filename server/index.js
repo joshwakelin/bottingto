@@ -7,7 +7,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = path.dirname(H
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml', ico: 'image/x-icon', xml: 'text/xml; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2' };
 
 // Anyone who can reach this address is you: it is bound to this computer, and other names for it are refused below.
-const handle = blog({ site: SITE, data: path.join(HERE, 'data'), isEditor: async () => true, who: async () => (process.env.BLOG_AUTHOR ? { username: process.env.BLOG_AUTHOR } : null), idea: hasKey() ? claude() : null });
+const handle = blog({ site: SITE, data: path.join(HERE, 'data'), isEditor: async () => true, who: async () => (process.env.BLOG_AUTHOR ? { username: process.env.BLOG_AUTHOR } : null), idea: hasKey() ? claude() : null,
+  // who gets new posts by email is kept with the accounts, so without those nobody does
+  readers: wanted(process.env) ? { count: () => api.readers(), announce: (post) => api.announce(post), recall: (id) => api.recall(id) } : null });
+const due = () => handle.due().catch((e) => console.error('blog:', e.code || e.message)); setInterval(due, 20_000).unref();
 
 // Accounts, login and settings: /api/v1/auth, /api/v1/me and the rest in accounts.js. They need a database and three
 // secrets in server/.env (README.md says how). With none of those set, the pages and the blog still run without them.
@@ -19,9 +22,11 @@ if (wanted(process.env)) {
     setInterval(() => api.fill().catch((e) => console.error('waitlist:', e.code || e.message)), 60_000).unref();
     const draw = () => api.maps().catch((e) => console.error('city maps:', e.code || e.message)); draw(); setInterval(draw, 15_000).unref();
     setInterval(() => api.collect().catch((e) => console.error('payments:', e.code || e.message)), 60_000).unref();
+    setInterval(() => api.letters().catch((e) => console.error('new posts by email:', e.code || e.message)), 60_000).unref();
   } catch (e) { console.error(e instanceof ConfigError ? e.message : `The accounts API will not start: ${e.message}
 See server/README.md.`); process.exit(1); }
 }
+due();
 
 // Sends a web Response back through Node. Each cookie keeps its own Set-Cookie line.
 async function send(res, r) {

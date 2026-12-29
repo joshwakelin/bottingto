@@ -39,7 +39,7 @@ export const remote = (at = '/api/v1/blog') => {
   }, one = (id) => '/posts/' + encodeURIComponent(id);
   return {
     kind: 'remote', status: () => call('GET', '/status'), list: async () => (await call('GET', '/posts')).posts, get: async (id) => (await call('GET', one(id))).post, save: (p) => call('PUT', one(p.id), p), remove: (id) => call('DELETE', one(id)),
-    publish: (id, share) => call('POST', one(id) + '/publish', { share }), unpublish: (id) => call('POST', one(id) + '/unpublish', {}), cover: async (q) => (await call('POST', '/cover', q)).scene,
+    publish: (id, share, o) => call('POST', one(id) + '/publish', { share, ...o }), unpublish: (id) => call('POST', one(id) + '/unpublish', {}), cover: async (q) => (await call('POST', '/cover', q)).scene,
     addFile: (id, name, blob) => call('POST', `${one(id)}/files/${encodeURIComponent(name)}`, blob, blob.type), file: async (id, name) => `${at}${one(id)}/files/${encodeURIComponent(name)}`,
   };
 };

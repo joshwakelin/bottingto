@@ -2,11 +2,13 @@
 
 | Where | What |
 |---|---|
-| `index.html`, `<address>/`, `feed.xml`, `sitemap.xml` | What readers get. Written by the server when a post is published |
+| `index.html`, `<address>/`, `feed.xml`, `search.json`, `sitemap.xml` | What readers get. Written by the server when a post is published |
+| `mail/` | The page the links in our emails open. `node blog/mail/make.mjs` builds it from `pages.js` |
 | `editor/` | Where posts are written |
 | `markdown.js` | Markdown and our own blocks. The editor and the published pages both use it |
 | `pages.js`, `page.js`, `blog.css` | The pages, what they do, and how they look |
 | `title.js` | Words in a title that wear a colour |
+| `search.js` | Finds posts by what somebody types: other forms of a word, small slips, and words inside the posts |
 | `art/` | The pixel painter and everything it can draw |
 | `../server/` | Drafts, publishing and the call to Claude. See `server/README.md` |
 
@@ -100,6 +102,23 @@ when a post was published again on a later day than it came out.
 `changed` is true when a published post has edits that readers cannot see yet. `cover.by` is `title` when the picture follows the
 title and `hand` when somebody chose it.
 
+`status` is `draft`, `scheduled` or `published`. A scheduled post also has `at`, the moment it goes out, and `email`, whether readers
+are told of it then. It goes out as it is saved at that moment, so it can be written on until then. One that could not go out, because
+its address was taken meanwhile, becomes a draft again with the reason in `why`. `told` is true once readers have been emailed about a
+post: that happens once, however often it is published. No post says it came out on a day that is still to come.
+
+## New posts by email
+
+The form is on the blog's first page and at the end of every post. It belongs to the accounts API (`server/accounts/readers.js`), which has
+the database and the mailer, under `/api/v1/readers`. None of these needs an account.
+
+| | Send | Get |
+|---|---|---|
+| `POST /readers` | `{ email }` | `{ sent: true }`, always the same, whether or not the address is already on the list |
+| `POST /readers/confirm` | `{ token }` from the email | `{ email }`, or `400 old_link` after three days |
+| `POST /readers/stop` | `{ token }` from any email | `{ stopped: true }`, always |
+| `POST /readers/stop/:token` | what a mail program's own unsubscribe button sends | `{ stopped: true }` |
+
 ## Addresses
 
 All under `/api/v1/blog`. Every one needs an editor; others get `401`. Errors are `{ "error": { "code", "message" } }`, and
@@ -107,13 +126,14 @@ the message can be shown as it is.
 
 | | Send | Get |
 |---|---|---|
-| `GET /status` | | `{ claude, publish, user }`: whether a key is set, whether publishing works, and who is writing |
+| `GET /status` | | `{ claude, publish, readers, user }`: whether a key is set, whether publishing works, how many people get new posts by email (null when that is off), and who is writing |
 | `GET /posts` | | `{ posts }`, newest first, without their text |
 | `GET /posts/:id` | | `{ post }` |
-| `PUT /posts/:id` | the post | `{ rev, updated, changed }`, or `409 changed` |
+| `PUT /posts/:id` | the post | `{ rev, updated, changed, status }`, or `409 changed` |
 | `DELETE /posts/:id` | | `{ deleted: true }`. Takes it off the blog too |
-| `POST /posts/:id/publish` | `{ share }`: the 1200 by 630 PNG with the title, as a data address, or null | `{ post, url }`, or `409 address_taken` |
-| `POST /posts/:id/unpublish` | `{}` | `{ post }` |
+| `POST /posts/:id/publish` | `{ share, email }`: the 1200 by 630 PNG with the title, as a data address, or null, and whether to tell readers | `{ post, url, sent }`, or `409 address_taken`. `sent` is how many are being emailed, or null if that went wrong |
+| the same | `{ share, email, at }`, with a moment to come such as `2027-01-03T09:00:00Z` | `{ post }`, now `scheduled`. Send it again to change the moment |
+| `POST /posts/:id/unpublish` | `{}` | `{ post }`. Also stops a scheduled one |
 | `POST /posts/:id/files/:name` | the picture or video itself, up to 12 MB | `{ name }` |
 | `GET /posts/:id/files/:name` | | the file |
 | `POST /cover` | `{ title, description, details, avoid }` | `{ scene }`, or `{ "scene": null }` to have the page make its own |

@@ -48,15 +48,17 @@ GET /instagram/accounts session   GET /instagram/accounts/places session   GET /
 GET /instagram/accounts/:id session   GET /instagram/accounts/:id/logs session   GET /instagram/accounts/:id/cookie session
 POST /instagram/orders/accounts session   POST /instagram/orders/customize session   POST /instagram/orders/likes session
 POST /instagram/orders/followers session   POST /instagram/orders/comments session   POST /instagram/orders/views session
+POST /readers none              POST /readers/confirm none       POST /readers/stop none          POST /readers/stop/:token none
 `.match(/(GET|POST|PATCH) \S+ (none|maybe|session)/g).map((s) => { const [method, path, auth] = s.split(' '); return { method, path, auth }; });
 const at = (r) => r.path.replace(':id', 'ses_abcdefghijkl').replace('*', 'anything/at/all');
 // a payment company's own server calls that one: a signature takes the place of Origin (payments.test.js)
-const HOOK = '/billing/hooks/:way', writes = ROUTES.filter((r) => r.method !== 'GET' && r.path !== HOOK);
+// and a mail program's unsubscribe button calls the other (readers.test.js)
+const HOOKS = ['/billing/hooks/:way', '/readers/stop/:token'], HOOK = HOOKS[0], writes = ROUTES.filter((r) => r.method !== 'GET' && !HOOKS.includes(r.path));
 
 test('the list of endpoints in this file is the list the API has', () => {
   const have = t.handle.routes.map((r) => `${r.method} ${r.path} ${r.auth}`).sort(), listed = ROUTES.map((r) => `${r.method} ${r.path} ${r.auth}`).sort();
-  assert.deepEqual(have, listed); assert.deepEqual(t.handle.routes.filter((r) => r.hook).map((r) => r.path), [HOOK]);
-  assert.equal(writes.length, 52);
+  assert.deepEqual(have, listed); assert.deepEqual(t.handle.routes.filter((r) => r.hook).map((r) => r.path).sort(), HOOKS);
+  assert.equal(writes.length, 55);
 });
 
 test('every write must come from our own pages: Origin is checked on each one', async () => {
@@ -270,7 +272,7 @@ test('a copy of the database holds no password, cookie, code, link or two-step s
   // every value in every table, as text and as raw bytes
   const tables = (await t.sql("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")).map((x) => x.tablename), dump = [];
   // the parts the history is kept in are one table to everyone else
-  assert.deepEqual(tables.filter((x) => !/^account_activity_\d\d$/.test(x)).sort(), ['account_activity', 'account_vault', 'accounts', 'audit_log', 'balance_changes', 'city_points', 'devices', 'email_codes', 'jobs', 'limits', 'logins', 'migrations', 'oauth_states', 'orders', 'owned_counts', 'payments', 'pending_logins', 'pending_signups', 'places', 'pool_parts', 'prices', 'recovery_codes', 'sent_by', 'sessions', 'stock_parts', 'usernames', 'users']);
+  assert.deepEqual(tables.filter((x) => !/^account_activity_\d\d$/.test(x)).sort(), ['account_activity', 'account_vault', 'accounts', 'audit_log', 'balance_changes', 'blog_letters', 'blog_posts_told', 'blog_readers', 'city_points', 'devices', 'email_codes', 'jobs', 'limits', 'logins', 'migrations', 'oauth_states', 'orders', 'owned_counts', 'payments', 'pending_logins', 'pending_signups', 'places', 'pool_parts', 'prices', 'recovery_codes', 'sent_by', 'sessions', 'stock_parts', 'usernames', 'users']);
   for (const table of tables) for (const row of await t.sql(`SELECT * FROM ${table}`)) for (const v of Object.values(row)) { if (Buffer.isBuffer(v)) { dump.push(v.toString('latin1'), v.toString('hex'), v.toString('base64'), v.toString('base64url')); } else if (v !== null) dump.push(typeof v === 'object' && !(v instanceof Date) ? JSON.stringify(v) : String(v)); }
   const all = dump.join('\n');
   for (const [name, value] of secrets) assert.ok(!all.includes(value), `the database holds the ${name}`);
@@ -339,7 +341,7 @@ test('it will not start as a database user that could do more, or on a database 
     await assert.rejects(migrate(empty.ownerUrl, 'no_such_role_here'), /There is no role called/);
     await assert.rejects(migrate(empty.ownerUrl, 'Robert"; DROP TABLE users; --'), /plain name/);
     await assert.rejects(migrate(empty.appUrl, empty.app), /must be the owner|permission denied/);
-    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each', '014_every_platform', '015_newest_actions', '016_money_in'].map((f) => `ran ${f}.sql`));
+    const ran = []; await migrate(empty.ownerUrl, empty.app, (m) => ran.push(m)); assert.deepEqual(ran, ['001_accounts', '002_admin', '003_stock', '004_users', '005_purpose', '006_activity', '007_orders', '008_waitlist_and_jobs', '009_payments', '010_prices', '011_places_and_retired', '012_city_points', '013_prices_each', '014_every_platform', '015_newest_actions', '016_money_in', '017_blog_readers'].map((f) => `ran ${f}.sql`));
     const again = []; await migrate(empty.ownerUrl, empty.app, (m) => again.push(m)); assert.deepEqual(again, [], 'run twice, it does nothing the second time');
     const h = await accounts({ config: cfg(empty.appUrl), mail: async () => {} }); await h.close();
     // nobody but the two roles can even connect

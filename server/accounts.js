@@ -29,6 +29,7 @@ import { actionRoutes } from './accounts/actions.js';
 import { jobWork } from './accounts/jobs.js';
 import { cityMaps } from './accounts/citymaps.js';
 import { paymentRoutes } from './accounts/payments.js';
+import { readerRoutes } from './accounts/readers.js';
 import { btcpay } from './accounts/btcpay.js';
 import { practice } from './accounts/practice.js';
 
@@ -67,6 +68,9 @@ export const RULES = {
   ownedCookie: [600, 600, 60, 600],  // cookies copied, one at a time
   ownedFile: [30, 600, 60, 3600],    // files of many
   order: [120, 600, 60, 600],        // orders placed
+  readerAddress: [10, 600, 60, 3600], // signing up for new posts, and links from those emails
+  readerEmail: [3, 86400, 86400, 86400], // to one address, because somebody typed it in
+  readerStop: [120, 600, 60, 600],   // unsubscribe buttons, which come from a mail company's servers for many people
   payment: [20, 600, 60, 3600],      // payments started, each of which asks the payment company for an address
 };
 const slowDown = (seconds) => seconds < 90 ? 'Too many tries. Wait a minute, then try again.' : seconds < 5400 ? `Too many tries. Wait ${Math.ceil(seconds / 60)} minutes, then try again.` : `Too many tries. Wait ${Math.ceil(seconds / 3600)} hours, then try again.`;
@@ -212,8 +216,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // over the bytes it sent, which are in c.raw.
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null, hook: !!opts.hook }); };
-  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); moneyRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); actionRoutes(app); paymentRoutes(app, ways);
+  const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, post, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); moneyRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); actionRoutes(app); paymentRoutes(app, ways); readerRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -289,7 +293,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   // Clears out what has run its course, and deletes accounts whose time is up. Run it every hour or so.
   handle.sweep = async (at = now()) => {
-    await app.fill(at); await app.rotations(at); await app.jobsLate(at);
+    await app.fill(at); await app.rotations(at); await app.jobsLate(at); await app.readersSweep(at);
     const due = await db.q('SELECT id FROM users WHERE deletes_at <= $1', [at]), c = { now: at, ip: null };
     for (const { id } of due) await db.tx(async (q) => {
       const u = await q.one('SELECT id FROM users WHERE id = $1 AND deletes_at <= $2 FOR UPDATE', [id, at]); if (!u) return;
@@ -317,6 +321,8 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   handle.collect = (at = now()) => app.collect(at);
   // Draws the small maps of cities that have none yet. Run it every few seconds: with nothing to draw it is one quick look.
   handle.maps = (at = now()) => app.maps(at);
+  // For the blog: how many people get new posts by email, telling them of one, taking that back, and sending what is waiting to go. Run letters() every minute.
+  handle.readers = () => app.readers(); handle.announce = (post, at = now()) => app.announce(post, at); handle.recall = (id, at = now()) => app.recall(id, at); handle.letters = (at = now()) => app.letters(at);
   handle.app = app; // for the code beside this that isn't a route, such as buying, and for the tests
   handle.close = async () => { await app.idle(); await db.end(); };
   handle.routes = routes.map((r) => ({ method: r.method, path: '/' + r.parts.join('/') + (r.rest ? '/*' : ''), auth: r.auth, hook: r.hook }));

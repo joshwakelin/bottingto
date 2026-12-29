@@ -71,6 +71,10 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 | `GET /orders/:id`, its accounts and files | **Reading someone else's order** (5) | Every query has the person's id from the session in it, and answers `404` otherwise. Each file of logins is limited, and is a line in the audit log and in each account's history |
 | `POST /me/email` | **Taking over by changing the email** (3) | Needs a fresh confirmation, then a code sent to the new address, entered in the same session. The old address is told. A pending change does not move where codes are sent |
 | | **Is this email registered?** (8) | Same answer either way; an address that is taken gets a note instead of a code |
+| `POST /readers`, and the links in new-post emails | **Signing a stranger up** (9) | Nothing but the question goes to an address until the link in it has been opened and answered with a press, so a program that checks links answers nothing. 3 emails a day to one address, 10 tries per visitor's address per 10 min. One that nobody confirms is deleted after three days |
+| | **Is this email on the list?** (8) | Same answer and the same work whether it is new, waiting or on it. Only the email says which |
+| | **Taking someone else off, or a forged link** | Each link carries an HMAC over the reader, their address and what the link is for. A confirming link cannot stop, a stopping link cannot confirm, and neither works on another reader |
+| `POST /readers/stop/:token` | **A write with no `Origin`** (4) | Mail programs call it from their own servers ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)). All it can do is take the one reader named in its signed address off the list |
 | Two-step | **Guessing codes** | Whoever is guessing already has the password. 10 wrong codes a day per account from unknown browsers, then single tries between waits that double from 5 minutes to a day (at most 13 in the first hour, 18 on the first day, 10 a day after). The owner is emailed when the day's tries are used up. A code works once: the time step it was for is recorded |
 | | **A thief turning it off, or on with their own app** (3) | Both ask for a fresh confirmation; turning it off and new recovery codes ask every single time, and a confirmation that was used for something else does not count for them. Turning it on ends every other session |
 | The database | **SQL injection** | Every query is parameterised. The API's role cannot create, alter or drop anything, so one bug cannot become a new table, a trigger or a file read |
@@ -511,7 +515,8 @@ Said plainly: these are not done.
 - [ ] `accounts({ mail })` is given a real sender that logs nothing.
 - [ ] `TRUST_PROXY` is the true number of proxies, and the outermost one overwrites `X-Forwarded-For`.
 - [ ] Discord and Google have exactly the two return addresses registered, and no others.
-- [ ] `api.sweep()` runs hourly, and `api.fill()` and `api.collect()` every minute.
+- [ ] `api.sweep()` runs hourly, and `api.fill()`, `api.collect()` and `api.letters()` every minute.
+- [ ] The sender passes on the `headers` of an email, so that new posts carry an unsubscribe button.
 - [ ] The BTCPay key is for one store and has only the three permissions in `README.md`, and a small real payment has gone
       through from start to finish.
 - [ ] The audit log is copied somewhere the server cannot write.

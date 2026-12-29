@@ -1,4 +1,5 @@
-// Every email the accounts API sends, as plain text. A sender is any function ({ to, subject, text }) => Promise.
+// Every email the accounts API sends, as plain text. A sender is any function ({ to, subject, text, headers }) => Promise.
+// `headers` is there on emails to the blog's readers only, and has to be sent with them: it is their unsubscribe button.
 // In development the sender below prints them. A real site gives accounts({ mail }) its own.
 
 // Prints the email instead of sending it. It shows codes, so accounts() refuses it on a real site.
@@ -10,7 +11,13 @@ const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', mon
 
 export function letters(origin) {
   const at = (p) => origin + p, mine = at('/settings/#security'), m = (subject, text) => ({ subject, text: text + FOOT }), less = `\n\nChoose which emails you get: ${at('/settings/#emails')}`;
+  // a title or a summary is somebody's own words: kept to one line
+  const flat = (v) => String(v || '').replace(/\s+/g, ' ').trim();
   return {
+    // ---- the blog's readers, who may have no account
+    readerConfirm: ({ link }) => m('Confirm that you want our new posts', `You asked for new posts from the bots.sc blog by email.\n\nTo start, open this link:\n${link}\n\nIt works for three days. If you didn't ask for this, ignore this email: we won't write again.`),
+    readerAlready: ({ stop }) => m('You already get our new posts', `Someone asked for new posts from the bots.sc blog to be sent here. They already are, so nothing has changed.\n\nTo stop them:\n${stop}`),
+    newPost: ({ title, description, url, stop }) => ({ subject: flat(title), text: `${flat(title)}\n${description ? `\n${flat(description)}\n` : ''}\nRead it:\n${url}${FOOT}\n\nYou get this because you asked for new posts at bots.sc/blog. To stop:\n${stop}` }),
     signup: ({ code, token }) => m(`${code} is your bots.sc code`, `Your code is ${code}\n\nEnter it on the sign-up page, or open this link:\n${at('/signup/?token=' + token)}\n\nThe code works for 10 minutes and the link for 15, once. If you didn't ask for this, ignore this email: nothing has been made.`),
     // asked to sign up with an address that already has an account
     login: ({ code, token }) => m(`${code} is your bots.sc code`, `You already have a bots.sc account with this email address, so there's no need to sign up again.\n\nTo log in, enter this code: ${code}\n\nOr open this link:\n${at('/signup/?token=' + token)}\n\nThe code works for 10 minutes and the link for 15, once. If you didn't ask for this, ignore this email.`),
