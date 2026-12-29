@@ -42,12 +42,16 @@ The title is turned into a scene, and the scene into pixels.
 
 1. **The scene** is a few words of data: which place, in which light, and a number that settles the rest, such as
    `{ "studio": "exchange", "rig": "steel", "seed": 404, "mark": "exchange/steel/right" }`. A cover shows a whole place full of small
-   things: a telephone exchange, a vault wall, a warehouse, a library, robots in their charging bays. `art/places.js` holds them, each
-   with the words that mean it, and `art/closeup.js` picks one from the title. With a key, Claude picks instead (`art/brief.js` holds what
-   it is asked and checks the answer).
+   things: a telephone exchange, a vault wall, a warehouse, a library, robots in their charging bays. `art/places.js` holds the ones
+   we built, each with the words that mean it, and `art/closeup.js` picks one from the title.
+   **With a key, Claude makes the cover instead, and it can show anything.** It designs the things (a lantern, a fishing boat, a cash
+   register) out of plain shapes, and `art/made.js` builds a place out of hundreds of them, on a wall, on shelves, down an aisle or in ranks
+   on a floor, with one larger thing among them if it asks for that. What makes our covers one set is not up to Claude: the camera, the
+   light, the labels and lamps, the dark left side, how many things there are, and how few of them wear a bright colour. Parts drawn
+   too big are scaled, and parts left in the air come down onto the rest. `art/brief.js` holds what Claude is asked and checks the answer.
    **Scene details** are what the writer types to steer it: "A library in warm light". They outrank the title. A writer may also ask for
    somewhere outdoors ("A red tent by a lake at night, two boats far away"): `art/ask.js` reads that and `art/compose.js` stages a
-   landscape. The editor says which words it cannot draw. A cover made from details stays put when the title changes. They are kept with
+   landscape. Without a key the editor says which words it cannot draw. With one, Claude designs what they ask for, in our style, never as a landscape. A cover made from details stays put when the title changes. They are kept with
    the draft as `details` and never go out with the post.
 2. **The picture** is drawn by `art/studio.js`, in the homepage's 3-pixel cells, light, shadows and dither, in colours fitted to the
    picture. Landscapes are drawn by `art/painter.js`, the homepage hero's own code.
@@ -63,7 +67,7 @@ are avoided, in both place and light, so neighbours never look alike. No cover h
 
 ### Covers move
 
-A cover plays live. It is never a loop and there is no animated file: the page carries the scene itself (about 200 bytes, in `data-scene`
+A cover plays live. It is never a loop and there is no animated file: the page carries the scene itself (about 200 bytes, or 3 KB for one Claude designed, in `data-scene`
 on `.cells`) and `art/play.js` draws it again fifteen times a second over the still picture. Lamps blink, each in its own time, windows go
 dark and light again, robots blink; in a landscape, `art/motion.js` moves water, clouds, leaves and sails. The first picture is exactly
 the still, so nothing jumps when it starts.

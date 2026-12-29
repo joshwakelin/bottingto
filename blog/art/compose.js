@@ -211,7 +211,7 @@ const HUES = (t) => tint({ hue: 'c' }, t.color).c;
 // title: what the post is called · seed: any number, a new one gives a new picture · avoid: marks of covers in use, newest first
 // details: what the writer wants to see, in their own words. It wins over the title, and over keeping clear of other covers
 // A cover is something seen close up (closeup.js). When a writer describes a place, or a thing that only stands in one, it is painted there.
-export const compose = (title, o = {}) => { const said = String(o.details || '').trim(); if (!said) return closeUp(title, o); const near = nearby(said), far = read(said); return far.places.length || (far.things.length && !near.thing) ? outdoors(title, o) : closeUp(title, o); };
+export const compose = (title, o = {}) => { const said = String(o.details || '').trim(); if (!said || o.near) return closeUp(title, o); const near = nearby(said), far = read(said); return far.places.length || (far.things.length && !near.thing) ? outdoors(title, o) : closeUp(title, o); };
 export function outdoors(title, { seed = 1, avoid = [], details = '' } = {}) {
   if (String(details).trim()) return requested(String(title || ''), String(details).trim(), { seed, avoid });
   const R = rng(hash(title + '|' + seed)); for (let i = 0; i < 5; i++) R(); const used = avoid.map((m) => String(m).split('/')), late = used.slice(0, 5), since = (i, v) => { const n = used.findIndex((m) => m[i] === v); return n < 0 ? 99 : n; };

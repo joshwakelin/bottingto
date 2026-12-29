@@ -109,7 +109,7 @@ are there.
 
 Open http://localhost:4321/blog/editor/.
 
-### Let Claude choose the covers
+### Let Claude make the covers
 
 Put your key in `server/.env`, which git ignores, and start the server again:
 
@@ -117,9 +117,11 @@ Put your key in `server/.env`, which git ignores, and start the server again:
 ANTHROPIC_API_KEY=your-key
 ```
 
-From then on the editor asks Claude (`claude-opus-5-6`) what a cover should show when you finish a title. Claude only
-chooses the scene. The picture is still drawn cell by cell by the painter in `blog/art/`, so it always looks like the
-homepage. Without a key, or when Claude cannot be reached, the scene is made up from the words in the title instead.
+From then on the editor asks Claude (`claude-opus-5-6`) to design a cover when you finish a title, or when you say what you
+want to see under Scene details. It can show anything. It designs the things in the picture; the camera, the light, the dark
+left side and how much colour there is stay ours, and the painter in `blog/art/` draws it cell by cell, so it always looks like
+the rest of the blog. It takes up to a minute. Without a key, or when Claude cannot be reached, one of the places we built is
+picked from the words in the title instead.
 
 - The key stays on the server. No page ever receives it.
 - If Claude declines a title, another Claude model picks it up (`fallbacks` in `claude.js`).

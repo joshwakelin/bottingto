@@ -2,7 +2,7 @@
 // dither, and nothing out of focus or outlined. places.js has the places, solids.js the shapes they are made of, RIGS the kinds of light.
 // prepare(scene) → W, view(W, shape) → V, buffers(V) → B, trace(W, V, B, from row, to row), develop(W, V, B) → { w, h, palette, index }
 import { TAU, RAD, cl, mix, sm, sub, dot, unit, crs } from './solids.js';
-import { PROPS } from './places.js';
+import { PROPS } from './places.js'; import { madePlace } from './made.js';
 const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 const fbm = (x, y, o) => { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f); n += a; f *= 2; a *= 0.5; } return s / n; }, thr = (x, y) => (BY[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * 0.6 + (hash(x, y) - 0.5) * 0.4;
@@ -44,7 +44,7 @@ export const RIGS = {
 
 // ---------- getting ready ----------
 export function prepare(scene) {
-  const p = Object.hasOwn(PROPS, scene.studio) && PROPS[scene.studio]; if (!p) throw new Error('Nothing here is called ' + scene.studio); const rig = RIGS[p.rigs.includes(scene.rig) ? scene.rig : p.rigs[0]], look = p.look;
+  const p = scene.studio === 'made' ? madePlace(scene.design) : Object.hasOwn(PROPS, scene.studio) && PROPS[scene.studio]; if (!p) throw new Error('Nothing here is called ' + scene.studio); const rig = RIGS[p.rigs.includes(scene.rig) ? scene.rig : p.rigs[0]], look = p.look;
   const W = { scene, rig, prop: p, seed: ((scene.seed || 1) * 0.618) % 7, parts: p.build(scene), turn: (look.turn ?? -24) * (scene.flip ? -0.75 : 1) + (scene.turn || 0), pitch: look.pitch ?? 0, size: look.size, wall: rig.wall ? look.wall : undefined, floor: rig.floor ? look.floor : undefined };
   for (const q of W.parts) { q.k = mat(q.m); } W.groups = [...new Set(W.parts.map((q) => q.of || q))]; let lamps = 0; W.lamps = [null]; for (const q of W.parts) if (q.k.lit) { const g = q.eye && q.of; if (g && g.lamp) { q.lamp = g.lamp; continue; } W.lamps[(q.lamp = ++lamps)] = q; if (g) g.lamp = q.lamp; } const L = unit(look.key || rig.key); W.L = L; W.aL = Math.atan2(-L[1], L[0]); W.near = look.many ? 1 : 3; W.many = !!look.many; return W;
 }
@@ -52,7 +52,7 @@ export function view(W, w, h, { x = 0.5, y = 0.5, half, whole, quiet, menu } = {
   const small = whole && W.prop.look.whole && whole < half; if (whole && W.prop.look.whole) half = whole;
   const look = W.prop.look || {}, a = W.turn * RAD, b = W.pitch * RAD, dist = look.dist || 95, F = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)], V = { W, w, h, dist, cx: x * w + ((small && look.small) ?? look.dx ?? 0) * half, cy: y * h + (look.dy || 0) * half, half, s: half / W.size, quiet, menu, eye: [F[0] * dist, F[1] * dist + (b ? 0 : 3), F[2] * dist], R: [Math.cos(a), 0, -Math.sin(a)], U: b ? [-Math.sin(a) * Math.sin(b), Math.cos(b), -Math.cos(a) * Math.sin(b)] : [0, 1, 0] };
   // the lamp lights one part of the place best, near its close edge, and the rest falls into shade
-  const at = W.prop.look.lamp || [0.05, -0.05], k = W.prop.look.even || 0; V.pool = (X, Y) => { const u = (X - V.cx - at[0] * half) / (1.15 * half), v = (Y - V.cy - at[1] * half) / (0.82 * half), d = u * u * (u < 0 ? 0.55 : 1) + v * v, g = 0.44 + 1.16 * Math.exp(-d * 0.6); return k ? mix(V.fall(X, Y), 1.25, 0.45) : W.prop.look.aisle && quiet ? g * mix(0.1, 1, sm(quiet[0] * 0.6, quiet[1] * 1.12, X)) : g; };
+  const at = W.prop.look.lamp || [0.05, -0.05], k = W.prop.look.even || 0; V.pool = (X, Y) => { const u = (X - V.cx - at[0] * half) / (1.15 * half), v = (Y - V.cy - at[1] * half) / (0.82 * half), d = u * u * (u < 0 ? 0.55 : 1) + v * v, g = 0.44 + 1.16 * Math.exp(-d * 0.6); return k ? mix(V.fall(X, Y), 1.25, 0.45) : (W.prop.look.aisle || W.prop.look.hush) && quiet ? g * mix(0.1, 1, sm(quiet[0] * (W.prop.look.hush ? 1.6 : 0.6), quiet[1] * 1.12, X)) : g; };
   V.fall = (X, Y) => (0.6 + 0.8 * Math.exp(-((X - V.cx + 6) ** 2) / (2 * (1.9 * half) ** 2) - (Y - V.cy + 10) ** 2 / (2 * (0.95 * half) ** 2))) * (quiet ? mix(0.42, 1, sm(quiet[0], quiet[1], X)) : 1); return V;
 }
 export const buffers = (V) => ({ c: new Float32Array(V.w * V.h * 3), a: new Float32Array(V.w * V.h), g: new Float32Array(V.w * V.h * 8), z: new Float32Array(V.w * V.h), l: new Float32Array(V.w * V.h * 4) });
