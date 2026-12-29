@@ -2,10 +2,10 @@
 // dither, and nothing out of focus or outlined. places.js has the places, solids.js the shapes they are made of, RIGS the kinds of light.
 // prepare(scene) → W, view(W, shape) → V, buffers(V) → B, trace(W, V, B, from row, to row), develop(W, V, B) → { w, h, palette, index }
 import { TAU, RAD, cl, mix, sm, sub, dot, unit, crs } from './solids.js';
-import { PROPS } from './places.js'; import { madePlace } from './made.js';
-const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-const fbm = (x, y, o) => { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f); n += a; f *= 2; a *= 0.5; } return s / n; }, thr = (x, y) => (BY[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * 0.6 + (hash(x, y) - 0.5) * 0.4;
+import { PROPS } from './places.js'; 
+const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; export const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+export const fbm = (x, y, o) => { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f); n += a; f *= 2; a *= 0.5; } return s / n; }, thr = (x, y) => (BY[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * 0.6 + (hash(x, y) - 0.5) * 0.4;
 const band = (a, c, q) => Math.exp(-(((a - c) / q) ** 2)), hex = (s) => { const n = parseInt(s.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }, blend = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
 // ---------- what things are made of ----------
@@ -43,17 +43,21 @@ export const RIGS = {
 };
 
 // ---------- getting ready ----------
+export const MORE = {}; // other places than those in places.js: stage.js adds the scenes Claude stages, for the pages that show one
 export function prepare(scene) {
-  const p = scene.studio === 'made' ? madePlace(scene.design) : Object.hasOwn(PROPS, scene.studio) && PROPS[scene.studio]; if (!p) throw new Error('Nothing here is called ' + scene.studio); const rig = RIGS[p.rigs.includes(scene.rig) ? scene.rig : p.rigs[0]], look = p.look;
-  const W = { scene, rig, prop: p, seed: ((scene.seed || 1) * 0.618) % 7, parts: p.build(scene), turn: (look.turn ?? -24) * (scene.flip ? -0.75 : 1) + (scene.turn || 0), pitch: look.pitch ?? 0, size: look.size, wall: rig.wall ? look.wall : undefined, floor: rig.floor ? look.floor : undefined };
-  for (const q of W.parts) { q.k = mat(q.m); } W.groups = [...new Set(W.parts.map((q) => q.of || q))]; let lamps = 0; W.lamps = [null]; for (const q of W.parts) if (q.k.lit) { const g = q.eye && q.of; if (g && g.lamp) { q.lamp = g.lamp; continue; } W.lamps[(q.lamp = ++lamps)] = q; if (g) g.lamp = q.lamp; } const L = unit(look.key || rig.key); W.L = L; W.aL = Math.atan2(-L[1], L[0]); W.near = look.many ? 1 : 3; W.many = !!look.many; return W;
+  const p = Object.hasOwn(MORE, scene.studio) ? MORE[scene.studio](scene.design) : Object.hasOwn(PROPS, scene.studio) && PROPS[scene.studio]; if (!p) throw new Error('Nothing here is called ' + scene.studio); const rigName = p.rigs.includes(scene.rig) ? scene.rig : p.rigs[0], rig = RIGS[rigName], look = p.look;
+  const W = { scene, rig, rigName, prop: p, seed: ((scene.seed || 1) * 0.618) % 7, parts: p.build(scene), turn: (look.turn ?? -24) * (scene.flip ? -0.75 : 1) + (scene.turn || 0), pitch: look.pitch ?? 0, size: look.size, wall: rig.wall || p.set ? look.wall : undefined, floor: rig.floor ? look.floor : undefined };
+  for (const q of W.parts) { q.k = mat(q.m); } W.groups = [...new Set(W.parts.map((q) => q.of || q))]; let lamps = 0; W.lamps = [null]; for (const q of W.parts) if (q.k.lit) { const g = q.eye && q.of; if (g && g.lamp) { q.lamp = g.lamp; continue; } W.lamps[(q.lamp = ++lamps)] = q; if (g) g.lamp = q.lamp; } const L = unit(look.key || rig.key); W.L = L; W.aL = Math.atan2(-L[1], L[0]); W.near = look.many ? 1 : 3; W.many = !!look.many; if (p.set) W.set = p.set(W); return W;
 }
-export function view(W, w, h, { x = 0.5, y = 0.5, half, whole, quiet, menu } = {}) {
+export function view(W, w, h, { x = 0.5, y = 0.5, half, whole, quiet, menu, stage } = {}) {
   const small = whole && W.prop.look.whole && whole < half; if (whole && W.prop.look.whole) half = whole;
   const look = W.prop.look || {}, a = W.turn * RAD, b = W.pitch * RAD, dist = look.dist || 95, F = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)], V = { W, w, h, dist, cx: x * w + ((small && look.small) ?? look.dx ?? 0) * half, cy: y * h + (look.dy || 0) * half, half, s: half / W.size, quiet, menu, eye: [F[0] * dist, F[1] * dist + (b ? 0 : 3), F[2] * dist], R: [Math.cos(a), 0, -Math.sin(a)], U: b ? [-Math.sin(a) * Math.sin(b), Math.cos(b), -Math.cos(a) * Math.sin(b)] : [0, 1, 0] };
+  if (W.set && stage) W.set.frame(V, stage.map((v, i) => v * (i < 2 ? w : h)));
   // the lamp lights one part of the place best, near its close edge, and the rest falls into shade
   const at = W.prop.look.lamp || [0.05, -0.05], k = W.prop.look.even || 0; V.pool = (X, Y) => { const u = (X - V.cx - at[0] * half) / (1.15 * half), v = (Y - V.cy - at[1] * half) / (0.82 * half), d = u * u * (u < 0 ? 0.55 : 1) + v * v, g = 0.44 + 1.16 * Math.exp(-d * 0.6); return k ? mix(V.fall(X, Y), 1.25, 0.45) : (W.prop.look.aisle || W.prop.look.hush) && quiet ? g * mix(0.1, 1, sm(quiet[0] * (W.prop.look.hush ? 1.6 : 0.6), quiet[1] * 1.12, X)) : g; };
-  V.fall = (X, Y) => (0.6 + 0.8 * Math.exp(-((X - V.cx + 6) ** 2) / (2 * (1.9 * half) ** 2) - (Y - V.cy + 10) ** 2 / (2 * (0.95 * half) ** 2))) * (quiet ? mix(0.42, 1, sm(quiet[0], quiet[1], X)) : 1); return V;
+  V.fall = (X, Y) => (0.6 + 0.8 * Math.exp(-((X - V.cx + 6) ** 2) / (2 * (1.9 * half) ** 2) - (Y - V.cy + 10) ** 2 / (2 * (0.95 * half) ** 2))) * (quiet ? mix(0.42, 1, sm(quiet[0], quiet[1], X)) : 1);
+  // for scenes: which way a cell looks, and where on the picture a point is, with how much smaller it is there than in the middle
+  V.toward = (X, Y) => { ray(V, X, Y); return [D[0], D[1], D[2]]; }; V.spot = (p) => { const v = sub(p, V.eye), z = -dot(v, F); return z > 1 ? [V.cx + (dot(v, V.R) * V.s * dist) / z, V.cy - (dot(v, V.U) * V.s * dist) / z, dist / z] : null; }; return V;
 }
 export const buffers = (V) => ({ c: new Float32Array(V.w * V.h * 3), a: new Float32Array(V.w * V.h), g: new Float32Array(V.w * V.h * 8), z: new Float32Array(V.w * V.h), l: new Float32Array(V.w * V.h * 4) });
 
@@ -95,7 +99,7 @@ const surface = (W, V, near, nn, t, fall, out, G) => { // what is at the end of 
   let sh = 0; if (!k.lit && dot(n, L) > 0) { const q = [p[0] + n[0] * 0.05, p[1] + n[1] * 0.05, p[2] + n[2] * 0.05]; sh = shadow(W, q, L); }
   let br = 0, ang = -9; if (!k.lit) { const q = sub(p, part.c); if (part.X) { const y = part.Y || W.Y1; br = (vn(dot(q, y) * 9 + 40, dot(q, part.X) * 0.5 + 9) - 0.5) * 0.34; } if (k.metal) br += (fbm(p[0] * 0.55 + part.c[1] * 3, p[1] * 0.55 + p[2] * 0.5 + part.c[0], 3) - 0.5) * 0.5; if (k.sheen && part.X && Math.abs(dot(n, part.X)) > 0.9) { const [, A, B] = part.ax || (part.ax = wheel(part.X)); ang = Math.atan2(-dot(q, B), dot(q, A)); } }
   let K = k; if (part.tex) { const c = part.tex(p[0] - part.c[0], p[1] - part.c[1], p[2] - part.c[2], part); if (c) K = { ...k, a: c, metal: 0, d: 1, lit: c.lit, flat: null }; }
-  shine(W, K, n, D, sh, ao, fall, ang, br, L, out); if (G) { G[0] = n[0]; G[1] = n[1]; G[2] = n[2]; G[3] = sh; G[4] = ao * fall; G[5] = ang; G[6] = br; G[7] = 1; } return part;
+  shine(W, K, n, D, sh, ao, fall, ang, br, L, out); if (W.set) { if (!K.lit) W.set.light(p, n, K, out, V); else { const f = Math.min(1, 0.22 + fall); out[0] *= f; out[1] *= f; out[2] *= f; } if (V.dist) W.set.haze(t, V, out); } if (G) { G[0] = n[0]; G[1] = n[1]; G[2] = n[2]; G[3] = sh; G[4] = ao * fall; G[5] = ang; G[6] = br; G[7] = 1; } return part;
 }, AO = [[0.35, 0.5], [1.1, 0.32], [2.4, 0.16]], AO2 = [[0.15, 0.5], [0.5, 0.35]], wheel = (A) => { const U = Math.abs(A[1]) < 0.9 ? unit(crs([0, 1, 0], A)) : [1, 0, 0]; return [A, U, crs(A, U)]; };
 const TILE = 8, SUB = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]], SH2 = [];
 // one ray: its colour goes into C, and it answers with the thing it met (or 1 the wall, 2 the floor, 3 nothing)
@@ -103,16 +107,17 @@ const look = (W, V, x, y, X, Y, near, from, to, keep) => {
   const G = W.rig, eye = V.eye, n = near.length, fall = V.pool(x, y); ray(V, X, Y); const t = n ? march(near, n, eye, D, from, to, 0.012) : -1;
   let tb = 1e9; const tw = W.wall !== undefined ? (W.wall - eye[2]) / D[2] : -1, tf = W.floor !== undefined && D[1] < 0 ? (W.floor - eye[1]) / D[1] : -1; if (tw > 0) tb = tw; if (tf > 0 && tf < tb) tb = tf;
   if (t >= 0 && t < tb) return surface(W, V, near, n, t, fall, C, keep);
-  if (tb === 1e9) { if (W.prop.look.aisle) hollow(x, y, V, C); else if (G.back) G.back(x, y, V, C); else G.wall([0, 0, 0], x, y, V, C, 1); return 3; }
+  if (tb === 1e9) { if (W.set) W.set.sky(D, x, y, V, C); else if (W.prop.look.aisle) hollow(x, y, V, C); else if (G.back) G.back(x, y, V, C); else G.wall([0, 0, 0], x, y, V, C, 1); return 3; }
   P2[0] = eye[0] + D[0] * tb; P2[1] = eye[1] + D[1] * tb; P2[2] = eye[2] + D[2] * tb; const s = shadow(W, P2, W.L, 90);
+  if (tb !== tf && W.set) { W.set.wall(P2, s, x, y, V, C); return 1; }
   if (tb !== tf) { G.wall(P2, x, y, V, C, s); if (!s && G.shade) { C[0] *= G.shade; C[1] *= G.shade; C[2] *= G.shade; } return 1; }
-  G.floor(P2, x, y, V, C, s); let ao = 1; const close = (q) => Math.hypot(P2[0] - q.c[0], P2[1] - q.c[1], P2[2] - q.c[2]) - q.R < W.near, foot = W.near; for (const g of W.groups) if (close(g)) for (const q of g.P || [g]) if (close(q)) { const dd = q.d(P2[0], P2[1], P2[2]); if (dd < foot) ao = Math.min(ao, 0.35 + 0.65 * sm(0, foot, dd)); } for (let i = 0; i < 3; i++) C[i] *= ao;
+  if (W.set) W.set.ground(P2, D, tb, s, x, y, V, C); else G.floor(P2, x, y, V, C, s); let ao = 1; const shiny = W.set ? W.set.gloss : G.gloss; const close = (q) => Math.hypot(P2[0] - q.c[0], P2[1] - q.c[1], P2[2] - q.c[2]) - q.R < W.near, foot = W.near; for (const g of W.groups) if (close(g)) for (const q of g.P || [g]) if (close(q)) { const dd = q.d(P2[0], P2[1], P2[2]); if (dd < foot) ao = Math.min(ao, 0.35 + 0.65 * sm(0, foot, dd)); } for (let i = 0; i < 3; i++) C[i] *= ao;
   // a polished floor shows what stands on it
-  if (G.gloss) { const q = [P2[0], P2[1] + 0.02, P2[2]], R2 = [D[0], -D[1], D[2]]; let m = 0; const on = (z) => { const c = sub(z.c, q), u = dot(c, R2); return u > -z.R && dot(c, c) - u * u < z.R * z.R; }; for (const g of W.groups) if (on(g)) for (const z of g.P || [g]) if (on(z)) SH2[m++] = z; const tr = m ? march(SH2, m, q, R2, 0.1, 70, 0.03) : -1; if (tr > 0) { D[1] = -D[1]; surface(W, { eye: q }, SH2, m, tr, fall, T, null); D[1] = -D[1]; plus(C, T, G.gloss * Math.exp(-tr / 22) * (0.4 + 0.6 * (1 + D[1]) ** 2)); } }
+  if (shiny) { const q = [P2[0], P2[1] + 0.02, P2[2]], R2 = [D[0], -D[1], D[2]]; if (W.set && W.set.ripple) { R2[0] += W.set.ripple(P2); R2[1] += Math.abs(W.set.ripple(P2)) * 0.6; const l = Math.hypot(...R2); R2[0] /= l; R2[1] /= l; R2[2] /= l; } let m = 0; const on = (z) => { const c = sub(z.c, q), u = dot(c, R2); return u > -z.R && dot(c, c) - u * u < z.R * z.R; }; for (const g of W.groups) if (on(g)) for (const z of g.P || [g]) if (on(z)) SH2[m++] = z; const tr = m ? march(SH2, m, q, R2, 0.1, 70, 0.03) : -1; if (tr > 0) { D[1] = -D[1]; surface(W, { eye: q }, SH2, m, tr, fall, T, null); D[1] = -D[1]; if (W.set && W.set.ripple) { const k = 0.72 * Math.exp(-tr / 60); C[0] = mix(C[0], T[0] * 0.8, k); C[1] = mix(C[1], T[1] * 0.8, k); C[2] = mix(C[2], T[2] * 0.8, k); } else plus(C, T, shiny * Math.exp(-tr / 22) * (0.4 + 0.6 * (1 + D[1]) ** 2)); } }
   return 2;
 };
 export function trace(W, V, B, y0, y1) {
-  const G = W.rig, { w, h, eye } = V; W.F = unit(G.fill); W.K = unit(G.rim); W.Y1 = [0, 1, 0]; if (!W.ids) { W.ids = new Map(); W.mats = []; for (const p of W.parts) if (!W.ids.has(p.k)) { W.ids.set(p.k, W.mats.length); W.mats.push(p.k); } } if (y0 >= y1) return;
+  const G = W.rig, { w, h, eye } = V; W.F = unit(G.fill); W.K = unit(G.rim); W.Y1 = [0, 1, 0]; const halo = W.set ? W.set.halo(V, (q) => { const v = sub(q.at, eye), l = Math.hypot(...v), d = v.map((a) => a / l), P = W.parts.filter((p) => p.of !== q.of); return !blocked(P, P.length, eye, d, 1, l - 0.1, 0.02); }) : []; if (!W.ids) { W.ids = new Map(); W.mats = []; for (const p of W.parts) if (!W.ids.has(p.k)) { W.ids.set(p.k, W.mats.length); W.mats.push(p.k); } } if (y0 >= y1) return;
   // what a lamp alone puts in a cell, and which lamp, so that it can go out
   const glow = (m, i, k) => { if (!m.k || !m.k.lit || m.tex) return; const l = i * 4; B.l[l] += C[0] * k; B.l[l + 1] += C[1] * k; B.l[l + 2] += C[2] * k; B.l[l + 3] = m.lamp; };
   // one ray for every cell, and for the row above and below, to know where there is an edge
@@ -129,6 +134,7 @@ export function trace(W, V, B, y0, y1) {
     if (met[o] !== 3 || (x > 0 && met[o - 1] !== 3) || (x < w - 1 && met[o + 1] !== 3) || (y > a0 && met[o - w] !== 3) || (y < a1 - 1 && met[o + w] !== 3)) if ((x > 0 && unlike(o, o - 1)) || (x < w - 1 && unlike(o, o + 1)) || (y > a0 && unlike(o, o - w)) || (y < a1 - 1 && unlike(o, o + w))) {
       const [near, from, to] = lists[Math.floor((y - a0) / TILE) * cols + Math.floor(x / TILE)]; let n = 0; r = g = b = 0; const l = i * 4; B.l[l] = B.l[l + 1] = B.l[l + 2] = 0; for (const [sx, sy] of SUB) { const m = look(W, V, x, y, x + sx, y + sy, near, from, to, null); if (typeof m !== 'number') n++; r += C[0] / 4; g += C[1] / 4; b += C[2] / 4; glow(m, i, 0.25); } B.a[i] = n / 4; }
     if (G === RIGS.steel) { const k = Math.max(0, r - 0.5) * 0.2; r += k; g += k * 0.55; b -= k * 0.2; }
+    for (const q of halo) { const u = (x - q.x) / q.r, v = (y - q.y) / q.r, d = u * u + v * v; if (d < 4) { const k = q.k * Math.exp(-d * 2.2); r += q.c[0] * k; g += q.c[1] * k; b += q.c[2] * k; } }
     if (V.menu && G.dim) { const q = mix(V.menu, 1, sm(12, 46, y)); r *= q; g *= q; b *= q; } B.c[i * 3] = r; B.c[i * 3 + 1] = g; B.c[i * 3 + 2] = b; B.z[i] = 1;
   }
 }
@@ -153,14 +159,14 @@ export function develop(W, V, B) {
 // reel(...).draw(t) is the picture `t` seconds in. Lamps blink, each in its own time; windows go dark and light again; robots blink; stars
 // twinkle. It starts from exactly the still.
 const lit = (q, id, t) => {
-  const a = hash(id * 7 + 1, 11), b = hash(id * 13 + 5, 29); if (q.eye) { const p = 3 + a * 5; return (t + p * (0.2 + 0.75 * b)) % p > 0.16; }
-  if (q.R > 0.9) { const u = t / 11 + b; return Math.floor(u) === 0 || hash(Math.floor(u), id) > 0.16; } if (a > 0.5) return true;
+  if (q.steady) return true; const a = hash(id * 7 + 1, 11), b = hash(id * 13 + 5, 29); if (q.eye) { const p = 3 + a * 5; return (t + p * (0.2 + 0.75 * b)) % p > 0.16; }
+  if (q.R > 0.9 || q.slow) { const u = t / 11 + b; return Math.floor(u) === 0 || hash(Math.floor(u), id) > 0.16; } if (a > 0.5) return true;
   const u = t * (a < 0.12 ? 7 : 0.5 + b * 0.9) + b; return Math.floor(u) === 0 || hash(Math.floor(u), id * 3 + 7) > 0.42;
 };
 export function reel(W, V, B, palette) {
   const { w, h } = V, n = w * h, out = new Uint8Array(n), ink = inks(palette), TH = new Float32Array(n), now = new Float32Array(n * 3), glows = [], tw = [], on = new Uint8Array(W.lamps.length); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) TH[i] = thr(x, y) * AMP;
   for (let i = 0; i < n; i++) { const l = B.l[i * 4 + 3]; if (l && B.l[i * 4] + B.l[i * 4 + 1] + B.l[i * 4 + 2] > 0.02) glows.push([i, l, (V.menu && W.rig.dim ? mix(V.menu, 1, sm(12, 46, (i / w) | 0)) : 1) * 0.8]); }
-  if (W.rig.twinkle && W.wall === undefined && !W.prop.look.aisle) for (let i = 0; i < n; i++) if (B.a[i] === 0 && hash((i % w) * 13 + 5, ((i / w) | 0) * 7 + 3) > 0.9925) tw.push([i, hash(i, 3) * TAU, 0.6 + 2.2 * hash(i, 9)]);
+  if ((W.rig.twinkle || W.set) && W.wall === undefined && !W.prop.look.aisle) for (let i = 0; i < n; i++) if (B.a[i] === 0 && hash((i % w) * 13 + 5, ((i / w) | 0) * 7 + 3) > 0.9925) tw.push([i, hash(i, 3) * TAU, 0.6 + 2.2 * hash(i, 9)]);
   return { draw(t) {
     now.set(B.c); for (let l = 1; l < on.length; l++) on[l] = lit(W.lamps[l], l, t) ? 1 : 0; for (const [i, l, k] of glows) if (!on[l]) for (let e = 0; e < 3; e++) now[i * 3 + e] -= B.l[i * 4 + e] * k;
     for (const [i, a, f] of tw) { const k = (0.72 + 0.28 * Math.sin(t * f + a)) / (0.72 + 0.28 * Math.sin(a)); for (let e = 0; e < 3; e++) now[i * 3 + e] *= k; }

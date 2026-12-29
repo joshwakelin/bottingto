@@ -118,10 +118,9 @@ ANTHROPIC_API_KEY=your-key
 ```
 
 From then on the editor asks Claude (`claude-opus-5-6`) to design a cover when you finish a title, or when you say what you
-want to see under Scene details. It can show anything. It designs the things in the picture; the camera, the light, the dark
-left side and how much colour there is stay ours, and the painter in `blog/art/` draws it cell by cell, so it always looks like
-the rest of the blog. It takes up to a minute. Without a key, or when Claude cannot be reached, one of the places we built is
-picked from the words in the title instead.
+want to see under Scene details. It can show anything: it stages a small scene that fits the post. The camera, the light, the
+dark left side and the painter in `blog/art/` stay ours, so it always looks like the rest of the blog. It takes up to a minute
+or two. Without a key, or when Claude cannot be reached, one of the places we built is picked from the words in the title.
 
 - The key stays on the server. No page ever receives it.
 - If Claude declines a title, another Claude model picks it up (`fallbacks` in `claude.js`).
