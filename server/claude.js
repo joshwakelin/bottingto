@@ -13,7 +13,7 @@ export function claude({ client = new Anthropic({ timeout: 60_000, maxRetries: 1
         messages: [{ role: 'user', content: brief({ title, description, details, avoid }) }],
       });
       if (r.stop_reason !== 'end_turn') { log(`cover: no scene from Claude (${r.stop_reason})`); return null; }
-      return fromIdea(r.parsed_output, { title: details ? `${title}|${details}` : title, avoid, details });
+      return fromIdea(r.parsed_output, { title: details ? `${title}|${details}` : title, avoid });
     } catch (e) { log(`cover: Claude could not be asked (${e.status || e.name}: ${String(e.message).slice(0, 200)})`); return null; }
   };
 }

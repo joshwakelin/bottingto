@@ -38,30 +38,35 @@ Every `:::` block ends with `:::` on its own line.
 
 The title is turned into a scene, and the scene into pixels.
 
-1. **The scene** is a short description: a place, a time of day, and the things in it. `art/compose.js` makes one from the
-   words in the title. With a key, Claude makes it instead (`art/brief.js` holds what it is asked and checks the answer).
-   It is given the same pixel art research the homepage's hero was painted from: depth by colour, planes, true sizes, no dead
-   greys or blacks, a reason for every light. Anything it leaves hanging in the air or standing on open water is set down.
-   **Scene details** are what the writer types to steer it: "A red tent by a lake at night, two boats far away". They outrank the
-   title. Claude gets them as a request; without a key, `art/ask.js` reads them (things and how many, colours, near or far, the
-   place, the time of day, clouds and fog, "no palm trees") and the editor says which words it cannot draw. A cover made from
-   details stays put when the title changes. They are kept with the draft as `details` and never go out with the post.
-2. **The picture** is drawn by `art/painter.js`, which is the homepage hero's own code: the same 3-pixel cells, light,
-   dithering and colours. The colours are limited to the ones the homepage uses (`art/ink.js`).
+1. **The scene** is a few words of data: which place, in which light, and a number that settles the rest, such as
+   `{ "studio": "exchange", "rig": "steel", "seed": 404, "mark": "exchange/steel/right" }`. A cover shows a whole place full of small
+   things: a telephone exchange, a vault wall, a warehouse, a library, robots in their charging bays. `art/places.js` holds them, each
+   with the words that mean it, and `art/closeup.js` picks one from the title. With a key, Claude picks instead (`art/brief.js` holds what
+   it is asked and checks the answer).
+   **Scene details** are what the writer types to steer it: "A library in warm light". They outrank the title. A writer may also ask for
+   somewhere outdoors ("A red tent by a lake at night, two boats far away"): `art/ask.js` reads that and `art/compose.js` stages a
+   landscape. The editor says which words it cannot draw. A cover made from details stays put when the title changes. They are kept with
+   the draft as `details` and never go out with the post.
+2. **The picture** is drawn by `art/studio.js`, in the homepage's 3-pixel cells, light, shadows and dither, in colours fitted to the
+   picture. Landscapes are drawn by `art/painter.js`, the homepage hero's own code.
 
-Each cover is drawn in five shapes from the same scene (`art/shapes.js`), always leaving room for the title. Recent covers
-are avoided, so no two look alike. No cover has a logo in it. The eleven scenes from the homepage can be picked by hand; they are in
+What every place has in common, so that the blog stays one thing: the left is nearly black, for the title; the rest is hundreds of crisp
+little things in dark steel under one hard light; a few bright colours, used thinly; small lamps in mint and amber; nothing out of focus,
+nothing outlined, no single object blown up. To add a place, add it to `PROPS` in `art/places.js`; the tests draw it in every light it names.
+
+Each cover is drawn in five shapes from the same scene (`art/shapes.js`), always leaving room for the title. The last fourteen covers
+are avoided, in both place and light, so neighbours never look alike. No cover has a logo in it. The eleven scenes from the homepage can be picked by hand; they are in
 `art/ready/`, and `art/homepage.mjs` draws them again if the homepage changes.
 
 ### Covers move
 
-A cover plays live, the way the homepage's hero does. It is never a loop and there is no animated file: the page carries the scene itself
-(about 1 KB, in `data-scene` on `.cells`) and `art/play.js` draws it again fifteen times a second over the still picture. `art/motion.js`
-works out what moves: water and the waves on the sand, clouds, stars, the northern lights, every leaf and blade of grass, flames, flags,
-sails, wheels and lamps. Its first picture is the still, but for a few cells at the edge of what moves, so nothing jumps when it starts.
+A cover plays live. It is never a loop and there is no animated file: the page carries the scene itself (about 200 bytes, in `data-scene`
+on `.cells`) and `art/play.js` draws it again fifteen times a second over the still picture. Lamps blink, each in its own time, windows go
+dark and light again, robots blink; in a landscape, `art/motion.js` moves water, clouds, leaves and sails. The first picture is exactly
+the still, so nothing jumps when it starts.
 
 - The drawing is done in `art/worker.js`, off the page's own thread, so scrolling never waits for it. A big cover takes a few seconds to
-  get ready and the still is there meanwhile. If anything fails, the still stays.
+  get ready and the still is there meanwhile. If anything fails, the still stays. Only the painter a scene needs is fetched.
 - `page.js` plays the big cover while it is in view, and the small ones when pointed at, or while in view on a touch screen. Out of view,
   or in a hidden tab, nothing is drawn. A button pauses them all, and every page remembers it.
 - Nothing plays, and none of this is fetched, for readers who ask their device for less motion or less data.
@@ -78,7 +83,7 @@ sails, wheels and lamps. Its first picture is the still, but for a few cells at 
   "author": { "username": "…", "picture": null, "role": "", "bio": "" },
   "date": "2026-12-18", "updated": "2026-12-18T09:30:00.000Z", "changed": false,
   "markdown": "The post.",
-  "cover": { "scene": { "mark": "parachute/isles/golden" }, "ready": null, "alt": "Pixel art of…", "by": "title", "tone": { "shade": 0.2, "top": 0.2 } }
+  "cover": { "scene": { "mark": "exchange/steel/right" }, "ready": null, "alt": "Pixel art of…", "by": "title", "tone": { "shade": 0, "top": 0.1, "small": 0.1 } }
 }
 ```
 

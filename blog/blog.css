@@ -97,7 +97,7 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 @media(min-width:1921px){.cover.big{--c:4px;--W:2560px;--H:880px;--X:1632px}}
 @media(min-width:2561px){.cover.big{--c:5px;--W:3200px;--H:1100px;--X:2040px}}
 @media(min-width:3201px){.cover.big{--c:6px;--W:3840px;--H:1320px;--X:2448px}}
-@media(max-width:720px){.cover:not(.sm){--W:720px;--H:630px;--X:360px;--s:.5}.cover:not(.sm) .veil{background:linear-gradient(rgb(5 7 16/var(--top,0)) 46%,transparent 66%)}.cover.sm{--s:.75}.cover.sm .veil{background:linear-gradient(rgb(5 7 16/var(--small,0)) 34%,transparent 64%);-webkit-mask-image:none;mask-image:none}}
+@media(max-width:720px){.cover:not(.sm){--W:720px;--H:630px;--X:360px;--s:.5}.cover:not(.sm) .veil{background:linear-gradient(rgb(5 7 16/var(--top,0)) 46%,transparent 66%)}.cover.sm{--s:.9}.cover.sm .veil{background:linear-gradient(rgb(5 7 16/var(--small,0)) 34%,transparent 64%);-webkit-mask-image:none;mask-image:none}}
 .fade{position:absolute;left:0;right:0;bottom:-1px;height:75px;pointer-events:none;background:var(--bg);-webkit-mask:url(fade.png) 0 0 repeat-x;mask:url(fade.png) 0 0 repeat-x}
 .fade.ink{background:#0e0a16}
 .cover .t{margin:0;font-weight:400;letter-spacing:-.028em;text-wrap:balance;text-shadow:0 1px 2px rgba(4,8,24,.4),0 0 24px rgba(4,8,24,.35)}
