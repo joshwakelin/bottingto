@@ -22,13 +22,14 @@ const made = new Map(), mat = (m) => MATS[m] || made.get(m) || (made.set(m, m[0]
 const LX = -0.45, LY = -0.893, plates = (X, Y) => { const br = fbm(X * 0.09, Y * 0.012, 3), pw = 96, u = (((X + 24) % pw) + pw) % pw, ry = ((((Y + 6) % 22) + 22) % 22) - 11; let k = 0.05 + 0.075 * br + hash(X, Y * 7) * 0.022; if (u < 1) k = 0.012; else if (u < 2) k += 0.07; for (const c of [8, pw - 8]) { const e = Math.hypot(u - c, ry); if (e < 2.2) k = 0.13 + 0.2 * Math.max(-0.4, ((u - c) * LX + ry * LY) / 2.2); } return k; };
 const set = (o, a, k = 1) => { o[0] = a[0] * k; o[1] = a[1] * k; o[2] = a[2] * k; }, plus = (o, a, k) => { o[0] += a[0] * k; o[1] += a[1] * k; o[2] += a[2] * k; };
 const stars = (X, Y, o, k = 1, few = 0.986) => { const s = hash(X * 13 + 5, Y * 7 + 3); if (s > few) { const m = (0.25 + 0.75 * hash(X, Y * 5) ** 2) * k, t = hash(X + 5, Y); plus(o, t < 0.3 ? [1, 0.86, 0.7] : t > 0.75 ? [0.7, 0.84, 1] : [1, 1, 1], m); } };
+const slabs = (t) => (p, X, Y, V, o, lit) => { const a = Math.abs(((p[2] / 6) % 1 + 1) % 1 - 0.5), b = Math.abs(((p[0] / 6 + 0.5) % 1 + 1) % 1 - 0.5), k = ((a > 0.488 || b > 0.49 ? 0.018 : 0.05 + 0.02 * fbm(p[0] * 0.8, p[2] * 0.8, 3)) + 0.03 * lit) * V.pool(X, Y); set(o, t, k); }, hollow = (X, Y, V, o) => set(o, [0.022, 0.024, 0.03], V.pool(X, Y));
 export const RIGS = {
   // the cogs: a lamp high on the left, a cold edge from behind on the right, riveted plate
   steel: { dim: 1, key: [-0.5, 0.78, 0.62], light: [1, 1, 1], amb: [0.13, 0.13, 0.13], fill: [0.7, 0.55, 0.5], fills: [0.42, 0.42, 0.42], rim: [0.75, 0.35, -0.55], rims: [0.24, 0.31, 0.44], hold: 0.42,
     room: (R, o) => { const k = 0.05 + 0.55 * sm(0.35, 0.8, R[1] * 0.8 - R[0] * 0.45 + R[2] * 0.2) - 0.05 * band(R[1], 0.2, 0.12) + 0.12 * band(R[1], -0.45, 0.16); o[0] = o[1] = o[2] = k; },
-    wall: (p, X, Y, V, o) => set(o, METAL, plates(X, Y) * V.fall(X, Y)), shade: 0.5 },
-  lamp: { dim: 1, key: [-0.5, 0.72, 0.66], light: [1.12, 0.95, 0.72], amb: [0.13, 0.125, 0.15], fill: [0.7, 0.45, 0.5], fills: [0.24, 0.32, 0.5], rim: [0.75, 0.35, -0.55], rims: [0.24, 0.3, 0.42], hold: 0.5, room: (R, o) => { RIGS.steel.room(R, o); o[0] *= 1.12; o[2] *= 0.78; }, wall: (p, X, Y, V, o) => set(o, [1.12, 0.98, 0.84], plates(X, Y) * V.fall(X, Y)), shade: 0.5 },
-  night: { dim: 1, key: [-0.55, 0.74, 0.6], light: [0.7, 0.86, 1.16], amb: [0.1, 0.13, 0.2], fill: [0.75, 0.1, 0.5], fills: [0.34, 0.24, 0.2], rim: [0.75, 0.35, -0.55], rims: [0.2, 0.32, 0.55], hold: 0.5, room: (R, o) => { RIGS.steel.room(R, o); o[0] *= 0.74; o[2] *= 1.3; }, wall: (p, X, Y, V, o) => set(o, [0.72, 0.9, 1.32], plates(X, Y) * V.fall(X, Y)), back: (X, Y, V, o) => { const t = Y / V.h; set(o, blend([0.012, 0.018, 0.045], [0.05, 0.085, 0.16], t * t)); stars(X, Y, o, 0.8 * (1 - t), 0.9925); }, twinkle: 1, shade: 0.5 },
+    wall: (p, X, Y, V, o) => set(o, METAL, plates(X, Y) * V.fall(X, Y)), shade: 0.5, floor: slabs([0.95, 1, 1.1]), gloss: 0.3, back: hollow },
+  lamp: { dim: 1, key: [-0.5, 0.72, 0.66], light: [1.12, 0.95, 0.72], amb: [0.13, 0.125, 0.15], fill: [0.7, 0.45, 0.5], fills: [0.24, 0.32, 0.5], rim: [0.75, 0.35, -0.55], rims: [0.24, 0.3, 0.42], hold: 0.5, room: (R, o) => { RIGS.steel.room(R, o); o[0] *= 1.12; o[2] *= 0.78; }, wall: (p, X, Y, V, o) => set(o, [1.12, 0.98, 0.84], plates(X, Y) * V.fall(X, Y)), shade: 0.5, floor: slabs([1.12, 0.96, 0.8]), gloss: 0.3, back: hollow },
+  night: { dim: 1, key: [-0.55, 0.74, 0.6], light: [0.7, 0.86, 1.16], amb: [0.1, 0.13, 0.2], fill: [0.75, 0.1, 0.5], fills: [0.34, 0.24, 0.2], rim: [0.75, 0.35, -0.55], rims: [0.2, 0.32, 0.55], hold: 0.5, room: (R, o) => { RIGS.steel.room(R, o); o[0] *= 0.74; o[2] *= 1.3; }, wall: (p, X, Y, V, o) => set(o, [0.72, 0.9, 1.32], plates(X, Y) * V.fall(X, Y)), back: (X, Y, V, o) => { const t = Y / V.h; set(o, blend([0.012, 0.018, 0.045], [0.05, 0.085, 0.16], t * t)); stars(X, Y, o, 0.8 * (1 - t), 0.9925); }, twinkle: 1, shade: 0.5, floor: slabs([0.72, 0.92, 1.3]), gloss: 0.3 },
   // the padlock: a black mat ruled in fine lines, one soft light overhead
   mat: { dim: 1, key: [-0.42, 0.86, 0.5], light: [0.98, 1, 1.03], amb: [0.15, 0.16, 0.18], fill: [0.8, 0.3, 0.5], fills: [0.22, 0.3, 0.4], rim: [0.7, 0.3, -0.62], rims: [0.26, 0.36, 0.48], hold: 0.55,
     room: (R, o) => { const k = 0.04 + 0.8 * sm(0.55, 0.75, R[1]) * sm(0.75, 0.3, Math.abs(R[0] + 0.2)) + 0.16 * band(R[1], 0.08, 0.1); o[0] = k * 0.95; o[1] = k; o[2] = k * 1.06; },
@@ -48,8 +49,10 @@ export function prepare(scene) {
   for (const q of W.parts) { q.k = mat(q.m); } W.groups = [...new Set(W.parts.map((q) => q.of || q))]; let lamps = 0; W.lamps = [null]; for (const q of W.parts) if (q.k.lit) { const g = q.eye && q.of; if (g && g.lamp) { q.lamp = g.lamp; continue; } W.lamps[(q.lamp = ++lamps)] = q; if (g) g.lamp = q.lamp; } const L = unit(look.key || rig.key); W.L = L; W.aL = Math.atan2(-L[1], L[0]); W.near = look.many ? 1 : 3; W.many = !!look.many; return W;
 }
 export function view(W, w, h, { x = 0.5, y = 0.5, half, whole, quiet, menu } = {}) {
-  if (whole && W.prop.look.whole) half = whole;
-  const look = W.prop.look || {}, a = W.turn * RAD, b = W.pitch * RAD, dist = look.dist || 95, F = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)], V = { W, w, h, dist, cx: x * w + (look.dx || 0) * half, cy: y * h + (look.dy || 0) * half, half, s: half / W.size, quiet, menu, eye: [F[0] * dist, F[1] * dist + (b ? 0 : 3), F[2] * dist], R: [Math.cos(a), 0, -Math.sin(a)], U: b ? [-Math.sin(a) * Math.sin(b), Math.cos(b), -Math.cos(a) * Math.sin(b)] : [0, 1, 0] };
+  const small = whole && W.prop.look.whole && whole < half; if (whole && W.prop.look.whole) half = whole;
+  const look = W.prop.look || {}, a = W.turn * RAD, b = W.pitch * RAD, dist = look.dist || 95, F = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)], V = { W, w, h, dist, cx: x * w + ((small && look.small) ?? look.dx ?? 0) * half, cy: y * h + (look.dy || 0) * half, half, s: half / W.size, quiet, menu, eye: [F[0] * dist, F[1] * dist + (b ? 0 : 3), F[2] * dist], R: [Math.cos(a), 0, -Math.sin(a)], U: b ? [-Math.sin(a) * Math.sin(b), Math.cos(b), -Math.cos(a) * Math.sin(b)] : [0, 1, 0] };
+  // the lamp lights one part of the place best, near its close edge, and the rest falls into shade
+  const at = W.prop.look.lamp || [0.05, -0.05], k = W.prop.look.even || 0; V.pool = (X, Y) => { const u = (X - V.cx - at[0] * half) / (1.15 * half), v = (Y - V.cy - at[1] * half) / (0.82 * half), d = u * u * (u < 0 ? 0.55 : 1) + v * v, g = 0.44 + 1.16 * Math.exp(-d * 0.6); return k ? mix(V.fall(X, Y), 1.25, 0.45) : W.prop.look.aisle && quiet ? g * mix(0.1, 1, sm(quiet[0] * 0.6, quiet[1] * 1.12, X)) : g; };
   V.fall = (X, Y) => (0.6 + 0.8 * Math.exp(-((X - V.cx + 6) ** 2) / (2 * (1.9 * half) ** 2) - (Y - V.cy + 10) ** 2 / (2 * (0.95 * half) ** 2))) * (quiet ? mix(0.42, 1, sm(quiet[0], quiet[1], X)) : 1); return V;
 }
 export const buffers = (V) => ({ c: new Float32Array(V.w * V.h * 3), a: new Float32Array(V.w * V.h), g: new Float32Array(V.w * V.h * 8), z: new Float32Array(V.w * V.h), l: new Float32Array(V.w * V.h * 4) });
@@ -97,10 +100,10 @@ const surface = (W, V, near, nn, t, fall, out, G) => { // what is at the end of 
 const TILE = 8, SUB = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]], SH2 = [];
 // one ray: its colour goes into C, and it answers with the thing it met (or 1 the wall, 2 the floor, 3 nothing)
 const look = (W, V, x, y, X, Y, near, from, to, keep) => {
-  const G = W.rig, eye = V.eye, n = near.length, fall = mix(V.fall(x, y), 1.25, 0.45); ray(V, X, Y); const t = n ? march(near, n, eye, D, from, to, 0.012) : -1;
+  const G = W.rig, eye = V.eye, n = near.length, fall = V.pool(x, y); ray(V, X, Y); const t = n ? march(near, n, eye, D, from, to, 0.012) : -1;
   let tb = 1e9; const tw = W.wall !== undefined ? (W.wall - eye[2]) / D[2] : -1, tf = W.floor !== undefined && D[1] < 0 ? (W.floor - eye[1]) / D[1] : -1; if (tw > 0) tb = tw; if (tf > 0 && tf < tb) tb = tf;
   if (t >= 0 && t < tb) return surface(W, V, near, n, t, fall, C, keep);
-  if (tb === 1e9) { if (G.back) G.back(x, y, V, C); else G.wall([0, 0, 0], x, y, V, C, 1); return 3; }
+  if (tb === 1e9) { if (W.prop.look.aisle) hollow(x, y, V, C); else if (G.back) G.back(x, y, V, C); else G.wall([0, 0, 0], x, y, V, C, 1); return 3; }
   P2[0] = eye[0] + D[0] * tb; P2[1] = eye[1] + D[1] * tb; P2[2] = eye[2] + D[2] * tb; const s = shadow(W, P2, W.L, 90);
   if (tb !== tf) { G.wall(P2, x, y, V, C, s); if (!s && G.shade) { C[0] *= G.shade; C[1] *= G.shade; C[2] *= G.shade; } return 1; }
   G.floor(P2, x, y, V, C, s); let ao = 1; const close = (q) => Math.hypot(P2[0] - q.c[0], P2[1] - q.c[1], P2[2] - q.c[2]) - q.R < W.near, foot = W.near; for (const g of W.groups) if (close(g)) for (const q of g.P || [g]) if (close(q)) { const dd = q.d(P2[0], P2[1], P2[2]); if (dd < foot) ao = Math.min(ao, 0.35 + 0.65 * sm(0, foot, dd)); } for (let i = 0; i < 3; i++) C[i] *= ao;
@@ -157,7 +160,7 @@ const lit = (q, id, t) => {
 export function reel(W, V, B, palette) {
   const { w, h } = V, n = w * h, out = new Uint8Array(n), ink = inks(palette), TH = new Float32Array(n), now = new Float32Array(n * 3), glows = [], tw = [], on = new Uint8Array(W.lamps.length); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) TH[i] = thr(x, y) * AMP;
   for (let i = 0; i < n; i++) { const l = B.l[i * 4 + 3]; if (l && B.l[i * 4] + B.l[i * 4 + 1] + B.l[i * 4 + 2] > 0.02) glows.push([i, l, (V.menu && W.rig.dim ? mix(V.menu, 1, sm(12, 46, (i / w) | 0)) : 1) * 0.8]); }
-  if (W.rig.twinkle && W.wall === undefined) for (let i = 0; i < n; i++) if (B.a[i] === 0 && hash((i % w) * 13 + 5, ((i / w) | 0) * 7 + 3) > 0.9925) tw.push([i, hash(i, 3) * TAU, 0.6 + 2.2 * hash(i, 9)]);
+  if (W.rig.twinkle && W.wall === undefined && !W.prop.look.aisle) for (let i = 0; i < n; i++) if (B.a[i] === 0 && hash((i % w) * 13 + 5, ((i / w) | 0) * 7 + 3) > 0.9925) tw.push([i, hash(i, 3) * TAU, 0.6 + 2.2 * hash(i, 9)]);
   return { draw(t) {
     now.set(B.c); for (let l = 1; l < on.length; l++) on[l] = lit(W.lamps[l], l, t) ? 1 : 0; for (const [i, l, k] of glows) if (!on[l]) for (let e = 0; e < 3; e++) now[i * 3 + e] -= B.l[i * 4 + e] * k;
     for (const [i, a, f] of tw) { const k = (0.72 + 0.28 * Math.sin(t * f + a)) / (0.72 + 0.28 * Math.sin(a)); for (let e = 0; e < 3; e++) now[i * 3 + e] *= k; }

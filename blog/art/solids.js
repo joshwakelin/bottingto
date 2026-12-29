@@ -28,3 +28,5 @@ export const place = (P, { to = [0, 0, 0], yaw = 0, pitch = 0, roll = 0 } = {}) 
 };
 // many things at once: the parts of each are kept together under one ball, so that a crowd is as quick to look through as a few
 export const together = (P) => { const c = [0, 1, 2].map((i) => P.reduce((s, p) => s + p.c[i], 0) / P.length), g = { c, R: Math.max(...P.map((p) => Math.hypot(p.c[0] - c[0], p.c[1] - c[1], p.c[2] - c[2]) + p.R)) }; g.P = P; for (const p of P) p.of = g; return P; };
+// everything in a place moved at once, or each thing on its own when `how` is a function of where it stands
+export const moved = (P, how) => { const G = new Map(), out = []; for (const p of P) if (p.of) { if (!G.has(p.of)) G.set(p.of, []); G.get(p.of).push(p); } else out.push(...place([p], typeof how === 'function' ? how(p.c) : how)); for (const [g, L] of G) out.push(...together(place(L, typeof how === 'function' ? how(g.c) : how))); return out; };

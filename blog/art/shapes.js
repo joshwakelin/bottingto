@@ -4,7 +4,7 @@
 // pictures step closer, so that what is in them stays crisp, except where a place has to be seen `whole`), which cells on the left stay dark for the title, and how dark a night scene gets under the menu.
 export const CELL = 3, frameOf = (scene, s) => (scene.studio ? s.near : s.frame);
 export const SHAPES = {
-  hero: { w: 640, h: 220, frame: { x: 0.64, y: 0.655, unit: 216 }, near: { x: 0.6375, y: 0.53, half: 102, quiet: [90, 290], menu: 0.35 } },  // top of the post and the lead story: subject right, title left
+  hero: { w: 640, h: 220, frame: { x: 0.64, y: 0.655, unit: 216 }, near: { x: 0.6375, y: 0.53, half: 102, whole: 102, quiet: [90, 290], menu: 0.35 } },  // top of the post and the lead story: subject right, title left
   tall: { w: 240, h: 210, frame: { x: 0.5, y: 0.735, unit: 142 }, near: { x: 0.56, y: 0.6, half: 84, whole: 66 } },   // the same on a phone: subject low, title in the sky above it
   card: { w: 200, h: 105, frame: { x: 0.70, y: 0.655, unit: 106 }, near: { x: 0.725, y: 0.56, half: 76, whole: 50, quiet: [20, 95] } },    // the smaller stories
   share: { w: 400, h: 210, frame: { x: 0.70, y: 0.655, unit: 208 }, near: { x: 0.72, y: 0.54, half: 116, whole: 104, quiet: [50, 210] } },   // 1200 x 630, for links shared elsewhere, title drawn in

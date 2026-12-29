@@ -51,8 +51,9 @@ The title is turned into a scene, and the scene into pixels.
    picture. Landscapes are drawn by `art/painter.js`, the homepage hero's own code.
 
 What every place has in common, so that the blog stays one thing: the left is nearly black, for the title; the rest is hundreds of crisp
-little things in dark steel under one hard light; a few bright colours, used thinly; small lamps in mint and amber; nothing out of focus,
-nothing outlined, no single object blown up. To add a place, add it to `PROPS` in `art/places.js`; the tests draw it in every light it names.
+little things in dark steel, with one lamp that lights one part best and lets the rest fall into shade; a few bright colours, used thinly,
+over about a sixth of it at most; small lamps in mint and amber; nothing out of focus, nothing outlined, no single object blown up. The
+views differ: along a wall, down an aisle, over a desk, up at a building. To add a place, add it to `PROPS` in `art/places.js`; the tests draw it in every light it names.
 
 Each cover is drawn in five shapes from the same scene (`art/shapes.js`), always leaving room for the title. The last fourteen covers
 are avoided, in both place and light, so neighbours never look alike. No cover has a logo in it. The eleven scenes from the homepage can be picked by hand; they are in
