@@ -1,7 +1,7 @@
 // Builds /terms/ and /privacy/ from terms.md and privacy.md:   node legal/make.mjs          (their pictures: node design/legal-art.mjs)
 // Only the .md files need editing. While the top of a file says `draft: yes`, search engines are told to leave the page out.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
-import { shell, header, footer, opts, day } from '../blog/pages.js'; import { render } from '../blog/markdown.js';
+import { shell, header, footer, contents, opts, day } from '../blog/pages.js'; import { render } from '../blog/markdown.js';
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), read = (p) => readFileSync(at(p), 'utf8'), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PAGES = ['terms', 'privacy'], o = opts({ root: '../' });
 
@@ -22,14 +22,14 @@ const PRINT = '<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColo
 
 function page(name) {
   const p = parse(read(name + '.md'));
-  const list = p.sections.map((s, i) => `<li><a href="#${s.id}"><span class="no">${i + 1}</span>${esc(s.title)}</a></li>`).join('');
+  const C = contents(p.sections.map((s, i) => ({ id: s.id, text: s.title, no: i + 1 })));
   const body = `${header(o, 1, '')}
 <main id="main" class="legal">
  <article>
   <header class="cover ph low">${art(p.art)}<div class="in"><h1 class="t">${esc(p.title)}</h1><p class="up">Last updated <time datetime="${p.updated}">${day(p.updated)}</time></p></div><i class="fade"></i></header>
-  <details class="onp"><summary><span class="in"><span class="now">On this page</span><span class="of"></span><i></i></span></summary><div class="in"><ol>${list}</ol></div></details>
+  ${C.bar}
   <div class="in lg">
-   <nav class="side" aria-labelledby="otp"><h2 id="otp">On this page</h2><ol>${list}</ol></nav>
+   ${C.side}
    <div class="doc">
     <div class="row open"><p class="lede">${esc(p.lede)}</p><div class="nt"><button class="btn plain sm pr" type="button" hidden>${PRINT} Print or save</button></div></div>
 ${p.sections.map((s, i) => `    <section class="row" aria-labelledby="${s.id}">

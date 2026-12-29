@@ -15,16 +15,7 @@
 /* ---------- three columns: the list, the words, and what they come to ---------- */
 .lg{display:grid;grid-template-columns:212px minmax(0,1fr);gap:0 64px;padding:clamp(24px,3vw,40px) 0 0}
 .row{display:grid;grid-template-columns:minmax(0,600px) minmax(0,236px);justify-content:space-between;gap:0 48px}
-.side{position:sticky;top:32px;align-self:start;transition:top var(--t3) var(--ease)}
-body:has(.site:not(.away)) .side{top:104px}
-.side h2{margin:0 0 12px;font:500 15px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
-.side ol{position:relative;max-height:calc(100svh - 180px);margin:0;padding:0;overflow:auto;list-style:none;scrollbar-width:none}
-/* where you are: one thin line beside the list, and the stretch of it beside the part being read is dark. It glides from part to part */
-.side ol::before,.side ol::after{content:"";position:absolute;left:0;top:0;width:1px;background:var(--line)}
-.side ol::before{height:var(--all,100%)}
-.side ol::after{width:2px;height:var(--h,0);background:var(--ink);transform:translateY(var(--y,0));transition:transform .26s var(--ease),height .26s var(--ease)}
-.side a{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:6px 0 6px 14px;font-size:15px;line-height:1.4;color:var(--ter);text-decoration:none;transition:color var(--t2)}
-.side a:hover,.side a[aria-current],.side a[aria-current] .no{color:var(--ink)}
+.side a{display:grid;grid-template-columns:20px 1fr;gap:10px}
 .no{color:var(--ter);font-variant-numeric:tabular-nums}
 .side .no{text-align:right;transition:color var(--t2)}
 
@@ -43,21 +34,11 @@ section.row aside{grid-column:2;grid-row:1/span 2;align-self:start;margin-top:5p
 .legal th,.legal td{padding:13px 18px}.legal th:last-child,.legal td:last-child{padding-right:18px}
 .legal td:first-child{font-weight:500}.legal td:not(:first-child){color:var(--sub)}
 
-/* ---------- on a small screen the list folds away under one line that stays in reach ---------- */
-.onp{display:none}
+/* ---------- on a small screen: one column ---------- */
 @media(max-width:1160px){.lg{gap:0 48px}.row{grid-template-columns:minmax(0,640px)}section.row aside{grid-column:1;grid-row:auto;margin:0 0 24px}.open .nt{margin-top:20px}.nt .pr{margin-left:0}}
 @media(max-width:900px){
- .lg{display:block;padding-top:24px}.side{display:none}.row{grid-template-columns:minmax(0,1fr)}
- .onp{display:block;position:sticky;top:0;z-index:20;border-block:1px solid var(--line);background:var(--bg);transition:top var(--t3) var(--ease)}
- body:has(.site.solid:not(.away)) .onp{top:var(--hh)}
- .onp summary{list-style:none;cursor:pointer}.onp summary::-webkit-details-marker{display:none}.onp summary:focus-visible{outline-offset:-3px}
- .onp summary .in{display:flex;align-items:center;gap:12px;min-height:52px;font-size:16px;font-weight:500}.now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .of{flex:none;margin-left:auto;font-weight:400;font-size:15px;color:var(--ter);font-variant-numeric:tabular-nums}
- .onp i{flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--t2)}.onp[open] i{transform:translateY(4px) rotate(225deg)}
- /* it opens over the page, so that nothing moves under the reader */
- .onp>.in{position:absolute;top:100%;left:0;right:0;width:auto;padding:4px var(--gut) 0;border-bottom:1px solid var(--line);background:var(--bg);box-shadow:0 18px 30px -12px light-dark(rgba(0,0,0,.14),rgba(0,0,0,.6))}
- .onp ol{margin:0;padding:0 0 12px;list-style:none;max-height:min(60svh,560px);overflow:auto}
- .onp li a{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;min-height:44px;color:var(--sub);text-decoration:none}.onp a[aria-current],.onp a[aria-current] .no{color:var(--ink);font-weight:500}
+ .lg{display:block;padding-top:24px}.row{grid-template-columns:minmax(0,1fr)}
+ .onp li a{display:grid;grid-template-columns:24px 1fr;gap:8px}
  section.row h2{scroll-margin-top:52px}
 }
 @media(max-width:720px){

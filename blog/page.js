@@ -7,7 +7,7 @@ export function enhance(root) {
     // over the art it is clear, then solid, then the page's own colour; it leaves on the way down and is back on the way up
     const over = site.hasAttribute('data-over') && $('.ph'), open = () => menu.getAttribute('aria-expanded') === 'true', set = (o) => { menu.setAttribute('aria-expanded', o); menu.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); links.classList.toggle('open', o); if (o) site.classList.remove('away'); };
     on(menu, 'click', () => set(!open())); on(links, 'click', (e) => { if (e.target.closest('a')) set(false); }); on(document, 'keydown', (e) => { if (e.key === 'Escape' && open()) { set(false); menu.focus(); } }); on(document, 'pointerdown', (e) => { if (open() && !site.contains(e.target)) set(false); });
-    let last = scrollY, wait = false; const upd = () => { wait = false; const y = Math.max(0, scrollY), h = over ? over.offsetHeight - site.offsetHeight : 0, d = y - last; if (over) { site.classList.toggle('solid', y > 8); site.classList.toggle('page', y > h - 60); } if (Math.abs(d) > 6) { if (d > 0 && y > Math.max(120, h * 0.6) && !open() && !site.contains(document.activeElement)) site.classList.add('away'); else if (d < 0) site.classList.remove('away'); last = y; } if (y < 60) site.classList.remove('away'); const toc = $('.toc'); if (toc) toc.style.top = site.classList.contains('away') ? '' : '104px'; };
+    let last = scrollY, wait = false; const upd = () => { wait = false; const y = Math.max(0, scrollY), h = over ? over.offsetHeight - site.offsetHeight : 0, d = y - last; if (over) { site.classList.toggle('solid', y > 8); site.classList.toggle('page', y > h - 60); } if (Math.abs(d) > 6) { if (d > 0 && y > Math.max(120, h * 0.6) && !open() && !site.contains(document.activeElement)) site.classList.add('away'); else if (d < 0) site.classList.remove('away'); last = y; } if (y < 60) site.classList.remove('away'); };
     on(window, 'scroll', () => { if (!wait) { wait = true; requestAnimationFrame(upd); } }, { passive: true }); on(window, 'resize', upd); on(site, 'focusin', () => site.classList.remove('away')); upd();
   }
   const say = (b, t) => { const s = $('span', b) || b, was = b.dataset.was || (b.dataset.was = s.textContent); s.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => { s.textContent = was; }, 1600); }, copy = (b, t) => navigator.clipboard.writeText(t).then(() => say(b, 'Copied'), () => say(b, 'Press Ctrl C'));
@@ -19,18 +19,45 @@ export function enhance(root) {
   const pick = (t) => { const box = t.closest('.code'); $$('[role=tab]', box).forEach((x) => { const s = x === t; x.setAttribute('aria-selected', s); x.tabIndex = s ? 0 : -1; const p = box.querySelector('#' + CSS.escape(x.getAttribute('aria-controls'))); if (p) p.hidden = !s; }); };
   on(root, 'keydown', (e) => { const t = e.target.closest && e.target.closest('.code [role=tab]'); if (!t || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return; e.preventDefault(); const T = $$('[role=tab]', t.parentNode), i = T.indexOf(t), n = e.key === 'Home' ? 0 : e.key === 'End' ? T.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + T.length) % T.length; pick(T[n]); T[n].focus(); });
 
-  // the part being read, in the list beside the post
-  const toc = $$('.toc a'); if (toc.length) { const heads = toc.map((a) => root.querySelector('#' + CSS.escape(decodeURIComponent(a.hash.slice(1))))).filter(Boolean), mark = () => { let k = 0; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.32) k = i; }); toc.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }; let q = false; on(window, 'scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; mark(); }); } }, { passive: true }); mark(); }
-
-  // category and search: the stories make way for a plain list of what matches
-  const find = $('.find'); if (find) { const top = $('[data-top]'), more = $('[data-more]'), found = $('[data-found]'), box = $('input', find), none = $('.none', found); let cat = ''; const run = () => { const w = box.value.toLowerCase().split(/\s+/).filter(Boolean), all = !cat && !w.length; let n = 0; $$('li', found).forEach((li) => { const y = (!cat || li.dataset.c === cat) && w.every((x) => li.dataset.q.includes(x)); li.hidden = !y; if (y) n++; }); top.hidden = !all; if (more) more.hidden = !all; found.hidden = all; none.hidden = n > 0; };
-    on(find, 'click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('[data-cat]', find).forEach((x) => x.setAttribute('aria-pressed', x === b)); run(); }); on(box, 'input', run); on(box, 'keydown', (e) => { if (e.key === 'Escape') { box.value = ''; run(); } });
-    // /blog/#in=Guides and /blog/#by=name, from a post's own page
-    const ask = () => { const q = new URLSearchParams(location.hash.slice(1).replace(/^[^=]*&/, '')), b = $$('[data-cat]', find).find((x) => x.dataset.cat && x.dataset.cat === q.get('in')); if (b) b.click(); else if (q.get('by')) { box.value = q.get('by'); run(); } }; on(window, 'hashchange', ask); ask(); }
-
+  parts();
+  finder();
   off.push(moving(root));
   charts(root);
   return () => off.forEach((f) => f());
+
+  // The part being read: marked in the list beside the words, where a stretch of its line follows, and named in the folded bar on small
+  // screens, which closes once a part is chosen
+  function parts() {
+    const side = $('.side ol'), box = $('.onp'); if (!side || !box) return; const now = $('.now', box), of = $('.of', box), all = [side, box].map((e) => $$('a', e)), heads = all[0].map((a) => root.querySelector('#' + CSS.escape(decodeURIComponent(a.hash.slice(1))))); let wait = false, was = null;
+    const mark = () => {
+      wait = false; const end = innerHeight + scrollY > document.documentElement.scrollHeight - 4, line = Math.max(200, innerHeight * 0.3); let k = -1; heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < line) k = i; }); if (end) k = heads.length - 1;
+      if (k !== was) { was = k; for (const L of all) L.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); now.textContent = k < 0 ? 'On this page' : all[1][k].lastChild.textContent; of.textContent = k < 0 ? '' : `${k + 1} of ${heads.length}`; }
+      const a = all[0][Math.max(0, k)], z = all[0].at(-1); side.style.setProperty('--y', a.offsetTop + 'px'); side.style.setProperty('--h', (k < 0 ? 0 : a.offsetHeight) + 'px'); side.style.setProperty('--all', z.offsetTop + z.offsetHeight + 'px'); if (k >= 0 && side.scrollHeight > side.clientHeight) side.scrollTop = a.offsetTop - side.clientHeight / 2;
+    }, soon = () => { if (!wait) { wait = true; requestAnimationFrame(mark); } };
+    on(window, 'scroll', soon, { passive: true }); on(window, 'resize', soon); mark(); if (document.fonts) document.fonts.ready.then(mark);
+    on(box, 'click', (e) => { if (e.target.closest('a')) box.open = false; }); on(document, 'keydown', (e) => { if (e.key === 'Escape' && box.open) { box.open = false; $('summary', box).focus(); } }); on(document, 'pointerdown', (e) => { if (box.open && !box.contains(e.target)) box.open = false; });
+  }
+
+  // Category and search: the stories make way for a plain list of what matches, best first. Both are kept in the address, so that they are
+  // still there after a reload, on the way back from a post, and in a link sent to somebody
+  function finder() {
+    const find = $('.find'); if (!find) return; const top = $('[data-top]'), more = $('[data-more]'), found = $('[data-found]'), list = $('ul', found), none = $('.none', found), box = $('input', find), rows = $$('li', list), of = new Map(rows.map((li) => [li.dataset.s, li]));
+    // titles and summaries are on the page already; the words inside the posts are fetched the first time somebody looks for something
+    let cat = '', by = '', posts = rows.map((li) => ({ slug: li.dataset.s, title: $('b', li).textContent, description: li.dataset.d, category: li.dataset.c, author: li.dataset.a, text: '' })), tool = null, asked = null;
+    const ready = () => (asked = asked || Promise.all([import('./search.js'), fetch(new URL('./search.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([m, all]) => { tool = m; if (Array.isArray(all) && all.length) posts = all.filter((p) => of.has(p.slug)); }));
+    const show = () => {
+      const typed = box.value.trim(), all = !cat && !typed && !by; top.hidden = !all; if (more) more.hidden = !all; found.hidden = all; if (all) return;
+      const R = (tool && typed ? tool.search(posts, typed) : posts.map((post) => ({ post }))).filter(({ post }) => (!cat || post.category === cat) && (!by || post.author === by));
+      rows.forEach((li) => { li.hidden = true; const q = $('small', li); if (q) q.remove(); });
+      for (const { post, hit } of R) { const li = of.get(post.slug); li.hidden = false; list.append(li); const line = typed && hit && tool.piece(post.text, hit, typed); if (line) { const q = document.createElement('small'); q.append(...line.map(([t, m]) => (m ? Object.assign(document.createElement('mark'), { textContent: t }) : t))); $('a', li).append(q); } }
+      none.hidden = R.length > 0; none.textContent = R.length ? '' : typed ? `Nothing about “${typed}”${cat ? ` in ${cat}` : ''}.` : 'No posts here yet.';
+    };
+    const keep = () => { const q = new URLSearchParams(); if (cat) q.set('in', cat); if (by) q.set('by', by); if (box.value.trim()) q.set('q', box.value.trim()); const h = q.toString(); try { history.replaceState(history.state, '', h ? '#' + h : location.pathname + location.search); } catch {} };
+    const run = async (save = true) => { if (box.value.trim() && !tool) await ready(); show(); if (save) keep(); }, press = () => $$('[data-cat]', find).forEach((x) => x.setAttribute('aria-pressed', x.dataset.cat === cat));
+    on(find, 'click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; by = ''; press(); run(); }); on(box, 'focus', () => ready()); on(box, 'input', () => { by = ''; run(); }); on(box, 'keydown', (e) => { if (e.key === 'Escape' && box.value) { box.value = ''; run(); } });
+    // /blog/#in=Guides, #by=name and #q=proxies
+    const read = () => { const q = new URLSearchParams(location.hash.slice(1).replace(/^[^=]*&(?=[^=]*=)/, '')), c = q.get('in') || ''; cat = $$('[data-cat]', find).some((x) => x.dataset.cat === c) ? c : ''; by = q.get('by') || ''; box.value = q.get('q') || ''; press(); run(false); }; on(window, 'hashchange', read); read();
+  }
 }
 // Covers that move. The still is always there underneath, and is all there is without this, for people who ask for less motion or less
 // data, and after Pause, which every page remembers. The big cover moves by itself while it is in view, a small one when you point at
