@@ -35,7 +35,7 @@ export function blocks(root, { say, scene, file, addFile, leave, tell }) {
     const k = kindOf(on.src), el = els.get(on.id), m = /^(#{1,4})\s/.exec(on.src), rich = !WORDS.has(k); el.className = 'bk on' + (rich ? ' rich' : '') + (m ? ' h' + Math.max(2, Math.min(4, m[1].length)) : '') + (k === 'quote' ? ' q' : '') + (k === 'list' ? ' l' : ''); el.querySelector('.nm').textContent = label(on.src, k); el.dataset.kind = k; ta.placeholder = B.length === 1 ? 'Write, or press / for a block' : 'Press / for a block'; if (rich) { clearTimeout(late); if (el.querySelector('.live').childNodes.length) late = setTimeout(preview, 140); else preview(); } grow();
   };
   const settle = () => { // leave the block: what was typed becomes as many blocks as it holds
-    if (!on) return; const b = on, el = els.get(b.id), i = idx(b), P = split(b.src); shut(); hideBar(); on = null; ta = null; clearTimeout(late); if (el) { el.innerHTML = ''; el.remove(); els.delete(b.id); }
+    if (!on) return; const b = on, el = els.get(b.id), i = idx(b), P = split(b.src.trim() === '/' ? '' : b.src); shut(); hideBar(); on = null; ta = null; clearTimeout(late); if (el) { el.innerHTML = ''; el.remove(); els.delete(b.id); }
     if (!P.length) { if (B.length > 1) B.splice(i, 1); else b.src = ''; } else { b.src = P[0].src; B.splice(i + 1, 0, ...P.slice(1).map((p) => make(p.src))); }
   };
   function focus(b, a = 'end', z) {
@@ -94,6 +94,8 @@ export function blocks(root, { say, scene, file, addFile, leave, tell }) {
 
   // ---------- the / menu ----------
   function shut() { if (menu) { menu.el.remove(); menu = null; if (ta) { ta.removeAttribute('aria-activedescendant'); ta.removeAttribute('aria-controls'); } } }
+  // the menu on an empty block: whoever picks nothing leaves nothing behind, and whoever just writes gets words
+  const offer = () => { ta.value = ''; typed(); list(on, false); };
   const slash = () => { const m = /^\/([\w ]{0,20})$/.exec(ta.value); if (m) list(on, false, m[1].trim().toLowerCase()); else if (menu && !menu.keep) shut(); };
   function list(b, keep, q = '') {
     const w = q.split(' ').filter(Boolean), found = MENU.filter((m) => w.every((x) => (m.name + ' ' + m.words).toLowerCase().includes(x))).sort((p, r) => r.name.toLowerCase().startsWith(q) - p.name.toLowerCase().startsWith(q)); shut(); if (!found.length) return;
@@ -110,7 +112,7 @@ export function blocks(root, { say, scene, file, addFile, leave, tell }) {
   const options = (b) => {
     shut(); const el = document.createElement('div'), i = idx(b), row = (k, t, off, cls = '') => `<button type="button" role="menuitem" data-k="${k}"${off ? ' disabled' : ''}${cls}>${t}</button>`; el.className = 'menu opts'; el.setAttribute('role', 'menu'); el.setAttribute('aria-label', 'Block options');
     el.innerHTML = row('add', 'Add a block below') + row('up', 'Move up <kbd>Alt</kbd> <kbd>↑</kbd>', !i) + row('down', 'Move down <kbd>Alt</kbd> <kbd>↓</kbd>', i === B.length - 1) + row('copy', 'Duplicate') + row('cut', 'Delete'); root.append(el); const h = els.get(b.id).getBoundingClientRect(), r = root.getBoundingClientRect(); el.style.top = Math.max(0, h.top - r.top) + 'px'; menu = { el, found: [], keep: true, b }; const hd = els.get(b.id).querySelector('.hd');
-    el.addEventListener('click', (e) => { const k = (e.target.closest('[data-k]') || {}).dataset; if (!k) return; shut(); if (k.k === 'add') { after(b); ta.value = '/'; typed(); } if (k.k === 'up') move(b, -1); if (k.k === 'down') move(b, 1); if (k.k === 'copy') { if (on) settle(); B.splice(idx(b) + 1, 0, make(b.src)); place(); changed(); } if (k.k === 'cut') drop(b); });
+    el.addEventListener('click', (e) => { const k = (e.target.closest('[data-k]') || {}).dataset; if (!k) return; shut(); if (k.k === 'add') { after(b); offer(); } if (k.k === 'up') move(b, -1); if (k.k === 'down') move(b, 1); if (k.k === 'copy') { if (on) settle(); B.splice(idx(b) + 1, 0, make(b.src)); place(); changed(); } if (k.k === 'cut') drop(b); });
     el.addEventListener('keydown', (e) => { const I = [...el.querySelectorAll('button:not(:disabled)')], j = I.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); I[(j + (e.key === 'ArrowDown' ? 1 : -1) + I.length) % I.length].focus(); } if (e.key === 'Escape') { e.stopPropagation(); shut(); if (hd.isConnected) hd.focus(); } if (e.key === 'Tab') shut(); }); el.querySelector('button').focus({ preventScroll: true });
   };
   const line = document.createElement('div'); line.className = 'dropline';
@@ -162,7 +164,7 @@ export function blocks(root, { say, scene, file, addFile, leave, tell }) {
   const load = (src) => { on = null; ta = null; els.forEach((el) => el.remove()); els.clear(); B = split(src).map((p) => make(p.src)); if (!B.length) B.push(make('')); place(); };
   return {
     set(src) { load(src); H = [snap()]; at = 0; group = ''; }, swap(src) { if (src === md()) return; load(src); changed(); }, get: md, blur, again, get active() { return !!on; },
-    start() { focus(B[0], 0); }, end() { const l = B.at(-1); if (l.src.trim()) after(l); else focus(l); }, add() { const b = on || B.at(-1); if (on && !on.src.trim()) { ta.value = '/'; typed(); ta.focus(); } else if (!on && !b.src.trim()) { focus(b); ta.value = '/'; typed(); } else { after(b); ta.value = '/'; typed(); } },
+    start() { focus(B[0], 0); }, end() { const l = B.at(-1); if (l.src.trim()) after(l); else focus(l); }, add() { const b = on || B.at(-1); if (on && !on.src.trim()) { offer(); ta.focus(); } else if (!on && !b.src.trim()) { focus(b); offer(); } else { after(b); offer(); } },
     do(k) { if (!on) return; if (k === 'up' || k === 'down') return move(on, k === 'up' ? -1 : 1); if (k === 'cut') return drop(on); if (DO[k]) { DO[k](); ta.focus(); } }, stop() { L.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o)); on = null; },
   };
 }

@@ -1,5 +1,5 @@
 // Draws a scene in the browser on all its spare cores. draw(scene, ['hero', 'card']) gives { hero: { w, h, palette, index }, ... }
-import { SHAPES } from './shapes.js';
+import { SHAPES, frameOf } from './shapes.js';
 let pool = null, serial = 0;
 const start = () => { const n = Math.max(2, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); return Array.from({ length: n }, () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })); };
 export function stop() { const p = pool; pool = null; if (!p) return; p.forEach((w) => w.terminate()); if (p.busy && p.end) p.end(new DOMException('Stopped', 'AbortError')); }
@@ -13,7 +13,7 @@ export function draw(scene, names = ['hero', 'card'], { signal, onProgress, onSh
     for (const n of names) { const s = SHAPES[n], step = Math.max(4, Math.round(5200 / s.w)); cells += s.w * s.h; buf[n] = {}; left[n] = 0; for (let y = 0; y < s.h; y += step) { jobs.push({ job: n + ':' + y, n, y0: y, y1: Math.min(s.h, y + step) }); left[n]++; } }
     const later = [], finish = (e, r) => { if (signal) signal.removeEventListener('abort', halt); mine.busy = false; if (e) { if (pool === mine) stop(); fail(e); } else done(r); };
     mine.end = finish; const halt = () => finish(new DOMException('Stopped', 'AbortError')); if (signal) signal.addEventListener('abort', halt, { once: true });
-    const next = (w) => { const j = jobs.shift(); if (j) { const s = SHAPES[j.n]; return w.postMessage({ key, job: j.job, w: s.w, h: s.h, frame: s.frame, y0: j.y0, y1: j.y1 }); } const n = later.shift(); if (n) { const s = SHAPES[n]; return w.postMessage({ key, job: 'develop:' + n, w: s.w, h: s.h, frame: s.frame, develop: buf[n] }); } w.idle = true; };
+    const next = (w) => { const j = jobs.shift(); if (j) { const s = SHAPES[j.n]; return w.postMessage({ key, job: j.job, w: s.w, h: s.h, frame: frameOf(scene, s), y0: j.y0, y1: j.y1 }); } const n = later.shift(); if (n) { const s = SHAPES[n]; return w.postMessage({ key, job: 'develop:' + n, w: s.w, h: s.h, frame: frameOf(scene, s), develop: buf[n] }); } w.idle = true; };
     const wake = () => mine.forEach((w) => { if (w.idle) { w.idle = false; next(w); } });
     for (const w of mine) {
       w.idle = false;

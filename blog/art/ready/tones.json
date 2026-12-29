@@ -1,46 +1,57 @@
 {
  "beach": {
   "shade": 0.08,
-  "top": 0.01
+  "top": 0.01,
+  "small": 0
  },
  "bricks": {
   "shade": 0.52,
-  "top": 0.52
+  "top": 0.52,
+  "small": 0.46
  },
  "phone": {
   "shade": 0.52,
-  "top": 0.52
+  "top": 0.52,
+  "small": 0.37
  },
  "lock": {
   "shade": 0,
-  "top": 0
+  "top": 0,
+  "small": 0
  },
  "dc": {
   "shade": 0,
-  "top": 0.32
+  "top": 0.32,
+  "small": 0
  },
  "globe": {
   "shade": 0,
-  "top": 0.01
+  "top": 0.01,
+  "small": 0
  },
  "port": {
   "shade": 0.45,
-  "top": 0.48
+  "top": 0.48,
+  "small": 0.41
  },
  "gears": {
   "shade": 0,
-  "top": 0
+  "top": 0,
+  "small": 0
  },
  "router": {
   "shade": 0.14,
-  "top": 0.14
+  "top": 0.14,
+  "small": 0.02
  },
  "dish": {
   "shade": 0.06,
-  "top": 0.27
+  "top": 0.27,
+  "small": 0
  },
  "hw": {
   "shade": 0.09,
-  "top": 0
+  "top": 0,
+  "small": 0
  }
 }

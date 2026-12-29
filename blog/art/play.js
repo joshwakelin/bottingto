@@ -1,10 +1,10 @@
 // Plays a cover live over its still picture, the way the homepage's hero is: drawn again fifteen times a second for as long as it is
 // looked at, never a loop. The work is done off the page's own thread, so scrolling never waits for it, and while nobody is looking
 // nothing is drawn. play(scene, 'hero', { ready }) calls ready(canvas) once the first picture is on it.
-import { SHAPES } from './shapes.js';
+import { SHAPES, frameOf } from './shapes.js';
 const RATE = 1000 / 15, crewOf = (n) => Array.from({ length: n }, () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }));
 export function play(scene, name, { ready = () => {}, failed = () => {} } = {}) {
-  const { w, h, frame } = SHAPES[name], canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), cx = canvas.getContext('2d', { alpha: false }), size = { w, h, frame }, step = Math.max(4, Math.round(5200 / w)), jobs = [], B = {};
+  const { w, h } = SHAPES[name], frame = frameOf(scene, SHAPES[name]), canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), cx = canvas.getContext('2d', { alpha: false }), size = { w, h, frame }, step = Math.max(4, Math.round(5200 / w)), jobs = [], B = {};
   let t = 0, last = 0, on = true, up = false, busy = false, over = false, timer = 0, buf = new ArrayBuffer(w * h * 4), left = 0; for (let y = 0; y < h; y += step) { jobs.push(y); left++; }
   // a big picture is worked out by a few at once; one of them stays to keep drawing it
   const crew = crewOf(w * h < 4e4 ? 1 : Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1))), lead = crew[0];

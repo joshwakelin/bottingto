@@ -1,13 +1,13 @@
-// Draws scenes in Node, off the main thread: pictures(scene, ['hero', 'card']) gives { files: { hero: <png> }, tone }.
+// Draws scenes in Node, off the main thread, a few pictures at a time: pictures(scene, ['hero', 'card']) gives { files: { hero: <png> }, tone }.
 import { png } from './png.js'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { deflateSync, inflateSync } from 'node:zlib'; import { availableParallelism } from 'node:os'; import { fileURLToPath } from 'node:url';
 const idle = [], queue = [], most = Math.max(1, Math.min(4, availableParallelism() - 1)); let made = 0;
 const start = () => {
   const w = new Worker(fileURLToPath(import.meta.url), { workerData: 'paint' }); made++;
-  w.on('message', (m) => { const job = w.job; w.job = null; w.unref(); idle.push(w); if (m.error) job.no(new Error(m.error)); else job.ok({ files: Object.fromEntries(Object.entries(m.files).map(([k, v]) => [k, Buffer.from(v)])), tone: m.tone }); next(); });
+  w.on('message', (m) => { const job = w.job; w.job = null; w.unref(); idle.push(w); if (m.error) job.no(new Error(m.error)); else job.ok(m); next(); });
   w.on('error', (e) => { made--; if (w.job) w.job.no(e); next(); }); return w;
 };
-const next = () => { while (queue.length && (idle.length || made < most)) { const w = idle.pop() || start(); w.job = queue.shift(); w.ref(); w.postMessage({ scene: w.job.scene, names: w.job.names }); } };
-export const pictures = (scene, names = ['hero', 'tall', 'card', 'share']) => new Promise((ok, no) => { queue.push({ scene, names, ok, no }); next(); });
+const next = () => { while (queue.length && (idle.length || made < most)) { const w = idle.pop() || start(); w.job = queue.shift(); w.ref(); w.postMessage({ scene: w.job.scene, name: w.job.name }); } };
+export const pictures = (scene, names = ['hero', 'tall', 'card', 'share']) => Promise.all(names.map((name) => new Promise((ok, no) => { queue.push({ scene, name, ok, no }); next(); }))).then((R) => ({ files: Object.fromEntries(R.map((r, i) => [names[i], Buffer.from(r.file)])), tone: { ...Object.assign({}, ...R.map((r) => r.tone)), shade: Math.max(...R.map((r) => r.tone.shade)) } }));
 
 // the picture for shared links at its full size, 1200 by 630, with the lines between the cells
 const big = (r, c = 3) => {
@@ -22,6 +22,6 @@ export async function enlarge(b) {
 }
 
 if (!isMainThread && workerData === 'paint') {
-  const { prepare, view } = await import('./engine.js'), { buffers, trace, develop } = await import('./painter.js'), { build } = await import('./things.js'), { SHAPES, tone } = await import('./shapes.js');
-  parentPort.on('message', async ({ scene, names }) => { try { const W = prepare(scene, build), P = {}, files = {}; for (const n of names) { const s = SHAPES[n], V = view(W, s.w, s.h, s.frame), B = buffers(V); trace(W, V, B, 0, s.h); P[n] = develop(W, V, B); files[n] = await png(n === 'share' ? big(P[n]) : P[n], squeeze); } parentPort.postMessage({ files, tone: tone(P) }); } catch (e) { parentPort.postMessage({ error: String(e && e.message) }); } });
+  const { SHAPES, tone, frameOf } = await import('./shapes.js'), painter = {};
+  parentPort.on('message', async ({ scene, name }) => { try { const k = scene.studio ? 'studio' : 'outdoor', { prepare, view, buffers, trace, develop } = (painter[k] = painter[k] || (await import(`./${k}.js`))), W = prepare(scene), s = SHAPES[name], V = view(W, s.w, s.h, frameOf(scene, s)), B = buffers(V); trace(W, V, B, 0, s.h); const p = develop(W, V, B); parentPort.postMessage({ file: await png(name === 'share' ? big(p) : p, squeeze), tone: tone({ [name]: p }) }); } catch (e) { parentPort.postMessage({ error: String(e && e.message) }); } });
 }

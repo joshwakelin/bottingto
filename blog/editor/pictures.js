@@ -1,7 +1,7 @@
 // Pictures in the editor: drawing them one after another, keeping them, bringing a new cover in cell by cell, and the
 // picture that goes with a link when the post is shared.
 import { draw } from '../art/draw.js'; import { png } from '../art/png.js'; import { tone, SHAPES } from '../art/shapes.js'; import { pics } from './store.js'; import { trim, pieces } from '../title.js';
-const VERSION = 3, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
+const VERSION = 4, COVER = ['hero', 'tall', 'card', 'share'], here = new Map();
 const hash = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (Math.imul(a, 33) ^ c) >>> 0; b = (Math.imul(b, 31) ^ c) >>> 0; } return a.toString(36) + b.toString(36); };
 const gone = () => new DOMException('Stopped', 'AbortError');
 

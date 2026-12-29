@@ -1,7 +1,7 @@
 // Makes up a new scene for a title. Nothing here is a finished picture: it picks a subject the title is about, then a
 // place, a time of day, a sky, a layout and a camera angle, and never the same mix twice. `avoid` holds the marks of the
 // covers already on the blog, so a new one stays clear of what recent posts show. Claude writes scenes in the same words.
-import { rng } from './engine.js'; import { read, tint } from './ask.js';
+import { closeUp, asked as nearby } from './closeup.js'; import { rng } from './engine.js'; import { read, tint } from './ask.js';
 
 // ---------- the time of day and what the sky is doing ----------
 const pick = (R, a) => a[Math.floor(R() * a.length)], between = (R, a, b) => a + R() * (b - a), front = (R) => (R() < 0.7 ? between(R, -68, -28) : between(R, 32, 62)), back = (R) => between(R, 138, 164);
@@ -177,13 +177,13 @@ export const flagless = (s) => { for (const t of s.things) if (t.kind === 'boat'
 // how far the subject reaches to the right, as the camera sees it
 const span = (own, { from }, least) => { const D = Math.hypot(from[0], from[2]); return Math.min(0.42 * D, Math.max(least, ...own.filter((t) => t.at && t.kind !== 'islet' && t.kind !== 'rock' && Math.hypot(t.at[0], t.at[2]) < 0.45 * D).map((t) => (t.at[0] * from[2] - t.at[2] * from[0]) / D + (ACROSS[t.kind] || 1) * 0.42))); };
 // what can be told apart in `details`: what it cannot draw yet, for the editor to say
-export const missing = (details) => { const a = read(details); return { words: a.missed, any: !!(a.things.length || a.places.length || a.moods.length || a.clouds !== null || a.fog) }; };
+export const missing = (details) => { const a = read(details), b = nearby(details); return { words: a.missed.filter((w) => !b.known.has(w)), any: b.known.size > 0 || !!(a.things.length || a.places.length || a.moods.length || a.clouds !== null || a.fog) }; };
 function requested(title, details, { seed, avoid }) {
   const a = read(details), T = title ? words(title) : [], R = rng(hash(title + '|' + details + '|' + seed)); for (let i = 0; i < 5; i++) R(); const any = (l) => l[Math.floor(R() * l.length)];
   const lead = a.things.find((t) => !t.soft && !t.extra && !t.far) || a.things.find((t) => !t.soft && !t.extra) || a.things.find((t) => !t.extra && t.at !== 'air'); let rest = a.things.filter((t) => t !== lead && !t.main);
   let name, S; if (lead && lead.as) { name = lead.as; S = SUBJECTS[name]; } else if (lead) {
     const o = lead.more || {}, z = lead.h < 1.2 && typeof o.size !== 'object' ? Math.max(o.size || 1, 1.5) : o.size; name = lead.kind; S = { h: Math.max(1.5, lead.h * (typeof z === 'number' ? z : 1)), in: lead.at === 'sea' ? WATER : lead.at === 'space' ? ['orbit'] : { palm: ['beach', 'isles'], cactus: ['mesa', 'dunes'], pine: ['alps', 'forest'], tree: ['hills', 'savanna', 'autumn'] }[lead.kind] || LANDS, say: tally(1, lead.say), make: (R) => [{ ...only1(R, lead), ...(z ? { size: z } : {}), ...(lead.kind === 'gear' ? { at: [0, z, 0], turn: between(R, -18, 18) } : {}) }] };
-  } else { const s0 = compose(title || 'Hello', { seed, avoid }); name = s0.mark.split('/')[0]; S = SUBJECTS[name]; }
+  } else { const s0 = outdoors(title || 'Hello', { seed, avoid }); name = s0.mark.split('/')[0]; S = SUBJECTS[name]; }
   const more = lead && lead.count > 1 && lead.h ? [{ ...lead, count: lead.count - 1, big: lead.big || name === 'camp' ? lead.big : 0 }] : []; rest = [...more, ...rest];
   // where: what was asked for, if the subject can be there at all; land things in the sea get an island of their own
   const P0 = a.places, has = (p) => P0.includes(p), sea = S.in.every((p) => WATER.includes(p)), sky = S.in.length === 1 && S.in[0] === 'orbit', wet = rest.some((t) => t.at === 'sea'); let where = P0;
@@ -210,7 +210,9 @@ const HUES = (t) => tint({ hue: 'c' }, t.color).c;
 
 // title: what the post is called · seed: any number, a new one gives a new picture · avoid: marks of covers in use, newest first
 // details: what the writer wants to see, in their own words. It wins over the title, and over keeping clear of other covers
-export function compose(title, { seed = 1, avoid = [], details = '' } = {}) {
+// A cover is something seen close up (closeup.js). When a writer describes a place, or a thing that only stands in one, it is painted there.
+export const compose = (title, o = {}) => { const said = String(o.details || '').trim(); if (!said) return closeUp(title, o); const near = nearby(said), far = read(said); return far.places.length || (far.things.length && !near.thing) ? outdoors(title, o) : closeUp(title, o); };
+export function outdoors(title, { seed = 1, avoid = [], details = '' } = {}) {
   if (String(details).trim()) return requested(String(title || ''), String(details).trim(), { seed, avoid });
   const R = rng(hash(title + '|' + seed)); for (let i = 0; i < 5; i++) R(); const used = avoid.map((m) => String(m).split('/')), late = used.slice(0, 5), since = (i, v) => { const n = used.findIndex((m) => m[i] === v); return n < 0 ? 99 : n; };
   const all = rank(title), top = all[0][1], near = top > 0 ? all.filter(([, n]) => n >= Math.max(0.35, top * 0.45)) : all, seen = ([k]) => used.slice(0, 12).some((m) => m[0] === k);
