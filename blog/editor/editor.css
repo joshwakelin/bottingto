@@ -33,6 +33,8 @@ body{min-height:100dvh}
 .cells .n{display:none}
 .wr .pb{grid-template-rows:auto 1fr}.wr .pb>:first-child{grid-row:1/3}
 .pcs{grid-column:2;display:grid;justify-items:start;gap:4px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+/* while pictures are off: a plain cover, and only the note about colours beside it */
+.cover.blank :is(.cells,.veil){display:none}.pcs.bare>:not(.tp){display:none}.pcs.bare{margin:0;padding:0;border:0}.pcs.bare .tp{margin:0 0 22px;text-align:left}
 .pcs label{font-weight:500;font-size:15px}.pcs .scn{width:100%;margin:3px 0 6px;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;resize:none;outline:0;overflow:auto;field-sizing:content;min-height:92px;max-height:210px}.pcs .scn::placeholder{color:var(--ter);opacity:1}.pcs .scn:focus-visible{border-color:var(--focus);outline:1px solid var(--focus);outline-offset:0}
 .pcs .btn{width:100%}.pcs .lk{margin:0;width:100%;text-align:center}
 .busy{margin:0;width:100%;min-height:22px;font-size:15px;text-align:center;color:var(--ter);font-variant-numeric:tabular-nums}

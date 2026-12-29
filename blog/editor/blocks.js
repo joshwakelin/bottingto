@@ -1,6 +1,7 @@
 // The body of a post. Every block is shown finished, the way readers see it; click one and it becomes the markdown behind
 // it, in the same type, and goes back when you leave it. Blocks with parts (charts, steps, code) show both at once.
-import { split, block, esc, MENU } from '../markdown.js';
+import { split, block, esc, MENU as ALL } from '../markdown.js'; import { COVERS } from '../pages.js';
+const MENU = COVERS ? ALL : ALL.filter((m) => !m.src.includes('](scene')); // scenes are not offered while pictures are off
 import { charts } from '../page.js';
 import { icon } from './icons.js';
 

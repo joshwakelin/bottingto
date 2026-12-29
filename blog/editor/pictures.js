@@ -34,11 +34,12 @@ export function reveal(canvas, img, ms = 700) {
   canvas.raf = requestAnimationFrame(step);
 }
 
-// 1200 by 630: the art, its grid, and the title with its colours. Nothing else.
+// 1200 by 630: the art, its grid, and the title with its colours. Nothing else. Without art, the title on a plain cover.
 const TINT = { green: '#7dffc0', blue: '#a6ceff', gold: '#ffd65a', pink: '#ffb0d6' }, FLAG = [['#fff', [6, 0], [6, 2]], ['#d62828', [6, 0], [6, 1]], ['#fcd856', [4, 0]], ['#003f87', [2, 0]]]; // bands from the bottom left corner, on a flag 6 by 3
 export async function shareImage(name, img, shade = 0, fills = []) {
-  const W = 1200, H = 630, { title, fills: F } = trim(name || 'Untitled', fills), c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), a = document.createElement('canvas'); a.width = img.width; a.height = img.height; a.getContext('2d').putImageData(img, 0, 0);
-  x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, W, H); x.fillStyle = 'rgba(2,3,10,.38)'; for (let i = 0; i < W; i += 3) x.fillRect(i, 0, 1, H); for (let i = 0; i < H; i += 3) x.fillRect(0, i, W, 1);
+  const W = 1200, H = 630, { title, fills: F } = trim(name || 'Untitled', fills), c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), a = document.createElement('canvas');
+  if (!img) { x.fillStyle = '#0b0d18'; x.fillRect(0, 0, W, H); } else { a.width = img.width; a.height = img.height; a.getContext('2d').putImageData(img, 0, 0);
+  x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, W, H); x.fillStyle = 'rgba(2,3,10,.38)'; for (let i = 0; i < W; i += 3) x.fillRect(i, 0, 1, H); for (let i = 0; i < H; i += 3) x.fillRect(0, i, W, 1); }
   const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0.4, `rgba(5,7,16,${shade})`); g.addColorStop(0.68, 'rgba(5,7,16,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const font = (q, z) => { q.font = `400 ${z}px Inter, system-ui, sans-serif`; q.letterSpacing = `${-0.03 * z}px`; q.textBaseline = 'alphabetic'; }; await document.fonts.load('400 80px Inter', title).catch(() => {}); let size = 92, lines;
   for (; size > 40; size -= 4) { font(x, size); lines = ['']; for (const w of title.split(' ')) { const t = lines.at(-1) ? lines.at(-1) + ' ' + w : w; if (x.measureText(t).width > 650 && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = t; } if (lines.length * size * 1.08 <= 380 && lines.every((l) => x.measureText(l).width <= 660)) break; }

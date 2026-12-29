@@ -38,6 +38,9 @@ Every `:::` block ends with `:::` on its own line.
 
 ## Covers
 
+**Off for now.** Every cover is plain, with only its title, and so are scenes inside a post. Nothing is drawn, and readers fetch none of
+`art/`. The one switch is `COVERS` in `pages.js`; what follows describes covers while it is on. Link cards still carry the title.
+
 The title is turned into a scene, and the scene into pixels.
 
 1. **The scene** is a few words of data: which place, in which light, and a number that settles the rest, such as

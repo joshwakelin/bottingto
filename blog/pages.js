@@ -9,7 +9,9 @@ const when = (d) => new Date((String(d).length === 10 ? d + 'T12:00:00Z' : d) ||
 export const day = (d, short) => when(d).toLocaleDateString('en-US', { month: short ? 'short' : 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const iso = (d) => when(d).toISOString().slice(0, 10), byDate = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id));
 const live = (P) => P.filter((p) => !['draft', 'scheduled'].includes(p.status)).sort(byDate);
-export const opts = (o = {}) => { const root = o.root ?? '../'; return { root, link: (p) => root + p.replace(/^\//, ''), asset: (p, n) => `${root}blog/${p.slug}/${n}.png`, ...o }; };
+// Pictures on the blog are off for now: every cover is plain, with its title, and nothing is drawn or fetched. true brings them back.
+export const COVERS = false;
+export const opts = (o = {}) => { const root = o.root ?? '../'; return { root, link: (p) => root + p.replace(/^\//, ''), asset: (p, n) => `${root}blog/${p.slug}/${n}.png`, covers: COVERS, ...o }; };
 export const ARROW = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // ---------- shared ----------
@@ -62,9 +64,9 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>`; };
 // the art behind a title: the wide picture, or the upright one on a phone. It carries its scene, so page.js can play it live on top
-const art = (o, p, kind, eager) => { const load = eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'; const m = p.cover && p.cover.scene && !p.cover.ready ? ` data-shape="${kind}" data-scene="${esc(JSON.stringify(p.cover.scene))}"` : ''; return `<div class="cells${kind === 'card' && !(p.cover && p.cover.ready) && far(p.cover && p.cover.scene) ? ' far' : ''}"${m}>${kind === 'card' ? `<img src="${esc(o.asset(p, 'card'))}" alt=""${load}>` : `<picture><source media="(max-width:720px)" srcset="${esc(o.asset(p, 'tall'))}"><img src="${esc(o.asset(p, 'hero'))}" alt=""${load}></picture>`}<i class="dots"></i></div><i class="veil"></i>`; };
+const art = (o, p, kind, eager) => { if (!o.covers) return ''; const load = eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'; const m = p.cover && p.cover.scene && !p.cover.ready ? ` data-shape="${kind}" data-scene="${esc(JSON.stringify(p.cover.scene))}"` : ''; return `<div class="cells${kind === 'card' && !(p.cover && p.cover.ready) && far(p.cover && p.cover.scene) ? ' far' : ''}"${m}>${kind === 'card' ? `<img src="${esc(o.asset(p, 'card'))}" alt=""${load}>` : `<picture><source media="(max-width:720px)" srcset="${esc(o.asset(p, 'tall'))}"><img src="${esc(o.asset(p, 'hero'))}" alt=""${load}></picture>`}<i class="dots"></i></div><i class="veil"></i>`; };
 // Words in a title with a colour on need a little more dark behind them than white ones do
-const dark = (p) => { const t = (p.cover && p.cover.tone) || {}; const lift = (v) => Math.round(((+v || 0) + (sane(p.title, p.fills).length ? 0.08 : 0)) * 100) / 100; return `style="--shade:${lift(t.shade)};--top:${lift(t.top)};--small:${lift(t.small)}"`; };
+const dark = (p, o) => { if (!o.covers) return ''; const t = (p.cover && p.cover.tone) || {}; const lift = (v) => Math.round(((+v || 0) + (sane(p.title, p.fills).length ? 0.08 : 0)) * 100) / 100; return `style="--shade:${lift(t.shade)};--top:${lift(t.top)};--small:${lift(t.small)}"`; };
 // who wrote it: { username, picture, role, bio }. Somebody without a picture gets the one everybody starts with
 const pic = (o, a, size) => `<span class="av${size ? ' ' + size : ''}"><img src="${esc(a.picture || o.root + 'account/photos/default.svg')}" alt="" width="48" height="48"></span>`;
 // changed on a later day than it came out
@@ -84,7 +86,7 @@ export const contents = (list) => { const L = list.map((t) => `<li><a href="#${t
 const ask = `<form class="ask1" data-mail novalidate><div><label class="em"><span>Email address</span><input type="email" name="email" id="_email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Email address" aria-describedby="_email-n"></label><button class="btn prime">Get new posts</button></div><p id="_email-n" role="status"></p></form>`;
 
 // ---------- blog home ----------
-const card = (o, p, h = 'h2') => `<li data-c="${esc(p.category || '')}"><a class="cd" href="${o.link(`/blog/${p.slug}/`)}"><div class="cover sm" ${dark(p)}>${art(o, p, 'card')}<${h} class="t">${dress(p.title, p.fills)}</${h}></div>${p.description ? `<p>${esc(p.description)}</p>` : ''}<p class="by">${small(o, p)}</p></a></li>`;
+const card = (o, p, h = 'h2') => `<li data-c="${esc(p.category || '')}"><a class="cd" href="${o.link(`/blog/${p.slug}/`)}"><div class="cover sm" ${dark(p, o)}>${art(o, p, 'card')}<${h} class="t">${dress(p.title, p.fills)}</${h}></div>${p.description ? `<p>${esc(p.description)}</p>` : ''}<p class="by">${small(o, p)}</p></a></li>`;
 const row = (o, p) => `<li data-c="${esc(p.category || '')}" data-s="${esc(p.slug)}" data-d="${esc(p.description || '')}" data-a="${esc(p.author ? p.author.username : '')}"><a href="${o.link(`/blog/${p.slug}/`)}"><b>${esc(p.title)}</b><span>${esc(p.category || '')}</span><time datetime="${iso(p.date)}">${day(p.date, 1)}</time></a></li>`;
 export function homeBody(posts, options) {
   const o = opts(options), P = live(posts), [first, ...rest] = P, cards = rest.slice(0, rest.length === 1 || rest.length === 3 ? rest.length - 1 || 1 : 4), more = rest.slice(cards.length), cats = CATEGORIES.filter((c) => P.some((p) => p.category === c)).concat([...new Set(P.map((p) => p.category).filter((c) => c && !CATEGORIES.includes(c)))]);
@@ -94,7 +96,7 @@ export function homeBody(posts, options) {
  <div class="in" id="posts">
 ${P.length >= 4 ? `  <div class="find" role="search"><div class="cats" role="group" aria-label="Category"><button type="button" aria-pressed="true" data-cat="">All</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 17l4 4m-2-10a8 8 0 1 0-16 0a8 8 0 0 0 16 0"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"></label><a class="rss" href="${o.root}blog/feed.xml">RSS</a></div>
 ` : ''}${first ? `  <div data-top>
-   <div class="led"><a class="cover lead" href="${o.link(`/blog/${first.slug}/`)}" ${dark(first)}>${art(o, first, 'hero', 1)}<div class="tx"><h2 class="t">${dress(first.title, first.fills)}</h2><p class="m">${small(o, first)}</p></div></a></div>
+   <div class="led"><a class="cover lead" href="${o.link(`/blog/${first.slug}/`)}" ${dark(first, o)}>${art(o, first, 'hero', 1)}<div class="tx"><h2 class="t">${dress(first.title, first.fills)}</h2><p class="m">${small(o, first)}</p></div></a></div>
 ${cards.length ? `   <ul class="cds">${cards.map((p) => card(o, p)).join('')}</ul>\n` : ''}  </div>
 ${more.length ? `  <ul class="rows" data-more>${more.map((p) => row(o, p)).join('')}</ul>\n` : ''}${P.length >= 4 ? `  <div data-found hidden><ul class="rows" style="margin-top:0;border-top:0">${P.map((p) => row(o, p)).join('')}</ul><p class="none" role="status" hidden></p></div>\n` : ''}` : `  <p class="none">No posts yet.</p>
 `} </div>
@@ -103,18 +105,18 @@ ${footer(o)}`;
 }
 export function homePage(posts, options) {
   const o = opts({ root: '../', ...options }), first = live(posts)[0];
-  return shell(o, { title: 'Blog · bots.sc', name: 'bots.sc blog', about: 'What we ship at bots.sc, how it works and how to use it.', url: SITE + '/blog/', image: first && `${SITE}/blog/${first.slug}/share.png`, alt: first && first.title }, homeBody(posts, o));
+  return shell(o, { title: 'Blog · bots.sc', name: 'bots.sc blog', about: 'What we ship at bots.sc, how it works and how to use it.', url: SITE + '/blog/', image: first && (o.covers || first.shared) && `${SITE}/blog/${first.slug}/share.png`, alt: first && first.title }, homeBody(posts, o));
 }
 
 // ---------- a post ----------
 export function postBody(p, posts, options) {
-  const o = opts(options), { html, toc } = render(p.markdown || '', { anchors: true, scene: (d, n) => (o.scene ? o.scene(p, d, n) : null), file: (n) => (o.file ? o.file(p, n) : n) }), parts = toc.filter((t) => t.level === 2);
+  const o = opts(options), { html, toc } = render(p.markdown || '', { anchors: true, scene: (d, n) => (o.covers && o.scene ? o.scene(p, d, n) : null), file: (n) => (o.file ? o.file(p, n) : n) }), parts = toc.filter((t) => t.level === 2);
   const others = live(posts || []).filter((q) => q.id !== p.id && q.slug !== p.slug), next = [...others.filter((q) => q.category === p.category), ...others.filter((q) => q.category !== p.category)].slice(0, 2);
   const C = parts.length > 1 ? contents(parts) : { bar: '', side: '' }, beside = C.side;
   return `${header(o, 1)}
 <main id="main">
  <article>
-  <header><div class="cover big ph" ${dark(p)}>${art(o, p, 'hero', 1)}<div class="in"><h1 class="t${p.title.length > 44 ? ' long' : ''}">${dress(p.title, p.fills)}</h1></div><i class="fade"></i></div>
+  <header><div class="cover big ph" ${dark(p, o)}>${art(o, p, 'hero', 1)}<div class="in"><h1 class="t${p.title.length > 44 ? ' long' : ''}">${dress(p.title, p.fills)}</h1></div><i class="fade"></i></div>
   <div class="in top">${byline(p, o)}${LINK}</div></header>
 ${C.bar ? `  ${C.bar}\n` : ''}  <div class="in pb${beside ? '' : ' solo'}"><div>${p.description ? `<p class="lede">${esc(p.description)}</p>` : ''}<div class="prose">
 ${html}
@@ -128,8 +130,8 @@ ${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep read
 ${footer(o)}`;
 }
 export function postPage(p, posts, options) {
-  const o = opts({ root: '../../', ...options }), url = `${SITE}/blog/${p.slug}/`, about = p.description || p.title, image = url + 'share.png';
-  const data = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: about, image, datePublished: iso(p.date), dateModified: iso(edited(p) || p.date), mainEntityOfPage: url, author: p.author ? { '@type': 'Person', name: p.author.username, ...(p.author.role ? { jobTitle: p.author.role } : {}) } : { '@type': 'Organization', name: 'bots.sc', url: SITE }, publisher: { '@type': 'Organization', name: 'bots.sc', url: SITE } };
+  const o = opts({ root: '../../', ...options }), url = `${SITE}/blog/${p.slug}/`, about = p.description || p.title, image = o.covers || p.shared ? url + 'share.png' : null;
+  const data = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: about, ...(image ? { image } : {}), datePublished: iso(p.date), dateModified: iso(edited(p) || p.date), mainEntityOfPage: url, author: p.author ? { '@type': 'Person', name: p.author.username, ...(p.author.role ? { jobTitle: p.author.role } : {}) } : { '@type': 'Organization', name: 'bots.sc', url: SITE }, publisher: { '@type': 'Organization', name: 'bots.sc', url: SITE } };
   return shell(o, { title: `${p.title} · bots.sc`, name: p.title, about, url, image, alt: (p.cover && p.cover.alt) || '', type: 'article', extra: `\n<meta property="article:published_time" content="${iso(p.date)}">${edited(p) ? `<meta property="article:modified_time" content="${iso(p.updated)}">` : ''}${p.author ? `<meta name="author" content="${esc(p.author.username)}"><meta name="twitter:label1" content="Written by"><meta name="twitter:data1" content="${esc(p.author.username)}">` : ''}<meta name="twitter:label2" content="Reading time"><meta name="twitter:data2" content="${minutes(p.markdown)} min">\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` }, postBody(p, posts, o));
 }
 
@@ -140,7 +142,7 @@ export function mailPage(options) {
   const o = opts({ root: '../../', ...options }), p = { slug: 'mail', title: 'New posts by email', cover: { scene: MAIL, tone: { shade: 0, top: 0.5 } } }, say = (k, h, t, b, hide = ' hidden') => `<section data-say="${k}"${hide}><h2>${h}</h2><p>${t}</p>${b}</section>`, home = `<div class="ctas"><a class="btn plain" href="${o.link('/blog/')}">Go to the blog</a></div>`;
   return shell(o, { title: 'New posts by email · bots.sc', name: 'New posts by email', about: 'Start or stop getting new posts from the bots.sc blog by email.', url: `${SITE}/blog/mail/`, extra: '\n<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n<script type="module" src="mail.js"></script>' }, `${header(o, 1)}
 <main id="main">
- <div class="cover big ph short" ${dark(p)}>${art({ ...o, asset: (q, n) => `${n}.png` }, p, 'hero', 1)}<div class="in"><h1 class="t">${p.title}</h1></div><i class="fade"></i></div>
+ <div class="cover big ph short" ${dark(p, o)}>${art({ ...o, asset: (q, n) => `${n}.png` }, p, 'hero', 1)}<div class="in"><h1 class="t">${p.title}</h1></div><i class="fade"></i></div>
  <div class="in says">
   ${say('none', 'Open this from an email', 'This page needs the link from one of our emails. To get new posts, leave your email address on the blog.', home, '')}
   ${say('confirm', 'Send you new posts?', 'We’ll email you once for each new post, and nothing else.', '<div class="ctas"><button type="button" class="btn prime" data-do="confirm">Yes, send them</button></div>')}
@@ -156,7 +158,7 @@ ${footer(o)}`);
 
 // ---------- for readers and search engines ----------
 // a post as other programs show it: only its words and pictures, with addresses that work from anywhere
-const whole = (p) => { const at = `${SITE}/blog/${p.slug}/`; let n = 0; return render(p.markdown || '', { scene: () => `${at}scene-${++n}.png`, file: (f) => at + f }).html
+const whole = (p) => { const at = `${SITE}/blog/${p.slug}/`; let n = 0; return render(COVERS ? p.markdown || '' : String(p.markdown || '').replace(/^!\[[^\]]*\]\(scene[^\n]*$/gm, ''), { scene: () => `${at}scene-${++n}.png`, file: (f) => at + f }).html
   .replace(/<div class="px"[^>]*aria-label="([^"]*)"><img src="([^"]*)" alt=""/g, '<div><img src="$2" alt="$1"')  .replace(/<button[\s\S]*?<\/button>|<svg[\s\S]*?<\/svg>|<a class="anc"[^>]*><\/a>|<i class="dots"><\/i>/g, '').replace(/<(\/?)(?:i|span)(?: [^>]*)?>/g, '').replace(/ (?:class|style|tabindex|role|loading|decoding|hidden|data-[a-z]+|aria-[a-z]+|id)(?:="[^"]*")?(?=[ >])/g, '').replace(/href="\/(?!\/)/g, `href="${SITE}/`); };
 export const feed = (posts) => { const P = live(posts); return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>bots.sc blog</title><link>${SITE}/blog/</link><description>What we ship at bots.sc, how it works and how to use it.</description><language>en</language><atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>

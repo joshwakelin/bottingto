@@ -1,7 +1,7 @@
 // Runs the whole site on this computer: the pages, the blog with its editor able to publish, and the accounts API.
 // It only answers this computer.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { blog } from './blog.js'; import { claude, hasKey } from './claude.js';
+import { blog } from './blog.js'; import { claude, hasKey } from './claude.js'; import { COVERS } from '../blog/pages.js';
 import { accounts, readConfig, wanted, clientIp, ConfigError } from './accounts.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = path.dirname(HERE), PORT = +process.env.PORT || 4321, HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml', ico: 'image/x-icon', xml: 'text/xml; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2' };
@@ -53,4 +53,4 @@ http.createServer(async (q, res) => {
     }
     if (q.method !== 'GET' && q.method !== 'HEAD') return none(res); file(url, res);
   } catch (e) { if (e instanceof URIError || e.code === 'ERR_INVALID_URL') return none(res); console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }
-}).listen(PORT, '127.0.0.1', () => console.log(`The site    http://localhost:${PORT}/\nThe blog    http://localhost:${PORT}/blog/\nThe editor  http://localhost:${PORT}/blog/editor/\nCovers      ${hasKey() ? 'Claude chooses the scene' : 'made from the title here (add ANTHROPIC_API_KEY to server/.env for Claude to choose)'}\nAccounts    ${api ? `on: sign up at http://localhost:${PORT}/signup/ (emails are printed here)` : 'off (set up the database and server/.env to turn them on: see server/README.md)'}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`The site    http://localhost:${PORT}/\nThe blog    http://localhost:${PORT}/blog/\nThe editor  http://localhost:${PORT}/blog/editor/\nCovers      ${!COVERS ? 'plain for now (COVERS in blog/pages.js)' : hasKey() ? 'Claude chooses the scene' : 'made from the title here (add ANTHROPIC_API_KEY to server/.env for Claude to choose)'}\nAccounts    ${api ? `on: sign up at http://localhost:${PORT}/signup/ (emails are printed here)` : 'off (set up the database and server/.env to turn them on: see server/README.md)'}`));

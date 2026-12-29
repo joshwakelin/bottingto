@@ -111,6 +111,8 @@ Open http://localhost:4321/blog/editor/.
 
 ### Let Claude choose the covers
 
+**Off for now.** Covers are plain, and Claude is not asked. Set `COVERS` to `true` in `blog/pages.js` to bring them back.
+
 Put your key in `server/.env`, which git ignores, and start the server again:
 
 ```
