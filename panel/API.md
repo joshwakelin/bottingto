@@ -454,7 +454,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   Charge `fixed` or `dynamic`, and `text` on top when there is any, for every account. Discord shows a status only while an account is
   connected, so somebody has to hold that connection: the page says that we do. Answer with the same `presence` on the `Order`: the
   confirmation, the order's page and Order again use it. **The server doesn't sell statuses yet.**
-- **By the month.** What is in the catalog's `pricing.monthly` (`rotate`, and `dynamic` when there are statuses) is paid for again each month. The
+- **By the month.** What is in the catalog's `pricing.monthly` (`rotate`, and both `fixed` and `dynamic` when there are statuses: either way the accounts are kept signed in) is paid for again each month. A status's `text` goes with it. The
   first month is in the order's total; `monthly_cents` on the `Order` is what each one after comes to, at the price it was bought at. Each
   is taken from the balance as an order of its own (`renewal: true`, type `customize`), so it is in their list. When the balance is too
   low the accounts stop changing, they are emailed, and it goes on by itself once there is enough; after a week it is turned off.

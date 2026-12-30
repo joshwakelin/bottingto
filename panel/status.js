@@ -20,7 +20,7 @@ function statusVals(c, o, P, Q, n) {
     one: ['online', 'idle', 'dnd'].map((k) => ({ t: STATUS[k], on: String(p.one === k), go: () => set({ one: k }) })), oneD: seen(m === 'fixed'),
     // at least two, or nothing would change: the last two stay on
     of: Object.keys(STATUS).map((k) => { const on = p.of.indexOf(k) >= 0, stuck = on && live.length < 3; return { t: STATUS[k], on: String(on), off: String(stuck), go: () => { if (!stuck) set({ of: on ? live.filter((x) => x !== k) : live.concat(k) }); } }; }), dynD: seen(m === 'dynamic'),
-    textD: seen(m !== 'none' && has('text')), textP: cost('text') + (m === 'dynamic' && has('text') && R.text && monthly(P, 'dynamic') ? ' / mo' : ''), textOn: String(p.tx), text: () => set({ tx: !p.tx }), ownD: seen(p.tx), own: p.own, onOwn: (e) => c.setState({ ps: Object.assign({}, p, { own: e.target.value }), psw: false }),
+    textD: seen(m !== 'none' && has('text')), textP: cost('text') + (has('text') && R.text && monthly(P, m) ? ' / mo' : ''), textOn: String(p.tx), text: () => set({ tx: !p.tx }), ownD: seen(p.tx), own: p.own, onOwn: (e) => c.setState({ ps: Object.assign({}, p, { own: e.target.value }), psw: false }),
     ownX: String(!!wrong), ownC: wrong ? 'bad' : '', ownT: wrong || 'One on each line. Leave it empty and we write them.', sum: statusSaid(Q.presence), sumP: Q.pres ? '+' + money(Q.pres) : 'Free'
   };
 }
