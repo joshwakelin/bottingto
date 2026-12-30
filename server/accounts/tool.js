@@ -70,6 +70,36 @@ export function toolRoutes(app) {
     return { updated: r.length };
   });
 
+  // ---- the reconciler reads the admin's intent: which servers to start/stop, and how many workers each should run ----
+  on('GET /tool/instances/desired', { hook: true }, async (c) => {
+    await app.requireTool(c, 'instances_desired');
+    const rows = await db.q(`SELECT id, vast_id, platform, type, label, desired, workers_wanted, workers, status
+      FROM instances WHERE status <> 'stopped' OR desired IS NOT NULL ORDER BY created_at`);
+    return { instances: rows };
+  });
+
+  // ---- the reconciler writes what it OBSERVES (real Vast id, status, gpu, workers, cost, last mint, ssh). By id. ----
+  // Only columns the body carries are written, so a partial sync never clears what it didn't mention.
+  const SYNC_COLS = ['vast_id', 'label', 'platform', 'gpu', 'gpus', 'gpu_use', 'place', 'workers', 'workers_wanted', 'status', 'desired', 'started_at', 'stopped_at', 'hour_cents', 'cost_cents', 'file_name', 'last_mint', 'log_tail', 'ssh_host', 'ssh_port'];
+  const JSON_COLS = new Set(['last_mint', 'log_tail']);
+  on('POST /tool/instances/sync', { hook: true, big: { bytes: 2_097_152, ms: 30_000 } }, async (c) => {
+    await app.requireTool(c, 'instances_sync');
+    const b = jsonBody(c), list = Array.isArray(b.instances) ? b.instances : [];
+    if (!list.length) return { synced: 0 };
+    let n = 0;
+    await db.tx(async (q) => {
+      for (const it of list) {
+        if (!it || typeof it !== 'object' || typeof it.id !== 'string') continue;
+        const set = [], vals = [it.id]; let i = 2;
+        for (const k of SYNC_COLS) if (Object.hasOwn(it, k)) { set.push(`${k} = $${i++}`); vals.push(JSON_COLS.has(k) ? JSON.stringify(it[k]) : it[k]); }
+        if (!set.length) continue;
+        set.push('updated_at = now()');
+        if (await q.one(`UPDATE instances SET ${set.join(', ')} WHERE id = $1 RETURNING id`, vals)) n++;
+      }
+    });
+    return { synced: n };
+  });
+
   // ---- admin: mint a key. Its plaintext is returned once, here, and never again. ----
   on('POST /tool/keys', {
     body: {
