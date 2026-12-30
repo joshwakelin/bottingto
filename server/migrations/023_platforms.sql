@@ -20,6 +20,6 @@ CREATE TABLE platforms (
 INSERT INTO platforms (name, enabled, label, apk_package, actions) VALUES
   ('roblox',    true,  'Roblox',    'com.roblox.client',      ARRAY['follow', 'favorite', 'like', 'play', 'change_avatar']),
   ('discord',   true,  'Discord',   'com.discord',            ARRAY[]::text[]),
-  ('instagram', false, 'Instagram', 'com.instagram.android',  ARRAY[]::text[]);
+  ('instagram', true,  'Instagram', 'com.instagram.android',  ARRAY[]::text[]);
 
 GRANT SELECT, INSERT, UPDATE ON platforms TO :"app";

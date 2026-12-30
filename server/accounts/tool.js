@@ -29,7 +29,7 @@ export function toolRoutes(app) {
   const jsonBody = (c) => { try { const b = JSON.parse(c.raw && c.raw.length ? c.raw.toString('utf8') : '{}'); if (!b || typeof b !== 'object') throw 0; return b; } catch { throw new Refused(400, 'bad_json', 'The body must be a JSON object.'); } };
 
   // ---- the farm puts accounts in. Exactly the seal/dedupe/upsert core the admin upload uses (stock.js app.ingest). ----
-  on('POST /tool/ingest', { hook: true, big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
+  on('POST /tool/ingest', { auth: 'none', hook: true, big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
     await app.requireTool(c, 'ingest');
     return app.ingest(c, jsonBody(c), { tool_key: c.tool.id });
   });
@@ -37,7 +37,7 @@ export function toolRoutes(app) {
   // ---- the farm takes a locked/dead account off sale (the lock-check calls this). It drops from stock_counts. ----
   // Only ours and not yet sold can be retired; a sold account belongs to its buyer and is left alone. Matched by the
   // uuid it was ingested under (normalised the same way), so an old file can't resurrect it by cookie.
-  on('POST /tool/accounts/retire', { hook: true, big: { bytes: 1_048_576, ms: 20_000 } }, async (c) => {
+  on('POST /tool/accounts/retire', { auth: 'none', hook: true, big: { bytes: 1_048_576, ms: 20_000 } }, async (c) => {
     await app.requireTool(c, 'accounts_retire');
     const b = jsonBody(c), platform = typeof b.platform === 'string' ? b.platform : 'roblox';
     const uuids = [...new Set((Array.isArray(b.uuids) ? b.uuids : []).map(uuidOf).filter(Boolean))].slice(0, 5000);
@@ -55,7 +55,7 @@ export function toolRoutes(app) {
 
   // ---- the farm's asset worker reports the cached avatar + display name (public, anonymous data; no secret). ----
   // Matched by Roblox ID. A value only overwrites when given, so a partial report never clears what we already hold.
-  on('POST /tool/accounts/asset', { hook: true, big: { bytes: 4_194_304, ms: 30_000 } }, async (c) => {
+  on('POST /tool/accounts/asset', { auth: 'none', hook: true, big: { bytes: 4_194_304, ms: 30_000 } }, async (c) => {
     await app.requireTool(c, 'accounts_asset');
     const b = jsonBody(c), platform = typeof b.platform === 'string' ? b.platform : 'roblox';
     const rows = (Array.isArray(b.assets) ? b.assets : [])
@@ -71,7 +71,7 @@ export function toolRoutes(app) {
   });
 
   // ---- the reconciler reads the admin's intent: which servers to start/stop, and how many workers each should run ----
-  on('GET /tool/instances/desired', { hook: true }, async (c) => {
+  on('GET /tool/instances/desired', { auth: 'none', hook: true }, async (c) => {
     await app.requireTool(c, 'instances_desired');
     const rows = await db.q(`SELECT id, vast_id, platform, type, label, desired, workers_wanted, workers, status
       FROM instances WHERE status <> 'stopped' OR desired IS NOT NULL ORDER BY created_at`);
@@ -82,7 +82,7 @@ export function toolRoutes(app) {
   // Only columns the body carries are written, so a partial sync never clears what it didn't mention.
   const SYNC_COLS = ['vast_id', 'label', 'platform', 'gpu', 'gpus', 'gpu_use', 'place', 'workers', 'workers_wanted', 'status', 'desired', 'started_at', 'stopped_at', 'hour_cents', 'cost_cents', 'file_name', 'last_mint', 'log_tail', 'ssh_host', 'ssh_port'];
   const JSON_COLS = new Set(['last_mint', 'log_tail']);
-  on('POST /tool/instances/sync', { hook: true, big: { bytes: 2_097_152, ms: 30_000 } }, async (c) => {
+  on('POST /tool/instances/sync', { auth: 'none', hook: true, big: { bytes: 2_097_152, ms: 30_000 } }, async (c) => {
     await app.requireTool(c, 'instances_sync');
     const b = jsonBody(c), list = Array.isArray(b.instances) ? b.instances : [];
     if (!list.length) return { synced: 0 };
@@ -101,14 +101,14 @@ export function toolRoutes(app) {
   });
 
   // ---- the farm claims jobs for its platform, does them, reports back. Wraps jobsOut/jobsIn (counted once, 1h re-hand). ----
-  on('GET /tool/jobs', { hook: true }, async (c) => {
+  on('GET /tool/jobs', { auth: 'none', hook: true }, async (c) => {
     await app.requireTool(c, 'jobs_claim');
     const platform = c.url.searchParams.get('platform') || null;
     const n = Math.min(Math.max(parseInt(c.url.searchParams.get('limit') || '50', 10) || 50, 1), 5000);
     return { jobs: await app.jobsOut(c.now, n, platform) };
   });
 
-  on('POST /tool/jobs', { hook: true, big: { bytes: 4_194_304, ms: 30_000 } }, async (c) => {
+  on('POST /tool/jobs', { auth: 'none', hook: true, big: { bytes: 4_194_304, ms: 30_000 } }, async (c) => {
     await app.requireTool(c, 'jobs_report');
     const b = jsonBody(c), list = Array.isArray(b) ? b : (Array.isArray(b.results) ? b.results : []);
     return app.jobsIn(list, c.now);
