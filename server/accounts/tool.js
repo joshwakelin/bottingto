@@ -7,6 +7,7 @@
 // at POST /tool/keys/:id/revoke. Minting and revoking need an admin session; the key endpoints themselves need a key.
 import { Refused, oneOf, text } from './http.js';
 import { pick } from './secrets.js';
+import { uuidOf } from './stock.js';
 
 export const SCOPES = ['ingest', 'jobs_claim', 'jobs_report', 'instances_sync', 'instances_desired', 'accounts_asset', 'accounts_retire'];
 
@@ -31,6 +32,42 @@ export function toolRoutes(app) {
   on('POST /tool/ingest', { hook: true, big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
     await app.requireTool(c, 'ingest');
     return app.ingest(c, jsonBody(c), { tool_key: c.tool.id });
+  });
+
+  // ---- the farm takes a locked/dead account off sale (the lock-check calls this). It drops from stock_counts. ----
+  // Only ours and not yet sold can be retired; a sold account belongs to its buyer and is left alone. Matched by the
+  // uuid it was ingested under (normalised the same way), so an old file can't resurrect it by cookie.
+  on('POST /tool/accounts/retire', { hook: true, big: { bytes: 1_048_576, ms: 20_000 } }, async (c) => {
+    await app.requireTool(c, 'accounts_retire');
+    const b = jsonBody(c), platform = typeof b.platform === 'string' ? b.platform : 'roblox';
+    const uuids = [...new Set((Array.isArray(b.uuids) ? b.uuids : []).map(uuidOf).filter(Boolean))].slice(0, 5000);
+    const why = (typeof b.why === 'string' ? b.why.slice(0, 160) : '') || 'locked';
+    if (!uuids.length) return { retired: 0 };
+    let n = 0;
+    await db.tx(async (q) => {
+      const rows = await q(`UPDATE accounts SET status = 'retired', order_id = NULL, retired_at = $3, retired_why = $4
+        WHERE platform = $1 AND uuid = ANY($2::uuid[]) AND status IN ('available', 'kept') RETURNING id`, [platform, uuids, c.now, why]);
+      n = rows.length;
+      if (n) await app.did(q, rows.map((r) => r.id), 'retired', c.now);
+    });
+    return { retired: n };
+  });
+
+  // ---- the farm's asset worker reports the cached avatar + display name (public, anonymous data; no secret). ----
+  // Matched by Roblox ID. A value only overwrites when given, so a partial report never clears what we already hold.
+  on('POST /tool/accounts/asset', { hook: true, big: { bytes: 4_194_304, ms: 30_000 } }, async (c) => {
+    await app.requireTool(c, 'accounts_asset');
+    const b = jsonBody(c), platform = typeof b.platform === 'string' ? b.platform : 'roblox';
+    const rows = (Array.isArray(b.assets) ? b.assets : [])
+      .filter((a) => a && typeof a === 'object' && Number.isFinite(Number(a.roblox_id)))
+      .slice(0, 2000)
+      .map((a) => ({ roblox_id: Math.trunc(Number(a.roblox_id)), thumbnail_url: typeof a.thumbnail_url === 'string' ? a.thumbnail_url.slice(0, 500) : null, display_name: typeof a.display_name === 'string' ? a.display_name.slice(0, 120) : null }));
+    if (!rows.length) return { updated: 0 };
+    const r = await db.q(`UPDATE accounts a SET thumbnail_url = coalesce(x.thumbnail_url, a.thumbnail_url),
+        display_name = coalesce(x.display_name, a.display_name), avatar_fetched_at = $2
+      FROM jsonb_to_recordset($1::jsonb) AS x(roblox_id bigint, thumbnail_url text, display_name text)
+      WHERE a.platform = $3 AND a.roblox_id = x.roblox_id RETURNING a.id`, [JSON.stringify(rows), c.now, platform]);
+    return { updated: r.length };
   });
 
   // ---- admin: mint a key. Its plaintext is returned once, here, and never again. ----
