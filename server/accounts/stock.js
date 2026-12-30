@@ -78,9 +78,10 @@ export function stockRoutes(app) {
   // An account we have stays in the pool it is in.
   //
   // A line with "status": "retired" takes an account of ours off sale, for good or until a newer line says "live".
-  on('POST /admin/upload', { body: 'any', big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
-    requireAdmin(c);
-    const b = c.body && typeof c.body === 'object' ? c.body : {};
+  // The seal/dedupe/upsert core, shared by the admin upload and POST /tool/ingest. `who` is the audit actor:
+  // { user, session } for an admin at the panel, { tool_key } for the farm's own key. The caller checks who may call it.
+  app.ingest = async (c, b0, who) => {
+    const b = b0 && typeof b0 === 'object' ? b0 : {};
     if (!PLATFORMS.includes(b.platform)) throw new Refused(400, 'bad_platform', 'Say which platform the accounts are for.');
     const platform = b.platform, list = Array.isArray(b.accounts) ? b.accounts : [];
     if (list.length > MOST_PER_UPLOAD) throw new Refused(413, 'too_many', `Send up to ${MOST_PER_UPLOAD} accounts at a time.`);
@@ -176,11 +177,17 @@ export function stockRoutes(app) {
       const mine = new Set(made.map((r) => r.num)), better = new Set([...changed].map((r) => r.num)); for (const num of got) if (!mine.has(num)) better.add(num);
       updated = better.size;
       if (platform === 'roblox') c.later.push(() => app.fill(c.now).catch((e) => app.log.error('waitlist:', e.code || e.message))); // what is new goes to whoever is waiting
-      await audit(q, c, 'stock_uploaded', { user: c.user.id, session: c.session.id, platform, added, updated, action: asAction, events, retired });
+      await audit(q, c, 'stock_uploaded', { ...who, platform, added, updated, action: asAction, events, retired });
     });
     // added: new accounts. updated: ones we had that got something new. already: nothing new in the line, or it can't be used.
     // missing: only entries, for an account we don't have. events: entries added to histories, over all of them.
     return { added, updated, already: list.length - added - updated - missing, missing, action: asAction, events, retired };
+  };
+
+  // The admin uploads a JSON file (the page batches it). Same core as POST /tool/ingest.
+  on('POST /admin/upload', { body: 'any', big: { bytes: 8_388_608, ms: 60_000 } }, async (c) => {
+    requireAdmin(c);
+    return app.ingest(c, c.body, { user: c.user.id, session: c.session.id });
   });
 
   // ---- admin: browse every uploaded account (both kinds), and change the pools ----
