@@ -56,7 +56,7 @@ const resolveVals = (c, o, N) => {
   const s = c.state, R = s.res, list = R ? R.list : null, busy = s.busy === 'rv', F = s.rv;
   const cur = list && (list.find((x) => x.id === s.rvi) || list[0]) || null;
   // one recent run, in the list
-  const row = (x) => { const st = x.status, on = st === 'running', bad = st === 'failed'; return { on: String(x.id === (cur && cur.id)), st: RST[st] || st, sC: bad ? 'fail' : on ? 'run' : 'ok', job: x.job_id ? shortId(x.job_id) : bad ? '—' : 'No server', place: x.place != null ? 'Place ' + f(x.place) : '', when: on ? 'Running' : ago(x.finished_at || x.created_at), go: c.rvSee(x.id) }; };
+  const row = (x) => { const st = x.status, on = st === 'running', bad = st === 'failed'; return { on: String(x.id === (cur && cur.id)), st: RST[st] || st, sC: bad ? 'fail' : on ? 'run' : 'ok', job: x.job_id ? shortId(x.job_id) : bad ? '—' : 'No server', place: x.place != null ? 'Place ' + x.place : '', when: on ? 'Running' : ago(x.finished_at || x.created_at), go: c.rvSee(x.id) }; };
   o.rv = {
     acc: F.acc ? '@' + F.acc.username : 'Random account', accPh: F.acc ? 'none' : '',
     accPick: () => c.rvpOpen(),
@@ -73,7 +73,7 @@ const resolveVals = (c, o, N) => {
     jobD: x.job_id ? 'flex' : 'none', job: x.job_id || '', copy: () => { if (x.job_id) c.copyText('rvjob', x.job_id); }, copied: copied ? 'Copied' : 'Copy', copC: copied ? 'ok' : '',
     region: x.region || '\u2014', players: x.max_players ? f(x.players || 0) + ' / ' + f(x.max_players) : x.players != null ? f(x.players) : '\u2014',
     fillD: fl == null ? 'none' : 'flex', fillW: (fl || 0) + '%', fillT: fl == null ? '' : fl + '%',
-    place: x.place != null ? 'Place ' + f(x.place) : '\u2014', acc: x.account ? x.account.username ? '@' + x.account.username : x.account : 'Random',
+    place: x.place != null ? 'Place ' + x.place : '\u2014', acc: x.account ? x.account.username ? '@' + x.account.username : x.account : 'Random',
     start: x.created_at ? at(x.created_at) : '\u2014', fin: x.status === 'running' ? 'Running\u2026' : x.finished_at ? at(x.finished_at) : '\u2014',
     msgD: x.status === 'failed' && x.message ? 'block' : 'none', msg: x.message || '', noJob: !x.job_id && x.status === 'done' ? 'block' : 'none'
   };
