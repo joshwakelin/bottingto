@@ -208,7 +208,7 @@ a{color:var(--ink);text-decoration-color:var(--line2);text-decoration-thickness:
 <div class="stp" style="display: {{st.D}}"><div class="sh"><span class="sn">{{st.N}}</span><h2>Status</h2><span class="nt">Priced per account</span></div>
 <div class="stm" role="group" aria-label="Status"><template data-for="st.modes" data-as="x"><button type="button" class="pl" aria-pressed="{{x.on}}" data-on-click="x.go"><svg class="{{x.c}}" viewBox="0 0 12 12" aria-hidden="true"><use href="{{x.ic}}"></use></svg><span><b>{{x.t}}</b><small>{{x.pr}}</small></span></button></template></div>
 <p class="sts" aria-live="polite">{{st.say}}</p>
-<div class="dy" id="stday" style="display: {{st.dynD}}"></div>
+<div class="mb" id="stsee" style="display: {{st.seeD}}"></div>
 <div class="stl" style="display: {{st.oneD}}"><span>Shows as</span><div><div class="pfo" role="group" aria-label="Shows as"><template data-for="st.one" data-as="x"><button type="button" class="chip" aria-pressed="{{x.on}}" data-on-click="x.go"><svg class="{{x.c}}" viewBox="0 0 12 12" aria-hidden="true"><use href="{{x.ic}}"></use></svg>{{x.t}}</button></template></div></div></div>
 <div class="stl" style="display: {{st.dynD}}"><span>Moves between</span><div><div class="pfo" role="group" aria-label="Moves between"><template data-for="st.of" data-as="x"><button type="button" class="chip" aria-pressed="{{x.on}}" aria-disabled="{{x.off}}" data-on-click="x.go"><svg class="{{x.c}}" viewBox="0 0 12 12" aria-hidden="true"><use href="{{x.ic}}"></use></svg>{{x.t}}</button></template></div><p class="sts" aria-live="polite">{{st.two}}</p></div>
 <span>Changes</span><div><div class="gseg" role="group" aria-label="Changes"><template data-for="st.every" data-as="x"><button type="button" aria-pressed="{{x.on}}" data-on-click="x.go">{{x.t}}</button></template></div></div>
@@ -701,7 +701,7 @@ class Component extends DCLogic {
   // Load what the open view needs. Each load is keyed by the state it depends on, so it runs
   // again only when that changes, or when the view is opened again.
   componentDidUpdate() {
-    this.minded(); dayStrip.show(this.day);
+    this.minded(); members.show(this.seen);
     const s = this.state, k = this.keys;
     if (s.just && (s.vw !== 'ord' || s.oi !== s.just)) { clearTimeout(this.mt); return this.setState({ just: '' }); }
     // a platform that isn't open (/me says) gives way to one that is

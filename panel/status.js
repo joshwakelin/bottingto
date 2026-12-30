@@ -1,7 +1,7 @@
 // Buy accounts, the status step: what others see next to each account, on a platform that shows it. It is there when the catalog has
 // prices for it (presence_cents_per_account). The choice is state.ps (statusForm in core.js), and presenceOf is how the API takes it.
 const EVERY = [['hourly', 'Hourly'], ['few_hours', 'Every few hours'], ['daily', 'Daily']];
-// examples of the lines we write, for the picture of a day
+// examples of the lines we write, for the members on the page
 const LINES = ['brb', 'studying', 'at work', 'afk, dinner', 'back later', 'new playlist', 'gym', 'half asleep'];
 // the same choice in a few words, for the summary and an order's page
 const statusSaid = (p) => {
@@ -24,9 +24,9 @@ function statusVals(c, o, P, Q, n) {
   const wrong = statusWrong(p, R), lines = linesOf(p.own).length, live = Object.keys(STATUS).filter((k) => p.of.indexOf(k) >= 0);
   o.st = {
     D: any ? 'block' : 'none', N: String(n + 1), sD: any ? '' : 'none',
-    modes: [['none', 'None', 'Free', 'offline'], ['fixed', 'One status', cost('fixed'), 'online'], ['dynamic', 'Dynamic', cost('dynamic'), 'mix']].filter((x) => x[0] === 'none' || has(x[0])).map(([k, t, pr, ic]) => ({ t, pr, ic: '#st-' + ic, c: 'sd ' + ic, on: String(m === k), go: () => set({ m: k }) })),
+    modes: [['none', 'None', 'Free', 'offline'], ['fixed', 'One status', cost('fixed'), m === 'fixed' ? p.one : 'online'], ['dynamic', 'Dynamic', cost('dynamic'), 'mix']].filter((x) => x[0] === 'none' || has(x[0])).map(([k, t, pr, ic]) => ({ t, pr, ic: '#st-' + ic, c: 'sd ' + ic, on: String(m === k), go: () => set({ m: k }) })),
     say: m === 'none' ? 'They show as offline until you sign in to them.' : m === 'fixed' ? 'We keep them signed in, and this is what others always see.' : 'We keep them signed in and change what others see, each at its own times.',
-    one: ['online', 'idle', 'dnd'].map((k) => Object.assign(dot(k), { on: String(p.one === k), go: () => set({ one: k }) })), oneD: m === 'fixed' ? '' : 'none',
+    one: ['online', 'idle', 'dnd'].map((k) => Object.assign(dot(k), { on: String(p.one === k), go: () => set({ one: k }) })), oneD: m === 'fixed' ? '' : 'none', seeD: m === 'none' ? 'none' : '',
     // at least two, or nothing would change: the last two stay on
     of: Object.keys(STATUS).map((k) => { const on = p.of.indexOf(k) >= 0, stuck = on && live.length < 3; return Object.assign(dot(k), { on: String(on), off: String(stuck), go: () => { if (!stuck) set({ of: on ? live.filter((x) => x !== k) : live.concat(k) }); } }); }), dynD: m === 'dynamic' ? '' : 'none',
     two: live.length < 3 ? 'At least two, so there is something to change to.' : '', every: pick('ev', EVERY),
@@ -37,8 +37,8 @@ function statusVals(c, o, P, Q, n) {
     ownT: s.psw && wrong ? wrong : !lines ? 'One on each line, up to ' + TEXT + ' characters.' : f(lines) + (lines === 1 ? ' line, on every account.' : m === 'fixed' ? ' lines, shared out between the accounts.' : ' lines. A new one comes with each change.'),
     sum: statusSaid(Q.presence), sumP: Q.pres ? '+' + money(Q.pres) : 'Free'
   };
-  // the picture of a day is drawn once this is on the page (dayStrip, from componentDidUpdate)
-  c.day = s.vw === 'buy' && any && m === 'dynamic' ? { of: live, ev: p.ev, day: p.day, text: !has('text') || p.tx === 'none' ? [] : p.tx === 'ours' ? LINES : linesOf(p.own), pics: !!s.pf.av } : null;
+  // the members are drawn once this is on the page (from componentDidUpdate)
+  c.seen = s.vw === 'buy' && any && m !== 'none' ? { m, one: p.one, of: live, ev: p.ev, day: p.day, text: !has('text') || p.tx === 'none' ? [] : p.tx === 'ours' ? LINES : linesOf(p.own), pics: !!s.pf.av, names: !!s.pf.dn } : null;
 }
 // Before anything is bought: true when the lines need another look, with the field in view
 function statusStop(c, P) {
@@ -46,64 +46,54 @@ function statusStop(c, P) {
   c.setState({ psw: true }); const el = document.getElementById('stown'); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return true;
 }
 
-// The picture of a day: four made-up accounts from midnight to midnight, in the same small squares as the progress bars. A line goes along
-// the day, and beside each strip is what others would see just then. It draws itself into #stday and only looks again when a choice or the
-// width has changed. Pointing at it moves the line; the button holds it still, and with reduced motion it starts that way.
-const dayStrip = {
-  N: 4, PX: 3, H: 4, INK: { online: [35, 165, 90], idle: [240, 178, 50], dnd: [242, 63, 67] }, at: 14.5 * 60, held: null, key: '',
-  // the same numbers each time for the same row, so a choice changes only what it is about
-  dice(seed) { let n = seed * 2654435761 >>> 0; return () => { n = (Math.imul(n ^ n >>> 15, 2246822519) + 1640531527) >>> 0; return ((n ^ n >>> 13) >>> 0) / 4294967296; }; },
-  // one account's day, as [from, status, line] in minutes
-  plan(row, d) {
-    const r = this.dice(row * 7 + 11), up = 380 + Math.round(r() * 170), down = 1290 + Math.round(r() * 140), out = [], w = { online: 9, idle: 4, dnd: 1, offline: 2 }, [lo, hi] = { hourly: [35, 95], few_hours: [120, 290], daily: [1500, 1500] }[d.ev];
-    let t = d.ev === 'daily' ? -Math.round(200 + r() * 1100) : -Math.round(r() * lo), was = '', i = row * 3;
-    while (t < 1440) {
-      const l = d.of.filter((k) => k !== was), sum = l.reduce((a, k) => a + w[k], 0); let x = r() * sum, k = l[0]; for (const y of l) { x -= w[y]; if (x <= 0) { k = y; break; } }
-      out.push([t, k, d.text.length ? d.text[i++ % d.text.length] : '']); was = k; t += Math.round(lo + r() * (hi - lo));
-    }
-    return { list: out, up, down };
+// What others would see: six made-up members, drawn into #stsee. With one status they keep it. With dynamic, one of them changes every moment
+// or so, at random, the way the choices say. A choice only touches the members it is about: a status that is switched off moves whoever had
+// it, and one that is switched on turns up straight away. Shuffle deals them all again, and with reduced motion that is the only way they move.
+const members = {
+  WHO: [['reef.fern', 'Fern', 'lighthouse'], ['nightowl_', 'Night Owl', 'tent'], ['jo.pixel', 'Jo', 'balloon'], ['redfox22', 'Red Fox', 'palm'], ['novaaa', 'Nova', 'iceberg'], ['tidepool', 'Tide', 'tortoise']],
+  OFTEN: { online: 9, idle: 4, dnd: 1, offline: 2 }, PACE: { hourly: 800, few_hours: 1300, daily: 2600 }, held: null, key: '',
+  one(l) { return l[Math.floor(Math.random() * l.length)]; },
+  status(not) { const l = this.d.of.filter((k) => k !== not); let x = Math.random() * l.reduce((a, k) => a + this.OFTEN[k], 0); for (const k of l) { x -= this.OFTEN[k]; if (x <= 0) return k; } return l[0]; },
+  // a line that nobody else has just now, while there are enough of them
+  line(r) { const t = this.d.text, free = t.filter((x) => x !== r.w && !this.rows.some((o) => o !== r && o.w === x)), other = t.filter((x) => x !== r.w); return !t.length ? '' : this.one(free.length ? free : other.length ? other : t); },
+  // by day only, somebody is always asleep: they live in different places
+  asleep() { return this.d.day && !this.rows.some((r) => r.night); },
+  put(r, k, night) { r.k = k; r.night = !!night; r.w = this.line(r); this.draw(r, true); },
+  change() { const r = this.one(this.rows.filter((x) => x !== this.last && x.el.offsetWidth)); // on a phone only four are shown
+    this.last = r; if (this.asleep() && Math.random() < .5) this.put(r, 'offline', true); else this.put(r, this.status(r.k)); },
+  deal() {
+    const d = this.d, l = d.m === 'fixed' ? [] : d.of.slice(); while (l.length < this.rows.length) l.push(d.m === 'fixed' ? d.one : this.status()); for (let i = l.length - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    this.rows.forEach((r) => { r.w = ''; }); const z = d.day ? l.indexOf('online') : -1; this.rows.forEach((r, i) => this.put(r, i === z && l.lastIndexOf('online') > z ? 'offline' : l[i], i === z && l.lastIndexOf('online') > z));
   },
-  see(plan, d, t) { if (d.day && (t < plan.up || t >= plan.down)) return ['offline', '']; let e = plan.list[0]; for (const x of plan.list) if (x[0] <= t) e = x; return [e[1], e[1] === 'offline' ? '' : e[2]]; },
+  draw(r, pop) {
+    r.svg.setAttribute('class', 'sd ' + r.k); r.use.setAttribute('href', '#st-' + r.k); r.el.className = 'mbx' + (r.k === 'offline' ? ' off' : '');
+    // Discord shows no text on somebody who is offline
+    const t = r.night ? 'Offline for the night' : r.k === 'offline' ? STATUS.offline : r.w || STATUS[r.k]; if (r.small.textContent !== t) r.small.textContent = t;
+    if (pop && !this.calm) { r.dot.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); r.small.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); }
+  },
   build(host) {
-    const icon = (k) => '<svg class="sd ' + k + '" viewBox="0 0 12 12"><use href="#st-' + k + '"></use></svg>';
-    host.innerHTML = '<div class="dyh"><span>A day, in their own time</span><b class="dyc"></b><button type="button" class="dyb"><svg viewBox="0 0 16 16" aria-hidden="true"><path></path></svg></button></div><p class="vh"></p><div class="dyg" aria-hidden="true">'
-      + ('<div class="dyr"><span class="hs"><img alt=""><i>' + icon('online') + '</i></span><span class="dyt"><b></b><small></small></span><span class="dys"><canvas></canvas></span></div>').repeat(this.N)
-      + '<div class="dyx"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><i class="dyp"></i></div>';
-    this.rows = [...host.querySelectorAll('.dyr')].map((el) => ({ el, img: el.querySelector('img'), use: el.querySelector('use'), svg: el.querySelector('i svg'), b: el.querySelector('b'), small: el.querySelector('small'), strip: el.querySelector('.dys'), cv: el.querySelector('canvas') }));
-    this.clock = host.querySelector('.dyc'); this.line = host.querySelector('.dyp'); this.box = host.querySelector('.dyg'); this.btn = host.querySelector('.dyb'); this.say = host.querySelector('.vh');
-    if (this.held == null) this.held = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.btn.addEventListener('click', () => { this.held = !this.held; this.button(); }); this.button();
-    const to = (e) => { const r = this.rows[0].strip.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right) { this.over = false; return; } this.over = true; this.at = Math.min(1439, (e.clientX - r.left) / r.width * 1440); this.move(); };
-    this.box.addEventListener('pointermove', to); this.box.addEventListener('pointerdown', to); ['pointerleave', 'pointerup', 'pointercancel'].forEach((k) => this.box.addEventListener(k, (e) => { if (k === 'pointerleave' || e.pointerType !== 'mouse') this.over = false; }));
-    new ResizeObserver(() => { if (this.d && host.offsetWidth) this.draw(); }).observe(host);
+    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (this.held == null) this.held = this.calm;
+    host.innerHTML = '<div class="mbh"><span>What others see<i></i></span><button type="button" class="q sm mbs"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.2c1 0 1.9.5 2.5 1.3l2.6 4.4c.6.8 1.5 1.3 2.5 1.3H14M2 11.5h2.2c1 0 1.9-.5 2.5-1.3M9.3 5.8c.6-.8 1.5-1.3 2.5-1.3H14M12 2.5l2 2-2 2M12 9.5l2 2-2 2"></path></svg>Shuffle</button><button type="button" class="q sm mbp"><svg viewBox="0 0 16 16" aria-hidden="true"><path></path></svg></button></div><p class="vh"></p><div class="mbg" aria-hidden="true">'
+      + '<div class="mbx"><span class="mba"><img alt=""><i><svg class="sd online" viewBox="0 0 12 12"><use href="#st-online"></use></svg></i></span><span class="mbt"><b></b><small></small></span></div>'.repeat(this.WHO.length) + '</div>';
+    const at = (q) => host.querySelector(q); this.fast = at('.mbh span i'); this.shuffle = at('.mbs'); this.pause = at('.mbp'); this.say = at('.vh'); this.box = at('.mbg');
+    this.rows = [...host.querySelectorAll('.mbx')].map((el) => ({ el, img: el.querySelector('img'), dot: el.querySelector('i'), svg: el.querySelector('i svg'), use: el.querySelector('use'), b: el.querySelector('b'), small: el.querySelector('small'), k: '', w: '' }));
+    this.shuffle.addEventListener('click', () => { this.deal(); this.next(); }); this.pause.addEventListener('click', () => { this.held = !this.held; this.button(); this.next(); }); this.button();
   },
-  button() { this.btn.setAttribute('aria-label', this.held ? 'Play the example day' : 'Pause the example day'); this.btn.querySelector('path').setAttribute('d', this.held ? 'M5 3.2v9.6L12.6 8z' : 'M4.4 3.2h2.4v9.6H4.4zM9.2 3.2h2.4v9.6H9.2z'); },
+  button() { this.pause.setAttribute('aria-label', this.held ? 'Let them change' : 'Hold them still'); this.pause.querySelector('path').setAttribute('d', this.held ? 'M5 3.2v9.6L12.6 8z' : 'M4.4 3.2h2.4v9.6H4.4zM9.2 3.2h2.4v9.6H9.2z'); },
+  next() { clearTimeout(this.timer); if (!this.d || this.d.m === 'fixed' || this.held) return; this.timer = setTimeout(() => { if (!document.hidden && this.box.offsetWidth) this.change(); this.next(); }, this.PACE[this.d.ev] * (.6 + Math.random() * .8)); },
   show(d) {
-    const host = document.getElementById('stday'); if (!host) return;
-    if (!d) { this.d = null; this.key = ''; clearInterval(this.tick); this.tick = 0; return; }
-    const key = JSON.stringify(d); if (key === this.key) return; this.key = key; this.d = d;
-    if (!host.firstChild) this.build(host);
-    this.plans = this.rows.map((_, i) => this.plan(i + 1, d));
-    const PIC = ['lighthouse', 'tortoise', 'balloon', 'tent']; this.rows.forEach((r, i) => { const u = d.pics ? new URL('../account/photos/' + PIC[i] + '.png', location.href).href : BotsAccount.face('discord'); if (r.img.src !== u) r.img.src = u; });
-    this.say.textContent = 'Each account moves between ' + listed(d.of.map((k) => STATUS[k])) + (d.day ? ', and is offline at night.' : ', day and night.');
-    this.draw(); if (!this.tick) this.tick = setInterval(() => { if (!this.held && !this.over && !document.hidden && this.box.offsetWidth) { this.at = (this.at + 1440 / this.cols) % 1440; this.move(); } }, 260);
-  },
-  draw() {
-    const n = this.cols = Math.max(24, Math.floor(this.rows[0].strip.clientWidth / this.PX)), H = this.H;
-    this.rows.forEach((row, y) => {
-      const cv = row.cv, r = this.dice(y * 31 + 5); const z = this.PX, g = cv.getContext('2d'); cv.width = n * z; cv.height = H * z; const S = Array.from({ length: n }, (_, x) => this.see(this.plans[y], this.d, (x + .5) / n * 1440)[0]);
-      for (let x = 0; x < n; x++) for (let v = 0; v < H; v++) {
-        // the squares either side of a change are mixed, as at the end of a progress bar
-        const near = S[x + 1] && S[x + 1] !== S[x] && (x + v) % 2 ? S[x + 1] : S[x - 1] && S[x - 1] !== S[x] && !((x + v) % 3) ? S[x - 1] : S[x], c = this.INK[near], q = r(); if (!c) continue;
-        const l = (v === 0 ? 1.12 : v === H - 1 ? .84 : 1) * (.92 + q * .16); g.fillStyle = 'rgb(' + c.map((i) => Math.min(255, Math.round(i * l))).join() + ')'; g.fillRect(x * z, v * z, z, z);
-        g.fillStyle = 'rgba(2,3,10,.24)'; g.fillRect(x * z, v * z, 1, z); g.fillRect(x * z + 1, v * z, z - 1, 1);
-      }
-    });
-    this.move();
-  },
-  move() {
-    const t = Math.min(1439, this.at), q = Math.floor(t / 5) * 5, x = Math.min(this.cols - 1, Math.floor(t / 1440 * this.cols)), a = this.rows[0].strip.getBoundingClientRect(), b = this.box.getBoundingClientRect();
-    this.clock.textContent = String(Math.floor(q / 60)).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0'); this.line.style.transform = 'translateX(' + (a.left - b.left + x * this.PX) + 'px)';
-    this.rows.forEach((r, i) => { const [k, w] = this.see(this.plans[i], this.d, (x + .5) / this.cols * 1440); if (r.k !== k) { r.k = k; r.svg.setAttribute('class', 'sd ' + k); r.use.setAttribute('href', '#st-' + k); r.b.textContent = STATUS[k]; } if (r.w !== w) { r.w = w; r.small.textContent = w; } });
+    const host = document.getElementById('stsee'); if (!host) return;
+    if (!d) { this.d = null; this.key = ''; clearTimeout(this.timer); return; }
+    const key = JSON.stringify(d); if (key === this.key) return; const was = this.d; this.key = key; this.d = d; if (!host.firstChild) this.build(host);
+    this.rows.forEach((r, i) => { const [un, dn, pic] = this.WHO[i], u = d.pics ? new URL('../account/photos/' + pic + '.png', location.href).href : BotsAccount.face('discord'); if (r.img.src !== u) r.img.src = u; r.b.textContent = d.names ? dn : un; });
+    const fixed = d.m === 'fixed'; this.fast.textContent = fixed ? '' : ', sped up'; this.shuffle.style.display = this.pause.style.display = fixed ? 'none' : '';
+    this.say.textContent = fixed ? 'Every account shows as ' + STATUS[d.one] + '.' : 'Each account moves between ' + listed(d.of.map((k) => STATUS[k])) + (d.day ? ', and is offline at night.' : ', day and night.');
+    if (!was || was.m !== d.m) this.deal();
+    else if (fixed) this.rows.forEach((r) => { if (r.k !== d.one) this.put(r, d.one); else if (d.text.indexOf(r.w) < 0) { r.w = this.line(r); this.draw(r, true); } });
+    else {
+      this.rows.forEach((r) => { if (r.night ? !d.day : d.of.indexOf(r.k) < 0) this.put(r, this.status()); else if (r.w ? d.text.indexOf(r.w) < 0 : d.text.length) { r.w = this.line(r); this.draw(r, true); } });
+      d.of.filter((k) => was.of.indexOf(k) < 0).forEach((k) => { const r = this.one(this.rows.filter((x) => !x.night)); this.put(r, k); }); if (d.day && !was.day) this.put(this.one(this.rows), 'offline', true);
+    }
+    this.next();
   }
 };
