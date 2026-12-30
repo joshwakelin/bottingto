@@ -28,6 +28,9 @@ import { orderRoutes } from './accounts/orders.js';
 import { actionRoutes } from './accounts/actions.js';
 import { memberRoutes } from './accounts/members.js';
 import { jobWork } from './accounts/jobs.js';
+import { toolRoutes } from './accounts/tool.js';
+import { instancesRoutes } from './accounts/instances.js';
+import { platformRoutes } from './accounts/platforms.js';
 import { cityMaps } from './accounts/citymaps.js';
 import { paymentRoutes } from './accounts/payments.js';
 import { readerRoutes } from './accounts/readers.js';
@@ -218,7 +221,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
   // A path that ends in /* takes everything under it that no other route does.
   const on = (what, opts, fn) => { const [method, path] = what.split(' '), parts = path.split('/').filter(Boolean), rest = parts.at(-1) === '*'; routes.push({ method, parts: rest ? parts.slice(0, -1) : parts, rest, fn, auth: opts.auth || 'session', body: opts.body || null, big: opts.big || null, hook: !!opts.hook }); };
   const app = { cfg, db, hash, seal, open, pw, send, letter, audit, take, room, giveBack, forget, known, deviceHash, logIn, post, hold, still, write, rotate, confirmed, needConfirm, methodFor, on, idps, log, TIMES, ID };
-  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); moneyRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); memberRoutes(app); actionRoutes(app); paymentRoutes(app, ways); readerRoutes(app);
+  shared(app); authRoutes(app); oauthRoutes(app); meRoutes(app); adminRoutes(app); usersRoutes(app); moneyRoutes(app); priceRoutes(app); activityRoutes(app); stockRoutes(app); ownedRoutes(app); cityMaps(app, maps); jobWork(app); orderRoutes(app); memberRoutes(app); actionRoutes(app); paymentRoutes(app, ways); readerRoutes(app); toolRoutes(app); instancesRoutes(app); platformRoutes(app);
   const mine = new Set(routes.map((r) => r.parts[0]));
 
   const answer = (c, status, body, extra = {}) => {
@@ -259,7 +262,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
       // Pictures, frames and scripts on someone else's page are turned away before anything is counted, so a page
       // cannot spend a visitor's allowance for them.
       if (req.method === 'GET' && site && site !== 'same-origin' && site !== 'none' && !(req.headers.get('sec-fetch-mode') === 'navigate' && req.headers.get('sec-fetch-dest') === 'document')) throw elsewhere();
-      if (route.hook) { c.raw = await readRaw(req, 10_000, 65_536); c.now = now(); const r = await route.fn(c); for (const f of c.later) f(); return answer(c, r ? 200 : 204, r); }
+      if (route.hook) { c.raw = await readRaw(req, route.big?.ms || 10_000, route.big?.bytes || 65_536); c.now = now(); const r = await route.fn(c); for (const f of c.later) f(); return answer(c, r ? 200 : 204, r); }
       await take(c, 'address', c.who);
       // A change must come from our own pages. The browser says where a request came from, and another site cannot fake it.
       if (req.method !== 'GET' && ((site && site !== 'same-origin') || (from ? from !== cfg.origin : site !== 'same-origin'))) { await audit(db.q, c, 'other_site_refused', {}); throw elsewhere(); }
