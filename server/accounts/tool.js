@@ -100,6 +100,20 @@ export function toolRoutes(app) {
     return { synced: n };
   });
 
+  // ---- the farm claims jobs for its platform, does them, reports back. Wraps jobsOut/jobsIn (counted once, 1h re-hand). ----
+  on('GET /tool/jobs', { hook: true }, async (c) => {
+    await app.requireTool(c, 'jobs_claim');
+    const platform = c.url.searchParams.get('platform') || null;
+    const n = Math.min(Math.max(parseInt(c.url.searchParams.get('limit') || '50', 10) || 50, 1), 5000);
+    return { jobs: await app.jobsOut(c.now, n, platform) };
+  });
+
+  on('POST /tool/jobs', { hook: true, big: { bytes: 4_194_304, ms: 30_000 } }, async (c) => {
+    await app.requireTool(c, 'jobs_report');
+    const b = jsonBody(c), list = Array.isArray(b) ? b : (Array.isArray(b.results) ? b.results : []);
+    return app.jobsIn(list, c.now);
+  });
+
   // ---- admin: mint a key. Its plaintext is returned once, here, and never again. ----
   on('POST /tool/keys', {
     body: {
