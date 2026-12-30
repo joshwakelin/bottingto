@@ -153,6 +153,7 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `finishes_at` | When you expect it to be done, while `queued` or `sending`. Move it if things run late |
 | `finished_at` | When it was delivered, sent, done, failed or cancelled |
 | `fill_by` | Waitlist orders: 48 hours after `created_at` |
+| `presence` | What was asked for next to each account (accounts, Discord), as it was sent. `null` or left out for none |
 | `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
 | `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
 | `refunded_cents` | What went back to the balance, or `null` |
@@ -355,6 +356,7 @@ the time only to the minute. `id` must not come from the account. The page shows
     "friend_requests_cents_per_100": 100,
     "game_likes_cents_per_100": 100,
     "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 },
+    "presence_cents_per_account": { "fixed": 0.5, "dynamic": 1, "text": 0.5 },
     "ban_check_cents": 0.1
   },
   "limits": {
@@ -379,6 +381,7 @@ The actions in `pricing` and `limits` are the platform's own: `online_members` a
 A `null` price is something that isn't for sale. For accounts and actions
 their page says so instead of showing the form. With no country price there is no choice of place, and with no city
 price only countries can be picked. A change to an account that has none isn't offered. `0` is free.
+`presence_cents_per_account` is for Discord only: leave it out everywhere else, and until statuses can be sold. `fixed`, `dynamic` or `text` can be left out on its own.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen, and Buy accounts charges the same prices for the profile
@@ -415,7 +418,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 
 | Method and path | Body |
 | --- | --- |
-| `POST /{platform}/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist, total_cents, key }` |
+| `POST /{platform}/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, presence, waitlist, total_cents, key }` |
 | `POST /roblox/orders/followers` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/friend_requests` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/game_likes` | `{ place, quantity, spread, total_cents, key }` |
@@ -432,6 +435,22 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
+- **`presence`** (accounts, Discord): what others see next to each account. It is only sent when the catalog has
+  `presence_cents_per_account`, and the step is only on the page then. `null` is none: they show as offline until somebody signs in.
+
+  ```json
+  { "mode": "fixed", "status": "idle", "text": null }
+  { "mode": "dynamic", "statuses": ["online", "idle", "dnd"], "change": "few_hours", "hours": "local_day",
+    "text": { "mode": "own", "lines": ["at work", "brb"] } }
+  ```
+
+  A status is `online`, `idle`, `dnd` or `offline` (Discord's `invisible`); a fixed one is never `offline`, and a dynamic one has at least two.
+  `change` is about how often each account moves to another: `hourly`, `few_hours` or `daily`, at its own times and not all at once.
+  `hours` is `local_day` (offline at night, by the clock of the city the account lives in) or `always`. `text` is `null`,
+  `{ "mode": "ours" }` for lines you write, or `own` with 1 to 50 `lines` of up to 128 characters: a fixed account keeps one of them, a dynamic
+  one takes another with each change. Charge `fixed` or `dynamic`, and `text` on top when there is any, for every account. Discord shows a
+  status only while an account is connected, so somebody has to hold that connection: the page says that we do. Answer with the same
+  `presence` on the `Order`: the confirmation, the order's page and Order again use it.
 - **`key` and `total_cents`** (all of them): `key` is made by the page, once for each order, and is the same when that
   order is sent again because the answer never came. Answer a key you have seen with the order it made, and
   charge nothing. `total_cents` is the total that was on the screen: when it isn't yours, answer `409` with
