@@ -84,6 +84,7 @@ export function stockRoutes(app) {
     const b = b0 && typeof b0 === 'object' ? b0 : {};
     if (!PLATFORMS.includes(b.platform)) throw new Refused(400, 'bad_platform', 'Say which platform the accounts are for.');
     const platform = b.platform, list = Array.isArray(b.accounts) ? b.accounts : [];
+    if (await db.q.one('SELECT 1 AS off FROM platforms WHERE name = $1 AND NOT enabled', [platform])) throw new Refused(409, 'platform_off', `The ${platform} platform is turned off.`);
     if (list.length > MOST_PER_UPLOAD) throw new Refused(413, 'too_many', `Send up to ${MOST_PER_UPLOAD} accounts at a time.`);
     if (b.purpose !== undefined && b.purpose !== 'sale' && b.purpose !== 'action') throw new Refused(400, 'bad_purpose', 'A purpose is either "sale" or "action".');
     const forBatch = b.purpose === 'action' ? 'action' : 'sale';
