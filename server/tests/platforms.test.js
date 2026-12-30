@@ -9,7 +9,7 @@ before(async () => { t = await start(); admin = await t.signup(); await t.sql('U
 after(async () => { await t.close(); });
 
 let last = 0;
-const stock = async (platform, n, city = 'Reno', country = 'US') => { const from = last; last += n; must(await admin.post('/admin/upload', { platform, accounts: Array.from({ length: n }, (_, i) => ({ [platform === 'discord' ? 'token' : 'cookie']: `made-up-${platform}-${from + i}`, username: `${platform}_${from + i}`, city, country })) }), 200); await t.handle.app.idle(); };
+const stock = async (platform, n, city = 'Reno', country = 'US') => { const from = last; last += n; must(await admin.post('/admin/upload', { platform, accounts: Array.from({ length: n }, (_, i) => ({ [platform === 'discord' ? 'token' : 'cookie']: `made-up-${platform}-${from + i}`, username: `${platform}_${from + i}`, password: 'made-up', city, country })) }), 200); await t.handle.app.idle(); };
 const someone = async (cents = 5000) => { const b = await t.signup(); must(await admin.post(`/admin/users/${b.id}/balance`, { cents }), 200); return b; };
 const set = async (id, o) => must(await admin.post('/admin/prices', { id, ...o }), 200).body, balance = async (b) => (await b.get('/me')).body.balance_cents;
 const open = async (b) => (await b.get('/me')).body.platforms.filter((p) => p.open).map((p) => p.id), RENO = { country_code: 'us', city: 'Reno' };
@@ -31,7 +31,7 @@ test('accounts of each platform are bought, listed and changed on their own', as
   const o = must(await buy(b, 'discord', 20, RENO, { total_cents: 40, profile: { avatar: false } }), 201).body; assert.equal(o.platform, 'discord'); assert.equal(o.status, 'delivered'); assert.equal(await balance(b), 4960);
   const l = must(await b.get('/discord/accounts'), 200).body; assert.equal(l.total, 20); assert.ok(l.accounts.every((a) => a.username.startsWith('discord_'))); assert.equal((await b.get('/roblox/accounts')).body.total, 0); assert.equal((await b.get('/discord/catalog')).body.locations[0].cities[0].stock, 10);
   // one of theirs is only found where it belongs
-  const id = l.accounts[0].id; assert.equal((await b.get(`/discord/accounts/${id}`)).status, 200); for (const path of ['', '/logs', '/cookie']) assert.equal((await b.get(`/roblox/accounts/${id}${path}`)).status, 404); assert.match((await b.get(`/discord/accounts/${id}/cookie`)).body.cookie, /^made-up-discord-/);
+  const id = l.accounts[0].id; assert.equal((await b.get(`/discord/accounts/${id}`)).status, 200); for (const path of ['', '/logs', '/cookie']) assert.equal((await b.get(`/roblox/accounts/${id}${path}`)).status, 404); assert.match((await b.get(`/discord/accounts/${id}/cookie`)).body.login, /^discord_\d+:made-up$/);
   const file = await b.get('/discord/accounts/export?format=csv'); assert.equal(file.raw.toString().trim().split('\r\n').length, 21); assert.match(file.headers.get('content-disposition'), /discord-accounts\.csv/); assert.equal((await b.get(`/orders/${o.id}/cookies`)).raw.toString().trim().split('\r\n').length, 21);
   assert.equal((await b.get('/discord/accounts/places')).body.places[0].name, 'United States');
   const cz = (p) => b.post(`/${p}/orders/customize`, { account_ids: [], all: true, avatar: 'randomize', display_name: { mode: 'keep', value: null }, bio: null, rotate: false }); assert.equal((await cz('roblox')).status, 404); const c = must(await cz('discord'), 201).body; assert.equal(c.quantity, 20); assert.equal(c.platform, 'discord');

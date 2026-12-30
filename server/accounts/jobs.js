@@ -4,7 +4,7 @@
 import { Refused } from './http.js';
 import { pick } from './secrets.js';
 import { entries, json, words, ADDRESS } from './activity.js';
-import { SENDS, forAll } from './prices.js';
+import { MONTHLY, SENDS, forAll } from './prices.js';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, WEEKS = 21 * DAY; // "every few weeks"
 const DONE = { avatar: ['set_avatar'], display_name: ['set_display', 'new_name'], bio: ['set_bio'] }; // what each is called in the history
@@ -21,14 +21,17 @@ export function jobWork(app) {
   // How far an order that is sent over days has got, or that it is over. What wasn't sent is paid back
   const sent = async (q, u, o, r, num, now, out) => {
     if (!(await q.one("SELECT 1 AS yes FROM jobs WHERE num = $1 AND state IN ('waiting', 'out') FOR UPDATE", [num]))) { out.already++; return; }
-    await app.didBy(q, o, r.by, now); // which accounts did it, for the newest actions
+    if (o.type === 'presence') await app.swaps(q, o, r.swaps, now); else await app.didBy(q, o, r.by, now); // which accounts did it, for the newest actions
     const n = Math.min(o.qty, Math.max(o.done, Number.isSafeInteger(r.sent) ? r.sent : r.ok ? o.qty : 0)), over = typeof r.ok === 'boolean' || n === o.qty;
     if (!over) { out.going++; await q("UPDATE jobs SET state = 'out', out_at = $2 WHERE num = $1", [num, now]); await q("UPDATE orders SET done = $2, status = 'sending' WHERE id = $1", [o.id, n]); return; }
     const left = o.qty - n, back = Math.round((Number(o.total_cents) * left) / o.qty), why = (words(r.why, 160) || '').replace(ADDRESS, 'an IP').replace(/[.\s]+$/, '');
     out[n ? 'done' : 'failed']++; await payBack(q, u, o, back, now);
     await q('UPDATE jobs SET state = $2, done_at = $3, why = $4 WHERE num = $1', [num, n ? 'done' : 'failed', now, why || null]);
-    await q('UPDATE orders SET done = $2, failed = $3, refunded_cents = $4, status = $5, finished_at = $6, message = $7 WHERE id = $1', [o.id, n, left, back || null, n ? 'sent' : 'failed', now,
-      !left ? null : `${why ? why + '. ' : ''}${n ? `${n.toLocaleString('en-US')} of ${o.qty.toLocaleString('en-US')} were sent. What you paid for the rest is back on your balance.` : 'What you paid is back on your balance.'}`]);
+    const change = o.type === 'presence'; if (n && change) await app.presenceDone(q, o, now);
+    // members that are kept signed in are paid for from when they are all in: that is when their first month starts
+    if (n && !change && o.presence && MONTHLY[o.platform].includes(o.type)) await q("UPDATE orders SET month_to = $2::timestamptz + interval '1 month', month_cents = $3 WHERE id = $1", [o.id, now, Number(o.total_cents) - back]);
+    await q('UPDATE orders SET done = $2, failed = $3, refunded_cents = $4, status = $5, finished_at = $6, message = $7 WHERE id = $1', [o.id, n, left, back || null, n ? (change ? 'done' : 'sent') : 'failed', now,
+      !left ? null : `${why ? why + '. ' : ''}${n ? `${n.toLocaleString('en-US')} of ${o.qty.toLocaleString('en-US')} were ${change ? 'changed' : 'sent'}. What you paid for the rest is back on your balance.` : 'What you paid is back on your balance.'}`]);
     await app.audit(q, { now, ip: null }, 'work_reported', { user: u.id, order: o.id, done: n, failed: left, back });
   };
   // Work nobody has finished a week after it should have been is over, and paid back. Nobody's money waits for ever.
@@ -59,6 +62,8 @@ export function jobWork(app) {
     const rows = await q(`SELECT j.num::float8 AS job, coalesce(a.platform, o.platform) AS platform, j.order_id, j.account, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, j.todo, o.done AS sent FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE j.num = ANY($1::bigint[]) ORDER BY j.num`, [nums]);
     const orders = [...new Set(rows.map((r) => r.order_id).filter(Boolean))].sort();
     if (orders.length) await q("UPDATE orders SET status = 'sending' WHERE id = ANY($1) AND status = 'queued'", [orders]);
+    // members that are somebody else's too, and show something else there (members.js)
+    for (const r of rows) if (r.todo.presence) { const l = await app.clashes(q, await q.one('SELECT * FROM orders WHERE id = $1', [r.order_id])); if (l.length) r.todo.presence.clashes = l; }
     return rows.map((r) => (r.account ? { job: r.job, platform: r.platform, uuid: r.uuid, roblox_id: r.roblox_id, username: r.username, todo: r.todo } : { job: r.job, platform: r.platform, todo: r.todo, sent: r.sent }));
   });
 
@@ -75,7 +80,7 @@ export function jobWork(app) {
     for (const [order, nums] of groups) await db.tx(async (q) => {
       // the person first, then the order, then the jobs: the order everything here is held in
       const who = order && (await q.one('SELECT user_id FROM orders WHERE id = $1', [order])), u = who && (await app.hold(q, who.user_id)), o = who && (await q.one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [order]));
-      if (o && SENDS.includes(o.type)) return sent(q, u, o, said.get(nums[0]), nums[0], now, out);
+      if (o && (SENDS.includes(o.type) || o.type === 'presence')) return sent(q, u, o, said.get(nums[0]), nums[0], now, out);
       const rows = await q(`SELECT j.num::float8 AS num, j.todo, j.cents::float8 AS cents, j.account, a.id FROM jobs j JOIN accounts a ON a.num = j.account WHERE j.num = ANY($1::bigint[]) AND j.state IN ('waiting', 'out') ORDER BY j.num FOR UPDATE OF j`, [nums]);
       const good = rows.filter((j) => said.get(j.num).ok), bad = rows.filter((j) => !said.get(j.num).ok);
       if (good.length) {

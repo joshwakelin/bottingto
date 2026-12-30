@@ -50,7 +50,7 @@ const DID = {
   mint: 'Account created', keepwarm: 'Kept warm', cookie_recovered: 'Cookie recovered', set_avatar: 'Avatar changed', set_bio: 'Bio changed', rotate: 'Cookie renewed', buy_items: 'Free items added', rotation_on: 'Rotation turned on', rotation_off: 'Rotation turned off', retired: 'Stopped working', working_again: 'Works again',
   set_display: (d) => 'Display name changed' + (d.new_name ? ' to ' + d.new_name : ''),
   // done here
-  display_name_changed: (d) => DID.set_display(d), cookie_downloaded: (d) => 'Cookie downloaded' + (d.format ? ' as ' + String(d.format).toUpperCase() : ''),
+  display_name_changed: (d) => DID.set_display(d), login_copied: 'Login copied', login_downloaded: (d) => 'Login downloaded' + (d.format ? ' as ' + String(d.format).toUpperCase() : ''), cookie_downloaded: (d) => 'Cookie downloaded' + (d.format ? ' as ' + String(d.format).toUpperCase() : ''),
 };
 // Something we have no words for is said by its own name: set_group is "Set group".
 const said = (a) => { const s = DID[a.action] || (/password/.test(a.action) ? 'Password changed' : a.action.charAt(0).toUpperCase() + a.action.slice(1).replaceAll('_', ' ')); return typeof s === 'function' ? s(a.detail || {}) : s; };

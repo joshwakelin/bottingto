@@ -127,4 +127,4 @@ An array of records, one for each account. What finds the account, in this order
 A record with only `roblox_id` or `uuid` and `activity` adds those actions to an account that is already here. A sold
 account gets its new actions too, but keeps the login its customer has.
 
-Discord sends `token` instead of `cookie`; Instagram sends `cookie`.
+Discord sends `token` instead of `cookie`, and for one that is for sale `username` and `password` too, which is what its customer gets: without them it is counted as `missing`; Instagram sends `cookie`.

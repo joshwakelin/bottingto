@@ -22,7 +22,7 @@ test('an upload is read, kept and counted, and a second copy of it is left out',
 });
 
 test('Discord tokens and Instagram cookies go in the same way, and accounts for actions are never counted as stock', async () => {
-  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'discord', accounts: [{ token: 'a.b.c' }, { token: 'a.b.d' }, {}] }), 200).body, { added: 2, updated: 0, already: 1, missing: 0, action: 0, events: 0, retired: 0 });
+  assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'discord', accounts: [{ token: 'a.b.c', username: 'one', password: 'made-up' }, { token: 'a.b.d', username: 'two', password: 'made-up' }, { token: 'a.b.e', username: 'no_password' }, {}] }), 200).body, { added: 2, updated: 0, already: 1, missing: 1, action: 0, events: 0, retired: 0 });
   assert.deepEqual(must(await admin.post('/admin/upload', { platform: 'instagram', purpose: 'action', accounts: [{ cookie: 'sessionid=1' }] }), 200).body, { added: 1, updated: 0, already: 0, missing: 0, action: 1, events: 0, retired: 0 });
   const s = must(await admin.get('/admin/stock'), 200).body; assert.equal(s.discord.total, 2); assert.equal(s.instagram.total, 0);
 });

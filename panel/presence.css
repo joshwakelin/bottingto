@@ -1,0 +1,23 @@
+/* Buy accounts, the profile options: in one row, with the price under the name where there is less room, and two by two on a phone */
+.pf4{container-type:inline-size}
+@container (max-width:609px){.pf4 .pfo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.pf4 .chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;height:54px;padding:0 12px;line-height:18px}}
+@container (max-width:479px){.pf4 .pfo{gap:5px}.pf4 .chip{padding:0 8px}}
+@container (max-width:374px){.pf4 .pfo{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:8px}.pf4 .chip{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:42px;padding:0 10px}}
+@container (max-width:304px){.pf4 .chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;height:54px}}
+.pfo .cpr:empty{display:none}
+/* statuses to tick, and the text next to them */
+.stw{margin-top:16px}.stk{display:flex;flex-wrap:wrap;gap:4px 22px}.stk button{display:inline-flex;align-items:center;gap:9px;min-height:32px;padding:0;border:0;background:none;color:var(--ink);font:400 15px/1.3 Inter,system-ui,sans-serif;cursor:pointer}.stk button[aria-disabled=true]{cursor:default}
+.stw .ta{margin-top:12px}.pfn.bad{color:var(--bad)}
+/* My accounts: theirs, and members of their servers. Narrowed to one order, only the way out of that is left of the filters */
+.tbar.ao>:not(.aox){display:none!important}.mtb{width:max-content;margin-top:20px}.mtb+.tbar{margin-top:14px!important}
+/* the presence manager: the orders to change */
+.pzl{max-height:312px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:12px}
+.pzr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:14px;box-sizing:border-box;width:100%;min-height:56px;padding:9px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:400 15px/1.35 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.pzr:first-child{border-top:0}.pzr:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}.pzr[aria-disabled=true]{cursor:default;opacity:.55}.pzr:focus-visible{outline-offset:-3px}
+.pzr b,.pzr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pzr b{font-weight:500}.pzr small{font-size:14px;color:var(--ter)}.pzr>small{color:var(--sub)}.pzr.al{min-height:44px;font-size:14px;color:var(--sub)}
+/* Orders: up to three buttons, under the order where they don't fit beside it */
+@media (min-width:761px) and (max-width:1080px){.app .orow{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 80px;gap:10px 16px}.app .orow>.oact{grid-column:1/-1;justify-content:flex-start;padding-left:44px}.app .orow>.oact:not(:has(>:not([style*='display: none']))),.app .orow.hd>:nth-child(4){display:none}}
+/* its numbers and times, in a sentence */
+.pzs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:15px;color:var(--sub)}.pzs .fld{width:58px;height:38px;padding:0 6px}.pzs .fld input{text-align:center;font-variant-numeric:tabular-nums}.pzs .sel{height:38px;max-width:100%}.pzs .sel select{padding-left:12px;max-width:260px;text-overflow:ellipsis}
+.pzh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-top:1px solid var(--line)}.pzh:first-child{border-top:0}.pzd{display:flex;gap:3px}.pzd button{width:32px;height:36px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--ter);font:400 14px/1 Inter,system-ui,sans-serif;cursor:pointer}.pzd button:hover{color:var(--ink)}.pzd button[aria-pressed=true]{border-color:var(--line2);background:var(--rec);color:var(--ink);font-weight:500}
+.pzt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ter)}.pzt .fld{width:104px;height:38px;padding:0 8px}.pzt .fld input{font-variant-numeric:tabular-nums}.pzt input::-webkit-calendar-picker-indicator{display:none}.pzh.bad .fld{border-color:var(--bad)}.pzt i{font-style:normal}.pzt i:empty{display:none}.pzz{height:40px;max-width:100%}.pzz select{padding-left:14px;max-width:280px;text-overflow:ellipsis}.pzh .q{width:34px;height:34px;margin-left:auto;padding:0}
+@media (max-width:760px){.mtb{width:100%;box-sizing:border-box}.mtb button{flex:1}.stk button{min-height:40px}.stw .ta{font-size:16px}.pzd{width:100%}.pzd button{flex:1;height:42px}.pzh .q{width:42px;height:42px}.pzt{flex:1;flex-wrap:wrap;min-width:0}.pzt i{flex:1 1 100%}.pzz{height:44px}.pzt .fld{flex:1;width:0;height:42px}.pzt .fld input,.pzs .fld input{font-size:16px}}

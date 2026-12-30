@@ -89,6 +89,8 @@ All of them come with a `message` the page can show as it is.
 | `not_for_sale` | 409 | placing an order | An admin has taken it, or part of it, off sale |
 | `bad_quantity`, `bad_place`, `bad_target`, `key_used` | 400, 400, 400, 409 | placing an order | Under or over what one order can have; a place we never had accounts in; not a username, profile link, game link or place ID; a key used for another order |
 | `bad_price`, `no_price` | 400, 409 | `POST /admin/prices` | Not a price it can have; put on sale before it has one |
+| `bad_presence` | 400 | `POST /discord/orders/presence` | A status, time or line of text that makes no sense: the message says which |
+| `still_joining`, `still_changing` | 409 | `POST /discord/orders/presence` | Not all of them have joined yet; or a change of them is under way |
 | `not_monthly` | 409 | `POST /orders/{id}/renew` | Nothing in that order is paid for by the month |
 | `nothing_to_change`, `long_name`, `bad_bio` | 400 | `POST /{platform}/orders/customize` | Nothing chosen; a name that is over 20 letters with its number after it; a bio over 1,000 |
 | `kept` | 409 | an admin moving or removing an account | It is set aside for an order on the waitlist |
@@ -231,6 +233,11 @@ reaches it in two ways: files going in, and work coming out.
   file; without it, the change goes in the account's history as done now. A job that isn't answered within an hour is
   given out again, so doing one twice has to be harmless. A result sent twice counts once. What failed goes back on the
   customer's balance by itself.
+- **A change of presence** (members of a Discord server, `accounts/members.js`) is one job for each order too: `"todo": { "presence": { "orders": [{ "order", "target",
+  "members" }], "show", "between", "every", "hours", "text", "clashes" } }`, in the words of `panel/API.md`, "Server members". Say how far it is with `sent`, as below.
+  One account can be in the servers of several customers, but Discord shows one status for it everywhere. `clashes` is the accounts in these orders
+  that another customer has showing something else: `[{ "order", "uuid", "username" }]`. Leave those as they are, put another account in that server in place of each, and
+  say so in the result: `"swaps": [{ "order": "ord_…", "out": { "username": "…" }, "in": { "username": "…" } }]`. When you choose accounts for a new order, take ones that show the same already, or nothing.
 - **Followers, likes, server members and the rest** are in the same file, one job for each order, and about no account of a
   customer's:
 

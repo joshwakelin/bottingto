@@ -156,7 +156,8 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `monthly_cents` | What it comes to each month after the first, or `null` when nothing in it is by the month |
 | `renewal` | `true` for an order that is another month of something, made by us and not by them |
 | `renews` | Only from `GET /orders/{id}` and `POST /orders/{id}/renew`, and `null` when nothing is by the month: `{ state, accounts, cents, at }`. `on`: `cents` is taken on `at`. `unpaid`: the balance is too low, and they wait. `stopped`: they go on until `at`, and then it is off. `off` |
-| `presence` | What was asked for next to each account (accounts, Discord), as it was sent. `null` or left out for none |
+| `presence` | What an order's server members show now, or what a change of presence changes them to. See Server members |
+| `about` | A change of presence: the ids of the orders whose members it is for |
 | `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
 | `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
 | `refunded_cents` | What went back to the balance, or `null` |
@@ -312,6 +313,37 @@ join that one server; `null` or absent joins a random public server. Nothing els
   **`players`** and **`max_players`** how full it is. There is no IP: the result never includes a network address.
 - **`account`** is the one that joined (the random pick, when none was given), by id and username.
 
+## Server members
+
+Discord only. What a member can be given is on the admin panel's Prices page, off until somebody switches it on, and the page leaves out what is off. Members are accounts of ours that joined a customer's server. They stay ours, so nothing here has a login or an id of ours in it. They are ordered on one
+page, Server members, as `online_members`, `offline_members` or `dynamic_members`, listed under My accounts beside the customer's own, and changed in the presence manager.
+
+| Method and path | Answers |
+| --- | --- |
+| `GET /discord/members?q=&page=1&per_page=8` | `{ total, page, per_page, members: [{ id, username, display_name, avatar_url, server, order, show, joined_at }] }`, the last to join first. `q` matches names and servers |
+| `GET /discord/members/orders` | `{ orders: [{ order, server, members, joining, changing, presence, month, created_at }] }`, newest first: every order that somebody has joined from. `month` is as `renews` on an `Order`. Asked again every 5 seconds while one is `joining` or `changing`, and those can't be picked |
+| `POST /discord/orders/presence` `{ orders, presence, total_cents, key }` | `201` with the `Order`, of type `presence`. `orders` are ids from the list above |
+| `GET /orders?type=members` | The three kinds of order together, for Recent and the filter in Orders |
+
+```json
+{
+  "show": "dynamic", "between": ["online", "idle", "dnd"], "every": [60, 240],
+  "hours": { "zone": "own", "slots": [{ "days": [1, 2, 3, 4, 5], "from": "16:00", "to": "23:00" }, { "days": [6, 7], "from": "20:00", "to": "02:00" }] },
+  "text": { "mode": "own", "lines": ["at work", "brb"] }
+}
+```
+
+- **`show`** is `online`, `idle`, `dnd`, `offline` or `dynamic`. With `offline` there is nothing else in it.
+- **`between`** and **`every`** are for `dynamic`: at least two statuses, and how long one lasts, from so many minutes to so many: whole hours, 60 to 10,080. Nobody's status changes more than once an hour. Each member moves at random, at its own times.
+- **`hours`** is `null` for all the time. Otherwise they are offline outside 1 to 20 `slots`. A day is 1 (Monday) to 7. A slot that ends before it starts goes on into the next day, and Sunday's
+  into Monday. One that ends when it starts is a whole day. No two may be on at once, each is at least an hour long, and there is at least an hour between two that don't touch: going offline is a change as well. `zone` is `own`, the clock of the place each member lives, or a name like `Europe/London`.
+- **`text`** is `null`, `{ "mode": "ours" }` for lines you write, or `own` with 1 to 50 `lines` of up to 128 characters.
+- **What it costs:** `presence_cents_per_member.change` for each member, once, with `text` and `hours` added when it has them. Members that were offline and now have to be signed in pay their first month with it: the price for 100 of `online_members`, or of
+  `dynamic_members`, for each order, rounded by itself. Ones that are signed in already go over to the new price with their next month. Made offline, they aren't paid for any more. `total_cents` is all of that.
+- **Shared members.** One account can be in the servers of several customers. Everything here is what this customer asked for, kept with their order: never say what somebody else has, or that there is
+  anybody else. Discord shows one status for an account in every server, so when two want different ones the tool puts another account in one of the servers (`server/NOTES.md`).
+- The page checks all of these before it sends anything. Check them again, and refuse what isn't right.
+
 ## Reading
 
 | Method and path | Returns | Used for |
@@ -326,7 +358,7 @@ join that one server; `null` or absent joins a random public server. Nothing els
 | `GET /places/maps?city=us:Miami&city=jp:Osaka` | `{ maps: [{ country, city, map: { water, park, road } }] }` | The small map of each city itself, for up to 60 of them. Each is the `d` of an SVG path in a square of 64, and may be empty: the colours are the page's. `road` is the biggest roads the city has. A city that has no map, or none yet, is left out, and shows its country with the dot instead. |
 | `GET /{platform}/accounts/{id}` | `Account`, one of theirs | Account page, at `/panel/#account/{id}`. A `404` takes the page back to My accounts |
 | `GET /{platform}/accounts/{id}/logs` | `{ logs: [Log] }`, newest first | Logs on the account page |
-| `GET /{platform}/accounts/{id}/cookie` | `{ cookie }` | Copy cookie. Log it on the account |
+| `GET /{platform}/accounts/{id}/cookie` | `{ cookie }`, or for Discord `{ login }`: the username and password, as `name:password` | Copy cookie. Log it on the account |
 | `GET /orders?platform=&type=&status=&page=1&per_page=50` | `{ total, orders: [Order] }`, newest first | Orders (filter by `type`), In progress (`status=active&per_page=3`), Recent orders on the overview (`per_page=12`, showing the newest four that are finished), the Recent list on each action page (`type=followers&per_page=3`). The dashboard always sends the `platform` it is on. An empty `platform`, `type` or `status` means all; `status=active` means `queued`, `sending` or `waitlist` |
 | `GET /orders/{id}` | `Order` | The order's page, at `/panel/#order/{id}`, again every 5 seconds while it is active. A `404` goes back to Orders |
 | `GET /orders/{id}/accounts?page=1&per_page=8` | `{ total, page, per_page, accounts: [Account] }` | The accounts in one order: the ones delivered, or the ones a customize order changed |
@@ -359,8 +391,8 @@ the time only to the minute. `id` must not come from the account. The page shows
     "friend_requests_cents_per_100": 100,
     "game_likes_cents_per_100": 100,
     "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 },
-    "presence_cents_per_account": { "fixed": 0.5, "dynamic": 1, "text": 0.5 },
-    "monthly": ["rotate"],
+    "monthly": ["rotate", "online_members", "dynamic_members"],
+    "presence_cents_per_member": { "change": 1, "text": 0.5, "hours": 0.5 },
     "ban_check_cents": 0.1
   },
   "limits": {
@@ -379,13 +411,13 @@ the time only to the minute. `id` must not come from the account. The page shows
 parts of a cent: `1.8` is $0.018. The actions are for 100, in whole cents. What an order comes to is in whole cents: the accounts,
 their place and what goes on them are each worked out for all of the accounts, made round, and added up.
 
-The actions in `pricing` and `limits` are the platform's own: `online_members` and `offline_members` for Discord; `likes`,
+The actions in `pricing` and `limits` are the platform's own: `online_members`, `offline_members` and `dynamic_members` for Discord; `likes`,
 `followers`, `comments` and `views` for Instagram.
 
 A `null` price is something that isn't for sale. For accounts and actions
 their page says so instead of showing the form. With no country price there is no choice of place, and with no city
 price only countries can be picked. A change to an account that has none isn't offered. `0` is free.
-`presence_cents_per_account` is for Discord only: leave it out everywhere else, and until statuses can be sold. `fixed`, `dynamic` or `text` can be left out on its own.
+`presence_cents_per_member` is for Discord only: what a `change` of presence costs for each member, and what is added when it has `text` or set `hours`. Each is `null` while an admin has it switched off, and the page doesn't offer it then.
 `customize_cents_per_account` prices each change per account: a random avatar, a new
 display name (random or set), a new bio, and turning on rotation. The Customize panel
 adds up the changes chosen, and Buy accounts charges the same prices for the profile
@@ -422,11 +454,11 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 
 | Method and path | Body |
 | --- | --- |
-| `POST /{platform}/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, presence, waitlist, total_cents, key }` |
+| `POST /{platform}/orders/accounts` | `{ quantity, location: { country_code, city } or null, profile: { avatar, display_name, bio, rotate }, waitlist, total_cents, key }` |
 | `POST /roblox/orders/followers` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/friend_requests` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /roblox/orders/game_likes` | `{ place, quantity, spread, total_cents, key }` |
-| `POST /discord/orders/online_members`, `…/offline_members` | `{ target, quantity, spread, total_cents, key }` |
+| `POST /discord/orders/online_members`, `…/offline_members`, `…/dynamic_members` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /instagram/orders/likes`, `…/followers`, `…/comments`, `…/views` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /{platform}/orders/customize` | `{ account_ids, all, location, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
 | `POST /orders/{id}/cancel` | none |
@@ -440,21 +472,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   as display name. `waitlist: true` places a waitlist order when stock is short: fill it within
   48 hours or cancel it. Answer `402` with code `insufficient_balance` when the
   balance is too low, and `409` with code `out_of_stock` when stock has changed.
-- **`presence`** (accounts, Discord): what others see next to each account. It is only sent when the catalog has
-  `presence_cents_per_account`, and the step is only on the page then. `null` is none: they show as offline until somebody signs in.
-
-  ```json
-  { "mode": "fixed", "status": "idle", "text": null }
-  { "mode": "dynamic", "statuses": ["online", "idle", "dnd"], "text": { "mode": "own", "lines": ["at work", "brb"] } }
-  ```
-
-  A status is `online`, `idle`, `dnd` or `offline` (Discord's `invisible`); a fixed one is never `offline`, and a dynamic one has at least two:
-  each account moves to another at random through the day, at its own times. `text` is `null`, `{ "mode": "ours" }` for lines you write, or
-  `own` with 1 to 50 `lines` of up to 128 characters: a fixed account keeps one of them, a dynamic one takes another with each change.
-  Charge `fixed` or `dynamic`, and `text` on top when there is any, for every account. Discord shows a status only while an account is
-  connected, so somebody has to hold that connection: the page says that we do. Answer with the same `presence` on the `Order`: the
-  confirmation, the order's page and Order again use it. **The server doesn't sell statuses yet.**
-- **By the month.** What is in the catalog's `pricing.monthly` (`rotate`, and both `fixed` and `dynamic` when there are statuses: either way the accounts are kept signed in) is paid for again each month. A status's `text` goes with it. The
+- **By the month.** What is in the catalog's `pricing.monthly` (`rotate`, and for Discord `online_members` and `dynamic_members`, which are kept signed in) is paid for again each month. The
   first month is in the order's total; `monthly_cents` on the `Order` is what each one after comes to, at the price it was bought at. Each
   is taken from the balance as an order of its own (`renewal: true`, type `customize`), so it is in their list. When the balance is too
   low the accounts stop changing, they are emailed, and it goes on by itself once there is enough; after a week it is turned off.
@@ -468,7 +486,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
   `30d`. The order is `queued`, then `sending` with its `progress`, then `sent`. What couldn't be sent is refunded; when
   nothing was, it is `failed`.
 - **Customize:** send `account_ids`, or `all: true` for every
-  account. With `all`, `location: { country_code, city }` means every account in that place; it is left out for all of them. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
+  account. From an order (Customize, in Orders) it is that order's accounts by id, asked for from `/orders/{id}/accounts`, or past 400 of them `all: true` with `order`, its id, for only those. With `all`, `location: { country_code, city }` means every account in that place; it is left out for all of them. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.
   `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation, for a month at a time; for accounts it is on for already, it adds a month.
   Charge the prices in `customize_cents_per_account`, and log each change on each account. The order is

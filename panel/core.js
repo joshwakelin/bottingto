@@ -298,29 +298,21 @@ const whole = (c) => c % 100 ? money(c) : '$' + f(c / 100);
 
 // The four things that can go on an account, as the dashboard keeps them and as the API names them
 const PK = { av: 'avatar', dn: 'display_name', bio: 'bio', rot: 'rotate' };
-// What others see next to an account, where the platform shows it (Discord): none, one that stays, or one that changes by itself. This is
-// the choice as the form keeps it, and presenceOf is the same as the API takes it: null for none, and nothing at all where it isn't sold.
+// What a member of a Discord server can show, and how much text can go next to it (presence.js)
 const STATUS = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' }, TEXTS = 50, TEXT = 128;
-const statusForm = (p) => Object.assign({ m: 'none', one: 'online', of: ['online', 'idle', 'dnd'], tx: false, own: '' }, p && { m: p.mode, tx: !!p.text, own: ((p.text && p.text.lines) || []).join('\n') }, p && p.status && { one: p.status }, p && p.statuses && { of: p.statuses });
+const linesOf = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
 // what is paid again each month, until it is stopped: the catalog says which
 const monthly = (P, k) => (P.monthly || []).indexOf(k) >= 0;
-const linesOf = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
-const presenceOf = (s, R) => {
-  if (!R) return undefined; if (!s || !s.m || s.m === 'none' || R[s.m] == null) return null;
-  const own = linesOf(s.own).slice(0, TEXTS).map((x) => x.slice(0, TEXT)), text = R.text == null || !s.tx ? null : own.length ? { mode: 'own', lines: own } : { mode: 'ours' };
-  return s.m === 'fixed' ? { mode: 'fixed', status: s.one, text } : { mode: 'dynamic', statuses: Object.keys(STATUS).filter((k) => s.of.indexOf(k) >= 0), text };
-};
 // What an accounts order comes to, and how many are ready for it. `q` holds the quantity (qa), the place (co and ci: a country code
-// and a city name, '' for any) and what goes on each account (pf, and ps for its status), each of which costs the same as changing it later; what has no price isn't for sale, and is left out. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
+// and a city name, '' for any) and what goes on each account (pf), each of which costs the same as changing it later; what has no price isn't for sale, and is left out. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
 function quote(cat, q) {
   const P = (cat && cat.pricing) || {}, L = (cat && cat.locations) || [], ready = (c) => c.cities.reduce((n, k) => n + (k.stock || 0), 0);
   const C = (P.country_cents != null && q.co && L.find((c) => c.code === q.co)) || null, K = (P.city_cents != null && C && q.ci && C.cities.find((k) => k.name === q.ci)) || null, tier = !C ? 0 : !K ? 1 : 2;
   const rate = tier === 1 ? P.country_cents : tier === 2 ? P.city_cents : 0, base = forAll(P.account_cents, q.qa), extra = tier ? forAll(rate, q.qa) : 0;
   const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k] && CZ[PK[k]] != null), prof = forAll(on.reduce((n, k) => n + CZ[PK[k]], 0), q.qa);
-  const R = P.presence_cents_per_account, presence = presenceOf(q.ps, R), pres = presence ? forAll(R[presence.mode] + (presence.text ? R.text : 0), q.qa) : 0;
   // what of it is paid again each month
-  const again = forAll(on.reduce((n, k) => n + (monthly(P, PK[k]) ? CZ[PK[k]] : 0), 0), q.qa) + (presence && monthly(P, presence.mode) ? pres : 0);
-  return { C, K, tier, rate, base, extra, prof, on, presence, pres, again, total: base == null || extra == null ? null : base + extra + prof + pres, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
+  const again = forAll(on.reduce((n, k) => n + (monthly(P, PK[k]) ? CZ[PK[k]] : 0), 0), q.qa);
+  return { C, K, tier, rate, base, extra, prof, on, again, total: base == null || extra == null ? null : base + extra + prof, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
 }
 // An order gets a key of its own, which stays the same for as long as the order does: if the answer never came and the button is
 // pressed again, the API knows it for the one it has. `sent` forgets it.
@@ -330,9 +322,8 @@ const once = (b) => {
 };
 once.sent = () => { once.was = ''; };
 // The same order as the API takes it, with the total that was on the screen
-const orderBody = (q, { C, K, on, total, presence }, waitlist) => {
+const orderBody = (q, { C, K, on, total }, waitlist) => {
   const b = { quantity: q.qa, location: C ? { country_code: C.code, city: K ? K.name : null } : null, profile: Object.fromEntries(Object.keys(PK).map((k) => [PK[k], on.indexOf(k) >= 0])), waitlist };
-  if (presence !== undefined) b.presence = presence;
   if (total != null) b.total_cents = total;
   return once(b);
 };

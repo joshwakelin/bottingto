@@ -5,27 +5,28 @@ import { Refused, wrong, text, bool } from './http.js';
 import { iso } from './shared.js';
 
 export const PLATFORMS = ['roblox', 'discord', 'instagram'];
-export const LIMITS = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000], online_members: [10, 10000], offline_members: [10, 10000], likes: [100, 100000], comments: [10, 10000], views: [100, 1000000] };
+export const LIMITS = { accounts: [10, 10000], followers: [100, 100000], friend_requests: [10, 10000], game_likes: [100, 100000], online_members: [10, 10000], offline_members: [10, 10000], dynamic_members: [10, 10000], likes: [100, 100000], comments: [10, 10000], views: [100, 1000000] };
 // Adding funds: the least, the most and the amounts to pick from. `bonus_cents` is what is given on top from that amount up.
 export const FUNDS = { min_cents: 500, max_cents: 200_000, default_cents: 2500, presets: [1000, 2500, 10_000, 50_000].map((amount_cents) => ({ amount_cents, bonus_cents: 0 })) };
 
 // Changes made to an account itself, each for one account. The tool that looks after the accounts makes them (jobs.js)
 export const EXTRAS = ['avatar', 'display_name', 'bio', 'rotate'];
 // The ones that go on by themselves, and are paid for again each month until they are stopped (`renewals` in orders.js)
-export const MONTHLY = ['rotate'];
+// Members of a Discord server that are kept signed in are too (members.js)
+export const MONTHLY = { roblox: ['rotate'], discord: ['rotate', 'online_members', 'dynamic_members'], instagram: ['rotate'] };
 // Each platform's own actions: sent to a profile, a game, a server or a post over some days. SENDS is all of them
-export const SENT = { roblox: ['followers', 'friend_requests', 'game_likes'], discord: ['online_members', 'offline_members'], instagram: ['likes', 'followers', 'comments', 'views'] };
+export const SENT = { roblox: ['followers', 'friend_requests', 'game_likes'], discord: ['online_members', 'offline_members', 'dynamic_members'], instagram: ['likes', 'followers', 'comments', 'views'] };
 export const SENDS = [...new Set(Object.values(SENT).flat())];
 // The ones where the platform itself shows who did it: a profile's followers and requests, a server's members, who liked or
 // commented on a post. Nobody can look up who liked a game or viewed a post, so of those we never say which account it was
-export const SEEN = { roblox: ['followers', 'friend_requests'], discord: ['online_members', 'offline_members'], instagram: ['likes', 'followers', 'comments'] };
+export const SEEN = { roblox: ['followers', 'friend_requests'], discord: ['online_members', 'offline_members', 'dynamic_members'], instagram: ['likes', 'followers', 'comments'] };
 // About an account itself, on every platform: priced for each account. A platform's own actions are priced for a hundred
-const EACH = ['accounts', 'country', 'city', ...EXTRAS];
-const NAMES = { accounts: 'Accounts', country: 'Country targeting', city: 'City targeting', avatar: 'Random avatars', display_name: 'Display names', bio: 'Bios', rotate: 'Rotating profiles', followers: 'Followers', friend_requests: 'Friend requests', game_likes: 'Game likes', online_members: 'Online members', offline_members: 'Offline members', likes: 'Likes', comments: 'Comments', views: 'Views' };
+const EACH = ['accounts', 'country', 'city', 'presence', 'presence_text', 'presence_hours', ...EXTRAS];
+const NAMES = { accounts: 'Accounts', country: 'Country targeting', city: 'City targeting', avatar: 'Random avatars', display_name: 'Display names', bio: 'Bios', rotate: 'Rotating profiles', followers: 'Followers', friend_requests: 'Friend requests', game_likes: 'Game likes', online_members: 'Online members', dynamic_members: 'Dynamic members', presence: 'Presence changes', presence_text: 'Status texts', presence_hours: 'Set hours', offline_members: 'Offline members', likes: 'Likes', comments: 'Comments', views: 'Views' };
 // `per` is how many the price is for. One that is added to another's price may be nothing; the rest can't be
-const PER = (id) => (EACH.includes(id.split('.')[1]) ? 1 : 100), FREE = (id) => ['country', 'city', ...EXTRAS].includes(id.split('.')[1]);
+const PER = (id) => (EACH.includes(id.split('.')[1]) ? 1 : 100), FREE = (id) => ['country', 'city', 'presence', 'presence_text', 'presence_hours', ...EXTRAS].includes(id.split('.')[1]);
 
-const per100 = (rate, n) => Math.round((rate * n) / 100);
+export const per100 = (rate, n) => Math.round((rate * n) / 100);
 // A price for one can have parts of a cent, down to a hundredth. What so many come to is in whole cents (`forAll` in panel/core.js)
 export const forAll = (rate, n) => Math.round((Math.round(rate * 100) * n) / 100);
 export const dollars = (cents) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -50,7 +51,7 @@ export function priceRoutes(app) {
   };
   app.pricing = async (platform) => { const { at } = await app.prices(db.q, platform); return {
     account_cents: at('accounts'), country_cents: at('country'), city_cents: at('city'),
-    ...Object.fromEntries(SENT[platform].map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])), monthly: MONTHLY,
+    ...Object.fromEntries(SENT[platform].map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])), monthly: MONTHLY[platform], ...(platform === 'discord' ? { presence_cents_per_member: { change: at('presence'), text: at('presence_text'), hours: at('presence_hours') } } : {}),
   }; };
 
   // What is for sale on each platform. One that has anything is open in the dashboard, and one that has nothing isn't in it

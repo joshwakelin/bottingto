@@ -7,6 +7,8 @@ import { PLATFORMS } from './prices.js';
 import { CODES, byPlace, placeIn, pointsOf, tree } from './places.js';
 
 const LISTED = 'a.id, a.username, a.display_name, a.country_code AS country, a.region, a.city, a.made_at, a.delivered_at, v.device, v.tz, v.bio';
+// What somebody signs in to one with. Discord's are a username and password, the others a cookie
+const WITH = { roblox: 'cookie', discord: 'password', instagram: 'cookie' }, SEALED = 'a.platform, v.cookie_sealed, v.password_sealed';
 const MOST_FILE = 50_000; // accounts in one file
 
 export function ownedRoutes(app) {
@@ -70,6 +72,7 @@ export function ownedRoutes(app) {
     const sp = c.url.searchParams, args = [c.user.id], where = [mine(platform)], find = (sp.get('q') || '').trim().replace(/^@/, '').slice(0, 60), ids = (sp.get('ids') || '').split(',').filter(Boolean).slice(0, 5000);
     if (find) { args.push('%' + find.replace(/[\\%_]/g, '\\$&') + '%'); where.push(`(a.username ILIKE $${args.length} OR a.display_name ILIKE $${args.length})`); }
     if (ids.length) { args.push(ids); where.push(`a.id = ANY($${args.length})`); }
+    if (sp.get('order')) { args.push(sp.get('order')); where.push(`a.order_id = $${args.length}`); }
     const { cc, city } = place ? placeIn(sp) : {}; if (cc) { args.push(cc); where.push(`a.country_code = $${args.length}`); if (city) { args.push(city); where.push(`a.city = $${args.length}`); } }
     const sort = sp.get('sort'), n = args.length, way = sort === 'oldest' ? 'ASC' : 'DESC';
     // the owner and platform are the same in all of them: naming them lets the index give the order
@@ -90,25 +93,26 @@ export function ownedRoutes(app) {
   // ---- the logins. Each time one is copied or downloaded, it is in the account's history
   const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; }; // and never a formula, in a spreadsheet
   app.csv = (rows) => rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  const secret = (r) => { const v = r[WITH[r.platform] + '_sealed']; return v ? open(v, r.id).toString('utf8') : ''; }, did = (r, how) => (WITH[r.platform] === 'cookie' ? 'cookie_' : 'login_') + how;
   const fileOf = (c, rows, format, name) => {
-    const all = rows.map((r) => [r.display_name || r.username || r.id, r.username || r.id, r.city || '', r.country ? placeOf(r).country : '', r.cookie_sealed ? open(r.cookie_sealed, r.id).toString('utf8') : '']);
-    const text = format === 'txt' ? all.map(([dn, un, city, , cookie]) => [un, dn, city, cookie].join(' | ')).join('\n') + '\n' : app.csv([['display_name', 'username', 'city', 'country', 'cookie'], ...all]);
+    const kind = rows.length ? WITH[rows[0].platform] : 'cookie', all = rows.map((r) => [r.display_name || r.username || r.id, r.username || r.id, r.city || '', r.country ? placeOf(r).country : '', secret(r)]);
+    const text = format === 'txt' ? kind === 'password' ? all.map(([, un, , , pw]) => un + ':' + pw).join('\n') + '\n' : all.map(([dn, un, city, , cookie]) => [un, dn, city, cookie].join(' | ')).join('\n') + '\n' : app.csv([['display_name', 'username', 'city', 'country', kind], ...all]);
     return c.file(Buffer.from(text, 'utf8'), format === 'txt' ? 'text/plain; charset=utf-8' : 'text/csv; charset=utf-8', `${name}.${format}`);
   };
   const formatOf = (c) => { const f = c.url.searchParams.get('format'); if (f !== null && f !== 'csv' && f !== 'txt') throw new Refused(400, 'bad_format', 'A file is either CSV or TXT.'); return f; };
   // A file of many logins, and a line in the history of each account in it
   const loginsFile = async (c, name, sql, args) => {
     const format = formatOf(c) || 'csv'; await take(c, 'ownedFile', c.user.id);
-    const rows = await db.q(`SELECT ${LISTED}, v.cookie_sealed ${FROM} ${sql} LIMIT ${MOST_FILE}`, args);
-    await db.tx(async (q) => { await app.did(q, rows.map((r) => r.id), 'cookie_downloaded', c.now, { format }); await audit(q, c, 'cookies_downloaded', { user: c.user.id, session: c.session.id, count: rows.length }); });
+    const rows = await db.q(`SELECT ${LISTED}, ${SEALED} ${FROM} ${sql} LIMIT ${MOST_FILE}`, args);
+    await db.tx(async (q) => { await app.did(q, rows.map((r) => r.id), rows.length ? did(rows[0], 'downloaded') : 'cookie_downloaded', c.now, { format }); await audit(q, c, 'cookies_downloaded', { user: c.user.id, session: c.session.id, count: rows.length }); });
     return fileOf(c, rows, format, name);
   };
   for (const platform of PLATFORMS) on(`GET /${platform}/accounts/export`, {}, async (c) => { const { sql, order, ordered } = which(c, platform); return loginsFile(c, platform + '-accounts', `${sql} ${order}`, ordered); });
   app.cookiesOf = (c, order) => loginsFile(c, order, 'WHERE a.owner_id = $1 AND a.order_id = $2 ORDER BY a.num', [c.user.id, order]);
   for (const platform of PLATFORMS) on(`GET /${platform}/accounts/:id/cookie`, {}, async (c) => {
-    const format = formatOf(c), r = await app.owned(c, platform, LISTED + ', v.cookie_sealed'); await take(c, 'ownedCookie', c.user.id);
-    await app.did(db.q, [r.id], format ? 'cookie_downloaded' : 'cookie_copied', c.now, format ? { format } : {});
-    return format ? fileOf(c, [r], format, r.username || r.id) : { cookie: r.cookie_sealed ? open(r.cookie_sealed, r.id).toString('utf8') : '' };
+    const format = formatOf(c), r = await app.owned(c, platform, LISTED + ', ' + SEALED); await take(c, 'ownedCookie', c.user.id);
+    await app.did(db.q, [r.id], did(r, format ? 'downloaded' : 'copied'), c.now, format ? { format } : {});
+    return format ? fileOf(c, [r], format, r.username || r.id) : WITH[platform] === 'cookie' ? { cookie: secret(r) } : { login: `${r.username || r.id}:${secret(r)}` };
   });
   for (const platform of PLATFORMS) on(`GET /${platform}/accounts/:id`, {}, async (c) => app.ownedView(await app.owned(c, platform, LISTED)));
 }

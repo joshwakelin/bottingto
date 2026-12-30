@@ -10,10 +10,11 @@ import { Refused, wrong, bool, text } from './http.js';
 import { pick } from './secrets.js';
 import { iso } from './shared.js';
 import { nameOf } from './countries.js';
-import { EXTRAS, LIMITS, PLATFORMS, SENDS, SENT, dollars, forAll } from './prices.js';
+import { EXTRAS, LIMITS, MONTHLY, PLATFORMS, SENDS, SENT, dollars, forAll } from './prices.js';
+import { MEMBERS, STARTS } from './members.js';
 
 const HOUR = 3_600_000, WAIT = 48 * HOUR;
-const TYPES = ['accounts', ...SENDS, 'customize'], DAY = 24 * HOUR, UNIT = { followers: 'followers', friend_requests: 'friend requests', game_likes: 'game likes', online_members: 'online members', offline_members: 'offline members', likes: 'likes', comments: 'comments', views: 'views' }, ON = { game_likes: 'on place ', likes: 'on ', comments: 'on ', views: 'on ' }, SPREAD = { '1d': 1, '3d': 3, '7d': 7, '30d': 30 };
+const TYPES = ['accounts', ...SENDS, 'customize', 'presence'], DAY = 24 * HOUR, UNIT = { followers: 'followers', friend_requests: 'friend requests', game_likes: 'game likes', online_members: 'online members', offline_members: 'offline members', dynamic_members: 'dynamic members', likes: 'likes', comments: 'comments', views: 'views' }, ON = { game_likes: 'on place ', likes: 'on ', comments: 'on ', views: 'on ' }, SPREAD = { '1d': 1, '3d': 3, '7d': 7, '30d': 30 };
 const STATES = ['queued', 'sending', 'delivered', 'sent', 'done', 'failed', 'waitlist', 'cancelled'], ACTIVE = ['queued', 'sending', 'waitlist'];
 const MOST_LISTED = 50_000, MOST_CHANGED = 50_000; // accounts customized in one order
 
@@ -28,6 +29,7 @@ const where = (v, name) => {
 };
 const extrasOf = (v, name) => { only(v, name, EXTRAS); for (const k in v) bool(v[k], name); return EXTRAS.filter((k) => v[k]); };
 const accIds = (v, name) => { if (!Array.isArray(v) || v.some((x) => typeof x !== 'string' || !/^acc_[A-Za-z0-9]{6,16}$/.test(x))) throw wrong(`"${name}" is not valid.`); return [...new Set(v)]; };
+const orderId = (v, name) => { if (typeof v !== 'string' || !/^ord_[A-Za-z0-9]{6,16}$/.test(v)) throw wrong(`"${name}" is not valid.`); return v; };
 const avatarOf = (v, name) => { if (v !== 'keep' && v !== 'randomize') throw wrong(`"${name}" is not valid.`); return v; };
 const nameOfAll = (v, name) => { only(v, name, ['mode', 'value']); if (!['keep', 'randomize', 'set'].includes(v.mode)) throw wrong(`"${name}" is not valid.`); return { mode: v.mode, value: v.mode === 'set' ? text(20, { least: 3 })(v.value, name) : null }; };
 const bioOf = (v) => { if (v === null) return null; if (typeof v !== 'string' || !v.trim() || [...v].length > 1000 || !v.isWellFormed() || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(v)) throw wrong('A bio is up to 1,000 characters.', 'bad_bio'); return v.trim(); };
@@ -40,7 +42,7 @@ const IG = '^(?:https?:\\/\\/)?(?:www\\.|m\\.)?instagram\\.com\\/';
 const insta = (v) => { const t = typeof v === 'string' ? v.trim() : '', m = new RegExp(IG + '([A-Za-z0-9._]{1,30})\\/?(?:[?#].*)?$', 'i').exec(t) || /^@?([A-Za-z0-9._]{1,30})$/.exec(t); if (!m || /^(p|reel|reels|tv|explore|stories|accounts)$/i.test(m[1])) throw wrong("That isn't an Instagram username or a link to a profile.", 'bad_target'); return m[1]; };
 const post = (v) => { const m = new RegExp(IG + '(?:[A-Za-z0-9._]{1,30}\\/)?(p|reels?|tv)\\/([A-Za-z0-9_-]{5,40})(?:[/?#].*)?$', 'i').exec(typeof v === 'string' ? v.trim() : ''); if (!m) throw wrong("That isn't a link to an Instagram post or reel.", 'bad_target'); return `instagram.com/${/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()}/${m[2]}`; };
 // What each action is sent to
-const TO = { roblox: { followers: whom, friend_requests: whom, game_likes: game }, discord: { online_members: invite, offline_members: invite }, instagram: { likes: post, followers: insta, comments: post, views: post } };
+const TO = { roblox: { followers: whom, friend_requests: whom, game_likes: game }, discord: { online_members: invite, offline_members: invite, dynamic_members: invite }, instagram: { likes: post, followers: insta, comments: post, views: post } };
 const overDays = (v, name) => { if (typeof v !== 'string' || !Object.hasOwn(SPREAD, v)) throw wrong(`"${name}" is not valid.`); return SPREAD[v]; };
 const cents = (v, name) => { if (!Number.isSafeInteger(v) || v < 0) throw wrong(`"${name}" is not valid.`); return v; };
 const keyed = (v, name) => { if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(v)) throw wrong(`"${name}" is not valid.`); return v; };
@@ -61,7 +63,7 @@ export function orderRoutes(app) {
       id: r.id, platform: r.platform, type: r.type, title: r.title, location: r.location || null, note: r.days && r.status === 'failed' ? r.message : null, status: r.status, progress: going ? { done: r.done + r.failed, total: r.qty } : r.days && r.done && r.failed ? { done: r.done, total: r.qty } : null, // over, and only part of it could be sent
       created_at: iso(r.created_at),
       downloadable: r.type === 'accounts' && r.status === 'delivered', cancellable: r.status === 'waitlist',
-      target: r.target, quantity: r.qty, monthly_cents: r.renewal ? total : r.rotate_each === null ? null : forAll(Number(r.rotate_each), r.qty), renewal: r.renewal, spread: r.days ? r.days + 'd' : null, finishes_at: ends && !(now && ends < now) ? iso(ends) : null, finished_at: iso(r.finished_at), fill_by: iso(r.fill_by),
+      target: r.target, quantity: r.qty, monthly_cents: r.renewal ? total : MEMBERS.includes(r.type) && MONTHLY[r.platform].includes(r.type) ? (r.month_cents === null ? total : Number(r.month_cents)) : r.rotate_each === null ? null : forAll(Number(r.rotate_each), r.qty), renewal: r.renewal, presence: r.presence || null, spread: r.days ? r.days + 'd' : null, finishes_at: ends && !(now && ends < now) ? iso(ends) : null, finished_at: iso(r.finished_at), fill_by: iso(r.fill_by),
       includes: r.includes && r.includes.length ? r.includes : null, total_cents: total, refunded_cents: r.refunded_cents === null ? null : Number(r.refunded_cents),
       message: short > 0 ? `We had these ready, but your balance was too low. Add ${dollars(short)} and we'll try again until the 48 hours are up.` : waits && r.done ? `${n(r.done)} of ${n(r.qty)} are set aside for you. You only pay once we have them all, or you can cancel.` : r.message,
     };
@@ -87,6 +89,7 @@ export function orderRoutes(app) {
     u.balance_cents = left.balance_cents;
     return u.mail_low_balance && has < low && has + total >= low ? [() => send(u.email, letter.lowBalance({ has: dollars(has), low: dollars(low) }))] : [];
   };
+  app.pay = pay; app.orderView = view;
   const theirs = (o) => ({ platform: o.platform, country: o.location ? o.location.country_code : null, city: o.location ? o.location.city : null, quantity: o.qty, order: o.id });
   // What was to go on each account of an order that has just been delivered
   const extrasFor = (q, o, now) => o.includes && o.includes.length ? app.giveWork(q, { order: o.id, todo: Object.fromEntries(o.includes.filter((k) => k !== 'rotate').map((k) => [k, null])), rotate: o.rotate_each, cents: Number(o.each_cents || 0), now, from: 'accounts a WHERE a.order_id = $1', args: [o.id] }) : null;
@@ -143,14 +146,15 @@ export function orderRoutes(app) {
   });
 
   // ---- changing accounts they have: the money now, the work as jobs, and back what couldn't be done (jobs.js)
-  for (const platform of PLATFORMS) on(`POST /${platform}/orders/customize`, { body: { account_ids: accIds, all: bool, 'location?': where, avatar: avatarOf, display_name: nameOfAll, bio: bioOf, rotate: bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
+  for (const platform of PLATFORMS) on(`POST /${platform}/orders/customize`, { body: { account_ids: accIds, all: bool, 'order?': orderId, 'location?': where, avatar: avatarOf, display_name: nameOfAll, bio: bioOf, rotate: bool, 'total_cents?': cents, 'key?': keyed } }, async (c) => {
     await take(c, 'order', c.user.id);
     const b = c.body, dn = b.display_name, extras = [b.avatar === 'randomize' && 'avatar', dn.mode !== 'keep' && 'display_name', b.bio && 'bio', b.rotate && 'rotate'].filter(Boolean);
     if (!extras.length) throw wrong('Choose something to change.', 'nothing_to_change');
     const o = await write(c, async (q) => {
       const had = b.key && (await q.one('SELECT * FROM orders WHERE user_id = $1 AND key = $2', [c.user.id, b.key]));
       if (had) { if (had.platform !== platform || had.type !== 'customize' || (had.includes || []).join() !== extras.join()) throw otherOrder(); return had; }
-      const l = b.all && b.location, from = `accounts a WHERE a.owner_id = $1 AND a.platform = '${platform}'${b.all ? '' : ' AND a.id = ANY($2)'}${l ? ' AND a.country_code = $2' : ''}${l && l.city ? ' AND a.city = $3' : ''}`, args = [c.user.id, ...(!b.all ? [b.account_ids] : !l ? [] : l.city ? [l.country_code, l.city] : [l.country_code])], { n } = await q.one(`SELECT count(*)::int AS n FROM ${from}`, args);
+      const l = b.all && b.location, args = [c.user.id], and = (sql, v) => { args.push(v); return ` AND ${sql.replace('?', '$' + args.length)}`; };
+      const from = `accounts a WHERE a.owner_id = $1 AND a.platform = '${platform}'${b.all ? '' : and('a.id = ANY(?)', b.account_ids)}${b.all && b.order ? and('a.order_id = ?', b.order) : ''}${l ? and('a.country_code = ?', l.country_code) : ''}${l && l.city ? and('a.city = ?', l.city) : ''}`, { n } = await q.one(`SELECT count(*)::int AS n FROM ${from}`, args);
       if (!n || (!b.all && n < b.account_ids.length)) throw new Refused(404, 'not_found', b.all ? `You don't have any accounts ${l ? 'there ' : ''}to change.` : "One of those accounts can't be found.");
       if (n > MOST_CHANGED) throw new Refused(400, 'bad_quantity', `Change up to ${MOST_CHANGED.toLocaleString('en-US')} accounts at a time.`);
       const several = dn.mode === 'set' && n > 1; if (several && [...dn.value].length + 1 + String(n).length > 20) throw wrong('That name is too long with a number after it. Use a shorter one.', 'long_name');
@@ -175,8 +179,8 @@ export function orderRoutes(app) {
       if (had) { if (had.platform !== platform || had.type !== type || had.target !== target || had.qty !== b.quantity || had.days !== b.spread) throw otherOrder(); return had; }
       const total = (await app.prices(q, platform)).sent(type, b.quantity); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
       if (balanceOf(c) < total) throw poor();
-      const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, target, days, created_at, paid_at, key)
-        VALUES ($1, $2, $11, $3, $4, $5, $6, 'queued', $7, $8, $9, $9, $10) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, type, `${b.quantity.toLocaleString('en-US')} ${UNIT[type]} ${ON[type] || 'to '}${target.includes('/') || type === 'game_likes' ? target : '@' + target}`, b.quantity, total, target, b.spread, c.now, b.key || null, platform]);
+      const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, target, days, created_at, paid_at, key, presence)
+        VALUES ($1, $2, $11, $3, $4, $5, $6, 'queued', $7, $8, $9, $9, $10, $12) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, type, `${b.quantity.toLocaleString('en-US')} ${UNIT[type]} ${ON[type] || 'to '}${target.includes('/') || type === 'game_likes' ? target : '@' + target}`, b.quantity, total, target, b.spread, c.now, b.key || null, platform, STARTS[type] ? JSON.stringify(STARTS[type]) : null]);
       await q('INSERT INTO jobs (order_id, todo, cents, created_at) VALUES ($1, $2, $3, $4)', [r.id, JSON.stringify({ [type]: { target, quantity: b.quantity, days: b.spread } }), total, c.now]);
       c.later.push(...(await pay(q, c.user, r, c.now)));
       await audit(q, c, 'order_placed', { user: c.user.id, session: c.session.id, order: r.id, type, quantity: b.quantity, cents: total, status: r.status });
@@ -204,14 +208,15 @@ export function orderRoutes(app) {
   // How an order's accounts are doing: `on` until the next payment, `unpaid` while they wait for money, `stopped` until what was paid for
   // is over, then `off`. None for an order that has nothing to do with it.
   const renews = async (o, now) => {
-    if (o.rotate_each === null && !o.renewal) return null; if (!o.paid_at) return null;
+    if (MEMBERS.includes(o.type)) return app.monthOf(o, now);
+    if (o.type === 'presence' || (o.rotate_each === null && !o.renewal) || !o.paid_at) return null;
     const r = await db.q.one(`SELECT count(*) FILTER (WHERE NOT rotate_ends)::int AS on, count(*)::int AS n, coalesce(sum(rotate_cents) FILTER (WHERE NOT rotate_ends), 0)::float8 AS cents, min(rotate_paid_to) FILTER (WHERE NOT rotate_ends) AS next, max(rotate_paid_to) AS last FROM accounts WHERE ${inOrder(o)} AND owner_id = $2 AND rotate_paid_to IS NOT NULL`, [o.id, o.user_id]);
     return !r.n ? { state: 'off', accounts: 0, cents: 0, at: null } : r.on ? { state: r.next <= now ? 'unpaid' : 'on', accounts: r.on, cents: Math.round(r.cents), at: iso(r.next) } : { state: 'stopped', accounts: r.n, cents: 0, at: iso(r.last) };
   };
   // Stops paying for it, or goes on after all. What was paid for isn't given back: they rotate until then
   on('POST /orders/:id/renew', { body: { on: bool } }, async (c) => {
     const o = await write(c, async (q) => {
-      const r = await mine(c, q, 'FOR UPDATE'), is = `${inOrder(r)} AND owner_id = $2 AND rotate_paid_to IS NOT NULL`; if (r.rotate_each === null && !r.renewal) throw new Refused(409, 'not_monthly', 'Nothing in this order is paid for each month.');
+      const r = await mine(c, q, 'FOR UPDATE'); if (r.month_to) return app.memberRenew(q, r, c.body.on, c.now); const is = `${inOrder(r)} AND owner_id = $2 AND rotate_paid_to IS NOT NULL`; if (r.type === 'presence' || (r.rotate_each === null && !r.renewal)) throw new Refused(409, 'not_monthly', 'Nothing in this order is paid for each month.');
       if (c.body.on) await q(`UPDATE accounts SET rotate_ends = false WHERE ${is}`, [r.id, c.user.id]);
       else {
         // one that is waiting for money has nothing left to run
@@ -318,6 +323,7 @@ export function orderRoutes(app) {
   on('GET /orders', {}, async (c) => {
     const sp = c.url.searchParams, args = [c.user.id], w = ['user_id = $1'], page = int(c, 'page', 1, 100_000, 1), per = int(c, 'per_page', 1, 100, 50);
     if (PLATFORMS.includes(sp.get('platform'))) { args.push(sp.get('platform')); w.push(`platform = $${args.length}`); }
+    if (sp.get('type') === 'members') { args.push(MEMBERS); w.push(`type = ANY($${args.length})`); }
     if (TYPES.includes(sp.get('type'))) { args.push(sp.get('type')); w.push(`type = $${args.length}`); }
     const st = sp.get('status'), of = st === 'active' ? ACTIVE : STATES.includes(st) ? [st] : null; if (of) { args.push(of); w.push(`status = ANY($${args.length})`); }
     const { n } = await db.q.one(`SELECT count(*)::int AS n FROM orders WHERE ${w.join(' AND ')}`, args);

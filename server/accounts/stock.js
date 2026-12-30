@@ -123,6 +123,8 @@ export function stockRoutes(app) {
       const made = [], changed = new Set(), acts = [], off = new Map(), on = [];
       for (const l of lines) {
         const u = by.uuid.get(l.uuid); let r = by.roblox_id.get(l.roblox_id) || (u && !(l.roblox_id && u.roblox_id) ? u : null) || by.key.get(l.key);
+        // Discord's are sold as a username and password, so one without them is nothing to sell
+        if (!r && platform === 'discord' && l.purpose === 'sale' && !(l.password && l.is.username)) { missing++; continue; }
         if (!r && (!l.key || l.dead)) { missing++; continue; } // entries for an account that isn't here, or one that is no use any more
         if (!r) {
           const id = 'acc_' + pick(ID, 12);
