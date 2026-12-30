@@ -35,9 +35,9 @@ test('buying takes the money and hands over the accounts, and the order says so'
   const r = must(await buy(b, 30, LA, { profile: { avatar: false, display_name: false, bio: false, rotate: false }, waitlist: false, total_cents: 18 }), 201).body, now = new Date(t.time).toISOString().replace('.000', '');
   assert.match(r.id, /^ord_[A-Za-z0-9]{12}$/);
   assert.deepEqual(r, { id: r.id, platform: 'roblox', type: 'accounts', title: '30 accounts', location: { country_code: 'us', country: 'United States', city: 'Los Angeles' }, note: null, status: 'delivered', progress: null, created_at: now, downloadable: true, cancellable: false,
-    target: null, quantity: 30, spread: null, finishes_at: null, finished_at: now, fill_by: null, includes: null, total_cents: 18, refunded_cents: null, message: null });
+    target: null, quantity: 30, spread: null, finishes_at: null, finished_at: now, fill_by: null, includes: null, total_cents: 18, refunded_cents: null, monthly_cents: null, renewal: false, message: null });
   assert.equal(await balance(b), 982); assert.equal(await has(b), 30); assert.equal((await b.get('/roblox/catalog')).body.locations[0].cities[0].stock, 10);
-  assert.deepEqual(must(await b.get('/orders/' + r.id), 200).body, r); assert.deepEqual((await b.get('/orders')).body, { total: 1, orders: [r] });
+  assert.deepEqual(must(await b.get('/orders/' + r.id), 200).body, { ...r, renews: null }); assert.deepEqual((await b.get('/orders')).body, { total: 1, orders: [r] });
   assert.deepEqual((await t.sql('SELECT cents::int, title, note, order_id FROM balance_changes WHERE user_id = $1 AND cents < 0', [b.id])), [{ cents: -18, title: '30 accounts', note: r.id, order_id: r.id }]);
   const m = t.letter(b.email); assert.equal(m.subject, 'Your 30 accounts are ready'); assert.match(m.text, /Los Angeles, United States/); assert.match(m.text, /\$0\.18/); assert.ok(m.text.includes('/panel/#order/' + r.id)); assert.doesNotMatch(m.text, /made-up-cookie|FernOtter/);
   const one = (await b.get('/roblox/accounts')).body.accounts[0]; assert.equal((await b.get(`/roblox/accounts/${one.id}/logs`)).body.logs[0].message, 'Delivered');

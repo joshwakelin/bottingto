@@ -293,7 +293,7 @@ export async function accounts({ config, mail, providers, leaked, now = () => ne
 
   // Clears out what has run its course, and deletes accounts whose time is up. Run it every hour or so.
   handle.sweep = async (at = now()) => {
-    await app.fill(at); await app.rotations(at); await app.jobsLate(at); await app.readersSweep(at);
+    await app.fill(at); await app.renewals(at); await app.rotations(at); await app.jobsLate(at); await app.readersSweep(at);
     const due = await db.q('SELECT id FROM users WHERE deletes_at <= $1', [at]), c = { now: at, ip: null };
     for (const { id } of due) await db.tx(async (q) => {
       const u = await q.one('SELECT id FROM users WHERE id = $1 AND deletes_at <= $2 FOR UPDATE', [id, at]); if (!u) return;

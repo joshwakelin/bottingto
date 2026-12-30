@@ -11,6 +11,8 @@ export const FUNDS = { min_cents: 500, max_cents: 200_000, default_cents: 2500, 
 
 // Changes made to an account itself, each for one account. The tool that looks after the accounts makes them (jobs.js)
 export const EXTRAS = ['avatar', 'display_name', 'bio', 'rotate'];
+// The ones that go on by themselves, and are paid for again each month until they are stopped (`renewals` in orders.js)
+export const MONTHLY = ['rotate'];
 // Each platform's own actions: sent to a profile, a game, a server or a post over some days. SENDS is all of them
 export const SENT = { roblox: ['followers', 'friend_requests', 'game_likes'], discord: ['online_members', 'offline_members'], instagram: ['likes', 'followers', 'comments', 'views'] };
 export const SENDS = [...new Set(Object.values(SENT).flat())];
@@ -48,7 +50,7 @@ export function priceRoutes(app) {
   };
   app.pricing = async (platform) => { const { at } = await app.prices(db.q, platform); return {
     account_cents: at('accounts'), country_cents: at('country'), city_cents: at('city'),
-    ...Object.fromEntries(SENT[platform].map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])),
+    ...Object.fromEntries(SENT[platform].map((k) => [k + '_cents_per_100', at(k)])), customize_cents_per_account: Object.fromEntries(EXTRAS.map((k) => [k, at(k)])), monthly: MONTHLY,
   }; };
 
   // What is for sale on each platform. One that has anything is open in the dashboard, and one that has nothing isn't in it

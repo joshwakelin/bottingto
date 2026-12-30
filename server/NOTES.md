@@ -89,6 +89,7 @@ All of them come with a `message` the page can show as it is.
 | `not_for_sale` | 409 | placing an order | An admin has taken it, or part of it, off sale |
 | `bad_quantity`, `bad_place`, `bad_target`, `key_used` | 400, 400, 400, 409 | placing an order | Under or over what one order can have; a place we never had accounts in; not a username, profile link, game link or place ID; a key used for another order |
 | `bad_price`, `no_price` | 400, 409 | `POST /admin/prices` | Not a price it can have; put on sale before it has one |
+| `not_monthly` | 409 | `POST /orders/{id}/renew` | Nothing in that order is paid for by the month |
 | `nothing_to_change`, `long_name`, `bad_bio` | 400 | `POST /{platform}/orders/customize` | Nothing chosen; a name that is over 20 letters with its number after it; a bio over 1,000 |
 | `kept` | 409 | an admin moving or removing an account | It is set aside for an order on the waitlist |
 | `too_late` | 409 | `POST /orders/:id/cancel` | It was filled a moment ago |
@@ -211,7 +212,7 @@ reaches it in two ways: files going in, and work coming out.
   of who owns what. The tool should ask it, not keep a list of its own: `GET /admin/accounts?status=sold` and
   `status=held`, going on with `after`.
 - **Work out** is a table of jobs: one for each account that has a change paid for (Buy accounts' profile options and
-  Customize), or whose rotation is due (every three weeks). `npm run --silent jobs -- out > jobs.json` gives the next
+  Customize), or whose rotation is due (every three weeks, while the month is paid for: `renewals` in orders.js takes the next one from the balance each hour that any is up). `npm run --silent jobs -- out > jobs.json` gives the next
   5,000, oldest first:
 
   ```json

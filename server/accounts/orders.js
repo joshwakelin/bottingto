@@ -61,7 +61,7 @@ export function orderRoutes(app) {
       id: r.id, platform: r.platform, type: r.type, title: r.title, location: r.location || null, note: r.days && r.status === 'failed' ? r.message : null, status: r.status, progress: going ? { done: r.done + r.failed, total: r.qty } : r.days && r.done && r.failed ? { done: r.done, total: r.qty } : null, // over, and only part of it could be sent
       created_at: iso(r.created_at),
       downloadable: r.type === 'accounts' && r.status === 'delivered', cancellable: r.status === 'waitlist',
-      target: r.target, quantity: r.qty, spread: r.days ? r.days + 'd' : null, finishes_at: ends && !(now && ends < now) ? iso(ends) : null, finished_at: iso(r.finished_at), fill_by: iso(r.fill_by),
+      target: r.target, quantity: r.qty, monthly_cents: r.renewal ? total : r.rotate_each === null ? null : forAll(Number(r.rotate_each), r.qty), renewal: r.renewal, spread: r.days ? r.days + 'd' : null, finishes_at: ends && !(now && ends < now) ? iso(ends) : null, finished_at: iso(r.finished_at), fill_by: iso(r.fill_by),
       includes: r.includes && r.includes.length ? r.includes : null, total_cents: total, refunded_cents: r.refunded_cents === null ? null : Number(r.refunded_cents),
       message: short > 0 ? `We had these ready, but your balance was too low. Add ${dollars(short)} and we'll try again until the 48 hours are up.` : waits && r.done ? `${n(r.done)} of ${n(r.qty)} are set aside for you. You only pay once we have them all, or you can cancel.` : r.message,
     };
@@ -89,7 +89,7 @@ export function orderRoutes(app) {
   };
   const theirs = (o) => ({ platform: o.platform, country: o.location ? o.location.country_code : null, city: o.location ? o.location.city : null, quantity: o.qty, order: o.id });
   // What was to go on each account of an order that has just been delivered
-  const extrasFor = (q, o, now) => o.includes && o.includes.length ? app.giveWork(q, { order: o.id, todo: Object.fromEntries(o.includes.filter((k) => k !== 'rotate').map((k) => [k, null])), rotate: o.includes.includes('rotate'), cents: Number(o.each_cents || 0), now, from: 'accounts a WHERE a.order_id = $1', args: [o.id] }) : null;
+  const extrasFor = (q, o, now) => o.includes && o.includes.length ? app.giveWork(q, { order: o.id, todo: Object.fromEntries(o.includes.filter((k) => k !== 'rotate').map((k) => [k, null])), rotate: o.rotate_each, cents: Number(o.each_cents || 0), now, from: 'accounts a WHERE a.order_id = $1', args: [o.id] }) : null;
   // Gives back what was set aside for an order that won't be having it
   const letGo = (q, id) => q("UPDATE accounts SET status = 'available', order_id = NULL WHERE order_id = $1 AND status = 'kept'", [id]);
   const told = (o) => ({ id: o.id, title: o.title, place: placeName(o.location), total: dollars(Number(o.total_cents)) });
@@ -123,9 +123,9 @@ export function orderRoutes(app) {
       if (ready === undefined) throw new Refused(400, 'bad_place', "We don't have accounts there.");
       crowded = !waiting && ready >= b.quantity; if (!waiting && !crowded) throw out();
       if (!waiting && balanceOf(c) < total) throw poor();
-      const o = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, location, includes, created_at, paid_at, finished_at, fill_by, key, each_cents)
-        VALUES ($1, $2, $14, 'accounts', $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13) RETURNING *`,
-      ['ord_' + pick(ID, 12), c.user.id, title, b.quantity, total, waiting ? 'waitlist' : 'delivered', l && JSON.stringify(l), extras.length ? extras : null, c.now, waiting ? null : c.now, waiting ? new Date(+c.now + WAIT) : null, b.key || null, work, platform]);
+      const o = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, location, includes, created_at, paid_at, finished_at, fill_by, key, each_cents, rotate_each)
+        VALUES ($1, $2, $14, 'accounts', $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $15) RETURNING *`,
+      ['ord_' + pick(ID, 12), c.user.id, title, b.quantity, total, waiting ? 'waitlist' : 'delivered', l && JSON.stringify(l), extras.length ? extras : null, c.now, waiting ? null : c.now, waiting ? new Date(+c.now + WAIT) : null, b.key || null, work, platform, extras.includes('rotate') ? P.at('rotate') : null]);
       await audit(q, c, 'order_placed', { user: c.user.id, session: c.session.id, order: o.id, type: o.type, quantity: o.qty, cents: total, status: o.status });
       if (waiting) return o;
       await app.handOver(q, c.user.id, { ...theirs(o), wait: how === 'turn' }, c.now);
@@ -156,9 +156,9 @@ export function orderRoutes(app) {
       const several = dn.mode === 'set' && n > 1; if (several && [...dn.value].length + 1 + String(n).length > 20) throw wrong('That name is too long with a number after it. Use a shorter one.', 'long_name');
       const P = await app.prices(q, platform), total = forAll(P.each(extras), n); if (b.total_cents !== undefined && b.total_cents !== total) throw new Refused(409, 'price_changed', `The price has changed. This order is ${dollars(total)} now.`);
       const todo = { ...(b.avatar === 'randomize' ? { avatar: null } : {}), ...(dn.mode !== 'keep' ? { display_name: several ? null : dn.value } : {}), ...(b.bio ? { bio: b.bio } : {}) }, work = Object.keys(todo).length > 0;
-      const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, includes, created_at, paid_at, finished_at, told_at, done, key)
-        VALUES ($1, $2, $12, 'customize', $3, $4, $5, $6, $7, $8, $8, $9, $9, $10, $11) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, `Customize ${n.toLocaleString('en-US')} account${n === 1 ? '' : 's'}`, n, total, work ? 'queued' : 'done', extras, c.now, work ? null : c.now, work ? 0 : n, b.key || null, platform]);
-      await app.giveWork(q, { order: r.id, todo, number: several ? dn.value : null, rotate: b.rotate, list: true, cents: P.each(extras.filter((k) => k !== 'rotate')), now: c.now, from, args });
+      const r = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, includes, created_at, paid_at, finished_at, told_at, done, key, rotate_each)
+        VALUES ($1, $2, $12, 'customize', $3, $4, $5, $6, $7, $8, $8, $9, $9, $10, $11, $13) RETURNING *`, ['ord_' + pick(ID, 12), c.user.id, `Customize ${n.toLocaleString('en-US')} account${n === 1 ? '' : 's'}`, n, total, work ? 'queued' : 'done', extras, c.now, work ? null : c.now, work ? 0 : n, b.key || null, platform, b.rotate ? P.at('rotate') : null]);
+      await app.giveWork(q, { order: r.id, todo, number: several ? dn.value : null, rotate: r.rotate_each, list: true, cents: P.each(extras.filter((k) => k !== 'rotate')), now: c.now, from, args });
       if (b.rotate) await app.did(q, (await q(`SELECT a.id FROM ${from}`, args)).map((x) => x.id), 'rotation_on', c.now);
       c.later.push(...(await pay(q, c.user, r, c.now)));
       await audit(q, c, 'order_placed', { user: c.user.id, session: c.session.id, order: r.id, type: r.type, quantity: n, cents: total, status: r.status });
@@ -196,6 +196,65 @@ export function orderRoutes(app) {
     });
     return view(o);
   });
+
+  // ---- rotating profiles: another month
+  // The accounts of an order that changed or delivered them, whichever it was
+  const inOrder = (o) => (o.type === 'accounts' ? 'order_id = $1' : 'num IN (SELECT account FROM jobs WHERE order_id = $1)'), many = (n) => `${n.toLocaleString('en-US')} account${n === 1 ? '' : 's'}`;
+  const OFF = 'rotate_at = NULL, rotate_paid_to = NULL, rotate_cents = NULL, rotate_ends = false, rotate_asked_at = NULL', GRACE = 7 * DAY;
+  // How an order's accounts are doing: `on` until the next payment, `unpaid` while they wait for money, `stopped` until what was paid for
+  // is over, then `off`. None for an order that has nothing to do with it.
+  const renews = async (o, now) => {
+    if (o.rotate_each === null && !o.renewal) return null; if (!o.paid_at) return null;
+    const r = await db.q.one(`SELECT count(*) FILTER (WHERE NOT rotate_ends)::int AS on, count(*)::int AS n, coalesce(sum(rotate_cents) FILTER (WHERE NOT rotate_ends), 0)::float8 AS cents, min(rotate_paid_to) FILTER (WHERE NOT rotate_ends) AS next, max(rotate_paid_to) AS last FROM accounts WHERE ${inOrder(o)} AND owner_id = $2 AND rotate_paid_to IS NOT NULL`, [o.id, o.user_id]);
+    return !r.n ? { state: 'off', accounts: 0, cents: 0, at: null } : r.on ? { state: r.next <= now ? 'unpaid' : 'on', accounts: r.on, cents: Math.round(r.cents), at: iso(r.next) } : { state: 'stopped', accounts: r.n, cents: 0, at: iso(r.last) };
+  };
+  // Stops paying for it, or goes on after all. What was paid for isn't given back: they rotate until then
+  on('POST /orders/:id/renew', { body: { on: bool } }, async (c) => {
+    const o = await write(c, async (q) => {
+      const r = await mine(c, q, 'FOR UPDATE'), is = `${inOrder(r)} AND owner_id = $2 AND rotate_paid_to IS NOT NULL`; if (r.rotate_each === null && !r.renewal) throw new Refused(409, 'not_monthly', 'Nothing in this order is paid for each month.');
+      if (c.body.on) await q(`UPDATE accounts SET rotate_ends = false WHERE ${is}`, [r.id, c.user.id]);
+      else {
+        // one that is waiting for money has nothing left to run
+        const off = await q(`UPDATE accounts SET ${OFF} WHERE ${is} AND rotate_paid_to <= $3 RETURNING id`, [r.id, c.user.id, c.now]); if (off.length) await app.did(q, off.map((x) => x.id), 'rotation_off', c.now);
+        await q(`UPDATE accounts SET rotate_ends = true WHERE ${is}`, [r.id, c.user.id]);
+      }
+      await audit(q, c, c.body.on ? 'rotation_goes_on' : 'rotation_stopped', { user: c.user.id, session: c.session.id, order: r.id });
+      return r;
+    });
+    return { ...view(o, balanceOf(c), c.now), renews: await renews(o, c.now) };
+  });
+  // Takes the next month for whoever's is up, all that is due on a platform at once, as an order of its own: so it is in their list, with
+  // what it cost and which accounts. Run every hour, before the ones that are due to change are handed out (`sweep`, accounts.js).
+  app.renewals = async (at) => {
+    const did = { renewed: 0, waiting: 0, off: 0 }, c = { now: at, ip: null };
+    for (const { owner_id, platform } of await db.q("SELECT DISTINCT owner_id, platform FROM accounts WHERE rotate_paid_to <= $1 AND status = 'delivered' ORDER BY 1, 2", [at])) {
+      const mail = await db.tx(async (q) => {
+        const u = await hold(q, owner_id); if (!u) return [];
+        const up = await q('SELECT num::float8 AS num, id, rotate_cents::float8 AS cents, rotate_ends AS ends, rotate_paid_to AS paid_to, rotate_asked_at AS asked FROM accounts WHERE owner_id = $1 AND platform = $2 AND rotate_paid_to <= $3 ORDER BY num FOR UPDATE', [u.id, platform, at]), away = !!(u.suspended_at || u.deletes_at), letters = u.mail_orders && !away;
+        const mail = [], nums = (l) => l.map((a) => a.num), cost = (l) => Math.round(l.reduce((s, a) => s + Math.round(a.cents * 100), 0) / 100), late = (since) => since && +at - +since >= GRACE, has = Number(u.balance_cents);
+        const off = async (l) => { if (l.length) { await q(`UPDATE accounts SET ${OFF} WHERE num = ANY($1::bigint[])`, [nums(l)]); await app.did(q, l.map((a) => a.id), 'rotation_off', at); did.off += l.length; } };
+        // stopped by them; or theirs who can't be charged just now, and hasn't been able to for a week
+        await off(up.filter((a) => a.ends || (away && late(a.paid_to)))); let due = up.filter((a) => !a.ends); if (!due.length || away) return mail;
+        // a week after they were told there wasn't the money, there still isn't
+        if (has < cost(due)) { const over = due.filter((a) => late(a.asked)); await off(over); due = due.filter((a) => !over.includes(a)); if (over.length && letters) mail.push(() => send(u.email, letter.rotationOver({ n: many(over.length) }))); if (!due.length) return mail; }
+        const n = due.length, total = cost(due);
+        if (has < total) {
+          did.waiting += n; const fresh = due.filter((a) => !a.asked); if (!fresh.length) return mail;
+          await q('UPDATE accounts SET rotate_asked_at = $2 WHERE num = ANY($1::bigint[])', [nums(fresh), at]);
+          if (letters) mail.push(() => send(u.email, letter.rotationWaits({ n: many(n), total: dollars(total), has: dollars(has), by: new Date(+at + GRACE) }))); return mail;
+        }
+        const o = await q.one(`INSERT INTO orders (id, user_id, platform, type, title, qty, total_cents, status, includes, created_at, paid_at, finished_at, told_at, done, renewal)
+          VALUES ($1, $2, $3, 'customize', $4, $5, $6, 'done', '{rotate}', $7, $7, $7, $7, $5, true) RETURNING *`, ['ord_' + pick(ID, 12), u.id, platform, `Rotating profiles for ${many(n)}`, n, total, at]);
+        await q("INSERT INTO jobs (order_id, account, todo, created_at, state, done_at) SELECT $1, x, '{}', $3, 'done', $3 FROM unnest($2::bigint[]) AS x", [o.id, nums(due), at]);
+        // on time, the months follow on from each other; after a wait, the next one starts now
+        const [{ next }] = await q("WITH paid AS (UPDATE accounts SET rotate_paid_to = CASE WHEN rotate_paid_to > $2::timestamptz - interval '1 day' THEN rotate_paid_to ELSE $2::timestamptz END + interval '1 month', rotate_asked_at = NULL WHERE num = ANY($1::bigint[]) RETURNING rotate_paid_to) SELECT min(rotate_paid_to) AS next FROM paid", [nums(due), at]);
+        mail.push(...(await pay(q, u, o, at))); if (letters) mail.push(() => send(u.email, letter.renewed({ id: o.id, n: many(n), total: dollars(total), next })));
+        await audit(q, c, 'rotation_renewed', { user: u.id, order: o.id, quantity: n, cents: total }); did.renewed += n; return mail;
+      });
+      for (const f of mail) f();
+    }
+    return did;
+  };
 
   // ---- the waitlist. What comes in goes to whoever has waited longest, before anyone else can buy it: it is set aside for
   // their order, and the order is delivered, and paid for, once it has all it asked for. That is only done for orders their
@@ -272,7 +331,7 @@ export function orderRoutes(app) {
     const rows = (await app.ordersAll(c.user.id)).map((o) => [o.id, o.created_at, o.platform, o.type, o.title, o.status, o.location && o.location.city, o.location && o.location.country, o.quantity, usd(['waitlist', 'cancelled'].includes(o.status) && o.refunded_cents === null ? null : o.total_cents), usd(o.refunded_cents), o.finished_at]);
     return c.file(Buffer.from(app.csv([head, ...rows]), 'utf8'), 'text/csv; charset=utf-8', 'orders.csv');
   });
-  on('GET /orders/:id', {}, async (c) => view(await mine(c), balanceOf(c), c.now));
+  on('GET /orders/:id', {}, async (c) => { const o = await mine(c); return { ...view(o, balanceOf(c), c.now), renews: await renews(o, c.now) }; });
   on('GET /orders/:id/accounts', {}, async (c) => { const o = await mine(c), page = int(c, 'page', 1, 100_000, 1), per = int(c, 'per_page', 1, 100, 8); return { page, per_page: per, ...(await (o.type === 'accounts' ? app.ownedIn : app.changedIn)(c.user.id, o.id, per, (page - 1) * per)) }; });
   on('GET /orders/:id/cookies', {}, async (c) => {
     const o = await mine(c); if (o.type !== 'accounts' || o.status !== 'delivered') throw new Refused(409, 'not_ready', 'This order has no accounts to download.');

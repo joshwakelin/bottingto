@@ -56,7 +56,7 @@ const acts = (a) => a && typeof a === 'object' && Array.isArray(a.activity) ? a.
 // What is sold, as the Prices page shows it: [title, what a price is for, [[id, name, a line under it], ...]]. Accounts are the
 // same on every platform, and each has its own actions. The prices are the API's.
 const ABOUT = [['Accounts', 'Per account', [['accounts', 'Account cookies', ''], ['country', 'Country targeting', 'Added to the price'], ['city', 'City targeting', "Added in place of the country's"]]],
-  ['Changing accounts', 'Per account', [['avatar', 'Random avatar', ''], ['display_name', 'Display name', ''], ['bio', 'Bio', ''], ['rotate', 'Rotating profile', 'A new avatar and name every three weeks']]]];
+  ['Changing accounts', 'Per account', [['avatar', 'Random avatar', ''], ['display_name', 'Display name', ''], ['bio', 'Bio', ''], ['rotate', 'Rotating profile', 'For each month it is on: a new avatar and name every three weeks']]]];
 const SOLD = {
   roblox: [...ABOUT, ['Actions', 'Per 100', [['followers', 'Followers', ''], ['friend_requests', 'Friend requests', ''], ['game_likes', 'Game likes', '']]],
     ['Management', 'Per account', [['ban_check', 'Ban check', 'Finds and tags the moderated ones among all the accounts somebody has']]]],

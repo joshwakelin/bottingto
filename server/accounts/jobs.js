@@ -40,9 +40,11 @@ export function jobWork(app) {
   // Writes a job for every account `from` finds: SQL for after FROM, with the accounts as `a`, and its values. `todo` is
   // what to change; `number` is a name to give them all, with a number after it. Turning rotation on is ours to do, so with
   // nothing else there is no work, and `list` still writes down which accounts it was for.
-  app.giveWork = async (q, { order, todo, number = null, rotate = false, list = false, cents, now, from, args }) => {
+  // `rotate` is what a month of it costs for each account, or null to leave it as it is: one that is on already is paid for a month longer.
+  app.giveWork = async (q, { order, todo, number = null, rotate = null, list = false, cents, now, from, args }) => {
     const p = (i) => '$' + (args.length + i);
-    if (rotate) await q(`UPDATE accounts SET rotate_at = ${p(1)} WHERE num IN (SELECT a.num FROM ${from})`, [...args, new Date(+now + WEEKS)]);
+    if (rotate !== null) await q(`UPDATE accounts SET rotate_at = coalesce(rotate_at, ${p(1)}), rotate_cents = ${p(2)}, rotate_ends = false, rotate_asked_at = NULL,
+      rotate_paid_to = CASE WHEN rotate_at IS NOT NULL AND rotate_paid_to IS NULL THEN NULL ELSE greatest(rotate_paid_to, ${p(3)}::timestamptz) + interval '1 month' END WHERE num IN (SELECT a.num FROM ${from})`, [...args, new Date(+now + WEEKS), rotate, now]);
     const work = Object.keys(todo).length > 0;
     if (work || list) await q(`INSERT INTO jobs (order_id, account, todo, cents, created_at, state, done_at)
       SELECT ${p(1)}, a.num, ${p(2)}::jsonb || CASE WHEN ${p(3)}::text IS NULL THEN '{}' ELSE jsonb_build_object('display_name', ${p(3)}::text || ' ' || row_number() OVER (ORDER BY a.num)) END, ${p(4)}, ${p(5)}, ${p(6)}, ${p(7)} FROM ${from}`, [...args, order, json(todo), number, cents, now, work ? 'waiting' : 'done', work ? null : now]);
@@ -102,7 +104,8 @@ export function jobWork(app) {
     return out;
   };
 
-  // Accounts whose avatar and name change by themselves: a job for each that is due, which costs nothing more.
-  app.rotations = async (now, most = 5000) => (await db.q.one(`WITH due AS MATERIALIZED (SELECT a.num FROM accounts a JOIN users u ON u.id = a.owner_id WHERE a.rotate_at <= $1 AND a.status = 'delivered' AND u.suspended_at IS NULL AND u.deletes_at IS NULL ORDER BY a.rotate_at LIMIT $3 FOR UPDATE OF a SKIP LOCKED),
+  // Accounts whose avatar and name change by themselves: a job for each that is due, which is part of the month that was paid for.
+  // While a month isn't paid they wait, and are due at once when it is.
+  app.rotations = async (now, most = 5000) => (await db.q.one(`WITH due AS MATERIALIZED (SELECT a.num FROM accounts a JOIN users u ON u.id = a.owner_id WHERE a.rotate_at <= $1 AND (a.rotate_paid_to IS NULL OR a.rotate_paid_to > $1) AND a.status = 'delivered' AND u.suspended_at IS NULL AND u.deletes_at IS NULL ORDER BY a.rotate_at LIMIT $3 FOR UPDATE OF a SKIP LOCKED),
       moved AS (UPDATE accounts a SET rotate_at = $2 FROM due WHERE a.num = due.num RETURNING a.num), made AS (INSERT INTO jobs (account, todo, created_at) SELECT num, '{"avatar": null, "display_name": null}', $1 FROM moved RETURNING 1) SELECT count(*)::int AS n FROM made`, [now, new Date(+now + WEEKS), most])).n;
 }

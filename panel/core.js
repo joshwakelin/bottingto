@@ -194,6 +194,8 @@ const day = (iso, read = (x) => new Date(x)) => {
 };
 // "3 – 20 Dec", or "28 Nov – 3 Dec"
 const span = (a, b) => { const far = a.getFullYear() !== b.getFullYear(), o = (d, m, y) => d.toLocaleDateString('en-GB', Object.assign({ day: 'numeric' }, m ? { month: 'short' } : {}, y ? { year: 'numeric' } : {})).replace(/ /g, '\u00a0'); return o(a, far || a.getMonth() !== b.getMonth(), far) + '\u00a0\u2013 ' + o(b, true, far || b.getFullYear() !== new Date().getFullYear()); };
+// this day next month, or the last one of it
+const inMonth = () => { const d = new Date(), n = d.getDate(); d.setMonth(d.getMonth() + 1); if (d.getDate() !== n) d.setDate(0); return d; };
 const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York' });
 const ago = (iso) => {
@@ -299,12 +301,14 @@ const PK = { av: 'avatar', dn: 'display_name', bio: 'bio', rot: 'rotate' };
 // What others see next to an account, where the platform shows it (Discord): none, one that stays, or one that changes by itself. This is
 // the choice as the form keeps it, and presenceOf is the same as the API takes it: null for none, and nothing at all where it isn't sold.
 const STATUS = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' }, TEXTS = 50, TEXT = 128;
-const statusForm = (p) => Object.assign({ m: 'none', one: 'online', of: ['online', 'idle', 'dnd'], ev: 'few_hours', day: true, tx: 'none', own: '' }, p && { m: p.mode, tx: p.text ? p.text.mode : 'none', own: ((p.text && p.text.lines) || []).join('\n') }, p && p.status && { one: p.status }, p && p.statuses && { of: p.statuses, ev: p.change, day: p.hours === 'local_day' });
+const statusForm = (p) => Object.assign({ m: 'none', one: 'online', of: ['online', 'idle', 'dnd'], tx: false, own: '' }, p && { m: p.mode, tx: !!p.text, own: ((p.text && p.text.lines) || []).join('\n') }, p && p.status && { one: p.status }, p && p.statuses && { of: p.statuses });
+// what is paid again each month, until it is stopped: the catalog says which
+const monthly = (P, k) => (P.monthly || []).indexOf(k) >= 0;
 const linesOf = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
 const presenceOf = (s, R) => {
   if (!R) return undefined; if (!s || !s.m || s.m === 'none' || R[s.m] == null) return null;
-  const own = s.tx === 'own' ? linesOf(s.own).slice(0, TEXTS).map((x) => x.slice(0, TEXT)) : [], text = R.text == null ? null : s.tx === 'ours' ? { mode: 'ours' } : own.length ? { mode: 'own', lines: own } : null;
-  return s.m === 'fixed' ? { mode: 'fixed', status: s.one, text } : { mode: 'dynamic', statuses: Object.keys(STATUS).filter((k) => s.of.indexOf(k) >= 0), change: s.ev, hours: s.day ? 'local_day' : 'always', text };
+  const own = linesOf(s.own).slice(0, TEXTS).map((x) => x.slice(0, TEXT)), text = R.text == null || !s.tx ? null : own.length ? { mode: 'own', lines: own } : { mode: 'ours' };
+  return s.m === 'fixed' ? { mode: 'fixed', status: s.one, text } : { mode: 'dynamic', statuses: Object.keys(STATUS).filter((k) => s.of.indexOf(k) >= 0), text };
 };
 // What an accounts order comes to, and how many are ready for it. `q` holds the quantity (qa), the place (co and ci: a country code
 // and a city name, '' for any) and what goes on each account (pf, and ps for its status), each of which costs the same as changing it later; what has no price isn't for sale, and is left out. Buy accounts shows it, and Add funds works out from it what a waiting order still needs.
@@ -314,7 +318,9 @@ function quote(cat, q) {
   const rate = tier === 1 ? P.country_cents : tier === 2 ? P.city_cents : 0, base = forAll(P.account_cents, q.qa), extra = tier ? forAll(rate, q.qa) : 0;
   const CZ = P.customize_cents_per_account || {}, on = Object.keys(PK).filter((k) => q.pf && q.pf[k] && CZ[PK[k]] != null), prof = forAll(on.reduce((n, k) => n + CZ[PK[k]], 0), q.qa);
   const R = P.presence_cents_per_account, presence = presenceOf(q.ps, R), pres = presence ? forAll(R[presence.mode] + (presence.text ? R.text : 0), q.qa) : 0;
-  return { C, K, tier, rate, base, extra, prof, on, presence, pres, total: base == null || extra == null ? null : base + extra + prof + pres, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
+  // what of it is paid again each month
+  const again = forAll(on.reduce((n, k) => n + (monthly(P, PK[k]) ? CZ[PK[k]] : 0), 0), q.qa) + (presence && monthly(P, presence.mode) ? pres : 0);
+  return { C, K, tier, rate, base, extra, prof, on, presence, pres, again, total: base == null || extra == null ? null : base + extra + prof + pres, stock: !C ? L.reduce((n, c) => n + ready(c), 0) : K ? K.stock || 0 : ready(C) };
 }
 // An order gets a key of its own, which stays the same for as long as the order does: if the answer never came and the button is
 // pressed again, the API knows it for the one it has. `sent` forgets it.

@@ -153,6 +153,9 @@ The same object everywhere: in the lists, on the order's own page, and in the an
 | `finishes_at` | When you expect it to be done, while `queued` or `sending`. Move it if things run late |
 | `finished_at` | When it was delivered, sent, done, failed or cancelled |
 | `fill_by` | Waitlist orders: 48 hours after `created_at` |
+| `monthly_cents` | What it comes to each month after the first, or `null` when nothing in it is by the month |
+| `renewal` | `true` for an order that is another month of something, made by us and not by them |
+| `renews` | Only from `GET /orders/{id}` and `POST /orders/{id}/renew`, and `null` when nothing is by the month: `{ state, accounts, cents, at }`. `on`: `cents` is taken on `at`. `unpaid`: the balance is too low, and they wait. `stopped`: they go on until `at`, and then it is off. `off` |
 | `presence` | What was asked for next to each account (accounts, Discord), as it was sent. `null` or left out for none |
 | `includes` | What was put on each account (accounts) or changed (customize): any of `avatar`, `display_name`, `bio`, `rotate` |
 | `total_cents` | The price of the order. `null` hides it. The waitlist shows it as "Total if filled", so charge when it's filled |
@@ -357,6 +360,7 @@ the time only to the minute. `id` must not come from the account. The page shows
     "game_likes_cents_per_100": 100,
     "customize_cents_per_account": { "avatar": 1, "display_name": 1, "bio": 1, "rotate": 1 },
     "presence_cents_per_account": { "fixed": 0.5, "dynamic": 1, "text": 0.5 },
+    "monthly": ["rotate"],
     "ban_check_cents": 0.1
   },
   "limits": {
@@ -426,6 +430,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 | `POST /instagram/orders/likes`, `…/followers`, `…/comments`, `…/views` | `{ target, quantity, spread, total_cents, key }` |
 | `POST /{platform}/orders/customize` | `{ account_ids, all, location, avatar, display_name: { mode, value }, bio, rotate, total_cents, key }` |
 | `POST /orders/{id}/cancel` | none |
+| `POST /orders/{id}/renew` | `{ on }`: `false` stops paying for another month, `true` goes on after all. `200` with the `Order` |
 
 - **Accounts:** `location.city` is `null` for a whole country; `location` is `null`
   for any location. `profile` flags say what each account gets: a random avatar, a
@@ -440,17 +445,19 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 
   ```json
   { "mode": "fixed", "status": "idle", "text": null }
-  { "mode": "dynamic", "statuses": ["online", "idle", "dnd"], "change": "few_hours", "hours": "local_day",
-    "text": { "mode": "own", "lines": ["at work", "brb"] } }
+  { "mode": "dynamic", "statuses": ["online", "idle", "dnd"], "text": { "mode": "own", "lines": ["at work", "brb"] } }
   ```
 
-  A status is `online`, `idle`, `dnd` or `offline` (Discord's `invisible`); a fixed one is never `offline`, and a dynamic one has at least two.
-  `change` is about how often each account moves to another: `hourly`, `few_hours` or `daily`, at its own times and not all at once.
-  `hours` is `local_day` (offline at night, by the clock of the city the account lives in) or `always`. `text` is `null`,
-  `{ "mode": "ours" }` for lines you write, or `own` with 1 to 50 `lines` of up to 128 characters: a fixed account keeps one of them, a dynamic
-  one takes another with each change. Charge `fixed` or `dynamic`, and `text` on top when there is any, for every account. Discord shows a
-  status only while an account is connected, so somebody has to hold that connection: the page says that we do. Answer with the same
-  `presence` on the `Order`: the confirmation, the order's page and Order again use it.
+  A status is `online`, `idle`, `dnd` or `offline` (Discord's `invisible`); a fixed one is never `offline`, and a dynamic one has at least two:
+  each account moves to another at random through the day, at its own times. `text` is `null`, `{ "mode": "ours" }` for lines you write, or
+  `own` with 1 to 50 `lines` of up to 128 characters: a fixed account keeps one of them, a dynamic one takes another with each change.
+  Charge `fixed` or `dynamic`, and `text` on top when there is any, for every account. Discord shows a status only while an account is
+  connected, so somebody has to hold that connection: the page says that we do. Answer with the same `presence` on the `Order`: the
+  confirmation, the order's page and Order again use it. **The server doesn't sell statuses yet.**
+- **By the month.** What is in the catalog's `pricing.monthly` (`rotate`, and `dynamic` when there are statuses) is paid for again each month. The
+  first month is in the order's total; `monthly_cents` on the `Order` is what each one after comes to, at the price it was bought at. Each
+  is taken from the balance as an order of its own (`renewal: true`, type `customize`), so it is in their list. When the balance is too
+  low the accounts stop changing, they are emailed, and it goes on by itself once there is enough; after a week it is turned off.
 - **`key` and `total_cents`** (all of them): `key` is made by the page, once for each order, and is the same when that
   order is sent again because the answer never came. Answer a key you have seen with the order it made, and
   charge nothing. `total_cents` is the total that was on the screen: when it isn't yours, answer `409` with
@@ -463,7 +470,7 @@ from `/me`, so answer with the whole order. Seven seconds later it opens the ord
 - **Customize:** send `account_ids`, or `all: true` for every
   account. With `all`, `location: { country_code, city }` means every account in that place; it is left out for all of them. `avatar` is `keep` or `randomize`. `display_name.mode` is `keep`,
   `randomize` or `set`; with `set` and several accounts, number the name for each one.
-  `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation.
+  `bio` is the new bio, or `null` to keep each one. `rotate` turns on rotation, for a month at a time; for accounts it is on for already, it adds a month.
   Charge the prices in `customize_cents_per_account`, and log each change on each account. The order is
   `queued`, then `sending` with its `progress`, then `done`. What couldn't be changed is refunded; when none
   could, it is `failed`.
