@@ -237,7 +237,7 @@ test('POST /me/email and /me/email/verify: the new address takes over once its c
   s = must(await b.post('/me/email/verify', { code }), 200).body;
   assert.equal(s.email, 'New-Address@example.com'); assert.equal(s.pending_email, null); assert.notEqual(b.cookie('session'), before);
   assert.match(t.letter('old-address@example.com').subject, /email address was changed/); assert.match(t.letter('old-address@example.com').text, /New-Address@example\.com/);
-  assert.match(t.letter('new-address@example.com').subject, /now your bots\.sc email/);
+  assert.match(t.letter('new-address@example.com').subject, /now your alts\.sc email/);
   assert.equal((await b.post('/me/email/verify', { code })).status, 400, 'once');
   must(await t.browser().post('/auth/login', { login: 'new-address@example.com', password: PASSWORD }), 200);
   assert.equal((await t.browser().post('/auth/login', { login: 'old-address@example.com', password: PASSWORD })).status, 401);
@@ -269,7 +269,7 @@ test('POST /me/email: the same answer when the address belongs to someone else, 
   const taken = await b.post('/me/email', { email: 'Belongs-To-Owner@example.com' }), free = await c.post('/me/email', { email: 'belongs-to-nobody@example.com' });
   assert.equal(taken.status, 200); assert.deepEqual(taken.body, free.body); assert.deepEqual([...taken.headers.keys()].sort(), [...free.headers.keys()].sort());
   assert.equal(must(await b.get('/me/settings'), 200).body.pending_email, 'Belongs-To-Owner@example.com', 'and the page looks the same afterwards');
-  assert.match(t.letter(owner.email).subject, /already has a bots\.sc account/); assert.doesNotMatch(t.letter(owner.email).text, /\b\d{6}\b/, 'no code is sent, so none can be right');
+  assert.match(t.letter(owner.email).subject, /already has an alts\.sc account/); assert.doesNotMatch(t.letter(owner.email).text, /\b\d{6}\b/, 'no code is sent, so none can be right');
   for (const code of ['000000', '123456']) assert.equal((await b.post('/me/email/verify', { code })).status, 400);
   assert.equal((await t.user(b.username)).email, b.email);
   // taken between asking and entering the code: the database decides
@@ -327,7 +327,7 @@ test('two-step login: turning it on', async () => {
   let r = await b.post('/me/two-step/verify', { code: '123456' }); assert.equal(r.status, 400, 'nothing was started'); assert.equal(r.error, 'setup_expired');
   await t.confirm(b);
   const s = must(await b.post('/me/two-step'), 200).body;
-  assert.match(s.key, /^[A-Z2-7]{32}$/); assert.equal(new URL(s.uri).searchParams.get('secret'), s.key); assert.match(s.uri, new RegExp('^otpauth://totp/bots\\.sc:' + b.username + '\\?'));
+  assert.match(s.key, /^[A-Z2-7]{32}$/); assert.equal(new URL(s.uri).searchParams.get('secret'), s.key); assert.match(s.uri, new RegExp('^otpauth://totp/alts\\.sc:' + b.username + '\\?'));
   // nothing is on yet
   assert.deepEqual(must(await b.get('/me/settings'), 200).body.two_step, { on: false, codes_left: 0 });
   assert.deepEqual(must(await t.browser().post('/auth/login', { login: b.username, password: PASSWORD }), 200).body, { logged_in: true });
@@ -424,7 +424,7 @@ test('sessions: logging one out, and logging out all the others', async () => {
 test('GET /me/export: a zip of everything, with no secrets in it', async () => {
   const b = await t.twoStep(await t.signup({ email: 'exporter@example.com', username: 'exporter' }));
   const r = must(await b.get('/me/export'), 200);
-  assert.equal(r.headers.get('content-type'), 'application/zip'); assert.equal(r.headers.get('content-disposition'), 'attachment; filename="bots-sc-exporter.zip"'); assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.headers.get('content-type'), 'application/zip'); assert.equal(r.headers.get('content-disposition'), 'attachment; filename="alts-sc-exporter.zip"'); assert.equal(r.headers.get('cache-control'), 'no-store');
   const files = Object.fromEntries(unzip(r.raw).map((f) => [f.name, f.data]));
   assert.deepEqual(Object.keys(files).sort(), ['README.txt', 'account.json', 'accounts.json', 'balance.json', 'logins.json', 'logs.json', 'orders.json', 'payments.json']);
   const account = JSON.parse(files['account.json']); assert.equal(account.id, b.id); assert.equal(account.email, 'exporter@example.com'); assert.equal(account.two_step.on, true);

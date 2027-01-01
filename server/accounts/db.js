@@ -28,7 +28,7 @@ export const pinned = (url) => {
 };
 
 export function connect(url, { max = 10 } = {}) {
-  const pool = new pg.Pool({ ...pinned(url), max, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5_000, statement_timeout: 10_000, lock_timeout: 5_000, idle_in_transaction_session_timeout: 15_000, application_name: 'bots.sc api' });
+  const pool = new pg.Pool({ ...pinned(url), max, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5_000, statement_timeout: 10_000, lock_timeout: 5_000, idle_in_transaction_session_timeout: 15_000, application_name: 'alts.sc api' });
   pool.on('error', (e) => console.error('database:', e.code || e.message)); // a dropped idle connection must not take the server down
   const q = asker(pool);
   const tx = async (fn) => {

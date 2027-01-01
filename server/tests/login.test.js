@@ -152,7 +152,7 @@ test('two-step login: five wrong codes end the login, and its owner is told', as
   const who = await t.twoStep(await t.signup()), b = t.browser();
   must(await b.post('/auth/login', { login: who.username, password: PASSWORD }), 200);
   for (let i = 0; i < 5; i++) assert.equal((await b.post('/auth/two-step', { code: '00000' + i })).status, 400);
-  assert.match(t.letter(who.email).subject, /Someone has your bots\.sc password/);
+  assert.match(t.letter(who.email).subject, /Someone has your alts\.sc password/);
   t.tick(30_000);
   const r = await b.post('/auth/two-step', { code: codeAt(who.secret, stepAt(t.time)) });
   assert.equal(r.status, 401, 'even the right code, now'); assert.equal(r.error, 'too_many_codes'); assert.equal(b.cookie('login'), null);

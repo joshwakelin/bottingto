@@ -1,14 +1,14 @@
-# bots.sc dashboard API
+# alts.sc dashboard API
 
 The dashboard at `/panel/` is a static page. Everything it shows comes from the
 JSON API below; it holds no data of its own. Until the API answers, the page shows
-loading rows, then a "Couldn't reach bots.sc" banner with a Try again button.
+loading rows, then a "Couldn't reach alts.sc" banner with a Try again button.
 
 ## Basics
 
 - **Base URL:** `/api/v1` on the same origin as the page. To use another one, set
   it before the dashboard script runs:
-  `<script>window.BOTS_CONFIG = { api: 'https://api.bots.sc/v1', signIn: '/login/' }</script>`.
+  `<script>window.BOTS_CONFIG = { api: 'https://api.alts.sc/v1', signIn: '/login/' }</script>`.
 - **Auth:** a session cookie. Requests are sent with `credentials: 'include'`.
   Any `401` sends the browser to `signIn` (default `/login/`) with
   `?next=` set to where they were.
@@ -81,7 +81,7 @@ SameSite=Lax` cookie. It isn't a login, and it can't reach any dashboard endpoin
   "id": "acc_8f2k",
   "username": "novabuilds22",
   "display_name": "Nova",
-  "avatar_url": "https://cdn.bots.sc/avatars/acc_8f2k.png",
+  "avatar_url": "https://cdn.alts.sc/avatars/acc_8f2k.png",
   "bio": "",
   "location": { "country_code": "us", "country": "United States", "city": "Los Angeles" },
   "device": { "name": "Pixel 8", "android": "15", "screen": "1080 × 2400", "graphics": "Mali-G715", "fingerprint": "9f3ac21e7b04d618" },

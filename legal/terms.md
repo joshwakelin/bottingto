@@ -1,6 +1,6 @@
 ---
 title: Terms of Service
-about: The terms for using bots.sc.
+about: The terms for using alts.sc.
 updated: 2026-12-28
 draft: yes
 art: shake

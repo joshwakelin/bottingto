@@ -28,7 +28,7 @@ async function call(fetch, url, init) {
 const form = (o) => new URLSearchParams(o).toString();
 
 // ---- Discord. https://docs.discord.com/developers/topics/oauth2
-export function discord({ id, secret }, { fetch = globalThis.fetch, agent = 'DiscordBot (https://bots.sc, 1)' } = {}) {
+export function discord({ id, secret }, { fetch = globalThis.fetch, agent = 'DiscordBot (https://alts.sc, 1)' } = {}) {
   return {
     issuer: 'https://discord.com',
     url: ({ redirect, state, challenge }) => 'https://discord.com/oauth2/authorize?' + form({ client_id: id, redirect_uri: redirect, response_type: 'code', scope: 'identify email', state, code_challenge: challenge, code_challenge_method: 'S256' }),

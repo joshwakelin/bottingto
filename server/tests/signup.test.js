@@ -129,7 +129,7 @@ test('asking for a code answers the same whether or not the address has an accou
   assert.deepEqual(Object.keys(Object.fromEntries(b.jar)), Object.keys(Object.fromEntries(c.jar)), 'the same cookies either way');
   // the email is what says which, and it goes to the address on the account, not to how it was typed
   assert.equal(t.inbox('HAS-account@example.com').at(-1).to, 'has-account@example.com');
-  assert.match(t.letter('has-account@example.com').text, /already have a bots\.sc account/);
+  assert.match(t.letter('has-account@example.com').text, /already have an alts\.sc account/);
   assert.doesNotMatch(t.letter('no-account@example.com').text, /already have/);
   // and with that code the owner is logged in, not signed up again
   assert.deepEqual(must(await b.post('/auth/verify', { email: 'has-account@example.com', code: t.code('has-account@example.com'), intent: 'signup' }), 200).body, { logged_in: true });
@@ -137,7 +137,7 @@ test('asking for a code answers the same whether or not the address has an accou
 
   const reset1 = await t.browser().post('/auth/code', { email: 'has-account@example.com', intent: 'reset' }), reset2 = await t.browser().post('/auth/code', { email: 'nobody-here@example.com', intent: 'reset' });
   assert.equal(reset1.status, 200); assert.deepEqual(reset1.body, reset2.body);
-  assert.match(t.letter('nobody-here@example.com').subject, /No bots\.sc account/);
+  assert.match(t.letter('nobody-here@example.com').subject, /No alts\.sc account/);
   assert.doesNotMatch(t.letter('nobody-here@example.com').text, /\b\d{6}\b/, 'nothing to guess at');
 });
 
@@ -147,7 +147,7 @@ test('usernames: which are free, which are not, and why', async () => {
   assert.deepEqual(must(await b.get('/auth/username?name=free_name_1'), 200).body, { available: true });
   assert.deepEqual(must(await b.get('/auth/username?name=taken_name'), 200).body, { available: false }, 'without regard to capitals');
   for (const bad of ['ab', 'a'.repeat(21), 'has space', 'dash-ed', 'ém', '']) { const r = must(await b.get('/auth/username?name=' + encodeURIComponent(bad)), 200).body; assert.equal(r.available, false); assert.match(r.reason, /3 to 20 letters, numbers or underscores/); }
-  for (const kept of ['admin', 'Support', 'bots_sc']) assert.equal(must(await b.get('/auth/username?name=' + kept), 200).body.available, false);
+  for (const kept of ['admin', 'Support', 'alts_sc', 'bots_sc']) assert.equal(must(await b.get('/auth/username?name=' + kept), 200).body.available, false);
   assert.equal(must(await b.get('/auth/username'), 200).body.available, false);
 });
 

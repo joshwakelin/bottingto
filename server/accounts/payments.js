@@ -106,11 +106,11 @@ export function paymentRoutes(app, ways) {
     const p = await mine(c); if (p.status !== 'paid' && p.status !== 'refunded') throw new Refused(409, 'not_paid', 'There is a receipt once the payment is paid.');
     const day = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC', v = view(p), total = v.amount_cents + v.fee_cents;
     const rows = [['Receipt number', p.id], ['Paid', day(p.paid_at)], ['Account', c.user.username], ...(c.user.email ? [['Email', c.user.email]] : []), ['Paid with', p.method.name + (p.method.last4 ? ' ending in ' + p.method.last4 : '')], ...(p.crypto ? [['Received', `${p.received} ${p.crypto.coin}`], ['To', p.crypto.address.length > 64 ? p.crypto.address.slice(0, 61) + '...' : p.crypto.address]] : [])];
-    const sums = [['Balance on bots.sc', dollars(v.amount_cents)], ...(v.fee_cents ? [['Fee', dollars(v.fee_cents)]] : []), ...(v.bonus_cents ? [['Extra balance, free', dollars(v.bonus_cents)]] : []), [p.status === 'refunded' ? 'Refunded' : 'Total paid', dollars(total)]];
-    const lines = [{ x: 64, y: 92, text: 'bots.sc', size: 24, bold: true }, { x: 64, y: 132, text: 'Receipt', size: 15 }]; let y = 176; const rules = [];
+    const sums = [['Balance on alts.sc', dollars(v.amount_cents)], ...(v.fee_cents ? [['Fee', dollars(v.fee_cents)]] : []), ...(v.bonus_cents ? [['Extra balance, free', dollars(v.bonus_cents)]] : []), [p.status === 'refunded' ? 'Refunded' : 'Total paid', dollars(total)]];
+    const lines = [{ x: 64, y: 92, text: 'alts.sc', size: 24, bold: true }, { x: 64, y: 132, text: 'Receipt', size: 15 }]; let y = 176; const rules = [];
     for (const [k, t] of rows) { lines.push({ x: 64, y, text: k, grey: true }, { x: 200, y, text: t }); y += 24; }
     y += 6; rules.push(y); y += 28; sums.forEach(([k, t], i) => { const last = i === sums.length - 1; if (last) { rules.push(y - 8); y += 18; } lines.push({ x: 64, y, text: k, bold: last }, { x: 531 - t.length * 6.2, y, text: t, bold: last }); y += 24; });
-    return c.file(pdf(lines, rules, `Receipt ${p.id}`), 'application/pdf', `bots-sc-${p.id}.pdf`);
+    return c.file(pdf(lines, rules, `Receipt ${p.id}`), 'application/pdf', `alts-sc-${p.id}.pdf`);
   });
 
   // They call us. Not a browser, so there is no session and no Origin: the signature is what says who it is.

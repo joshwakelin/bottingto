@@ -16,8 +16,8 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 | | What | Why someone wants it |
 | --- | --- | --- |
 | A | **The balance** on an account | Money already paid in. Spend it on orders for yourself |
-| B | **The accounts people bought** (their login cookies) | They can be resold. Whoever holds the bots.sc account holds them |
-| C | **The bots.sc account itself** | Leads to A and B. Also a password that may work on the owner's email or bank |
+| B | **The accounts people bought** (their login cookies) | They can be resold. Whoever holds the alts.sc account holds them |
+| C | **The alts.sc account itself** | Leads to A and B. Also a password that may work on the owner's email or bank |
 | D | **Who the customers are**: email addresses, devices, places, what they bought | Phishing lists, blackmail, and for a rival |
 | E | **The server's secrets**: pepper, keys, Discord and Google client secrets, database password | Each one undoes a protection below |
 | F | **The server's good name and resources**: its email sender, its CPU | Send mail to strangers through us, or stop the service |
@@ -184,7 +184,7 @@ Contents: [1 Threat model](#1-threat-model) · [2 Decisions](#2-decisions-and-wh
 - **Recovery codes**: 8, shown once, each usable once, stored as argon2id hashes with the pepper
   ([MFA Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html)).
 - **Ten wrong second steps a day.** A wrong second step means the first was right, so this is the tightest limit there
-  is, and the owner gets an email when it is reached ("Someone has your bots.sc password").
+  is, and the owner gets an email when it is reached ("Someone has your alts.sc password").
 
 ### Discord and Google
 

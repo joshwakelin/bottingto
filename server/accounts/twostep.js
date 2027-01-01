@@ -9,7 +9,7 @@ const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const newSecret = () => randomBytes(20); // 160 bits, the length RFC 4226 recommends
 export function base32(buf) { let bits = '', out = ''; for (const b of buf) bits += b.toString(2).padStart(8, '0'); for (let i = 0; i < bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5).padEnd(5, '0'), 2)]; return out; }
 // What the QR code holds. Apps ignore everything but SHA1, 6 digits and 30 seconds, so that is what we use.
-export const otpauth = (secret, username, issuer = 'bots.sc') => `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(username)}?secret=${base32(secret)}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
+export const otpauth = (secret, username, issuer = 'alts.sc') => `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(username)}?secret=${base32(secret)}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 
 export const stepAt = (ms) => Math.floor(ms / STEP);
 export function codeAt(secret, step) {

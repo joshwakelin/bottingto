@@ -359,7 +359,7 @@ test('nothing secret reaches the server\'s log, even when sending email fails', 
     await new Promise((r) => setTimeout(r, 20));
     const code = loud.code('log-watcher@example.com'), link = loud.link('log-watcher@example.com');
     lines.push(...loud.errors); assert.equal(lines.length, 1);
-    assert.match(lines[0], /^mail: could not send "\*{6} is your bots\.sc code" to l\*\*\*@example\.com \(Error\)$/);
+    assert.match(lines[0], /^mail: could not send "\*{6} is your alts\.sc code" to l\*\*\*@example\.com \(Error\)$/);
     assert.ok(!lines[0].includes(code) && !lines[0].includes(link) && !lines[0].includes('log-watcher'));
   } finally { await loud.close(); }
 });

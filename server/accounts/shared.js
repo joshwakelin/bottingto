@@ -7,9 +7,9 @@ export const PICTURES = ['tortoise', 'sailboat', 'palm', 'lighthouse', 'balloon'
 const NAME = /^[A-Za-z0-9_]{3,20}$/;
 // Names nobody may take, so no account can pass for the site or its staff.
 // Words nobody may carry as a part of their name either, because they read as "works here".
-const STAFF = new Set(['admin', 'administrator', 'support', 'staff', 'moderator', 'official', 'security', 'billing', 'helpdesk', 'payments', 'refunds', 'botssc']);
+const STAFF = new Set(['admin', 'administrator', 'support', 'staff', 'moderator', 'official', 'security', 'billing', 'helpdesk', 'payments', 'refunds', 'altssc', 'botssc']);
 const KEPT = new Set(['admin', 'administrator', 'root', 'system', 'staff', 'team', 'support', 'help', 'helpdesk', 'mod', 'moderator', 'official', 'security', 'billing', 'payments', 'refunds', 'abuse', 'legal',
-  'bots', 'botssc', 'bots_sc', 'botsdotsc', 'owner', 'founder', 'api', 'www', 'mail', 'email', 'null', 'undefined', 'anonymous', 'deleted', 'everyone', 'here', 'me', 'you', 'account', 'settings', 'login', 'signup', 'panel', 'blog']);
+  'alts', 'altssc', 'alts_sc', 'altsdotsc', 'bots', 'botssc', 'bots_sc', 'botsdotsc', 'owner', 'founder', 'api', 'www', 'mail', 'email', 'null', 'undefined', 'anonymous', 'deleted', 'everyone', 'here', 'me', 'you', 'account', 'settings', 'login', 'signup', 'panel', 'blog']);
 export const iso = (d) => (d ? new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z') : null);
 
 export function shared(app) {
@@ -19,7 +19,7 @@ export function shared(app) {
   // A name is kept back when it is one of ours, or is one dressed up: admin_, Admin1, bots_support, x_billing_x.
   const dressed = (name) => {
     const low = name.toLowerCase(), plain = low.replace(/[^a-z]/g, ''), parts = low.split('_').map((p) => p.replace(/[^a-z]/g, '')).filter(Boolean);
-    return KEPT.has(low) || KEPT.has(plain) || parts.some((p, i) => STAFF.has(p) || (p === 'bots' && /^(sc|dotsc)$/.test(parts[i + 1] || ''))) || (plain.startsWith('botssc') && KEPT.has(plain.slice(6)));
+    return KEPT.has(low) || KEPT.has(plain) || parts.some((p, i) => STAFF.has(p) || (/^(alts|bots)$/.test(p) && /^(sc|dotsc)$/.test(parts[i + 1] || ''))) || (/^(alts|bots)sc/.test(plain) && KEPT.has(plain.slice(6)));
   };
   app.nameProblem = (name) => (!NAME.test(name) ? { code: 'bad_username', status: 400, message: 'Use 3 to 20 letters, numbers or underscores.' } : dressed(name) ? { code: 'username_taken', status: 409, message: "That name isn't available." } : null);
   app.nameTaken = (name) => new Refused(409, 'username_taken', `${name} is taken.`);

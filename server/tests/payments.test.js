@@ -61,14 +61,14 @@ test('the page gets the amounts and the coins the store takes, without asking BT
 
 test('a payment from start to finish', async () => {
   const b = await t.signup(), p = await begin(b), asked = pay.asked.find((x) => x.method === 'POST').body;
-  assert.deepEqual(asked, { amount: '25.00', currency: 'USD', metadata: { orderId: p.id, itemDesc: 'Balance on bots.sc' }, checkout: { paymentMethods: ['BTC-CHAIN'], defaultPaymentMethod: 'BTC-CHAIN', lazyPaymentMethods: false, expirationMinutes: 30, monitoringMinutes: 1440, redirectURL: `${t.origin}/add-funds/#payment/${p.id}` } }, 'nothing in it says who the customer is');
+  assert.deepEqual(asked, { amount: '25.00', currency: 'USD', metadata: { orderId: p.id, itemDesc: 'Balance on alts.sc' }, checkout: { paymentMethods: ['BTC-CHAIN'], defaultPaymentMethod: 'BTC-CHAIN', lazyPaymentMethods: false, expirationMinutes: 30, monitoringMinutes: 1440, redirectURL: `${t.origin}/add-funds/#payment/${p.id}` } }, 'nothing in it says who the customer is');
   const { ref, ...shown } = p; assert.deepEqual(shown, { id: p.id, amount_cents: 2500, fee_cents: 0, bonus_cents: 0, method: { id: 'crypto', name: 'Bitcoin', last4: null, icon: 'crypto' }, status: 'waiting', message: null, url: null, balance_after_cents: null, created_at: new Date(t.time).toISOString().replace('.000', ''),
     crypto: { coin: 'BTC', network: 'Bitcoin', amount: '0.00025', due: '0.00025', address: p.crypto.address, uri: `bitcoin:${p.crypto.address}?amount=0.00025`, received: '0', expires_at: new Date(t.time + 30 * MIN).toISOString().replace('.000', '') } }); assert.match(p.id, /^pay_/);
   // part of it, then the rest, then the network confirms it
   tick(20_000); pay.pay(ref, '0.0001'); let s = await see(b, p); assert.equal(s.status, 'waiting'); assert.equal(s.crypto.received, '0.0001'); assert.equal(s.crypto.amount, '0.00025'); assert.equal(s.crypto.due, '0.00015', 'only the rest is asked for'); assert.match(s.crypto.uri, /amount=0\.00015$/); assert.equal(await balance(b), 0);
   tick(20_000); pay.pay(ref, '0.00015'); s = await see(b, p); assert.equal(s.status, 'confirming'); assert.equal(await balance(b), 0);
   pay.confirm(ref); must(await call(ref), 204); s = await see(b, p); assert.equal(s.status, 'paid'); assert.equal(s.amount_cents, 2500); assert.equal(s.balance_after_cents, 2500); assert.equal(await balance(b), 2500);
-  const m = t.letter(b.email); assert.equal(m.subject, '$25.00 added to your bots.sc balance'); assert.match(m.text, new RegExp(p.id)); assert.deepEqual((await admin.get(`/admin/users/${b.id}/changes`)).body.changes.map((x) => [x.title, x.note, x.cents]), [['Added with Bitcoin', p.id, 2500]]); await sound();
+  const m = t.letter(b.email); assert.equal(m.subject, '$25.00 added to your alts.sc balance'); assert.match(m.text, new RegExp(p.id)); assert.deepEqual((await admin.get(`/admin/users/${b.id}/changes`)).body.changes.map((x) => [x.title, x.note, x.cents]), [['Added with Bitcoin', p.id, 2500]]); await sound();
 });
 
 test('said over and over, by everyone at once, it is added once', async () => {

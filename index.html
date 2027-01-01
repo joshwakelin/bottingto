@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bots.sc</title>
+<title>alts.sc</title>
 <meta name="description" content="Bot accounts for Roblox and Discord, Instagram likes, followers, comments and views, and captcha solving for 5+ vendors, on one network and one API.">
-<link rel="icon" href="favicon.ico?v=2" sizes="32x32"><link rel="icon" href="brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -229,6 +228,9 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .pcv.pcl{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;gap:28px;margin-top:clamp(32px,4vw,48px);padding:clamp(28px,4vw,56px) 40px;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;border:1px solid var(--line);border-radius:18px}
 .pui{position:relative;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 40px -16px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.65))}
 .pcl .pui-s{flex:0 1 560px;padding:20px 22px 8px}
+/* left blank for now: take the class off a panel to have its card back */
+.pcv.pcl.blank{aspect-ratio:12/5;padding:0}
+.pcl.blank>.pui{display:none}
 .pui-s h3{margin:0 0 6px;font:500 16px/1.3 Inter,system-ui,sans-serif}
 .pui-s .spec div{padding:11px 0;font-size:15px}
 /* a short line runs from the order to what it delivered */
@@ -490,19 +492,21 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .gtag{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity var(--t2)}
 .gtag.on{opacity:1}
 .gtag::before{content:"";position:absolute;left:25px;top:0;width:9px;height:1px;background:rgba(125,255,192,.7)}
-.gt-loc{display:flex;align-items:center;gap:10px;padding:7px 13px 7px 7px;border-radius:11px;background:rgba(7,8,13,.9);border:1px solid rgba(125,255,192,.32);color:#fff;white-space:nowrap;transform:translate(34px,-50%);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+/* one label: the place, and once the beam lands, a line under it with the accounts made there */
+.gt-card{transform:translate(34px,-22px);border-radius:12px;background:rgba(7,8,13,.9);border:1px solid rgba(125,255,192,.32);color:#fff;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.gt-loc{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px}
 .gtag .bub{width:28px;height:28px}
-.gacc{position:absolute;left:34px;top:30px;width:max-content;margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.gacc::before{content:"";position:absolute;left:-29px;top:-4px;bottom:18px;width:1px;background:linear-gradient(rgba(125,255,192,0),rgba(125,255,192,.55) 30%);opacity:0;transition:opacity .2s}
-.gacc li{position:relative;display:flex;align-items:center;gap:9px;height:36px;padding:0 12px 0 6px;border-radius:10px;background:rgba(7,8,13,.88);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 20px rgba(0,0,0,.4);white-space:nowrap;opacity:0;transform:translateX(-8px) scale(.97);transform-origin:left center;transition:opacity .18s,transform .18s}
-.gacc li::before{content:"";position:absolute;left:-30px;top:50%;width:23px;height:1px;background:rgba(125,255,192,.45)}
-.gacc li>*{flex:none}.gacc .logo.xs{width:24px;height:24px;border-radius:7px}.gacc .logo.xs svg{width:14px;height:14px}
-.gacc code{font:500 14px/1 "Geist Mono",ui-monospace,monospace;color:#fff}
-.gacc em{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding-left:14px;font:500 14px/1 Inter,system-ui,sans-serif;font-style:normal;color:#9dffd0}
-.gacc em::before{content:"";width:6px;height:6px;border-radius:50%;background:#7dffc0;box-shadow:0 0 6px rgba(125,255,192,.8)}
-.gtag.acc .gacc::before{opacity:1}
-.gtag.acc .gacc li{opacity:1;transform:none;transition:opacity .3s,transform .45s var(--ease)}
-.gtag.acc .gacc li:nth-child(1){transition-delay:.1s}.gtag.acc .gacc li:nth-child(2){transition-delay:.24s}.gtag.acc .gacc li:nth-child(3){transition-delay:.38s}
+.gacc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .2s,opacity .15s}
+.gacc>div{min-height:0;overflow:hidden}
+.gacc p{display:flex;align-items:center;margin:0 8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12);font:400 14px/1 Inter,system-ui,sans-serif;color:#b9bdc8}
+.gacc .logo.xs{width:22px;height:22px;border-radius:7px;box-shadow:none}.gacc .logo.xs svg{width:13px;height:13px}
+.gacc .logo+.logo{margin-left:4px}
+.gacc .logo[hidden]{display:none}
+.gacc b.gct{margin:0 4px 0 9px;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+.gacc .gok{display:grid;place-items:center;width:16px;height:16px;margin-left:auto;border-radius:50%;background:#7dffc0;color:#04120b;transform:scale(0)}
+.gacc .gok svg{width:10px;height:10px}
+.gtag.acc .gacc{grid-template-rows:1fr;opacity:1;transition:grid-template-rows .42s var(--ease),opacity .3s .08s}
+.gtag.acc.got .gok{transform:none;transition:transform .32s cubic-bezier(.3,1.5,.5,1)}
 .gtag b{display:block;font:600 15px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em}
 .gtag small{display:block;margin-top:2px;font:500 14px/1.2 "Geist Mono",ui-monospace,monospace;color:#a9f0cf}
 /* target panel: built from the code window's parts (frame, tab group, raised sheet, primary glossy for the pick) and follows the page theme */
@@ -583,8 +587,6 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .gsb:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .gstep input{width:64px;height:100%;padding:0 4px;border:1px solid light-dark(#dcdce0,#262a34);border-radius:8px;background:light-dark(#f3f3f5,#0b0d12);box-shadow:inset 0 1.5px 2.5px light-dark(rgba(0,0,0,.075),rgba(0,0,0,.6)),0 1px 0 light-dark(#fff,rgba(255,255,255,.045));transition:border-color var(--t1),background-color var(--t1);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;outline:none}
 .gcode .n{color:var(--ink)}
-.gacc li[hidden]{display:none}
-.gacc li.more{height:30px;padding:0 10px;font:500 14px Inter,system-ui,sans-serif;color:var(--sub);background:rgba(7,8,13,.8)}
 @media(max-width:600px){.gsrch input,.gstep input{font-size:16px}}
 @media(max-width:600px){.geox>.art[data-scene]{aspect-ratio:auto;width:100%;height:clamp(220px,calc(100vh - 500px),300px);height:clamp(220px,calc(100svh - 500px),300px)}
  .gp-h{padding:7px 7px 7px 14px}.gp-n{gap:12px;padding:10px 14px 8px}.gp-n b{font-size:20px}.gp-n span{margin-top:2px;font-size:14px}
@@ -598,14 +600,14 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .gcur i{position:absolute;left:-8px;top:-9px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.28);opacity:0}
 .gcur.tap i{animation:gtap .5s ease-out}
 @keyframes gtap{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.5)}}
-@media(hover:none){.gcur svg{display:none}.gcur::before{content:"";position:absolute;left:-8px;top:-9px;width:22px;height:22px;border-radius:50%;background:rgba(20,20,24,.2);border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.35)}}
 .gchip:hover{color:var(--ink);border-color:var(--line2)}
 .gchip[aria-pressed=true]{color:light-dark(#fff,#111);border-color:light-dark(#000,#d9d9d9);background:linear-gradient(180deg,light-dark(#444,#fff) 0%,light-dark(#1c1c1c,#fafafa) 48%,light-dark(#050505,#e8e8e8) 100%);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.3),#fff),inset 0 -1px 0 light-dark(rgba(255,255,255,.05),rgba(0,0,0,.05)),0 1px 2px rgba(0,0,0,.2),0 4px 10px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.35))}
 .sw2{transition:opacity .2s}.sw2.out{opacity:0}
 #geo .flags{margin-top:clamp(28px,4vw,48px)}
 @media(max-width:860px){.geox{grid-template-columns:minmax(0,1fr);min-height:0}.geox>.art{position:relative;inset:auto;aspect-ratio:1/1}.gpanel{grid-column:1;border-left:0}.gtag b{font-size:14px}}
 
-@media(max-width:600px){.gt-loc,.gtag::before,.gacc::before,.gacc li::before,.gacc code{display:none}.gacc{left:28px;top:-62px;gap:5px}.gacc li{padding-right:10px}.gacc em{padding-left:4px}}
+/* on a phone the panel under the globe names the place: the label is the accounts alone, level with the pin */
+@media(max-width:600px){.gt-loc,.gacc .gwd{display:none}.gt-card{transform:translate(34px,-50%);border-color:transparent;background:none;box-shadow:none}.gtag::before{opacity:0}.gacc p{margin:0;padding:6px 8px 6px 6px;border:1px solid rgba(125,255,192,.32);border-radius:11px;background:rgba(7,8,13,.9)}.gacc b.gct{margin-right:9px}.gtag.acc::before{opacity:1}}
 
 /* ---------- api ---------- */
 .dev{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);align-items:start}
@@ -624,7 +626,7 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 .flow button:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:10px}
 .fbar{position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .flow li.on .fbar{transform:scaleX(1)}
-.flow.auto li.on .fbar{animation:fbar 5.2s linear both}
+.flow.auto li.on .fbar{animation:fbar 1.8s linear both}
 .flow.auto.hold li.on .fbar{animation-play-state:paused}
 @keyframes fbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .fcap{display:none}
@@ -712,7 +714,7 @@ pre .c{color:var(--ter);font-style:normal}
 </svg>
 <header class="site" id="site">
  <div class="in bar">
-  <a class="word" href="#hero" aria-label="bots.sc home">bots<span>.sc</span></a>
+  <a class="word" href="#hero" aria-label="alts.sc home">alts<span>.sc</span></a>
   <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="status/">Status</a></nav>
   <div class="acts">
    <a class="signin" href="login/">Log in</a>
@@ -816,7 +818,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Custom avatars, display names and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Homed in the country, region or city you choose</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Built for QA, load tests and automated play</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Profiles that rotate across a batch</li></ul>
   </div>
-  <div class="pcv pcl">
+  <div class="pcv pcl blank">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
       <div hidden><dt>Accounts</dt><dd data-price="roblox.accounts"></dd></div>
@@ -846,7 +848,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Your own usernames, pictures, statuses and bios</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Account cookies, online server members and offline bots</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Delivered in batches straight to your stack</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Matched to the region of your proxies</li></ul>
   </div>
-  <div class="pcv pcl">
+  <div class="pcv pcl blank">
    <div class="pui pui-s"><h3>Pricing and options</h3>
 <dl class="spec">
       <div hidden><dt>Account cookies</dt><dd data-price="discord.accounts"></dd></div>
@@ -877,7 +879,7 @@ pre .c{color:var(--ter);font-style:normal}
    </div>
    <ul class="pd-ck"><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>For any public profile, post or reel</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>From our own pool of accounts</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>You choose how many days it takes</li><li><i><svg aria-hidden="true"><use href="#i-check"/></svg></i>Ordered from your dashboard or the API</li></ul>
   </div>
-  <div class="pcv pcl">
+  <div class="pcv pcl blank">
    <div class="pui pui-s"><h3>What you can order</h3>
 <dl class="spec">
       <div><dt>Likes</dt><dd>Posts and reels<span data-price="instagram.likes" hidden></span></dd></div>
@@ -923,7 +925,7 @@ pre .c{color:var(--ter);font-style:normal}
  <div class="art wide" data-scene="dc" data-seed="2" role="img" aria-label="Pixel art of a data centre aisle with rows of server racks and blinking status lights"><canvas></canvas><div class="dots"></div></div>
     <div class="rk-t">
      <h2>Infrastructure first.<br>Accounts and solves on top.</h2>
-     <p>bots.sc is built like a network, not a storefront. Provisioning, routing, solving and delivery run as one stack, so every account and every captcha solve is created, homed and served in the region you ask for.</p>
+     <p>alts.sc is built like a network, not a storefront. Provisioning, routing, solving and delivery run as one stack, so every account and every captcha solve is created, homed and served in the region you ask for.</p>
     </div>
    </div>
   <ul class="prin">
@@ -945,7 +947,7 @@ pre .c{color:var(--ter);font-style:normal}
   </div>
   <div class="geox">
    <div class="art" data-scene="globe" data-seed="1" role="img" aria-label="Pixel-art globe with real coastlines that spins to the targeted place and pins it"><canvas></canvas><div class="dots"></div>
-    <div class="gtag" id="g-tag" aria-hidden="true"><div class="gt-loc"><i class="bub" id="g-tf"></i><span><b id="g-tn">Los Angeles</b><small id="g-tt">California</small></span></div><ul class="gacc"><li><span class="logo xs rbx"><svg><use href="#i-roblox"/></svg></span><code id="g-a2">LA_0421</code><em>Ready</em></li><li><span class="logo xs dsc"><svg><use href="#i-discord"/></svg></span><code id="g-a3">la.0421</code><em>Ready</em></li><li class="more" id="g-more">+98 more</li></ul></div>
+    <div class="gtag" id="g-tag" aria-hidden="true"><div class="gt-card"><div class="gt-loc"><i class="bub" id="g-tf"></i><span><b id="g-tn">Los Angeles</b><small id="g-tt">California</small></span></div><div class="gacc"><div><p><span class="logo xs rbx"><svg><use href="#i-roblox"/></svg></span><span class="logo xs dsc"><svg><use href="#i-discord"/></svg></span><b class="gct" id="g-ct">100</b><span class="gwd" id="g-wd">accounts</span><i class="gok"><svg><use href="#i-check"/></svg></i></p></div></div></div></div>
    </div>
    <div class="gcur" id="g-cur" aria-hidden="true"><svg width="20" height="24" viewBox="0 0 20 24"><path d="M3 2v17.2l4.4-4.1 2.9 6.3 2.9-1.3-2.9-6.2h6.1z" fill="#fff" stroke="#0a0a0a" stroke-width="1.3" stroke-linejoin="round"/></svg><i></i></div>
    <div class="gpanel">
@@ -1061,11 +1063,11 @@ pre .c{color:var(--ter);font-style:normal}
     <button class="btn plain sm" id="copy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.3 2.8h4.1a2.8 2.8 0 0 1 2.8 2.8v4.1"></path><path d="M4.1 6.9h3.8a1.2 1.2 0 0 1 1.2 1.2v3.8a1.2 1.2 0 0 1-1.2 1.2H4.1a1.2 1.2 0 0 1-1.2-1.2V8.1a1.2 1.2 0 0 1 1.2-1.2z" fill="currentColor" stroke-width="2.8"></path></svg><span>Copy</span></button>
    </div>
    <div class="lb">
-<pre id="p-js" role="tabpanel" aria-labelledby="t-js"><code>import Bots from "@bots-sc/sdk";
+<pre id="p-js" role="tabpanel" aria-labelledby="t-js"><code>import Alts from "@alts-sc/sdk";
 
-const bots = new Bots(); // reads BOTS_API_KEY
+const alts = new Alts(); // reads ALTS_API_KEY
 
-const order = await bots.orders.create({
+const order = await alts.orders.create({
   platform: "discord",
   quantity: 250,
   geo: { country: "US", region: "CA" },
@@ -1073,7 +1075,7 @@ const order = await bots.orders.create({
   webhook: process.env.WEBHOOK_URL,
 });
 
-const solve = await bots.captchas.solve({
+const solve = await alts.captchas.solve({
   type: "turnstile",
   url: form.url,
   sitekey: form.sitekey,
@@ -1081,18 +1083,18 @@ const solve = await bots.captchas.solve({
 });
 
 console.log(order.id, solve.token);</code></pre>
-<pre id="p-py" role="tabpanel" aria-labelledby="t-py" hidden><code>from bots_sc import Bots
+<pre id="p-py" role="tabpanel" aria-labelledby="t-py" hidden><code>from alts_sc import Alts
 
-bots = Bots()  # reads BOTS_API_KEY
+alts = Alts()  # reads ALTS_API_KEY
 
-order = bots.orders.create(
+order = alts.orders.create(
     platform="roblox",
     quantity=100,
     geo={"country": "GB"},
     profile="tpl_qa_testers",
 )
 
-solve = bots.captchas.solve(
+solve = alts.captchas.solve(
     type="recaptcha_v2",
     url=form.url,
     sitekey=form.sitekey,
@@ -1101,8 +1103,8 @@ solve = bots.captchas.solve(
 for account in order.wait().accounts:
     print(account.id, account.region)
 print(solve.token)</code></pre>
-<pre id="p-sh" role="tabpanel" aria-labelledby="t-sh" hidden><code>curl https://api.bots.sc/v1/orders \
-  -H "Authorization: Bearer $BOTS_API_KEY" \
+<pre id="p-sh" role="tabpanel" aria-labelledby="t-sh" hidden><code>curl https://api.alts.sc/v1/orders \
+  -H "Authorization: Bearer $ALTS_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "platform": "discord",
@@ -1112,8 +1114,8 @@ print(solve.token)</code></pre>
     "webhook": "'"$WEBHOOK_URL"'"
   }'
 
-curl https://api.bots.sc/v1/captchas/solve \
-  -H "Authorization: Bearer $BOTS_API_KEY" \
+curl https://api.alts.sc/v1/captchas/solve \
+  -H "Authorization: Bearer $ALTS_API_KEY" \
   -d '{ "type": "hcaptcha", "url": "'"$PAGE_URL"'",
         "sitekey": "'"$SITEKEY"'" }'</code></pre>
     <p class="res" aria-hidden="true"><span class="rl">Response</span><span class="rt">202 Accepted · ord_7Kc2 · 250 discord in US, CA</span></p>
@@ -1137,13 +1139,13 @@ curl https://api.bots.sc/v1/captchas/solve \
 </section>
 <footer class="night foot">
  <div class="in fg">
-  <div class="fb"><a class="word" href="#hero">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
+  <div class="fb"><a class="word" href="#hero">alts<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#platforms">Roblox accounts</a><a href="#platforms">Discord accounts</a><a href="#platforms">Instagram engagement</a><a href="#captcha">Captcha solving and bot unblockers</a><a href="#geo">Geotargeting</a><a href="#features">Batch orders</a></nav>
   <nav aria-label="Developers"><h4>Developers</h4><a href="docs/">Docs</a><a href="#api">API</a><a href="status/">Status</a></nav>
   <nav aria-label="Company"><h4>Company</h4><a href="about/">About</a><a href="blog/">Blog</a><a href="contact/">Contact</a></nav>
  </div>
- <div class="in fl"><span>© 2026 bots.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
- <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
+ <div class="in fl"><span>© 2026 alts.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
+ <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 <script>
 {
@@ -4611,13 +4613,13 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
 {const sec=document.getElementById('geo'),art=sec&&sec.querySelector('[data-scene=globe]');
  if(sec&&art&&typeof GEO!=='undefined'){
   const $=id=>document.getElementById(id),C=GEO.C,panel=sec.querySelector('.gpanel'),box=sec.querySelector('.geox');
-  const rail=$('g-rail'),qi=$('g-q'),sb=$('g-sb'),ai=$('g-amt'),inc=$('g-inc'),dec=$('g-dec'),stp=sec.querySelector('.gstep'),more=$('g-more'),prev=$('g-prev'),next=$('g-next'),seg=sec.querySelectorAll('.gseg button'),tag=$('g-tag'),live=$('g-live'),cur=$('g-cur');
+  const rail=$('g-rail'),qi=$('g-q'),sb=$('g-sb'),ai=$('g-amt'),inc=$('g-inc'),dec=$('g-dec'),stp=sec.querySelector('.gstep'),prev=$('g-prev'),next=$('g-next'),seg=sec.querySelectorAll('.gseg button'),tag=$('g-tag'),live=$('g-live'),cur=$('g-cur');
   const at=n=>C.findIndex(c=>c.n===n),CN=[...new Set(C.map(c=>c.cc))];
   // the tour: each stop sits west of the last, so the globe turns the way the Earth does
   const TOUR=[['New York','city'],['Tokyo','city'],['Mumbai','city'],['Berlin','city'],['São Paulo','city'],['Sydney','country'],['Sydney','any'],['Bengaluru','region'],['London','city'],['Los Angeles','city'],
    ['Osaka','city'],['Lagos','city'],['Toronto','region'],['Melbourne','city'],['Munich','city'],['Rio de Janeiro','city'],['Vancouver','city'],['Delhi','city']].map(([n,p])=>[at(n),p]);
   const DWELL={city:2.4,region:2,country:2,any:2.6};
-  let step=(Math.random()*TOUR.length)|0,ci=TOUR[step][0],pr=TOUR[step][1],amt=100,seen=false,started=false,over=false,kb=false,hold=0,tagK='',busy=false,demo=0;
+  let step=(Math.random()*TOUR.length)|0,ci=TOUR[step][0],pr=TOUR[step][1],amt=100,seen=false,started=false,over=false,kb=false,hold=0,tagK='',busy=false,demo=0,cnt=0;
   const the=c=>/^(United|Netherlands|Philippines)/.test(c)?'the '+c:c;
   const place=(c,p)=>p==='any'?'anywhere':p==='city'?c.n:p==='region'?c.r:the(c.c);
   const fmt=(la,lo)=>`${Math.abs(la).toFixed(2)}° ${la<0?'S':'N'}, ${Math.abs(lo).toFixed(2)}° ${lo<0?'W':'E'}`;
@@ -4680,21 +4682,18 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
     A||pr==='country'?`  region:  ${cm('any region')}`:`  region:  ${q(c.r)},`,
     pr==='city'?`  city:    ${q(c.n)}`:`  city:    ${cm(pr==='region'?'any city in the region':'any city')}`,`}`].join('\n');
    if($('g-code').innerHTML!==code)$('g-code').innerHTML=code;
-   // the account cards that appear where the beam lands
-   const lv=['country','region','city'].indexOf(pr),k=pr==='city'?c.k:pr==='region'?(/^\d+$/.test(c.rc)?norm(c.r):c.rc.toLowerCase()):c.cc.toLowerCase(),num=String(1000+((c.la*97+c.lo*31+lv*7)%9000+9000)%9000|0).padStart(4,'0');
-   set($('g-a2'),`${k.toUpperCase()}_${num}`);set($('g-a3'),`${k}.${num}`);
    $('g-tf').className='bub f-'+c.cc.toLowerCase();
    set($('g-tn'),pr==='city'?c.n:pr==='region'?c.r:c.c);
    set($('g-tt'),pr==='city'?(c.r===c.n?c.c:`${c.r} · ${c.c}`):pr==='region'?`Region · ${c.c}`:'Country');
-   // one card per account up to two, then a count of the rest
-   tag.querySelectorAll('.gacc li:not(.more)').forEach((li,j)=>li.hidden=j>=amt);more.hidden=amt<=2;set(more,`+${fmtN(Math.max(0,amt-2))} more`);
+   // the line under it: a logo for each platform, and how many accounts
+   tag.querySelectorAll('.gacc .logo').forEach((e,j)=>e.hidden=j>=amt);set($('g-wd'),amt===1?'account':'accounts');if(!cnt)set($('g-ct'),fmtN(amt));
    rail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.any?A:pr==='country'&&b.dataset.cc===c.cc));
    crail.querySelectorAll('.gchip').forEach(b=>b.setAttribute('aria-pressed',(pr==='city'||pr==='region')&&+b.dataset.i===ci));setOpen(A?null:c.cc);
    seg.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pr));
    // the section heading ends on the same place, and the new place eases in
    const wh=$('g-wh');if(wh){$('g-in').hidden=A;const h=A?'anywhere.':`<i class="bub f-${c.cc.toLowerCase()}"></i><b>${esc(place(c,pr))}</b>.`;
     if(wh.innerHTML!==h){wh.innerHTML=h;fitWh();if(!rm.matches){wh.classList.remove('sw');void wh.offsetWidth;wh.classList.add('sw')}}}};
-  const pick=(i,p,user,mode)=>{const moved=i!==ci;ci=i;pr=p;if(!rm.matches){tag.classList.remove('on','acc');tagK='x'}paint();
+  const pick=(i,p,user,mode)=>{const moved=i!==ci;ci=i;pr=p;if(!rm.matches){tag.classList.remove('on');arrive(false);tagK='x'}paint();
    GEO.go(ci,pr,mode!=null?mode:moved?1:0,rm.matches);if(!busy)revealSel(1);
    if(rm.matches){const st=ST.get(art);if(st)render(st,tNow())}
    if(user){hold=Date.now()+12000;demo++;busy=false;cur.classList.remove('on');live.textContent='Targeting '+place(C[ci],pr)}};
@@ -4761,9 +4760,13 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
     else{const b=amt>=1e4?dec:inc;for(let k=0;k<3;k++){if(!await go(b,k?240:560))return stop();setAmt(amt+(b===inc?1:-1))}}}
    busy=false};
   // the label and account cards that ride on the globe next to the target
+  // the accounts arrive: the number runs up to the amount, then the tick lands
+  const arrive=on=>{cancelAnimationFrame(cnt);cnt=0;tag.classList.toggle('acc',on);tag.classList.remove('got');if(!on)return;
+   if(rm.matches){set($('g-ct'),fmtN(amt));tag.classList.add('got');return}
+   const t0=performance.now()+160,run=()=>{const u=Math.max(0,Math.min(1,(performance.now()-t0)/620));set($('g-ct'),fmtN(Math.max(1,Math.round(amt*(1-(1-u)**3)))));if(u<1)cnt=requestAnimationFrame(run);else{cnt=0;tag.classList.add('got')}};run()};
   GEO.onPlace=p=>{const k=p?`${Math.round(p[0]*3)},${Math.round(p[1]*3)},${p[2]>.5},${p[3]>1}`:'';if(k===tagK)return;tagK=k;
-   if(!p){tag.classList.remove('on','acc');return}
-   tag.style.transform=`translate(${Math.round(p[0]*3)}px,${Math.round(p[1]*3)}px)`;tag.classList.toggle('on',p[2]>.5);tag.classList.toggle('acc',p[3]>1||rm.matches)};
+   if(!p){tag.classList.remove('on');arrive(false);return}
+   tag.style.transform=`translate(${Math.round(p[0]*3)}px,${Math.round(p[1]*3)}px)`;tag.classList.toggle('on',p[2]>.5);const A=p[3]>1||rm.matches;if(A!==tag.classList.contains('acc'))arrive(A)};
   filter('');paint();revealSel(0);if(rm.matches)GEO.go(ci,pr,0,true);
   // start building the globe's textures shortly before it scrolls into view
   GEO.onReady=()=>{const st=ST.get(art);if(st)render(st,tNow())};

@@ -3,7 +3,7 @@
 // post's picture is, and `o.link(path)` can send links somewhere else, which the preview uses.
 import { esc, render, minutes, textOf } from './markdown.js'; import { dress, sane } from './title.js'; import { far } from './art/shapes.js';
 
-export const SITE = 'https://bots.sc';
+export const SITE = 'https://alts.sc';
 export const CATEGORIES = ['Product', 'Guides', 'Engineering', 'Company'];
 const when = (d) => new Date((String(d).length === 10 ? d + 'T12:00:00Z' : d) || Date.now());
 export const day = (d, short) => when(d).toLocaleDateString('en-US', { month: short ? 'short' : 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -23,9 +23,8 @@ export const shell = (o, h, body) => `<!DOCTYPE html>
 <title>${esc(h.title)}</title>
 <meta name="description" content="${esc(h.about)}">
 <link rel="canonical" href="${esc(h.url)}">
-<meta property="og:type" content="${h.type || 'website'}"><meta property="og:site_name" content="bots.sc"><meta property="og:title" content="${esc(h.name || h.title)}"><meta property="og:description" content="${esc(h.about)}"><meta property="og:url" content="${esc(h.url)}">${h.image ? `<meta property="og:image" content="${esc(h.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(h.alt || '')}"><meta name="twitter:card" content="summary_large_image">` : ''}
-<link rel="alternate" type="application/rss+xml" title="bots.sc blog" href="${o.root}blog/feed.xml">
-<link rel="icon" href="${o.root}favicon.ico?v=2" sizes="32x32"><link rel="icon" href="${o.root}brand/icon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="${o.root}brand/apple-touch-icon.png?v=2">
+<meta property="og:type" content="${h.type || 'website'}"><meta property="og:site_name" content="alts.sc"><meta property="og:title" content="${esc(h.name || h.title)}"><meta property="og:description" content="${esc(h.about)}"><meta property="og:url" content="${esc(h.url)}">${h.image ? `<meta property="og:image" content="${esc(h.image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(h.alt || '')}"><meta name="twitter:card" content="summary_large_image">` : ''}
+<link rel="alternate" type="application/rss+xml" title="alts.sc blog" href="${o.root}blog/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -41,7 +40,7 @@ ${body}
 export const header = (o, over, here = 'Blog') => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['Docs', '/docs/'], ['Blog', '/blog/']].map(([t, p]) => `<a href="${o.link(p)}"${t === here ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
 <header class="site${over ? '' : ' page solid'}" id="site"${over ? ' data-over' : ''}>
  <div class="in bar">
-  <a class="word" href="${o.link('/index.html')}" aria-label="bots.sc home">bots<span>.sc</span></a>
+  <a class="word" href="${o.link('/index.html')}" aria-label="alts.sc home">alts<span>.sc</span></a>
   <nav class="nav" aria-label="Main">${nav}</nav>
   <div class="acts">
    <a class="signin" href="${o.link('/login/')}">Log in</a>
@@ -55,13 +54,13 @@ export const header = (o, over, here = 'Blog') => { const nav = [['Platforms', '
 export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}</a>`; return `<div class="end"><i class="fade ink"></i></div>
 <footer class="night foot">
  <div class="in fg">
-  <div class="fb"><a class="word" href="${o.link('/index.html')}">bots<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
+  <div class="fb"><a class="word" href="${o.link('/index.html')}">alts<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
   <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram engagement', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
   <nav aria-label="Developers"><h4>Developers</h4>${L('Docs', '/docs/')}${L('API', '/index.html#api')}${L('Status', '/status/')}</nav>
   <nav aria-label="Company"><h4>Company</h4>${L('About', '/about/')}${L('Blog', '/blog/')}${L('Contact', '/contact/')}</nav>
  </div>
- <div class="in fl"><span>© ${new Date().getUTCFullYear()} bots.sc</span><span>${L('Privacy', '/privacy/')}${L('Terms', '/terms/')}</span></div>
- <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. bots.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
+ <div class="in fl"><span>© ${new Date().getUTCFullYear()} alts.sc</span><span>${L('Privacy', '/privacy/')}${L('Terms', '/terms/')}</span></div>
+ <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>`; };
 // the art behind a title: the wide picture, or the upright one on a phone. It carries its scene, so page.js can play it live on top
 const art = (o, p, kind, eager) => { if (!o.covers) return ''; const load = eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'; const m = p.cover && p.cover.scene && !p.cover.ready ? ` data-shape="${kind}" data-scene="${esc(JSON.stringify(p.cover.scene))}"` : ''; return `<div class="cells${kind === 'card' && !(p.cover && p.cover.ready) && far(p.cover && p.cover.scene) ? ' far' : ''}"${m}>${kind === 'card' ? `<img src="${esc(o.asset(p, 'card'))}" alt=""${load}>` : `<picture><source media="(max-width:720px)" srcset="${esc(o.asset(p, 'tall'))}"><img src="${esc(o.asset(p, 'hero'))}" alt=""${load}></picture>`}<i class="dots"></i></div><i class="veil"></i>`; };
@@ -105,7 +104,7 @@ ${footer(o)}`;
 }
 export function homePage(posts, options) {
   const o = opts({ root: '../', ...options }), first = live(posts)[0];
-  return shell(o, { title: 'Blog · bots.sc', name: 'bots.sc blog', about: 'What we ship at bots.sc, how it works and how to use it.', url: SITE + '/blog/', image: first && (o.covers || first.shared) && `${SITE}/blog/${first.slug}/share.png`, alt: first && first.title }, homeBody(posts, o));
+  return shell(o, { title: 'Blog · alts.sc', name: 'alts.sc blog', about: 'What we ship at alts.sc, how it works and how to use it.', url: SITE + '/blog/', image: first && (o.covers || first.shared) && `${SITE}/blog/${first.slug}/share.png`, alt: first && first.title }, homeBody(posts, o));
 }
 
 // ---------- a post ----------
@@ -124,15 +123,15 @@ ${html}
   <section class="mail" aria-labelledby="_mail"><h2 id="_mail">Get the next one by email</h2><p>One email for each new post, and nothing else.</p>${ask}</section></div>${beside}</div>
  </article>
  <div class="in">
-${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on bots.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/docs/')}">Read the docs</a></div></section>
+${next.length ? `  <section class="next" aria-label="Keep reading"><h2>Keep reading</h2><ul class="cds">${next.map((q) => card(o, q, 'h3')).join('')}</ul></section>\n` : ''}  <section class="go"><div><h2>Build on alts.sc</h2><p>Accounts for Roblox and Discord, engagement for Instagram, and captcha solving, on one API.</p></div><div class="ctas"><a class="btn prime" href="${o.link('/signup/')}">Sign up ${ARROW}</a> <a class="btn plain" href="${o.link('/docs/')}">Read the docs</a></div></section>
  </div>
 </main>
 ${footer(o)}`;
 }
 export function postPage(p, posts, options) {
   const o = opts({ root: '../../', ...options }), url = `${SITE}/blog/${p.slug}/`, about = p.description || p.title, image = o.covers || p.shared ? url + 'share.png' : null;
-  const data = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: about, ...(image ? { image } : {}), datePublished: iso(p.date), dateModified: iso(edited(p) || p.date), mainEntityOfPage: url, author: p.author ? { '@type': 'Person', name: p.author.username, ...(p.author.role ? { jobTitle: p.author.role } : {}) } : { '@type': 'Organization', name: 'bots.sc', url: SITE }, publisher: { '@type': 'Organization', name: 'bots.sc', url: SITE } };
-  return shell(o, { title: `${p.title} · bots.sc`, name: p.title, about, url, image, alt: (p.cover && p.cover.alt) || '', type: 'article', extra: `\n<meta property="article:published_time" content="${iso(p.date)}">${edited(p) ? `<meta property="article:modified_time" content="${iso(p.updated)}">` : ''}${p.author ? `<meta name="author" content="${esc(p.author.username)}"><meta name="twitter:label1" content="Written by"><meta name="twitter:data1" content="${esc(p.author.username)}">` : ''}<meta name="twitter:label2" content="Reading time"><meta name="twitter:data2" content="${minutes(p.markdown)} min">\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` }, postBody(p, posts, o));
+  const data = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: about, ...(image ? { image } : {}), datePublished: iso(p.date), dateModified: iso(edited(p) || p.date), mainEntityOfPage: url, author: p.author ? { '@type': 'Person', name: p.author.username, ...(p.author.role ? { jobTitle: p.author.role } : {}) } : { '@type': 'Organization', name: 'alts.sc', url: SITE }, publisher: { '@type': 'Organization', name: 'alts.sc', url: SITE } };
+  return shell(o, { title: `${p.title} · alts.sc`, name: p.title, about, url, image, alt: (p.cover && p.cover.alt) || '', type: 'article', extra: `\n<meta property="article:published_time" content="${iso(p.date)}">${edited(p) ? `<meta property="article:modified_time" content="${iso(p.updated)}">` : ''}${p.author ? `<meta name="author" content="${esc(p.author.username)}"><meta name="twitter:label1" content="Written by"><meta name="twitter:data1" content="${esc(p.author.username)}">` : ''}<meta name="twitter:label2" content="Reading time"><meta name="twitter:data2" content="${minutes(p.markdown)} min">\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` }, postBody(p, posts, o));
 }
 
 // ---------- the page the links in our emails open ----------
@@ -140,7 +139,7 @@ export const MAIL = { studio: 'post', rig: 'lamp', seed: 7, mark: 'post/lamp/rig
 // It asks before it does anything: programs that check the links in an email open them too, and must not answer for somebody
 export function mailPage(options) {
   const o = opts({ root: '../../', ...options }), p = { slug: 'mail', title: 'New posts by email', cover: { scene: MAIL, tone: { shade: 0, top: 0.5 } } }, say = (k, h, t, b, hide = ' hidden') => `<section data-say="${k}"${hide}><h2>${h}</h2><p>${t}</p>${b}</section>`, home = `<div class="ctas"><a class="btn plain" href="${o.link('/blog/')}">Go to the blog</a></div>`;
-  return shell(o, { title: 'New posts by email · bots.sc', name: 'New posts by email', about: 'Start or stop getting new posts from the bots.sc blog by email.', url: `${SITE}/blog/mail/`, extra: '\n<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n<script type="module" src="mail.js"></script>' }, `${header(o, 1)}
+  return shell(o, { title: 'New posts by email · alts.sc', name: 'New posts by email', about: 'Start or stop getting new posts from the alts.sc blog by email.', url: `${SITE}/blog/mail/`, extra: '\n<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n<script type="module" src="mail.js"></script>' }, `${header(o, 1)}
 <main id="main">
  <div class="cover big ph short" ${dark(p, o)}>${art({ ...o, asset: (q, n) => `${n}.png` }, p, 'hero', 1)}<div class="in"><h1 class="t">${p.title}</h1></div><i class="fade"></i></div>
  <div class="in says">
@@ -161,7 +160,7 @@ ${footer(o)}`);
 const whole = (p) => { const at = `${SITE}/blog/${p.slug}/`; let n = 0; return render(COVERS ? p.markdown || '' : String(p.markdown || '').replace(/^!\[[^\]]*\]\(scene[^\n]*$/gm, ''), { scene: () => `${at}scene-${++n}.png`, file: (f) => at + f }).html
   .replace(/<div class="px"[^>]*aria-label="([^"]*)"><img src="([^"]*)" alt=""/g, '<div><img src="$2" alt="$1"')  .replace(/<button[\s\S]*?<\/button>|<svg[\s\S]*?<\/svg>|<a class="anc"[^>]*><\/a>|<i class="dots"><\/i>/g, '').replace(/<(\/?)(?:i|span)(?: [^>]*)?>/g, '').replace(/ (?:class|style|tabindex|role|loading|decoding|hidden|data-[a-z]+|aria-[a-z]+|id)(?:="[^"]*")?(?=[ >])/g, '').replace(/href="\/(?!\/)/g, `href="${SITE}/`); };
 export const feed = (posts) => { const P = live(posts); return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>bots.sc blog</title><link>${SITE}/blog/</link><description>What we ship at bots.sc, how it works and how to use it.</description><language>en</language><atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>alts.sc blog</title><link>${SITE}/blog/</link><description>What we ship at alts.sc, how it works and how to use it.</description><language>en</language><atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>
 ${P.map((p, i) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid><pubDate>${when(p.date).toUTCString()}</pubDate>${p.author ? `<dc:creator>${esc(p.author.username)}</dc:creator>` : ''}${p.category ? `<category>${esc(p.category)}</category>` : ''}<description>${esc(p.description || '')}</description>${i < 20 ? `<content:encoded><![CDATA[${whole(p).replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>` : ''}</item>`).join('\n')}
 </channel></rss>
 `; };

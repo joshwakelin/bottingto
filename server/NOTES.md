@@ -75,7 +75,7 @@ All of them come with a `message` the page can show as it is.
 | `broken` | 500 | anywhere | Our fault. Nothing else is said |
 | `not_set_up` | 400, or `?error=not_set_up` | Discord and Google | That login is not configured on this server |
 | `failed` | `?error=failed` | Discord and Google return | The provider answered with something we could not accept |
-| `already_linked` | `?error=already_linked` | connecting a login | That Discord or Google account belongs to another bots.sc account |
+| `already_linked` | `?error=already_linked` | connecting a login | That Discord or Google account belongs to another alts.sc account |
 | `already_connected`, `not_connected` | 409 | connect, disconnect | Nothing to do |
 | `only_way_in` | 409 | disconnect | Removing it would leave no way to log in. The page hides the button in this case already |
 | `same_email` | 400 | `POST /me/email` | That is the address the account has now |
@@ -145,7 +145,7 @@ One row for each account and one for each thing that happened to it, not a file 
 - **Never count accounts.** `pool_counts`, `stock_counts` and `owned_counts` are kept for you by a trigger.
 - **Lists go on with `after`**, the last id of the page before, not with a page number.
 - **An account has one state**: `available` (for sale, or for our actions), `kept` (set aside for an order), `delivered` (a
-  customer's), `held` (its customer deleted their bots.sc account) or `retired` (ours, and a file said it stopped working). The database itself refuses to put a sold or held one back on sale.
+  customer's), `held` (its customer deleted their alts.sc account) or `retired` (ours, and a file said it stopped working). The database itself refuses to put a sold or held one back on sale.
 
 ## What is not built yet
 

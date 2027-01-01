@@ -85,7 +85,7 @@ const AdminData = (() => {
 
     // ---- the account pool (both kinds), and changing it
     // ({ platform, purpose, status, q, country, city, sort, page, after, places }) -> { accounts: [Account], total, page, per_page }
-    //    filters are optional. status is 'available', 'sold', 'held' (its customer deleted their bots.sc account) or
+    //    filters are optional. status is 'available', 'sold', 'held' (its customer deleted their alts.sc account) or
     //    'retired' (it stopped working). q is the start of a username, a Roblox ID or an account's id; the answer then has
     //    counts, how many it finds in each pool, like the summary. sort is 'newest', 'oldest' or 'place', along the countries
     //    by name. With places: 1 the answer has places: [{ code, name, n, cities: [{ name, n }] }], where that list's are.

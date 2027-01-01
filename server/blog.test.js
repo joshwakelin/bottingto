@@ -62,7 +62,7 @@ test('search finds other forms of a word, small slips and what is inside a post'
 });
 test('the feed has whole posts, and the search index only what is published', async () => {
   const { site, call, end } = setUp(); await call('PUT', '/posts/abcdef12', post({ markdown: 'Hello **there**.\n\n```js\nconst a = 1;\n```\n\n[Docs](/docs/) and ]]> to finish.' })); await call('PUT', '/posts/draftaaa', post({ id: 'draftaaa', title: 'Only a draft', slug: 'only-a-draft' })); await call('POST', '/posts/abcdef12/publish', {}); const read = (f) => fs.readFileSync(path.join(site, 'blog', f), 'utf8'), f = read('feed.xml'), at = JSON.parse(read('search.json'));
-  assert.match(f, /<content:encoded><!\[CDATA\[<p>Hello <strong>there<\/strong>/); assert.match(f, /href="https:\/\/bots\.sc\/docs\/"/); assert.doesNotMatch(f, /<button|<svg|class=/); assert.equal(f.split(']]>').length, 2); assert.deepEqual(at.map((p) => p.title), ['Hello there']); assert.match(at[0].text, /Hello there/); assert.doesNotMatch(f + read('search.json'), /Only a draft/); end();
+  assert.match(f, /<content:encoded><!\[CDATA\[<p>Hello <strong>there<\/strong>/); assert.match(f, /href="https:\/\/alts\.sc\/docs\/"/); assert.doesNotMatch(f, /<button|<svg|class=/); assert.equal(f.split(']]>').length, 2); assert.deepEqual(at.map((p) => p.title), ['Hello there']); assert.match(at[0].text, /Hello there/); assert.doesNotMatch(f + read('search.json'), /Only a draft/); end();
 });
 
 test('a scheduled post goes out by itself, once, when its time has come and not before', async () => {

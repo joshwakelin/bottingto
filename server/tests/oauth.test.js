@@ -244,7 +244,7 @@ test('disconnecting: confirmed first, and never the only way in', async () => {
 
 // ---- the real adapters, against stand-ins for the providers' servers
 
-const ID = 'client-id-123.apps.example', SECRET = 'client-secret-xyz', REDIRECT = 'https://bots.sc/api/v1/auth/google/callback';
+const ID = 'client-id-123.apps.example', SECRET = 'client-secret-xyz', REDIRECT = 'https://alts.sc/api/v1/auth/google/callback';
 // A stand-in for Google: serves its keys, and answers the token request with whatever ID token the test signs.
 function fakeGoogle(maker, claims, { head, signer, keys } = {}) {
   const calls = [], at = Date.parse('2026-12-23T10:00:00Z');
@@ -336,15 +336,15 @@ test('Google: new signing keys are picked up, without asking more than once a mi
 });
 
 test('Discord: where the browser is sent, and what is asked of Discord afterwards', async () => {
-  const u = new URL(discord({ id: '1234567890', secret: SECRET }).url({ redirect: 'https://bots.sc/api/v1/auth/discord/callback', state: 'st', challenge: 'ch', nonce: 'unused' }));
+  const u = new URL(discord({ id: '1234567890', secret: SECRET }).url({ redirect: 'https://alts.sc/api/v1/auth/discord/callback', state: 'st', challenge: 'ch', nonce: 'unused' }));
   assert.equal(u.origin + u.pathname, 'https://discord.com/oauth2/authorize');
-  assert.deepEqual(Object.fromEntries(u.searchParams), { client_id: '1234567890', redirect_uri: 'https://bots.sc/api/v1/auth/discord/callback', response_type: 'code', scope: 'identify email', state: 'st', code_challenge: 'ch', code_challenge_method: 'S256' });
+  assert.deepEqual(Object.fromEntries(u.searchParams), { client_id: '1234567890', redirect_uri: 'https://alts.sc/api/v1/auth/discord/callback', response_type: 'code', scope: 'identify email', state: 'st', code_challenge: 'ch', code_challenge_method: 'S256' });
   const calls = [], me = { id: '80351110224678912', username: 'nova.ray', global_name: 'Nova Ray', email: 'nova@example.com', verified: true };
   const fetch = (user = me, token = { access_token: 'tok', token_type: 'Bearer', scope: 'email identify' }) => async (url, init) => { calls.push({ url, init }); return new Response(JSON.stringify(url.endsWith('/token') ? token : user)); };
-  const d = (f) => discord({ id: '1234567890', secret: SECRET }, { fetch: f, agent: 'DiscordBot (https://bots.sc, 1)' }).identity({ code: 'the-code', verifier: 'the-verifier', redirect: 'https://bots.sc/api/v1/auth/discord/callback' });
+  const d = (f) => discord({ id: '1234567890', secret: SECRET }, { fetch: f, agent: 'DiscordBot (https://alts.sc, 1)' }).identity({ code: 'the-code', verifier: 'the-verifier', redirect: 'https://alts.sc/api/v1/auth/discord/callback' });
   assert.deepEqual(await d(fetch()), { subject: '80351110224678912', name: 'Nova Ray', email: 'nova@example.com', handle: 'nova.ray' });
   assert.equal(calls[0].url, 'https://discord.com/api/oauth2/token'); assert.equal(calls[0].init.headers.authorization, 'Basic ' + Buffer.from('1234567890:' + SECRET).toString('base64'));
-  assert.deepEqual(Object.fromEntries(new URLSearchParams(calls[0].init.body)), { grant_type: 'authorization_code', code: 'the-code', redirect_uri: 'https://bots.sc/api/v1/auth/discord/callback', code_verifier: 'the-verifier' });
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(calls[0].init.body)), { grant_type: 'authorization_code', code: 'the-code', redirect_uri: 'https://alts.sc/api/v1/auth/discord/callback', code_verifier: 'the-verifier' });
   assert.equal(calls[1].url, 'https://discord.com/api/v10/users/@me'); assert.equal(calls[1].init.headers.authorization, 'Bearer tok'); assert.match(calls[1].init.headers['user-agent'], /^DiscordBot \(/);
   // an address Discord has not seen proved is not kept
   assert.equal((await d(fetch({ ...me, verified: false }))).email, null); assert.equal((await d(fetch({ ...me, verified: undefined }))).email, null); assert.equal((await d(fetch({ ...me, email: null }))).email, null);

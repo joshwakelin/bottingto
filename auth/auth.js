@@ -15,7 +15,7 @@ async function api(method, path, body) {
   if (MOCK) return MOCK.request(method, path, body);
   let r;
   try { r = await fetch(CONFIG.api + path, { method, credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }); }
-  catch { throw new ApiError(0, 'offline', "Couldn't reach bots.sc. Check your connection and try again."); }
+  catch { throw new ApiError(0, 'offline', "Couldn't reach alts.sc. Check your connection and try again."); }
   const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError(r.status, (j.error || {}).code || '', (j.error || {}).message || '');
   return j;
@@ -28,7 +28,7 @@ function show(name, { push = true, focus = true, replace = false } = {}) {
   if (!steps[name]) name = 'start';
   alertBox();
   for (const k in steps) steps[k].hidden = k !== name;
-  at = name; document.title = steps[name].dataset.title + ' · bots.sc';
+  at = name; document.title = steps[name].dataset.title + ' · alts.sc';
   const url = location.pathname + (Q.get('next') ? '?next=' + encodeURIComponent(Q.get('next')) : '') + (name === 'start' ? '' : '#' + name);
   try { if (replace) history.replaceState({ step: name }, '', url); else if (push) history.pushState({ step: name }, '', url); } catch {} // some in-app browsers refuse
   $$('[data-email]').forEach((b) => { b.textContent = mem.get().email || 'your email'; });
@@ -129,7 +129,7 @@ function into(r) { if (r && r.two_step && !steps['two-step']) location.href = CO
 const two = $('#two'), sw = $('#two-sw'); let spare = false;
 function appCode(v) {
   spare = v; two.value = ''; note(two); two.inputMode = v ? 'text' : 'numeric'; two.autocomplete = v ? 'off' : 'one-time-code'; two.placeholder = v ? 'xxxxx-xxxxx' : '000000'; two.maxLength = v ? 12 : 7; two.closest('.inp').classList.toggle('code', !v);
-  $('#two-l').textContent = v ? 'Enter one of the recovery codes you saved. Each one works once.' : 'Open your authenticator app and enter the 6 numbers it shows for bots.sc.'; $('#two-t').textContent = v ? 'Recovery code' : '6-digit code'; sw.textContent = v ? 'Use your authenticator app' : 'Lost your phone? Use a recovery code';
+  $('#two-l').textContent = v ? 'Enter one of the recovery codes you saved. Each one works once.' : 'Open your authenticator app and enter the 6 numbers it shows for alts.sc.'; $('#two-t').textContent = v ? 'Recovery code' : '6-digit code'; sw.textContent = v ? 'Use your authenticator app' : 'Lost your phone? Use a recovery code';
 }
 if (two) {
   sw.addEventListener('click', () => { appCode(!spare); two.focus(); });

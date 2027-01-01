@@ -98,7 +98,7 @@ or `seychelles`. In the editor, select words in the title to give them one.
 
 `author` is set by the server from whoever is logged in when the post is first saved; what the page sends is ignored. Only
 `username` is needed. With no `picture`, the page shows the one everybody starts with, `account/photos/default.svg`. `role` and `bio`
-show at the end of the post. A post with no author shows none, and search engines are told it is by bots.sc. "Updated" shows
+show at the end of the post. A post with no author shows none, and search engines are told it is by alts.sc. "Updated" shows
 when a post was published again on a later day than it came out.
 
 `rev` goes up by one on each save, and a save with an old `rev` is refused, so two windows cannot overwrite each other.

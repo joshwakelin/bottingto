@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Passport · saved design · bots.sc</title>
-<!-- A design kept for later: a bots.sc passport for whoever is logged in. It is not used on the site and nothing links to it.
+<title>Passport · saved design · alts.sc</title>
+<!-- A design kept for later: an alts.sc passport for whoever is logged in. It is not used on the site and nothing links to it.
      To use it, copy the styles, the symbols and passport() below, and give it real values:
        passport({ username, joined, id, picture, stamps: [{ kind: 'computer'|'phone'|'tablet', city, at, out }] })
      Leave out `stamps` for the photo page alone. `out: true` slams LOGGED OUT over a stamp. The moving photos are in films/, drawn by
@@ -42,9 +42,9 @@ function passport(o) {
   // the two lines a machine would read; zeros become the letter O, which has no slash through it
   const line = (t) => (t.toUpperCase().replace(/[^A-Z0-9]/g, '<').replace(/0/g, 'O') + '<'.repeat(40)).slice(0, 34);
   const stamp = (x, i) => { const k = Math.max(0, KIND.indexOf(x.kind)); return `<span class="vst k${i}${x.out ? ' out' : ''}" style="left:${SPOT[i][0]};top:${SPOT[i][1]};--r:${SPOT[i][2]};--i:${i}"><svg viewBox="0 0 144 86"><g><use href="#sx-s${k}"></use></g><text x="72" y="28" font-size="14" letter-spacing=".4">${esc(x.city.toUpperCase().slice(0, 14))}</text><text x="72" y="51" font-size="20" letter-spacing=".2">${esc(x.at)}</text><g stroke-width="1.5"><svg x="46" y="56" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><use href="#sx-${KIND[k]}"></use></svg><path d="M74 65h21M90 60.5l5 4.5-5 4.5"></path></g></svg><svg class="vso" viewBox="0 0 144 86"><g transform="rotate(-9 72 43)"><rect x="8" y="29" width="128" height="28" rx="5" stroke-width="2.4"></rect><text x="72" y="49" font-size="17" letter-spacing=".6">LOGGED OUT</text></g></svg></span>`; };
-  const el = document.createElement('aside'); el.className = 'ppa' + (o.stamps ? '' : ' one'); el.setAttribute('aria-label', 'bots.sc passport');
+  const el = document.createElement('aside'); el.className = 'ppa' + (o.stamps ? '' : ' one'); el.setAttribute('aria-label', 'alts.sc passport');
   el.innerHTML = '<div class="ppb">' + (o.stamps ? '<div class="ppg vs" aria-hidden="true"><svg class="ppw"><use href="#sx-rose"></use></svg>' + o.stamps.slice(0, 4).map(stamp).join('') + '</div>' : '')
-    + `<div class="ppg id"><svg class="ppw" aria-hidden="true"><use href="#sx-wave"></use></svg><div class="pph"><span class="wm">bots<span>.sc</span></span><span>Passport</span></div><div class="ppi"><span class="phf" aria-hidden="true"><span class="phx" style="background-image:url(films/${esc(o.picture)}.png)"></span><i></i></span><dl><dt>Username</dt><dd>${esc(o.username)}</dd><dt>Joined</dt><dd>${esc(o.joined)}</dd><dt>Account ID</dt><dd style="margin:0">${esc(o.id)}</dd></dl></div><p class="mrz mono" aria-hidden="true">${esc(line('BOTS SC  ' + o.username))}<br>${esc(line(o.id.replace(/^usr_/, '') + '  ' + o.joined))}</p></div></div>`;
+    + `<div class="ppg id"><svg class="ppw" aria-hidden="true"><use href="#sx-wave"></use></svg><div class="pph"><span class="wm">alts<span>.sc</span></span><span>Passport</span></div><div class="ppi"><span class="phf" aria-hidden="true"><span class="phx" style="background-image:url(films/${esc(o.picture)}.png)"></span><i></i></span><dl><dt>Username</dt><dd>${esc(o.username)}</dd><dt>Joined</dt><dd>${esc(o.joined)}</dd><dt>Account ID</dt><dd style="margin:0">${esc(o.id)}</dd></dl></div><p class="mrz mono" aria-hidden="true">${esc(line('ALTS SC  ' + o.username))}<br>${esc(line(o.id.replace(/^usr_/, '') + '  ' + o.joined))}</p></div></div>`;
   return el;
 }
 // placeholders, to look at

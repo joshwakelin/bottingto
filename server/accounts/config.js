@@ -31,7 +31,7 @@ export function readConfig(env = process.env, { port = 4321 } = {}) {
   let origin;
   try { origin = new URL(env.ORIGIN || `http://localhost:${port}`); } catch { bad.push('ORIGIN is not an address'); }
   if (origin) {
-    if (origin.pathname !== '/' || origin.search || origin.hash || origin.username) bad.push('ORIGIN must be only a scheme and a host, like https://bots.sc');
+    if (origin.pathname !== '/' || origin.search || origin.hash || origin.username) bad.push('ORIGIN must be only a scheme and a host, like https://alts.sc');
     else if (origin.protocol === 'http:' && !LOCAL.has(origin.hostname)) bad.push('ORIGIN must be https, except on localhost');
     else if (origin.protocol !== 'http:' && origin.protocol !== 'https:') bad.push('ORIGIN must be https');
   }

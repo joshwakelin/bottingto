@@ -57,7 +57,7 @@ test('npm start: the pages, the blog and the accounts API on one address', async
   // and accounts answers the rest
   const me = await fetch(at + '/api/v1/me'); assert.equal(me.status, 401); assert.deepEqual(await me.json(), { error: { code: 'signed_out', message: 'Log in to go on.' } }); assert.equal(me.headers.get('cache-control'), 'no-store');
   assert.equal((await fetch(at + '/api/v1/nothing/here')).status, 404, 'what neither has is not found');
-  const asOther = await new Promise((ok, no) => http.get({ host: '127.0.0.1', port, path: '/api/v1/me', headers: { host: 'bots.sc' } }, (r) => { r.resume(); ok(r.statusCode); }).on('error', no));
+  const asOther = await new Promise((ok, no) => http.get({ host: '127.0.0.1', port, path: '/api/v1/me', headers: { host: 'alts.sc' } }, (r) => { r.resume(); ok(r.statusCode); }).on('error', no));
   assert.equal(asOther, 403, 'it answers to localhost and to no other name');
 });
 
@@ -68,7 +68,7 @@ test('npm start: signing up over real HTTP, with the code read from the console'
     return { status: r.status, set, body: r.headers.get('content-type')?.includes('json') ? await r.json() : null };
   };
   assert.equal((await call('POST', '/auth/code', { email: 'console-reader@example.com', intent: 'signup' })).status, 200);
-  const [, code] = await server.until(/--- email to console-reader@example\.com\n\s+(\d{6}) is your bots\.sc code/);
+  const [, code] = await server.until(/--- email to console-reader@example\.com\n\s+(\d{6}) is your alts\.sc code/);
   assert.equal((await call('POST', '/auth/verify', { email: 'console-reader@example.com', code, intent: 'signup' })).status, 200);
   const made = await call('POST', '/auth/signup', { username: 'console_reader', password: PASSWORD }); assert.equal(made.status, 200);
   // each cookie arrives on a line of its own, intact

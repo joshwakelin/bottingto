@@ -4,7 +4,7 @@ const fail = (code, message) => Object.assign(new Error(message), { code });
 
 // ---------- this browser ----------
 const open = () => new Promise((ok, no) => {
-  let r; try { r = indexedDB.open('bots.sc blog', 1); } catch (e) { return no(e); }
+  let r; try { r = indexedDB.open('alts.sc blog', 1); } catch (e) { return no(e); }
   r.onupgradeneeded = () => { for (const s of ['posts', 'files', 'pics']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(fail('blocked', 'The browser is holding on to an older copy'));
 });

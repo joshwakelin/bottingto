@@ -153,7 +153,7 @@ test('the second step: ten wrong codes in a day, then long waits, and the owner 
     t.tick(15 * MIN);
   }
   assert.ok(judged >= 10 && judged <= 30, 'guesses judged in two days: ' + judged);
-  assert.ok(t.inbox(b.email).slice(before).some((m) => /Someone has your bots\.sc password/.test(m.subject)));
+  assert.ok(t.inbox(b.email).slice(before).some((m) => /Someone has your alts\.sc password/.test(m.subject)));
 });
 
 test('the cookie that marks a known browser is only ever one made here for that account', async () => {
@@ -180,11 +180,11 @@ test('logging out takes what the browser had half done with it', async () => {
 });
 
 test('names that read as "works here" are kept back, however they are dressed', async () => {
-  for (const name of ['Admin_', 'admin1', '_admin_', 'bots_support', 'support_', 'x_billing_x', 'Official_99', 'bots_sc_help', 'BotsSc', 'security_team', 'the_moderator', 'staff_1']) {
+  for (const name of ['Admin_', 'admin1', '_admin_', 'bots_support', 'alts_support', 'alts_sc_help', 'AltsSc', 'support_', 'x_billing_x', 'Official_99', 'bots_sc_help', 'BotsSc', 'security_team', 'the_moderator', 'staff_1']) {
     const r = must(await t.browser().get('/auth/username?name=' + name), 200).body; assert.equal(r.available, false, name);
   }
-  for (const name of ['BotsScHelp', 'botssc_1', 'bots_dotsc', 'Bots_Sc']) assert.equal(must(await t.browser().get('/auth/username?name=' + name), 200).body.available, false, name);
-  for (const name of ['administer', 'supporter_9', 'robots_fan', 'modern_art', 'teammate', 'botscripter', 'bot_scout', 'bots_scripts']) assert.equal(must(await t.browser().get('/auth/username?name=' + name), 200).body.available, true, name);
+  for (const name of ['AltsScHelp', 'altssc_1', 'alts_dotsc', 'Alts_Sc', 'alts', 'BotsScHelp', 'botssc_1', 'bots_dotsc', 'Bots_Sc']) assert.equal(must(await t.browser().get('/auth/username?name=' + name), 200).body.available, false, name);
+  for (const name of ['administer', 'supporter_9', 'robots_fan', 'alts_scripts', 'saltscape', 'cobalts_fan', 'modern_art', 'teammate', 'botscripter', 'bot_scout', 'bots_scripts']) assert.equal(must(await t.browser().get('/auth/username?name=' + name), 200).body.available, true, name);
 });
 
 // ---- settings
@@ -256,7 +256,7 @@ test('another site\'s page cannot spend a visitor\'s allowance: its fetches are 
 });
 
 test('next: the answer is judged after the address parser has had its say', () => {
-  const o = 'https://bots.sc';
+  const o = 'https://alts.sc';
   for (const n of ['/.//evil.example/x', '/%2e//evil.example/x', '/a/..//evil.example', '/..//..//evil.example', '/x/../..//evil', '/%2e%2e//evil.example', '/.%2e//evil.example/', '/./\\evil', '//evil', '/\\evil', '/\t/evil.example', 'https://evil.example/', 'javascript:alert(1)', '', null, undefined, 7, '/' + 'a'.repeat(600)])
     assert.equal(safeNext(n, o), '/panel/', String(n));
   for (const n of ['/panel/', '/settings/?a=1#security', '/panel/#orders', '/a//b', '/a/../b']) { const to = safeNext(n, o); assert.equal(new URL(to, o).origin, o); assert.ok(!to.startsWith('//')); assert.equal(safeNext(to, o), to, 'and it is stable: cleaning it twice changes nothing'); }

@@ -188,7 +188,7 @@ export function stockRoutes(app) {
   // ---- admin: browse every uploaded account (both kinds), and change the pools ----
   // This is the one place the big table is read row by row, so it is admin-only, paged, and never sends a cookie or a
   // password — only whether each is held. Filter by platform, purpose (sale/action) and status (available/sold/held:
-  // held is one whose customer deleted their bots.sc account).
+  // held is one whose customer deleted their alts.sc account).
   const PER = 50, STATUS = { available: ['available', 'kept'], sold: ['delivered'], held: ['held'], retired: ['retired'] }, SHOWN = { available: 'available', kept: 'available', delivered: 'sold', held: 'held', retired: 'retired' }; // kept: set aside for an order on the waitlist, and still ours
   // Everything the panel may show about an account, and nothing it may not: the sealed cookie and password never leave.
   const COLS = `a.id, a.platform, a.purpose, a.status, a.owner_id, a.country_code, a.city, a.region, a.roblox_id, a.username, a.made_at, a.created_at, a.delivered_at, a.held_at, a.retired_at, a.retired_why,

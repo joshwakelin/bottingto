@@ -45,6 +45,6 @@ ${words(s, i + 1)}
 </main>
 ${footer(o)}`;
   const extra = `\n<link rel="stylesheet" href="${o.root}legal/legal.css">${p.draft === 'yes' ? '<meta name="robots" content="noindex">' : ''}\n<script type="module" src="${o.root}legal/legal.js"></script>`;
-  return shell(o, { title: `${p.title} · bots.sc`, name: p.title, about: p.about, url: `https://bots.sc/${name}/`, extra }, body);
+  return shell(o, { title: `${p.title} · alts.sc`, name: p.title, about: p.about, url: `https://alts.sc/${name}/`, extra }, body);
 }
 for (const k of PAGES) { mkdirSync(at(`../${k}`), { recursive: true }); writeFileSync(at(`../${k}/index.html`), page(k)); console.log(`${k}/index.html`); }

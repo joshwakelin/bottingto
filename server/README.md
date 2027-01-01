@@ -46,7 +46,7 @@ cp .env.example .env
 
 | Name | What it is |
 | --- | --- |
-| `ORIGIN` | The address people open the site at, like `https://bots.sc`. Leave empty on your own computer: it is `http://localhost:4321`. Anything but localhost must be `https`. |
+| `ORIGIN` | The address people open the site at, like `https://alts.sc`. Leave empty on your own computer: it is `http://localhost:4321`. Anything but localhost must be `https`. |
 | `DATABASE_URL` | The API's role: `postgres://bots_api:password@127.0.0.1:5432/bots`. Across a network, add `?sslmode=verify-full`. |
 | `MIGRATE_DATABASE_URL` | The owner: `postgres://bots_owner:password@127.0.0.1:5432/bots`. Only `npm run migrate` reads it. Leave it out of the running server's environment. |
 | `PASSWORD_PEPPER` | A secret mixed into every password hash. |
@@ -145,9 +145,9 @@ import { blog } from './server/blog.js';
 import { claude, hasKey } from './server/claude.js';
 
 const handle = blog({
-  site: '/srv/bots.sc',              // the folder with index.html in it
-  data: '/srv/bots.sc-data',         // drafts and uploads, outside the site
-  origin: 'https://bots.sc',         // where the editor is opened from
+  site: '/srv/alts.sc',              // the folder with index.html in it
+  data: '/srv/alts.sc-data',         // drafts and uploads, outside the site
+  origin: 'https://alts.sc',         // where the editor is opened from
   isEditor: async (request) => false, // your sign-in check: true only for people who may publish
   who: async (request) => null,      // who that is: { username, picture, role, bio }. Only username is needed
   idea: hasKey() ? claude() : null,

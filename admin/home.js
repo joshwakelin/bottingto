@@ -1,4 +1,4 @@
-// The admin panel's Overview: what is left with everything bots.sc pays for, the servers it has running on Vast.ai, and the money that
+// The admin panel's Overview: what is left with everything alts.sc pays for, the servers it has running on Vast.ai, and the money that
 // came in. The page (index.html) gives its class everything in HomeWork, and calls homeVals from renderVals. What it asks the API
 // for is in data.js, and in FRONTEND.md under "Overview".
 // no such thing at the API: the same as having none, and not something that went wrong
