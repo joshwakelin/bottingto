@@ -798,7 +798,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Likes, followers, comments and views for any public profile, post or reel, spread over days instead of all at once.</p>
      <div class="pb-m"><p data-stock="instagram" hidden></p></div>
     </div>
-    <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a camera on its tripod silhouetted against an Instagram-coloured sunset, its screen showing the shot, with a glitter path on the sea, waves washing up wet sand that mirrors the sky, footprints leading to the water and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a silver camera on a wooden tripod frames a big setting sun crossed by thin clouds, the shot on its screen, with a glitter path on the sea, a sailboat, wet sand that mirrors the sky, footprints and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram engagement: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
    </article>
   </div>
@@ -2714,18 +2714,18 @@ const SC={
 
  // ===== Instagram row: golden hour on a palm beach, a camera on its tripod shooting the sunset, the shot on its screen =====
  phone:{// the sunset, the sea that mirrors it, sand, silhouettes and black metal: fitted to the colours the scene really produces
-  pal:'0a0a0e1a121a1e0a2622161e22163a2a122e2e1e2e3616363a2632421a3a462e724a263a522e3a56264e5e223e5e3642662a5e6a3e466e2a46723692762e667646467a6a867e324e86424e8642728652528a2a6692365a964e5e965a56967a9e9a32729a42a29a467a9a72569e3a56a63e66a65666a6625eae367aae425aae4e7ab25e6ab26a62b286aab64e5eba426abe567abe7666c25662c26a72c63e86c6668aca767ace466ece96a6d25672d25e6ad2665ed68abeda667ada725ede468ede7a7ede8262deb2b6e24e76e27296e65e72e6868ee69a6aee6a72ee7a6aee8a62f2a2b2f65286f6c2befa7682fa8272fa926efaa66efe627efe8a8efe9e8afeb28efeba7afece82feceb2fee28efee2cafefa9efefac2ff463cfffcf0ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:50,
+  pal:'1c1119230c28311b28341334401c344b2128401a4c4a2a394c2044602a355b24485d334659235e702d4a70374066285a4b30836a2b6b742d6187374b7c424b773a5c8232637932708a49518f376398415389436587397398356e683a9a9755559d4065a64a55a6347077478d9641769d5067ae4762ad406d8d5381a55e5fb6535ba54a79c04d61b73b7eb96552bb496f9042a5b15970b16665c75b60a06188d84e64cc4c74c94382c55873fc4351b55a86bd6e6bb86778ce7558d66462d65e73b54aabc96b7adf4d83ec586ce86564cb776fb1748ee57261ca658bc37e86e7815fdd6e7df76d67f55782d15aa8fa7c62cb7a96fe657ae77e83fb8e60e56e9cfe7b77cb8d9dfea267fc927df4869dd99fa6ffb76afd9ba8e4afb0feb293ffd173feb3baf0c2c0ffdbaafdccc0fff8affee5d9fffde2ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:50,
   *geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // eye 1.3m above the sand, looking out to sea (metres; sand and sea at y=0, +z out to sea)
    const C=[0,1.3,0],LA=[0,-2.7,100],f=w,cx=w/2,cy=h/2,fw=nrm(sub(LA,C)),rt=nrm([fw[2],0,-fw[0]]),up=crs(fw,rt);
    const P=p=>{const D=sub(p,C),z=dot(D,fw);return[cx+f*dot(D,rt)/z,cy-f*dot(D,up)/z]},RY=(sx,sy)=>{const a=(sx-cx)/f,b=-(sy-cy)/f;return nrm([fw[0]+rt[0]*a+up[0]*b,fw[1]+rt[1]*a+up[1]*b,fw[2]+rt[2]*a+up[2]*b])};
    // the sun, a little left of centre, half under the horizon
-   const DG=Math.PI/180,SAZ=-7,SE=1.1,SD=[Math.sin(SAZ*DG)*Math.cos(SE*DG),Math.sin(SE*DG),Math.cos(SAZ*DG)*Math.cos(SE*DG)],SRD=2.1;
+   const DG=Math.PI/180,SAZ=-7.6,SE=2.05,SD=[Math.sin(SAZ*DG)*Math.cos(SE*DG),Math.sin(SE*DG),Math.cos(SAZ*DG)*Math.cos(SE*DG)],SRD=3.05;
    // land, as distance inland from the water's edge (negative out at sea): the beach across the front, and on the left a
    // spit that runs out into the bay and tapers to a point
-   const SPT=[[-8.6,5,5],[-10.6,14,5],[-12,24,4.4],[-13.4,36,3.3],[-15,50,2],[-16.6,62,.4]];
+   const SHZ=7.5,SPT=[[-8.6,5,5],[-10.6,14,5],[-12,24,4.4],[-13.4,36,3.3],[-15,50,2],[-16.6,62,.4]];
    const spit=(X,Z)=>{let m=-1e9;for(let i=0;i<5;i++){const[ax,az,ar]=SPT[i],[bx,bz,br]=SPT[i+1],ux=bx-ax,uz=bz-az,q=cl(((X-ax)*ux+(Z-az)*uz)/(ux*ux+uz*uz)),v=ar+(br-ar)*q-Math.hypot(X-ax-ux*q,Z-az-uz*q);if(v>m)m=v}return m+.3*Math.sin(Z*.47+1)+.07*Math.sin(Z*1.35+X)};
-   const land=(X,Z)=>{const a=8.6+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1)-Z,b=spit(X,Z);return .5*(a+b+Math.sqrt((a-b)*(a-b)+3))};
+   const land=(X,Z)=>{const a=SHZ+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1)-Z,b=spit(X,Z);return .5*(a+b+Math.sqrt((a-b)*(a-b)+3))};
    // the spit has height: a sloping beach, a dune, then low scrub on top, on a quarter-metre grid
    const X0=-27,Z0=5,GS=.25,NX=108,NZ=244,HG=new Float32Array(NX*NZ),VG=new Float32Array(NX*NZ);
    for(let j=0;j<NZ;j++){if(j%6===0)yield;for(let i=0;i<NX;i++){const X=X0+i*GS,Z=Z0+j*GS,s=spit(X,Z);if(s<=0)continue;
@@ -2735,20 +2735,24 @@ const SC={
    // the first piece of the spit a ray from the eye meets, or 0
    const hitS=(d,tm)=>{if(d[0]/d[2]>-.05||d[1]>.3)return 0;let t=5,p=5;while(t<tm&&t<76){const y=C[1]+d[1]*t;if(y>5&&d[1]>0)return 0;const H=smp(HG,d[0]*t,d[2]*t);
      if(H>0&&y<H){let a=p,b=t;for(let q=0;q<5;q++){const m=(a+b)/2;if(C[1]+d[1]*m<smp(HG,d[0]*m,d[2]*m))b=m;else a=m}return b}p=t;t+=.1+.005*t}return 0};
-   const SKS=[[-3,[255,206,120]],[0,[255,212,124]],[1.6,[255,184,100]],[4,[252,146,92]],[7.5,[244,104,104]],[11,[226,70,120]],[15,[194,50,140]],[20,[150,46,158]],[27,[100,48,166]],[36,[60,40,136]],[60,[34,28,96]]];
+   const SKS=[[-3,[255,176,96]],[0,[255,158,88]],[1.6,[254,144,84]],[4,[250,118,86]],[7,[240,90,104]],[10,[212,62,124]],[13.5,[168,48,146]],[18,[126,44,156]],[27,[100,48,166]],[36,[60,40,136]],[60,[34,28,96]]];
    const skc=el=>{let i=0;while(i<SKS.length-2&&el>SKS[i+1][0])i++;const[e0,c0]=SKS[i],[e1,c1]=SKS[i+1],q=cl((el-e0)/(e1-e0));return[mix(c0[0],c1[0],q),mix(c0[1],c1[1],q),mix(c0[2],c1[2],q)]};
    // an island on the horizon to the right (height in degrees by azimuth): a long ridge with a second, nearer one in front
    const isl=az=>az<11||az>48?0:sm(11,13.5,az)*(1.5+1.9*Math.exp(-(((az-21.5)/4.4)**2))+1.1*Math.exp(-(((az-29)/3.6)**2))+.8*(fbm(az*.55+k,2.5,4)-.5)),
     isl2=az=>az<16||az>48?0:sm(16,18,az)*(.55+.75*Math.exp(-(((az-25.5)/3)**2))+.5*(fbm(az*1.1+k+9,4.5,3)-.5));
    // what is seen in direction d: [r,g,b,kind] kind 0 sky, 1 island, 2 sun; bare: the sky alone, without either
    const sky=(d,bare)=>{const el=Math.asin(Math.max(-1,Math.min(1,d[1])))/DG,az=Math.atan2(d[0],d[2])/DG,an=Math.acos(Math.min(1,dot(d,SD)))/DG;
-    let[R,G,B]=skc(el),ty=0;const gl=Math.exp(-an/4.5)*.85+Math.exp(-an/16)*.45+Math.exp(-an/48)*.16;R+=120*gl;G+=58*gl;B+=40*gl;
+    let[R,G,B]=skc(el),ty=0;const gl=Math.exp(-an/4.2)*.34+Math.exp(-an/15)*.42+Math.exp(-an/48)*.12;R+=110*gl;G+=62*gl;B+=18*gl;
     const aw=sm(12,70,Math.abs(az-SAZ));G-=20*aw;B+=16*aw;
-    // long thin clouds, lit from underneath, golden near the sun and pink away from it
-    const band=sm(2.6,5,el)*sm(30,18,el);if(band>0){const n=fbm(az*.05+k*7,el*.42,4),c0=sm(.55,.63,n)*band;if(c0>0){const n2=fbm(az*.05+k*7,(el-.9)*.42,4),lit=cl((n-n2)*7+.2),lt=Math.exp(-an/24);
-     const m=cl(lit*.9+gl*.3),sr=mix(R,118,.55),sg=mix(G,42,.55),sb=mix(B,118,.55),lr=255,lgc=mix(112,212,lt),lb=mix(150,142,lt);R=mix(R,mix(sr,lr,m),c0);G=mix(G,mix(sg,lgc,m),c0);B=mix(B,mix(sb,lb,m),c0)}}
+    // the sun's disc goes in before the clouds, so the low bars cross it
+    if(!bare&&an<SRD){const q=an/SRD,e=sm(1,.9,q),y=cl((el-SE)/SRD*.5+.5);R=mix(R,255,e);G=mix(G,mix(232,252,y),e);B=mix(B,mix(150,228,y),e);ty=e>.5?2:0}
+    // clouds in rows that close up toward the horizon: their undersides catch the sun, gold near it, rose and then violet away from it
+    if(el>.5){const sl=Math.sin(el*DG),v=1/(sl+.055),u=az*.052,wr=fbm(u*1.6+k,v*.5,2)*.7,n0=(e)=>{const v2=1/(Math.sin(Math.max(.1,e)*DG)+.055);return fbm(u+k*7+v2*.05,v2*1.05+wr,4)},n=n0(el),hi=sm(4.2,8,el),c0=sm(.5,.6,n+.05*hi-.07*sm(4.5,1,el))*sm(.5,1.6,el)*(.55+.45*hi);
+     if(c0>0){const lit=cl((n-n0(el-.75))*-5.5+.42),lt=Math.exp(-an/17),l2=Math.exp(-an/40),lr=mix(226,255,l2),lg=mix(84,206,lt)+24*l2,lb=mix(138,128,lt),sr=mix(104,176,lt),sg=mix(36,66,lt),sb=mix(126,92,lt);
+      R=mix(R,mix(sr,lr,lit),c0);G=mix(G,mix(sg,lg,lit),c0);B=mix(B,mix(sb,lb,lit),c0);if(ty===2&&c0>.5)ty=0}}
+    // two thin bars lie across the lower half of the sun
+    for(const[e0,w0,a0,a1]of[[1.55,.2,-15.5,-3.2],[2.7,.15,-10.2,2.4]]){const q=1-Math.abs(el-e0-.12*Math.sin(az*.9+e0))/(w0*(.7+.8*vn(az*1.1,e0*9))),m=sm(a0,a0+4,az)*sm(a1,a1-4,az)*sm(0,.5,q);if(m>0){R=mix(R,214,m*.92);G=mix(G,82,m*.92);B=mix(B,92,m*.92)}}
     if(bare)return[R,G,B,0];
-    if(an<SRD){const q=an/SRD,e=sm(1,.82,q),ld=1-.2*q*q;R=mix(R,255,e);G=mix(G,248*ld,e);B=mix(B,220*ld,e);ty=2}
     const ih=isl(az);if(ih>0&&el<ih&&el>-1){const i2=isl2(az),fr=el<i2,top=fr?i2:ih,fn=fr?isl2:isl,rim=sm(top-.32,top,el)*cl((fn(az+.35)-fn(az-.35))*1.6),gu=fr?.72+.5*fbm(az*2.3,el*1.7,3):.8+.4*fbm(az*1.5+4,el*1.2-az*.5,3);
      // darkest where it meets the sea, so it sits on the water
      const dk=.74+.26*sm(0,1.3,el),b0=fr?[64,24,70]:[106,40,92];R=b0[0]*gu*dk+130*rim;G=b0[1]*gu*dk+58*rim;B=b0[2]*gu*dk+34*rim;ty=1}
@@ -2760,11 +2764,12 @@ const SC={
    const PLM=[[-10.5,26,6.2,1.5],[-14.9,33,6.4,.5],[-12.8,42,6.9,1.8]].map(([X,Z,H,l])=>[X,Z,H-smp(HG,X,Z),l,smp(HG,X,Z)]);
    // the sky the water mirrors, as a table by direction (across: x/z; up: the root of the height, finest at the horizon)
    const LUW=224,LUH=112,LU=new Float32Array(LUW*LUH*3);
-   for(let r=0;r<LUH;r++){if(r%2===0)yield;const y=((r+.5)/LUH)**2;for(let c=0;c<LUW;c++){const a=(c+.5)/LUW*2.4-1.2,l=Math.sqrt(Math.max(0,1-y*y)/(1+a*a)),s=sky([a*l,y,l],y>.02&&Math.abs(a*l-SD[0])<.08&&y<.08),o=(r*LUW+c)*3;const sun=s[3]===2?sky([a*l,y,l],1):s;LU[o]=sun[0];LU[o+1]=sun[1];LU[o+2]=sun[2]}}
+   for(let r=0;r<LUH;r++){if(r%2===0)yield;const y=((r+.5)/LUH)**2;for(let c=0;c<LUW;c++){const a=(c+.5)/LUW*2.4-1.2,l=Math.sqrt(Math.max(0,1-y*y)/(1+a*a)),s=sky([a*l,y,l],y<.12&&Math.abs(a*l-SD[0])<.08),o=(r*LUW+c)*3;const sun=s[3]===2?sky([a*l,y,l],1):s;LU[o]=sun[0];LU[o+1]=sun[1];LU[o+2]=sun[2]}}
+   {const T=LU.slice();for(let r=0;r<LUH;r++)for(let c=0;c<LUW;c++)for(let m=0;m<3;m++){let q=0,n=0;for(let a=-3;a<=3;a++)for(let b=-2;b<=2;b+=2){const R=r+a,C2=c+b;if(R<0||C2<0||R>=LUH||C2>=LUW)continue;const g=4-Math.abs(a);q+=T[(R*LUW+C2)*3+m]*g;n+=g}LU[(r*LUW+c)*3+m]=q/n}yield}
    // waves: amplitude, wavenumber across and out, speed, phase
    const WV=[[.062,.06,.6,1.3,0],[.044,-.24,.92,1.65,1.3],[.026,.6,1.64,2.2,2.1],[.0135,-1.5,2.8,3,.7],[.0072,3.6,4.1,3.9,4],[.0042,-6.6,6,4.9,2.6]],NWV=WV.length;
    const N=w*h,BASE=new Float32Array(N*3),SKM=new Uint8Array(N),SI=[],SF=[],FI=[],FD=[],FN=[],FX=[],FE=[],WI=[],WD=[],WN=[],WC=[];
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,d=RY(c+.5,r+.5),vg=1-.42*sm(.5,1.1,Math.hypot((c/w-.5)*1.1,(r/h-.5)*1.15)*1.3),down=d[1]<=-.0006,t=down?-C[1]/d[1]:1e9;let R,G,B;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,d=RY(c+.5,r+.5),vg=1-.24*sm(.5,1.1,Math.hypot((c/w-.5)*1.1,(r/h-.5)*1.15)*1.3),down=d[1]<=-.0006,t=down?-C[1]/d[1]:1e9;let R,G,B;
     const th=hitS(d,t);
     if(th){// the spit: sand at its edge, scrub on top, dark against the light with the sun catching the edges that face it
      const X=d[0]*th,Z=d[2]*th,e=.55,nx=smp(HG,X-e,Z)-smp(HG,X+e,Z),nz=smp(HG,X,Z-e)-smp(HG,X,Z+e),n=nrm([nx,2*e,nz]),nl=Math.max(0,dot(n,SD)),v=sm(.3,.6,smp(VG,X,Z)),s=spit(X,Z),hzc=sky([d[0],.0006,d[2]],1),hz=1-Math.exp(-th/520);
@@ -2784,10 +2789,10 @@ const SC={
       R=G=B=0;
       if(dz<16){FI.push(i);FD.push(dz);FN.push(fbm(X*1.25+k,dz*.8,3));FX.push(.9*Math.sin(X*.37+k)+.5*Math.sin(X*.91+2)+.3*Math.sin(X*2.1+1));FE.push(sm(24,12,t))}}
      else{// sand: ripples that catch the low sun, footprints, wet and mirror-like near the water
-      const rp=.5+.5*Math.sin(Z*15+X*2.4+fbm(X*.8+k,Z*.8,3)*7),lg=fbm(X*.25+3,Z*.25,3),cr=sm(.5,1,rp)*.55+.45*fbm(X*3.1,Z*3.1,2);let al=.8+.24*lg;
-      for(const[px,pz,an]of PR){const du=X-px,dv=Z-pz,u=du*Math.cos(an)-dv*Math.sin(an),v=du*Math.sin(an)+dv*Math.cos(an);if(Math.abs(u)>.08||Math.abs(v)>.2)continue;
-       const hb=1-(u/.042)**2-((v+.08)/.05)**2,bb=1-(u/.05)**2-((v-.045)/.075)**2,in2=Math.max(hb,bb);if(in2>0){const vc=hb>bb?-.08:.045;al*=(v>vc?.66:1.14)*(1-.06*in2)*sm(.9,2.2,ds)+(1-sm(.9,2.2,ds))}}
-      R=204*al*(.8+.2*cr);G=126*al*(.78+.22*cr);B=114*al*(.82+.18*cr);
+      const rp=.5+.5*Math.sin(Z*11+X*1.5+fbm(X*.9+k,Z*1.1,3)*13),lg=fbm(X*.3+3,Z*.5,3),cr=sm(.35,1,rp)*.42+.58*fbm(X*4.2,Z*5.5,2);let al=.9+.26*lg;
+      for(const[px,pz,an]of PR){const du=(X-px)*.8,dv=(Z-pz)*.8,u=du*Math.cos(an)-dv*Math.sin(an),v=du*Math.sin(an)+dv*Math.cos(an);if(Math.abs(u)>.08||Math.abs(v)>.2)continue;
+       const hb=1-(u/.042)**2-((v+.08)/.05)**2,bb=1-(u/.05)**2-((v-.045)/.075)**2,in2=Math.max(hb,bb);if(in2>0){const vc=hb>bb?-.08:.045;al*=(v>vc?.6:1.13)*(1-.06*in2)*sm(.9,2.2,ds)+(1-sm(.9,2.2,ds))}}
+      R=222*al*(.84+.16*cr);G=134*al*(.8+.2*cr);B=122*al*(.84+.16*cr);
       R=mix(R,hzc[0],hz);G=mix(G,hzc[1],hz);B=mix(B,hzc[2],hz);
       if(ds<3.6){const wt=sm(3.6,.9,ds),rf=[d[0],-d[1],d[2]],F=.1+.9*(1+d[1])**5,s=sky(rf,1),gw=glint(d,[0,1,0],.05);
        R=R*(1-.6*wt)+wt*(s[0]*F*1.05+gw*230);G=G*(1-.62*wt)+wt*(s[1]*F*1.05+gw*190);B=B*(1-.5*wt)+wt*(s[2]*F*1.05+gw*130);
@@ -2809,7 +2814,7 @@ const SC={
      const gx=(sx-S[o+5])*.5+(vn(rr*.9+3,t*.55)-.5)*.022,gz=sz-S[o+6],sg=S[o+7],e=Math.exp(-(gx*gx+gz*gz)/(2*sg*sg))*(.5+.022/sg);if(e>.01&&ry>=S[o+8]*rh){R+=330*e;G+=285*e;B+=205*e}
      const vg=S[o+9],p=i*st;D[p]=R*vg;D[p+1]=G*vg;D[p+2]=B*vg;if(A){D[p]+=A[j*3];D[p+1]+=A[j*3+1];D[p+2]+=A[j*3+2]}}};
    const SL=Int32Array.from(SI,(_,j)=>j);sea(BASE,3,0,SL,null);
-   return{P,RY,sky,shore:X=>8.6+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1),C,f,SD,SAZ,DG,BASE,SKM,PLM,sea,SL,SI:SIx,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),FE:Float32Array.from(FE),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
+   return{P,RY,sky,shore:X=>SHZ+.45*Math.sin(X*.42+.6)+.2*Math.sin(X*1.3+1),C,f,SD,SAZ,DG,BASE,SKM,PLM,sea,SL,SI:SIx,FI:Int32Array.from(FI),FD:Float32Array.from(FD),FN:Float32Array.from(FN),FX:Float32Array.from(FX),FE:Float32Array.from(FE),WI:Int32Array.from(WI),WD:Float32Array.from(WD),WN:Float32Array.from(WN),WC:Float32Array.from(WC)}},
   *bg(x,w,h,k,g){const{P,SD,DG}=g,im=x.createImageData(w,h),d=im.data;for(let i=0;i<w*h;i++){d[i*4]=g.BASE[i*3];d[i*4+1]=g.BASE[i*3+1];d[i*4+2]=g.BASE[i*3+2];d[i*4+3]=255}x.putImageData(im,0,0);
    const ob=document.createElement('canvas');ob.width=w;ob.height=h;const o=ob.getContext('2d',{willReadFrequently:true}),pl=(c,...p)=>{o.fillStyle=c;poly(o,...p)};
    const pc=p=>{const a=P(p),b=P([p[0]+.01,p[1],p[2]]);return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
@@ -2831,7 +2836,8 @@ const SC={
      box=(c,h2,m,f)=>{put({k:2,c,h:h2,m},f);ext(c,Math.hypot(...h2))},obx=(c,e,h2,m,f)=>{put({k:3,c,e,h:h2,m},f);ext(c,Math.hypot(...h2))},
      rbx=(c,h2,r,m,f)=>{put({k:4,c,s:h2.map(v=>v-r),r,m},f);ext(c,Math.hypot(...h2))};
     // materials [albedo, reflectance, roughness]: 0 body, 1 top plate, 2 rubber, 3 anodised metal, 4 carbon tube, 5 foam, 6 ball, 7 knurled metal, 8 strap, 9 lens barrel, 10 bright metal
-    const M=[[.6,.05,1],[.72,.16,.45],[.48,.03,1],[.7,.28,.22],[.44,.17,.06],[.4,0,1],[.3,.5,.04],[.66,.26,.3],[.55,.01,1],[.6,.14,.4],[1.4,.45,.12]];
+    const M=[[.62,.05,1],[3.5,.32,.36],[.55,.03,1],[1.25,.3,.22],[2.5,.05,.6],[.4,0,1],[1.1,.5,.04],[2.2,.34,.3],[1.7,.01,1],[.6,.14,.4],[2.4,.45,.12]],
+     TI=[[1,.9,.98],[1,.97,.98],[.95,.9,1],[1.12,.98,.9],[1.34,.95,.66],[1,1,1],[1.2,.95,.7],[1.35,1.02,.66],[1.32,.88,.64],[1,1,1],[1.2,1,.8]];
     // the body, its grip and lugs
     beg();rbx([0,0,0],[bw,bh,bd],.007,0);cyl([-bw-.0015,bh-.012,-.006],[-bw-.0015,bh-.012,.006],.003,10);cyl([bw+.0015,bh-.012,-.006],[bw+.0015,bh-.012,.006],.003,10);
     beg();rbx([.05,-.003,bd+.013],[.021,bh-.004,.02],.01,2);
@@ -2849,12 +2855,12 @@ const SC={
     {const kd=N3([.45,0,-.89]),pk=N3([-.5,0,-.86]);cyl(A3([0,yB-.012,0],kd,.019),A3([0,yB-.012,0],kd,.035),.0098,7,20);cyl([-.019,yB-.008,0],[-.029,yB-.008,0],.005,7,12);cyl(A3([0,yB-.03,0],pk,.025),A3([0,yB-.03,0],pk,.034),.0045,7,10)}
     cyl([0,yB-.024,0],[0,yB-.035,0],.026,3,-1);cyl([0,yB-.035,0],[0,yC,0],.012,3);
     // the crown with a hinge lug for each leg, the column's twist lock, the column and its hook
-    beg();cyl([0,yC-.022,0],[0,yC,0],.035,3);const LA3=[90,212,328];LA3.forEach(a0=>{const th=a0*DG,e1=[Math.cos(th),0,Math.sin(th)],e3=[-Math.sin(th),0,Math.cos(th)];obx(A3([0,yC-.012,0],e1,.042),[e1,[0,1,0],e3],[.012,.0105,.0105],3)});
-    cyl([0,yC-.022,0],[0,yC-.044,0],.0158,2,-3);cyl([0,yC-.044,0],[0,yC-.205,0],.0105,3);cyl([0,yC-.205,0],[0,yC-.218,0],.0128,2);cyl([0,yC-.218,0],[0,yC-.232,0],.0032,10);cyl([-.007,yC-.232,0],[.007,yC-.232,0],.0032,10);
+    beg();cyl([0,yC-.022,0],[0,yC,0],.033,7);const LA3=[90,212,328];LA3.forEach(a0=>{const th=a0*DG,e1=[Math.cos(th),0,Math.sin(th)],e3=[-Math.sin(th),0,Math.cos(th)];obx(A3([0,yC-.012,0],e1,.042),[e1,[0,1,0],e3],[.012,.0105,.0105],3)});
+    cyl([0,yC-.022,0],[0,yC-.044,0],.0145,7,-3);cyl([0,yC-.044,0],[0,yC-.205,0],.0085,3);cyl([0,yC-.205,0],[0,yC-.218,0],.0128,2);cyl([0,yC-.218,0],[0,yC-.232,0],.0032,10);cyl([-.007,yC-.232,0],[.007,yC-.232,0],.0032,10);
     // three carbon legs: a cast yoke on a hinge bolt, foam on two of them, twist locks between the sections
     LA3.forEach((a0,j)=>{beg();const th=a0*DG,e1=[Math.cos(th),0,Math.sin(th)],tg=[-Math.sin(th),0,Math.cos(th)],hg=[.05*e1[0],yC-.012,.05*e1[2]],ft=[.6*e1[0],-.02-CB[1],.6*e1[2]],L=Math.hypot(...S3(ft,hg)),dr=N3(S3(ft,hg)),at=m=>A3(hg,dr,m);
-     cyl(at(-.006),at(.05),.0165,3);cyl(A3(hg,tg,-.0205),A3(hg,tg,.0205),.0062,10);beg();cyl(at(.05),at(.27),.0125,4);if(j!==2)cyl(at(.075),at(.215),.0158,5);
-     beg();cyl(at(.27),at(.276),.0168,3);cyl(at(.276),at(.31),.0172,2,-3);cyl(at(.31),at(.42),.0106,4)});// the rest of each leg is below the picture
+     cyl(at(-.006),at(.034),.0145,7);cyl(A3(hg,tg,-.0205),A3(hg,tg,.0205),.0062,10);beg();cyl(at(.034),at(.27),.0118,4);
+     beg();cyl(at(.27),at(.276),.0135,7);cyl(at(.276),at(.3),.014,7,-3);cyl(at(.3),at(.42),.0096,4)});// the rest of each leg is below the picture
     // nearest part along a ray (plain numbers in the loop: it runs for every sample); any: stop at the first thing in the way
     const hit=(ro,rd,tm,any)=>{const ox=ro[0],oy=ro[1],oz=ro[2],dx=rd[0],dy=rd[1],dz=rd[2],ix=1/dx,iy=1/dy,iz=1/dz;let bt=tm,bp=null,bk=0,bu=0;
      for(const q of G){let a=(q.lo[0]-ox)*ix,b=(q.hi[0]-ox)*ix,t0=Math.min(a,b),t1=Math.max(a,b);a=(q.lo[1]-oy)*iy;b=(q.hi[1]-oy)*iy;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));a=(q.lo[2]-oz)*iz;b=(q.hi[2]-oz)*iz;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));
@@ -2897,8 +2903,8 @@ const SC={
     const IM=new Float32Array(EW/2*EH/2*3);for(let j=0;j<EH/2;j++)for(let i=0;i<EW/2;i++){const az=(i+.5)/(EW/2)*TAU-Math.PI,el=Math.PI/2-(j+.5)/(EH/2)*Math.PI,n=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];let r=0,g2=0,b=0,ws=0;
      for(let q=0;q<IS.length;q+=2){const d=IS[q],w2=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];if(w2>0){const c=IS[q+1];r+=c[0]*w2;g2+=c[1]*w2;b+=c[2]*w2;ws+=w2}}const o3=(j*EW/2+i)*3;IM[o3]=r/ws;IM[o3+1]=g2/ws;IM[o3+2]=b/ws}
     const irr=n=>bil(IM,EW/2,EH/2,n);
-    const SL=dL(SD),KD=.28,SUN=[255,172,118],KS=.16;
-    const shade=(ro,rd,H)=>{const p=H.p,pL=A3(ro,rd,H.t);let n=H.n,m=p.m,al;if(m===0&&pL[1]>bh-.013)m=1;al=M[m][0];
+    const SL=dL(SD),KD=.3,SUN=[255,172,118],KS=.16;
+    const shade=(ro,rd,H)=>{const p=H.p,pL=A3(ro,rd,H.t);let n=H.n,m=p.m,al;if(m===0&&(pL[1]>bh-.0155||pL[1]<-bh+.0085))m=1;al=M[m][0];
      // ribs on knobs and twist locks swing the normal round the axis; the panning base has its scale engraved
      if(p.k===1&&!H.cap&&p.f){const ax=p.ax,U=N3(Math.abs(ax[1])>.9?X3(ax,[1,0,0]):X3(ax,[0,1,0])),V2=X3(ax,U),ph=Math.atan2(D3(n,V2),D3(n,U));
       if(p.f>0)n=N3(A3(n,X3(ax,n),.5*Math.sin(ph*p.f)));else if(p.f<-1){const gq=(H.u*-p.f)%1;if(gq<.3)al*=.35;else if(gq<.45)n=N3(A3(n,ax,.6))}else if(H.u>.45&&((ph/TAU*48)%1+1)%1<.22)al=2.4}
@@ -2906,7 +2912,7 @@ const SC={
      if(m===4)al*=.94+.12*hash(Math.floor((pL[0]+pL[2])*300),Math.floor(pL[1]*300));
      const nw=N3(dW(n)),dw=N3(dW(rd)),NV=Math.max(0,-D3(nw,dw)),rw=A3(dw,nw,-2*D3(dw,nw)),mt=M[m],E=irr(nw),R1=env(EM,rw),R2=env(EB,rw),rr=mt[2],F=mt[1]*(1+1.2*(1-NV)**4);
      let sn=D3(n,SL);if(sn>0&&hit(A3(pL,n,3e-4),SL,1e9,1))sn=0;sn=Math.max(0,sn);
-     return[0,1,2].map(i=>E[i]*al*KD+SUN[i]*al*KS*sn+(R1[i]*(1-rr)+R2[i]*rr)*F)};
+     const T=TI[m],gz=(1-NV)**3*cl(D3(nw,SD)*.5+.62);return[0,1,2].map(i=>(E[i]*al*KD+SUN[i]*al*KS*sn)*T[i]+(R1[i]*(1-rr)+R2[i]*rr)*F+[150,84,50][i]*gz)};
     // which pixels: everything inside the groups' boxes on screen
     let x0=w,x1=0,y0=h,y1=0;const ex2=(p,r)=>{const s=P(toW(p)),m=r*w/Math.max(.2,p[2]+CB[2]-.02)+2;x0=Math.min(x0,s[0]-m);x1=Math.max(x1,s[0]+m);y0=Math.min(y0,s[1]-m);y1=Math.max(y1,s[1]+m)};
     G.forEach(q=>q.it.forEach(p=>{if(p.k===1){ex2(p.a,p.r);ex2(p.b,p.r)}else ex2(p.c,p.k===0?p.r:p.k===4?p.r+Math.hypot(...p.s):Math.hypot(...p.h))}));
@@ -2923,25 +2929,26 @@ const SC={
      let R=0,Gc=0,B=0,cv=0;
      if(ed){let n=0;for(let a=0;a<4;a++){const q=tr(x0+c+RG[a*2],y0+r+RG[a*2+1]);if(q){R+=q[1][0];Gc+=q[1][1];B+=q[1][2];n++}}cv=n/4;if(n){R/=n;Gc/=n;B/=n}}
      else if(HT[i]){const q=shade(ro,HT[i][0],HT[i][1]);R=q[0];Gc=q[1];B=q[2];cv=1}
-     if(!cv)continue;const v=1-.42*sm(.5,1.1,Math.hypot(((x0+c)/w-.5)*1.1,((y0+r)/h-.5)*1.15)*1.3);td[i*4]=R*v;td[i*4+1]=Gc*v;td[i*4+2]=B*v;td[i*4+3]=Math.round(sm(.12,.88,cv)*255)}
+     if(!cv)continue;const v=1-.2*sm(.5,1.1,Math.hypot(((x0+c)/w-.5)*1.1,((y0+r)/h-.5)*1.15)*1.3);td[i*4]=R*v;td[i*4+1]=Gc*v;td[i*4+2]=B*v;td[i*4+3]=Math.round(sm(.12,.88,cv)*255)}
     const tc=document.createElement('canvas');tc.width=w;tc.height=h;tc.getContext('2d').putImageData(tim,x0,y0);o.drawImage(tc,0,0)}
    // the eyepiece's dark glass in the eyecup
    pl('#07060a',QP(-.023,bh+.002,-bd-.0152),QP(-.001,bh+.002,-bd-.0152),QP(-.001,bh+.015,-bd-.0152),QP(-.023,bh+.015,-bd-.0152));
    // buttons and the four-way pad right of the screen
    {const pd=QP(.051,-.006,-bd-.001),s=pc(Q(.051,-.006,-bd));circ(o,pd[0],pd[1],Math.max(1,s*.0105),'#2e2a38');circ(o,pd[0],pd[1],Math.max(.6,s*.004),'#141218');[[.051,.024],[.051,-.031]].forEach(([a,b])=>{const p=QP(a,b,-bd-.001);o.fillStyle='#34303e';o.fillRect(Math.round(p[0]),Math.round(p[1]),1,1)})}
    // the screen shows the shot: this sunset, the palms, the island, a focus box and grid
-   const LW=96,LH=64,lc=document.createElement('canvas');lc.width=LW;lc.height=LH;{const c=lc.getContext('2d'),hy=LH*.58;
-    c.fillStyle=grad(c,0,0,0,hy,[[0,'#2c2470'],[.35,'#8a2e9e'],[.62,'#e0467a'],[.84,'#f88a62'],[1,'#ffd27e']]);c.fillRect(0,0,LW,hy);
-    c.fillStyle=grad(c,0,hy,0,LH,[[0,'#d8607a'],[.5,'#5a2a6a'],[1,'#2a1a40']]);c.fillRect(0,hy,LW,LH-hy);
-    const sx=LW*.4;c.save();c.beginPath();c.rect(0,0,LW,hy);c.clip();const sg=c.createRadialGradient(sx,hy,0,sx,hy,LW*.32);sg.addColorStop(0,'rgba(255,240,200,.9)');sg.addColorStop(1,'rgba(255,160,110,0)');c.fillStyle=sg;c.fillRect(0,0,LW,hy);circ(c,sx,hy,LW*.075,'#fff6dc');c.restore();
-    for(let i=0;i<14;i++){const y=hy+2+i*2.2,ww=(3+i*1.6)*(.6+.4*hash(i,3));c.fillStyle=`rgba(255,226,170,${.85-i*.05})`;c.fillRect(sx-ww/2+(hash(i,4)-.5)*3,y,ww,1)}
-    c.fillStyle='#3c1846';c.beginPath();c.moveTo(LW*.62,hy);for(let i=0;i<=20;i++){const u=i/20;c.lineTo(LW*(.62+.38*u),hy-LH*(.07*Math.sin(u*Math.PI)**.6+.05*Math.exp(-(((u-.3)/.12)**2))))}c.lineTo(LW,hy);c.fill();
-    c.strokeStyle='#1c0a24';c.lineWidth=2.2;c.beginPath();c.moveTo(LW*.06,LH);c.quadraticCurveTo(LW*.1,LH*.5,LW*.17,LH*.2);c.stroke();
-    c.fillStyle='#1c0a24';[[-2.6,.5],[-2,.15],[-1.2,-.2],[-.5,-.15],[.2,.3],[.7,.7],[-3,.9]].forEach(([a,dr])=>{const L=LW*.16,ex=LW*.17+Math.cos(a)*L,ey=LH*.2+Math.sin(a)*L*.55+dr*LH*.12;c.beginPath();c.moveTo(LW*.17,LH*.2);c.quadraticCurveTo((LW*.17+ex)/2,LH*.2-LH*.06+dr*2,ex,ey);c.quadraticCurveTo((LW*.17+ex)/2,LH*.2+LH*.02,LW*.17,LH*.2+2);c.fill()});
-    c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1;[1,2].forEach(q=>{c.beginPath();c.moveTo(LW*q/3,0);c.lineTo(LW*q/3,LH);c.moveTo(0,LH*q/3);c.lineTo(LW,LH*q/3);c.stroke()});
-    c.strokeStyle='#fff';c.lineWidth=2;const fx=LW*.4,fy=LH*.5,fs=LW*.09;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{c.beginPath();c.moveTo(fx+a*fs,fy+b*fs*.5);c.lineTo(fx+a*fs,fy+b*fs);c.lineTo(fx+a*fs*.5,fy+b*fs);c.stroke()});
-    c.fillStyle='#fff';c.fillRect(4,4,10,3);c.fillRect(LW-16,4,11,5);c.fillStyle='#ff4048';circ(c,LW-24,6.5,2.4,'#ff4048');c.fillStyle='rgba(255,255,255,.9)';c.fillRect(6,LH-8,14,3);c.fillRect(26,LH-8,10,3);c.fillRect(LW-22,LH-8,16,3)}
+   const LW=96,LH=64,lc=document.createElement('canvas');lc.width=LW;lc.height=LH;{const c=lc.getContext('2d'),hy=LH*.64;
+    c.fillStyle=grad(c,0,0,0,hy,[[0,'#3a2a8c'],[.3,'#a03aa6'],[.6,'#f2557c'],[.85,'#ff9a5c'],[1,'#ffc468']]);c.fillRect(0,0,LW,hy);
+    c.fillStyle=grad(c,0,hy,0,LH,[[0,'#f08468'],[.45,'#a03c7c'],[1,'#4a2460']]);c.fillRect(0,hy,LW,LH-hy);
+    const sx=LW*.46;c.save();c.beginPath();c.rect(0,0,LW,hy);c.clip();circ(c,sx,hy-LH*.05,LW*.15,'#fff0bc');c.restore();
+    [[3,.2],[10,.13],[17,.17]].forEach(([y,ww])=>{c.fillStyle='#ffe2a2';c.fillRect(sx-LW*ww/2,hy+y,LW*ww,3.4)});
+    c.fillStyle='#2a0e3a';c.beginPath();c.moveTo(0,LH);c.lineTo(0,hy-LH*.1);c.quadraticCurveTo(LW*.16,hy-LH*.1,LW*.25,hy+3);c.lineTo(LW*.25,hy+4);c.lineTo(0,LH*.86);c.fill();
+    c.strokeStyle='#2a0e3a';c.lineWidth=4;c.beginPath();c.moveTo(LW*.09,hy);c.quadraticCurveTo(LW*.1,LH*.4,LW*.17,LH*.24);c.stroke();
+    c.lineWidth=5;[[-.15,.2],[-.13,.04],[.15,.02],[.17,.2],[.02,-.1]].forEach(([a,b])=>{c.beginPath();c.moveTo(LW*.17,LH*.24);c.quadraticCurveTo(LW*(.17+a*.6),LH*(.2+b*.1),LW*(.17+a),LH*(.24+b));c.stroke()});
+    c.strokeStyle='#fff';c.lineWidth=3.4;const fx=sx,fy=hy-LH*.09,fs=LW*.24,f2=LH*.3;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{c.beginPath();c.moveTo(fx+a*fs,fy+b*(f2-9));c.lineTo(fx+a*fs,fy+b*f2);c.lineTo(fx+a*(fs-9),fy+b*f2);c.stroke()});
+    circ(c,LW-9,9,4.4,'#ff3b46')}
    const TL=QP(-.054,.03,-bd-.002),TR=QP(.031,.03,-bd-.002),BL=QP(-.054,-.032,-bd-.002);g.LT=[(TR[0]-TL[0])/LW,(TR[1]-TL[1])/LW,(BL[0]-TL[0])/LH,(BL[1]-TL[1])/LH,TL[0],TL[1]];g.LW=LW;g.LH=LH;
+   {const im2=o.getImageData(0,0,w,h),e=im2.data,a=i=>e[i*4+3],SP=P([g.C[0]+SD[0]*1e4,g.C[1]+SD[1]*1e4,g.C[2]+SD[2]*1e4]),hit2=[];for(let r=1;r<h-1;r++)for(let c=1;c<w-1;c++){const i=r*w+c;if(a(i)<150)continue;const lx=c>SP[0]?-1:1,up=a(i-w)<90,sd=a(i+lx)<90;if(sd||up)hit2.push([i,sd&&up?.8:sd?.62:.5])}
+    for(const[i,q]of hit2){e[i*4]=mix(e[i*4],255,q);e[i*4+1]=mix(e[i*4+1],158,q);e[i*4+2]=mix(e[i*4+2],104,q)}o.putImageData(im2,0,0)}
    o.fillStyle='#050407';poly(o,QP(-.057,.033,-bd-.001),QP(.034,.033,-bd-.001),QP(.034,-.035,-bd-.001),QP(-.057,-.035,-bd-.001));
    o.save();o.setTransform(...g.LT);o.imageSmoothingEnabled=true;o.drawImage(lc,0,0);o.restore();
    // nothing stands in front of the sky there: birds only cross the open sky
@@ -2951,7 +2958,7 @@ const SC={
     [g.FI,g.FD,g.FN,g.FX,g.FE]=keep(g.FI,g.FD,g.FN,g.FX,g.FE);[g.WI,g.WD,g.WN,g.WC]=keep(g.WI,g.WD,g.WN,g.WC)}
    // the sun blooms and a soft streak runs through it, in the sky behind the camera and tripod
    const SP=P([g.C[0]+SD[0]*1e4,g.C[1]+SD[1]*1e4,g.C[2]+SD[2]*1e4]);g.SP=SP;x.save();x.globalCompositeOperation='lighter';
-   glowS(x,[255,170,100],SP[0],SP[1],h*.5,.26);glowS(x,[255,226,170],SP[0],SP[1],h*.12,.5);glowS(x,[255,180,120],SP[0],SP[1],w*.42,.2,.05);x.restore();
+   glowS(x,[255,150,80],SP[0],SP[1],h*.55,.2);glowS(x,[255,190,110],SP[0],SP[1],h*.2,.16);glowS(x,[255,180,120],SP[0],SP[1],w*.42,.14,.05);x.restore();
    // the bloom's share of each cell of sea, added back every time the sea is redrawn
    {const q=x.getImageData(0,0,w,h).data;g.SA=new Float32Array(g.SI.length*3);g.SI.forEach((i,j)=>{for(let m=0;m<3;m++)g.SA[j*3+m]=Math.max(0,q[i*4+m]-Math.min(255,g.BASE[i*3+m]))})}
    x.drawImage(ob,0,0);g.ob=ob;
@@ -2974,7 +2981,7 @@ const SC={
    // gulls: jointed at the shoulder and the wrist, they flap about twice a second for a spell, then glide on bowed wings.
    // each is turned in space, seen from below, and painted cell by cell, only over open sky
    {const SX=g.SP[0],SY=g.SP[1],sc=Math.max(.6,w/233);
-    for(const[sz0,per,off,y0,dir,hd,rate]of g.GU||(g.GU=[[23,54,.405,.19,1,57,1.85],[14,54,.535,.095,1,62,2.1],[12,54,.605,.175,1,58,2.2],[8,84,.3,.285,-1,66,2.35],[7.5,84,.235,.255,-1,62,2.45]])){
+    for(const[sz0,per,off,y0,dir,hd,rate]of g.GU||(g.GU=[[15,54,.405,.16,1,57,1.85],[11,54,.47,.085,1,62,2.1],[9,54,.53,.14,1,58,2.2],[8,84,.3,.285,-1,66,2.35],[7.5,84,.235,.255,-1,62,2.45]])){
      if(w<160&&dir<0)continue;const S=Math.max(4.6,sz0*sc),u=((t-3.2)/per+off+4)%1,bx=w*(-.12+1.24*u)*dir+(dir<0?w:0),ev=.5+.5*Math.sin((t+off*70)*.62),fl=sm(.4,.68,ev),ph=TAU*rate*t+off*40,
       by=h*(y0+.035*Math.sin(u*TAU*1.7+off*9))+Math.sin(t*.7+off*20)*1.2-Math.sin(ph-.6)*fl*S*.035;
      if(bx<-S*1.6||bx>w+S*1.6)continue;
