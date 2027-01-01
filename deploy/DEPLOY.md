@@ -5,18 +5,30 @@ Flow: pull the fixed code from the source repo → push it to your deploy repo �
 
 ---
 
-## A. Sync the code (on your Mac)
+## A. Sync the code to your deploy repo (on your Mac)
 
-Pull the latest source and push it to the repo the VPS pulls from.
+`~/bottingto` has a clean history (authored `deploy@localhost`) and `origin` = your deploy repo.
+Bring in the latest source *files* WITHOUT adopting the source repo's commit history (which carries real identity).
+Rule: the source repo is VPN OFF; the deploy repo is VPN ON.
 
 ```
-# 1. fresh copy of the source (VPN on)
-git clone https://github.com/joshwakelin/bottingto.git alts-src
-cd alts-src
+# 1. add the source once (SOURCE = where the fixed code lives)
+cd ~/bottingto
+git remote add source <SOURCE_REPO_URL> 2>/dev/null || git remote set-url source <SOURCE_REPO_URL>
 
-# 2. point it at your deploy repo and push (VPN on)
-git remote set-url origin <YOUR_DEPLOY_REPO_URL>
-git push -f origin main
+# 2. pull the files (VPN OFF) and overlay them — your history stays yours
+git fetch source
+git checkout source/main -- .
+
+# 3. safety: refuse to push if any real identity is in the history
+git log --format='%ae' | grep -qiE 'gmail|wakelin' && echo "STOP: PII in history — do not push" || echo "history clean"
+
+# 4. sanity: no PII left in the files
+grep -rniE "wakelin|/Users/josh|/home/josh" . --exclude-dir=node_modules --exclude-dir=.git || echo "tree clean"
+
+# 5. commit + push to the deploy repo (VPN ON)
+git add -A && git commit -m "sync"
+git push origin main
 ```
 
 ---
@@ -24,8 +36,10 @@ git push -f origin main
 ## B. Get it on the VPS
 
 ```
+cp ~/app/server/.env ~/env.bak 2>/dev/null
 cd ~ && rm -rf app
 git clone <YOUR_DEPLOY_REPO_URL> app
+cp ~/env.bak ~/app/server/.env 2>/dev/null
 cd ~/app/server
 ```
 (Already cloned before? Just update it: `cd ~/app && git pull` )
