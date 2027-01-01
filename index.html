@@ -2294,63 +2294,65 @@ const DSPAL=[[6,7,12],[7,11,24],[14,16,27],[18,22,34],[22,29,44],[29,30,38],[35,
 const LKPAL=[[4,4,5],[7,7,8],[10,11,13],[14,15,17],[19,20,23],[27,23,17],[21,22,26],[23,25,28],[26,28,32],[29,31,35],[31,34,38],[34,36,41],[37,39,44],[47,42,33],[39,40,48],[40,43,48],[43,47,53],[47,50,57],[58,59,54],[52,57,64],[45,64,64],[56,58,65],[88,66,35],[59,64,71],[47,63,86],[52,88,77],[58,81,81],[67,73,83],[40,110,86],[76,78,84],[97,88,66],[61,89,106],[127,91,42],[82,88,97],[87,100,109],[75,117,107],[97,99,105],[166,115,49],[145,118,73],[103,116,134],[93,141,131],[70,170,128],[124,121,125],[138,141,117],[116,134,152],[213,143,58],[199,152,83],[117,169,164],[166,152,144],[144,160,174],[127,201,181],[164,176,190],[135,230,195],[125,255,192],[178,194,201],[189,188,209],[252,224,120],[190,209,220],[164,252,237],[196,255,226],[218,237,243],[254,251,193],[202,254,255],[251,250,252]];
 
 const SC={
- // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
- dc:{pal:[[4,6,10],[8,11,17],[12,16,24],[17,22,32],[23,29,41],[30,37,51],[38,47,63],[48,58,76],[60,72,92],[76,90,112],[96,112,136],[122,140,164],[152,170,194],[186,202,222],[218,230,244],[244,249,255],
-  [34,62,88],[52,92,126],[82,134,172],[128,186,222],[184,226,248],[30,56,120],[52,96,190],
-  [16,70,42],[30,140,76],[70,230,130],[180,255,206],[110,62,10],[220,140,30],[255,206,110],[140,18,28],[250,70,70],[140,108,18],[214,170,36]],amp:22,
-  geo(w,h,k){const A=.9,E=1.5,C=1.55,RT=.62,ZE=18,f=Math.min(h*.66,w*.5),vx=w/2,vy=h*.47,LS=1.8,L0=1.3,SH=(RT+E-.1)/22,RW=.6,RZ=.3;
-   const pr=(X,Y,Z)=>[vx+f*X/Z,vy-f*Y/Z],typ=(s,i,j)=>{const v=hash(s*97+i*7+k,j*13+5);return v<.12?0:v<.3?1:v<.5?2:3},L=[];
-   for(const s of[-1,1])for(let i=0;;i++){const z0=RZ+i*RW;if(z0>10)break;for(let j=0;j<22;j++){const t=typ(s,i,j);if(!t)continue;const yc=-E+.1+(j+.5)*SH,us=t===1?[.3,.38,.46,.54,.62,.7]:t===2?[.56,.68,.8]:[.1,.17];
-    us.forEach((u,m)=>{const Z=z0+u*RW;if(Z<.5)return;const[sx,sy]=pr(s*A*.998,yc,Z),[rx,ry]=pr(s*A*.998,-2*E-yc,Z);if(sx<-6||sx>w+6||sy<-6||sy>h+6)return;
-     L.push({sx,sy,rx,ry,Z,c:t===1?(m%3===2?2:0):t===2?(hash(i,j*5+m)>.75?1:0):(m?1:0),act:t!==3||m===1,rate:2+hash(i*3+m,j)*9,ph:hash(j,i+m*17)*10,red:hash(i*31+j,m+s*5+k)>.994})})}}
-   const M=[];for(let i=0;i<70;i++)M.push([(hash(i,1)-.5)*2*A*.85,hash(i,2)*(C+E)-E,.9+hash(i,3)*6,hash(i,4)]);
-   return{A,E,C,RT,ZE,f,vx,vy,LS,L0,SH,RW,RZ,typ,pr,L,M}},
-  bg(x,w,h,k,g){const{A,E,C,RT,ZE,f,vx,vy,LS,L0,SH,RW,RZ,typ}=g,FOG=[40,64,94];
+ // ===== data centre aisle (network): looking down a cold aisle. Racks either side, lights only on the racks; a pale tiled floor with the lamps mirrored in it =====
+ dc:{pal:'0c121b141a2519212e20292b1e2634222b3a26304123383c3334332b374a294447554b23313f54434541314f5437475d63582a3c4f68435d5e74652b46566f3d58774a5d788374344e627e6b6f583d88714f6787947e34566e8e488d86aa882b5578a06178978888614b9f8bbb99386483aa53b697cca7366b8fba54ce99dbb2387c9abce9ba305ae4a480aad463fcb5fdd4448abbe3ffeb42fffc4677ffd88be9fec0d0e3abd4fafff986b6e3ffa2fefecfe0f4daeefee2fafff6ffffffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:12,
+  geo(w,h,k){const A=1.08,E=1.55,C=1.5,RT=.72,ZE=14,f=Math.min(h*.66,w*.5),vx=w/2,vy=h*.41,LS=1.8,L0=1.5,NU=20,KP=.1,SH=(RT+E-KP)/NU,RW=.75,RZ=.3;
+   const pr=(X,Y,Z)=>[vx+f*X/Z,vy-f*Y/Z],typ=(s,i,j)=>{const v=hash(s*97+i*7+k,j*13+5);return v<.16?0:v<.34?1:v<.56?2:3},L=[],ZN=Math.max(1.3,3.3*Math.min(1,f/125));// ZN: how far off the lights are still apart from each other at this size
+   // the status lights sit in the same two places on every server. Further off there are fewer and they are fainter, or they turn to noise
+   for(const s of[-1,1])for(let i=0;;i++){const z0=RZ+i*RW;if(z0>8)break;for(let j=0;j<NU;j++){const t=typ(s,i,j);if(!t)continue;const yc=-E+KP+(j+.5)*SH,us=t===1?[.3,.42,.54,.66]:[.12,.2];
+    us.forEach((u,m)=>{const Z=z0+u*RW;if(Z<.5||Z>ZN&&(m||t===1)||hash(i*13+m,j*7+s)>Math.pow(ZN/Math.max(ZN,Z),1.1))return;const[sx,sy]=pr(s*A*.998,yc,Z);if(sx<-6||sx>w+6||sy<-6||sy>h+6)return;
+     L.push({sx,sy,Z,c:t===1?(m===3?2:0):t===2?1:(m?1:0),act:t!==3||m===1,rate:2+hash(i*3+m,j)*9,ph:hash(j,i+m*17)*10,red:hash(i*31+j,m+s*5+k)>.994})})}}
+   return{A,E,C,RT,ZE,f,vx,vy,LS,L0,NU,KP,SH,RW,RZ,typ,pr,L}},
+  bg(x,w,h,k,g){const{A,E,C,RT,ZE,f,vx,vy,LS,L0,NU,KP,SH,RW,RZ,typ}=g,FOG=[44,70,102];
    const near=z=>{const d=((z-L0)%LS+LS)%LS;return Math.min(d,LS-d)},lit=z=>{const d=near(z);return Math.exp(-d*d/.55)};
-   const wall=(s,y,z,o)=>{let r,gg,b;const amb=.95+1.1*lit(z)*(.4+.6*cl((y+E)/(C+E)));
-    if(y>RT+.05){r=12;gg=16;b=24;if(y>1.02&&y<1.11){r=150;gg=116;b=22;if(y>1.085){r=214;gg=170;b=40}}else if(y<RT+.1){r=7;gg=9;b=13}}
-    else if(y>RT){r=46;gg=55;b=70}
-    else if(y<-E+.1){r=8;gg=10;b=15}
+   const wall=(s,y,z,o)=>{let r,gg,b;const amb=.9+.95*lit(z)*(.35+.65*cl((y+E)/(C+E)));
+    if(y>RT+.05){r=12;gg=16;b=24;if(y>1.25&&y<1.34){r=150;gg=116;b=22;if(y>1.315){r=214;gg=170;b=40}}else if(y<RT+.1){r=7;gg=9;b=13}}
+    else if(y>RT){r=50;gg=60;b=76}
+    else if(y<-E+KP){// the foot of the rack: a dark plinth with a thin strip of light along it, which is where the floor begins
+     if(y<-E+.034){o[0]=150;o[1]=205;o[2]=240;return}r=7;gg=9;b=14}
     else{const ri=Math.floor((z-RZ)/RW),u=(z-RZ)/RW-ri;
-     if(u<.035||u>.965){r=58;gg=68;b=86}
-     else{const jj=(y+E-.1)/SH,j=Math.floor(jj),v=jj-j,t=typ(s,ri,j),df=cl(1.6-z/3.6);
-      if(t===0){r=14;gg=17;b=23}
-      else if(t===1){r=18;gg=22;b=29;if(df>0&&u>.26&&u<.76&&v>.28&&v<.72&&((u*64)|0)%2){r+=16*df;gg+=19*df;b+=24*df}}
-      else if(t===2){r=27;gg=32;b=42;if(df>0&&u>.08&&u<.92&&((u*15)|0)%2){r+=12*df;gg+=14*df;b+=18*df}}
-      else{r=24;gg=29;b=38;if(df>0){if(u>.48&&u<.94&&((u*24)|0)%2){r+=10*df;gg+=12*df;b+=15*df}else if(u>.24&&u<.44&&((v*6)|0)%2){r-=6*df;gg-=6*df;b-=6*df}}}
-      if(v<.1){r+=13;gg+=15;b+=19}else if(v>.9){r-=7;gg-=7;b-=7}}}
+     if(u<.04||u>.96){r=60;gg=71;b=90}
+     else{const jj=(y+E-KP)/SH,j=Math.min(NU-1,Math.floor(jj)),v=jj-j,t=typ(s,ri,j),df=cl(1.5-z/3.2),lo=.72+.28*cl((y+E)/1.1);
+      if(t===0){r=11;gg=14;b=20}
+      else if(t===1){r=17;gg=21;b=28;if(df>0&&u>.26&&u<.76&&v>.28&&v<.72&&((u*40)|0)%2){r+=15*df;gg+=18*df;b+=23*df}}
+      else if(t===2){r=27;gg=32;b=42;if(df>0&&u>.28&&u<.92&&((u*16)|0)%2){r+=9*df;gg+=11*df;b+=14*df}}
+      else{r=23;gg=28;b=37;if(df>0&&u>.5&&u<.92&&((u*22)|0)%2){r+=8*df;gg+=10*df;b+=13*df}}
+      const ln=cl(1.5-z/5);if(v<.12){r+=13*ln;gg+=15*ln;b+=19*ln}else if(v>.88){r-=7*ln;gg-=7*ln;b-=7*ln}r*=lo;gg*=lo;b*=lo}}
     o[0]=r*amb;o[1]=gg*amb;o[2]=b*amb};
    const ceil=(X,z,o)=>{const dd=near(z);let r=10,gg=13,b=20;
-    if(Math.abs(X)<.2&&dd<.42){const e=.85+.15*sm(.42,.3,dd);r=236*e;gg=244*e;b=255*e}
+    if(Math.abs(X)<.24&&dd<.42){const e=.85+.15*sm(.42,.3,dd);r=236*e;gg=244*e;b=255*e}
     else{const hl=Math.exp(-(dd*dd)/.22-(X*X)/.07);r+=70*hl;gg+=88*hl;b+=110*hl;if(Math.abs(Math.abs(X)-.6)<.06){const l2=.45+.9*lit(z);r=118*l2;gg=94*l2;b=20*l2}}
     o[0]=r;o[1]=gg;o[2]=b};
-   const far=(X,Y,o)=>{if(Math.abs(X)<.38&&Y<.45){const e=1-.25*cl((Y+E)/2);o[0]=196*e+40;o[1]=228*e+20;o[2]=250;return}const gl=Math.exp(-(X*X+(Y+.5)*(Y+.5))/.8);o[0]=30+86*gl;o[1]=40+118*gl;o[2]=56+150*gl};
+   // the end wall, and a lit doorway in it that stands on the floor
+   const far=(X,Y,o)=>{const ax=Math.abs(X);if(ax<.42&&Y<.62){o[0]=214;o[1]=238;o[2]=252;return}if(ax<.52&&Y<.72){o[0]=70;o[1]=92;o[2]=118;return}const gl=Math.exp(-(X*X+(Y+.5)*(Y+.5))/.9);o[0]=30+50*gl;o[1]=42+72*gl;o[2]=60+92*gl};
    const tr=(ox,oy,oz,dx,dy,o)=>{let t=1e9,kd=0;const tw=dx>0?(A-ox)/dx:dx<0?(-A-ox)/dx:1e9;if(tw>0&&tw<t){t=tw;kd=1}
     if(dy>0){const tc=(C-oy)/dy;if(tc<t){t=tc;kd=2}}else if(dy<0){const tf=(-E-oy)/dy;if(tf<t){t=tf;kd=3}}
     if(oz+t>ZE){t=ZE-oz;kd=4}const X=ox+dx*t,Y=oy+dy*t,Z=oz+t;
     if(kd===1)wall(dx>0?1:-1,Y,Z,o);else if(kd===2)ceil(X,Z,o);else if(kd===4)far(X,Y,o);else{o[0]=o[1]=o[2]=0}return[kd,X,Y,Z]};
-   const o2=[0,0,0];
+   const o2=[0,0,0],TL=A*2/3;
    G.px(x,w,h,0,h,(c,r,o)=>{const dx=(c+.5-vx)/f,dy=-(r+.5-vy)/f,[kd,X,,Z]=tr(0,0,0,dx,dy,o);
-    if(kd===3){const fx=((X/.6)%1+1)%1,fz=((Z/.6)%1+1)%1,sw=.018+.006*Z;let br=21,bgc=26,bb=35;
-     if(Math.abs(X)<.3){br+=3;bgc+=4;bb+=6;const df=cl(1.4-Z/3.5);if(df>0&&(((X*36)|0)+((Z*36)|0))%2===0){br+=6*df;bgc+=7*df;bb+=9*df}}
-     if(fx<sw||fx>1-sw||fz<sw*1.5||fz>1-sw*1.5){br=11;bgc=14;bb=20}
-     const dd=near(Z),pool=Math.exp(-dd*dd/.45-X*X/.45);br+=50*pool;bgc+=62*pool;bb+=78*pool;
-     tr(X,-E,Z+(hash(c,r)-.5)*.07*Z,dx,-dy,o2);const cs=-dy/Math.hypot(dx,dy,1),R=.08+.55*Math.pow(1-cs,5);
-     o[0]=br+o2[0]*R;o[1]=bgc+o2[1]*R;o[2]=bb+o2[2]*R}
-    const fg=(1-Math.exp(-Z*.09))*.82;o[0]=mix(o[0],FOG[0],fg);o[1]=mix(o[1],FOG[1],fg);o[2]=mix(o[2],FOG[2],fg)});
+    if(kd===3){// three pale tiles across, with a dark joint and a lit edge behind it
+     const fx=((X+A)/TL%1+1)%1,tz=Z/TL,fz=(tz%1+1)%1,px1=Z/f/TL,pz=Z*Z/(f*E)/TL,sx=Math.max(.012,px1*.55),sz=Math.max(.014,pz*.55),ix=Math.floor((X+A)/TL),iz=Math.floor(tz);
+     const tn=.94+.1*hash(ix+3,iz+k);let br=66*tn,bgc=80*tn,bb=102*tn;const fade=cl(1.35-pz*2.6);
+     const jn=Math.max(fx<sx||fx>1-sx?1:0,fz<sz||fz>1-sz?fade:0);if(jn){br=mix(br,24,jn);bgc=mix(bgc,31,jn);bb=mix(bb,43,jn)}else if(fz<sz+Math.max(.02,pz*1.05)&&fade>0){br+=20*fade;bgc+=23*fade;bb+=27*fade}
+     const dd=near(Z),pool=Math.exp(-dd*dd/.4-X*X/.5),ed=A-Math.abs(X),amb=.66+.5*lit(Z);br=br*amb+34*pool;bgc=bgc*amb+42*pool;bb=bb*amb+52*pool;
+     // light from the strips falls on the first hand's width of floor
+     const sg=Math.exp(-ed/.13);br+=26*sg;bgc+=52*sg;bb+=72*sg;
+     // polish: the lamps and the doorway stand upside down in it, a little smeared; the racks only darken it
+     let m0=0,m1=0,m2=0;for(let q=-1;q<=1;q++){const[rk,rx]=tr(X+q*.035,-E,Z+q*.06*Z,dx,-dy,o2),ww=rk===1||rk===2&&Math.abs(rx)>.5?.3:rk===2?1.5:1;m0+=o2[0]*ww;m1+=o2[1]*ww;m2+=o2[2]*ww}
+     const cs=-dy/Math.hypot(dx,dy,1),R=(.12+.5*Math.pow(1-cs,4))/3;o[0]=br*(1-R*1.2)+m0*R;o[1]=bgc*(1-R*1.2)+m1*R;o[2]=bb*(1-R*1.2)+m2*R}
+    const fg=(1-Math.exp(-Z*.075))*.72;o[0]=mix(o[0],FOG[0],fg);o[1]=mix(o[1],FOG[1],fg);o[2]=mix(o[2],FOG[2],fg)});
    x.save();x.globalCompositeOperation='lighter';
-   for(let n=0;n<12;n++){const zl=L0+n*LS;if(zl>ZE-.5)break;if(zl<.75)continue;const[cx,cy]=g.pr(0,C,zl),[fx,fy]=g.pr(0,-E,zl),tw=f*.2/zl,bw=f*.75/zl,a=Math.min(.15,.42/zl);
-    x.fillStyle=grad(x,0,cy,0,fy,[[0,`rgba(160,205,255,${a})`],[1,'rgba(160,205,255,0)']]);x.beginPath();x.moveTo(cx-tw,cy);x.lineTo(cx+tw,cy);x.lineTo(fx+bw,fy);x.lineTo(fx-bw,fy);x.closePath();x.fill();
-    G.glow(x,cx,cy+1,f*.4/zl,`rgba(200,230,255,${Math.min(.55,1.1/zl)})`)}
-   const[ex,ey]=g.pr(0,-.45,ZE);G.glow(x,ex,ey,h*.6,'rgba(90,150,210,.3)');G.glow(x,ex,ey,h*.2,'rgba(200,236,255,.5)');
+   for(let n=0;n<12;n++){const zl=L0+n*LS;if(zl>ZE-.5)break;if(zl<.75)continue;const[cx,cy]=g.pr(0,C,zl),[,fy]=g.pr(0,-E,zl),tw=f*.24/zl,bw=f*.7/zl,a=Math.min(.08,.24/zl);
+    x.fillStyle=grad(x,0,cy,0,fy,[[0,`rgba(160,205,255,${a})`],[1,'rgba(160,205,255,0)']]);x.beginPath();x.moveTo(cx-tw,cy);x.lineTo(cx+tw,cy);x.lineTo(cx+bw,fy);x.lineTo(cx-bw,fy);x.closePath();x.fill();
+    G.glow(x,cx,cy+1,f*.36/zl,`rgba(200,230,255,${Math.min(.45,.9/zl)})`)}
+   const[ex,ey]=g.pr(0,-.45,ZE);G.glow(x,ex,ey,h*.3,'rgba(110,170,225,.26)');
    x.restore()},
   fr(x,w,h,t,k,g){x.save();x.globalCompositeOperation='lighter';const CS=[[70,230,130],[110,200,255],[255,190,70]],RD=[250,70,70];
-   for(const L of g.L){const on=L.act?(hash((L.ph*100)|0,Math.floor(t*L.rate+L.ph))>.3?1:.12):.82+.18*Math.sin(t*1.3+L.ph),c=L.red&&((t*1.6+L.ph)|0)%2?RD:CS[L.c],a=on*Math.min(1,1.9/L.Z+.3);
-    if(L.Z<4.5){const r=Math.min(3.2,g.f*.006/L.Z+.9);glowS(x,c,L.sx,L.sy,r,a*.5);glowS(x,c,L.rx,L.ry,r*.9,a*.22,2.4)}
-    x.globalAlpha=a;x.fillStyle=`rgb(${c})`;x.fillRect(L.sx|0,L.sy|0,1,1);x.globalAlpha=a*.4;x.fillRect(L.rx|0,L.ry|0,1,2);x.globalAlpha=1}
-   for(const[X,Y0,Z,ph]of g.M){const Y=((Y0+t*.035*(1+ph)+g.E)%(g.C+g.E))-g.E,Xx=X+Math.sin(t*.3+ph*9)*.06,[sx,sy]=g.pr(Xx,Y,Z),d=((Z-g.L0)%g.LS+g.LS)%g.LS,dd=Math.min(d,g.LS-d);
-    x.globalAlpha=.12+.55*Math.exp(-dd*dd/.1)*(Math.abs(Xx)<.55?1:.3);x.fillStyle='#d2ebff';x.fillRect(sx|0,sy|0,1,1)}
-   x.globalAlpha=1;x.restore()}
+   for(const L of g.L){const on=L.act?(hash((L.ph*100)|0,Math.floor(t*L.rate+L.ph))>.3?1:.12):.82+.18*Math.sin(t*1.3+L.ph),c=L.red&&((t*1.6+L.ph)|0)%2?RD:CS[L.c],a=on*Math.min(1,2.3/L.Z+.08);
+    if(L.Z<3.6)glowS(x,c,L.sx,L.sy,Math.min(3.2,g.f*.006/L.Z+.9),a*.5);
+    x.globalAlpha=a;x.fillStyle=`rgb(${c})`;x.fillRect(L.sx|0,L.sy|0,1,1);x.globalAlpha=1}
+   x.restore()}
  },
 
  // ===== Discord row: a desk at night, a glaring monitor, a boom mic and a headset on its stand, an RGB keyboard that lights up with the typing =====
