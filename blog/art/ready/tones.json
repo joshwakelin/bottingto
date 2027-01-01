@@ -11,8 +11,8 @@
  },
  "phone": {
   "shade": 0.52,
-  "top": 0.52,
-  "small": 0.37
+  "top": 0.49,
+  "small": 0.45
  },
  "lock": {
   "shade": 0,

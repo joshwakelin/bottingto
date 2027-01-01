@@ -285,6 +285,22 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}}
 :root[data-theme=dark] .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}
 
+.logo.sp{background:linear-gradient(180deg,#35e878,#0fa047)}.logo.tg{background:linear-gradient(180deg,#45bdf7,#1684cf)}.logo.tw{background:linear-gradient(180deg,#a668ff,#6a22d8)}.logo.tt,.logo.xx{background:linear-gradient(180deg,#3a3a3a,#0c0c0d)}.logo.yt{background:linear-gradient(180deg,#ff4a44,#d90b12)}.logo.rd{background:linear-gradient(180deg,#ff7a3c,#ee3c00)}
+/* the card of platforms to come: the harbour across the top, the logos in the order of their signs */
+.pmore{grid-template-columns:minmax(0,1fr);min-height:0}
+.pmore .pcv{aspect-ratio:5/2;border-left:0;border-top:0;border-bottom:1px solid var(--line)}
+.pm-b{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:center;gap:28px clamp(28px,4vw,56px);padding:clamp(28px,3.4vw,44px)}
+.pm-t h3{margin:0;font:400 clamp(26px,2.4vw,32px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.024em}
+.pm-t p{margin:12px 0 0;max-width:34ch;color:var(--sub);font-size:17px;line-height:1.55}
+.pm-l{display:flex;justify-content:space-between;gap:12px;margin:0;padding:0;list-style:none}
+.pm-l li{display:grid;justify-items:center;gap:12px;min-width:72px;font-size:15px;line-height:1.2;color:var(--sub);cursor:default;transition:color var(--t2);-webkit-tap-highlight-color:transparent}
+.pm-l .holder{transition:transform var(--t2) var(--ease)}
+.pm-l li.on{color:var(--ink)}.pm-l li.on .holder{transform:translateY(-4px)}
+@media(max-width:1060px){.pm-b{grid-template-columns:minmax(0,1fr)}.pm-t p{max-width:none}}
+@media(max-width:860px){.pmore .pcv{aspect-ratio:2/1}}
+@media(max-width:640px){.pmore .pcv{aspect-ratio:10/11}.pm-b{padding:20px;gap:22px}.pm-t p{margin-top:8px;font-size:16px}.pm-l{flex-wrap:wrap;justify-content:center;gap:18px 0}.pm-l li{flex:0 0 25%;min-width:0;gap:9px;font-size:14px}.pm-l .holder,.pm-l .holder .logo{border-radius:16px}.pm-l .holder .logo{width:58px;height:58px}.pm-l .holder .logo svg{width:37px;height:37px}.pm-l .holder .logo::after{border-radius:13px 13px 50% 50%/13px 13px 18px 18px}}
+@media(prefers-reduced-motion:reduce){.pm-l .holder{transition:none}}
+
 /* glossy flag bubbles */
 .dup{display:contents}
 .bub{position:relative;display:inline-block;flex:none;width:34px;height:34px;border-radius:50%;background-size:104%;background-position:center;box-shadow:0 0 0 1px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.2),0 5px 12px rgba(0,0,0,.18),inset 0 -6px 9px rgba(0,0,0,.32),inset 0 2px 4px rgba(255,255,255,.35)}
@@ -703,6 +719,13 @@ pre .c{color:var(--ter);font-style:normal}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
  <symbol id="i-roblox" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></symbol>
+ <symbol id="i-spotify" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></symbol>
+ <symbol id="i-telegram" viewBox="3.2 4.2 15.6 15.6"><path fill="currentColor" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
+ <symbol id="i-twitch" viewBox="-.6 -1 25.2 25.2"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
+ <defs><path id="ttk" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></defs><symbol id="i-tiktok" viewBox="-1.6 -1 27.2 27.2"><use href="#ttk" fill="#25f4ee" x="-1.1" y="-.7"/><use href="#ttk" fill="#fe2c55" x="1.1" y=".7"/><use href="#ttk" fill="#fff"/></symbol>
+ <symbol id="i-x" viewBox="-3 -3 30 30"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
+ <symbol id="i-youtube" viewBox="0 0 24 24"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+ <symbol id="i-reddit" viewBox="0 .6 24 24"><path fill="currentColor" fill-rule="evenodd" d="M16.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595ZM8.303 11.575c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841ZM15.709 11.575c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797ZM12.006 15.588c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></symbol>
  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></symbol>
  <symbol id="st-on" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#23a55a"/></symbol><symbol id="st-idle" viewBox="0 0 16 16"><path d="M8.28 2.01A6 6 0 1 1 2.01 8.28 4.5 4.5 0 0 0 8.28 2.01Z" fill="#f0b232"/></symbol><symbol id="st-dnd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2ZM5.2 6.8h5.6a1.2 1.2 0 0 1 0 2.4H5.2a1.2 1.2 0 0 1 0-2.4Z" fill="#f23f43"/></symbol><symbol id="st-inv" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2Zm0 3.1a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8Z" fill="#80848e"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 14 14"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -800,6 +823,22 @@ pre .c{color:var(--ter);font-style:normal}
     </div>
     <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a silver camera on a wooden tripod frames a big setting sun crossed by thin clouds, the shot on its screen, with a glitter path on the sea, a sailboat, wet sand that mirrors the sky, footprints and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram engagement: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
+   </article>
+   <!-- the ones to come: pointing at a logo lights its sign in the picture, and the other way round -->
+   <article class="pban pmore" id="more-platforms">
+    <div class="pcv"><div class="art" data-scene="signs" data-seed="4" data-reveal role="img" aria-label="Pixel art of a harbour at night: the logos of Spotify, Telegram, Twitch, TikTok, X, YouTube and Reddit stand as neon signs on the rooftops, and their colours run down into the rippling water as a ferry crosses"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="pm-b">
+     <div class="pm-t"><h3>7 more platforms</h3><p>Coming to the same network, the same API and the same ordering flow.</p></div>
+     <ul class="pm-l">
+      <li><span class="holder"><span class="logo sp"><svg aria-hidden="true"><use href="#i-spotify"/></svg></span></span>Spotify</li>
+      <li><span class="holder"><span class="logo tg"><svg aria-hidden="true"><use href="#i-telegram"/></svg></span></span>Telegram</li>
+      <li><span class="holder"><span class="logo tw"><svg aria-hidden="true"><use href="#i-twitch"/></svg></span></span>Twitch</li>
+      <li><span class="holder"><span class="logo tt"><svg aria-hidden="true"><use href="#i-tiktok"/></svg></span></span>TikTok</li>
+      <li><span class="holder"><span class="logo xx"><svg aria-hidden="true"><use href="#i-x"/></svg></span></span>X</li>
+      <li><span class="holder"><span class="logo yt"><svg aria-hidden="true"><use href="#i-youtube"/></svg></span></span>YouTube</li>
+      <li><span class="holder"><span class="logo rd"><svg aria-hidden="true"><use href="#i-reddit"/></svg></span></span>Reddit</li>
+     </ul>
+    </div>
    </article>
   </div>
  </div>
@@ -1145,7 +1184,7 @@ curl https://api.alts.sc/v1/captchas/solve \
   <nav aria-label="Company"><h4>Company</h4><a href="about/">About</a><a href="blog/">Blog</a><a href="contact/">Contact</a></nav>
  </div>
  <div class="in fl"><span>© 2026 alts.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
- <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
+ <div class="in"><p class="disc">Discord, Roblox, Instagram, Spotify, Telegram, Twitch, TikTok, X, YouTube, Reddit, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 <script>
 {
@@ -2297,6 +2336,7 @@ const DSPAL=[[6,7,12],[7,11,24],[14,16,27],[18,22,34],[22,29,44],[29,30,38],[35,
 
 const LKPAL=[[4,4,5],[7,7,8],[10,11,13],[14,15,17],[19,20,23],[27,23,17],[21,22,26],[23,25,28],[26,28,32],[29,31,35],[31,34,38],[34,36,41],[37,39,44],[47,42,33],[39,40,48],[40,43,48],[43,47,53],[47,50,57],[58,59,54],[52,57,64],[45,64,64],[56,58,65],[88,66,35],[59,64,71],[47,63,86],[52,88,77],[58,81,81],[67,73,83],[40,110,86],[76,78,84],[97,88,66],[61,89,106],[127,91,42],[82,88,97],[87,100,109],[75,117,107],[97,99,105],[166,115,49],[145,118,73],[103,116,134],[93,141,131],[70,170,128],[124,121,125],[138,141,117],[116,134,152],[213,143,58],[199,152,83],[117,169,164],[166,152,144],[144,160,174],[127,201,181],[164,176,190],[135,230,195],[125,255,192],[178,194,201],[189,188,209],[252,224,120],[190,209,220],[164,252,237],[196,255,226],[218,237,243],[254,251,193],[202,254,255],[251,250,252]];
 
+const NEON={at:-1,lit:0};
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
  dc:{pal:[[4,6,10],[8,11,17],[12,16,24],[17,22,32],[23,29,41],[30,37,51],[38,47,63],[48,58,76],[60,72,92],[76,90,112],[96,112,136],[122,140,164],[152,170,194],[186,202,222],[218,230,244],[244,249,255],
@@ -2712,6 +2752,101 @@ const SC={
    x.putImageData(g.img,0,0)}
  },
 
+ // ===== the platforms to come: a harbour at night, each of them a neon sign on a rooftop, all mirrored in the water =====
+ // The logos are the page's own symbols. NEON.at is the one being pointed at below the picture, or -1: its sign burns brighter and the rest sink back
+ signs:{pal:'1a172b1312381530311e223d1d1a4a2d20352c2349491f361e453c26215a25324e382c452e305d3d265a2158456822364b354132276b2948562c3d5f433155403952653836562a543137783f3968412d772d47714f3069663350543e584748642d7161345f6c573e6f81325248427d45368d6d316c3d527d5834846c4d5b63486c394c952f896556567226a05d9d3652584f8946618f5a409d893b746b44896e606b427786ff1e2674537f6362838e5769bd3d58485baf416da9684ea524d860ff540e695f9f41a583aa477d70748c39bf7a82668d538e97df41598d5698fd3846956f796a72a2b1696632da77fe2c5c487ec07354c6fd6a2f7b68bcaa82766d84b495749eb2678f56ada58584a0d658874a94da24a0f870a1b28c7ec1fb587abf987b638ee2d181868a94bc924affaf86a95dccb549fba563e1a79278e29462f750a9f67dbdc6f5967a24f4eea4a3c0fa7895dab284a493db9aaddc72c4f966fbcecca4c5b387fcf695b1fbb39f86deebb3c1e5bfa7f7fbce9978faf6fbbcd0efa5fbccd8f1e1c5fbfae9c6b4fbfbf4e3f6f9faf7ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:50,
+  *geo(w,h,k){const two=w<190,N=w*h,yW=Math.round(h*(two?.735:.705)),hs=(a,b)=>hash(a+k*13,b);
+   // where each sign stands: [across, the roof under it, above the water], and its size in cells
+   const s=two?Math.round(Math.min(w/5.3,yW/4.1)):Math.round(Math.min(w/12.4,yW/3.45)),fh=two?3:4,
+    AT=two?[[.125,.19],[.2,.6],[.375,.25],[.5,.68],[.625,.18],[.8,.585],[.875,.24]]:[[.068,.27],[.212,.5],[.355,.33],[.5,.6],[.645,.36],[.788,.535],[.932,.29]];
+   const SG=AT.map(([a,b])=>({x:R0(a*w),y:yW-R0(b*yW)}));
+   // ---------- what is there with the signs off: BA its light, AL how well it takes light from a sign (sky 0.5, walls 1) ----------
+   const BA=new Float32Array(N*3),AL=new Float32Array(N).fill(.5),put=(c,r,C,a,m=1)=>{c|=0;r|=0;if(c<0||r<0||c>=w||r>=yW)return;const i=r*w+c,o=i*3;BA[o]=mix(BA[o],C[0],m);BA[o+1]=mix(BA[o+1],C[1],m);BA[o+2]=mix(BA[o+2],C[2],m);if(a!=null)AL[i]=a};
+   const SKY=[[0,[12,14,48]],[.34,[27,24,82]],[.62,[62,36,118]],[.84,[124,56,128]],[1,[186,88,122]]];
+   for(let r=0;r<yW;r++){yield;const u=r/yW;let q=0;while(q<SKY.length-2&&u>SKY[q+1][0])q++;const[a,A]=SKY[q],[b,B]=SKY[q+1],f=cl((u-a)/(b-a));
+    for(let c=0;c<w;c++){const n=fbm(c*.014+k,r*.07,4),cd=sm(.46,.7,n)*(.35+.9*u),o=(r*w+c)*3;for(let m=0;m<3;m++)BA[o+m]=mix(A[m],B[m],f)+[30,15,26][m]*cd;
+     if(u<.5&&hs(c*3+1,r*7)<.0032*(1-u*2)){const v=70+130*hs(c,r+5);BA[o]+=v*.85;BA[o+1]+=v*.9;BA[o+2]+=v}}}
+   // the hills behind, a few houses lit on them
+   for(let c=0;c<w;c++){const u=c/w,H=yW*(.2+.3*Math.exp(-(((u-.3)/.17)**2))+.24*Math.exp(-(((u-.77)/.14)**2))+.09*(fbm(c*.03*(two?2.2:1)+4,k,4)-.5)*2);for(let r=R0(yW-H);r<yW;r++){const d=(r-yW+H)/H;put(c,r,[38+42*d,28+20*d,80+26*d],.5);if(hs(c*5,r*3)<.012*sm(.16,.5,d))put(c,r,[226,168,110],.3,.7)}}
+   // one block: front wall, a darker side, windows by its own plan, and whatever stands on the roof
+   const WARM=[[255,201,128],[255,184,104],[255,221,164]],COOL=[[172,208,255],[204,226,255],[150,232,232]];
+   const block=(x0,x1,top,far,id,pl,side)=>{x0=R0(x0);x1=R0(x1);top=R0(top);const W2=x1-x0,sd=Math.round(W2*(side==null?.22:side)),sl=hs(id,71)<.5,hz=far*.62,sky=[104,54,128],b=[[40,46,88],[54,44,82],[34,50,86],[62,46,72],[46,50,98]][(hs(id,3)*5)|0],cool=hs(id,8)<.42,lit=.4+.42*hs(id,9),pw=[3,4,3,5][pl],ph=[3,4,5,3][pl];
+    for(let r=top;r<yW;r++){const v=(r-top)/Math.max(1,yW-top);for(let c=x0;c<x1;c++){const isS=sl?c<x0+sd:c>=x1-sd,e=isS?.62:1,edge=c===(sl?x0+sd:x0)?1.28:1;let C=b.map((q,m)=>(q*(.82+.5*v)+[22,12,6][m]*v*v)*e*edge);if(r===top)C=C.map(q=>q*1.5+10);C=C.map((q,m)=>mix(q,sky[m],hz));put(c,r,C,(isS?.55:1)*(1-far*.5))}}
+    // windows
+    const fx=x0+(sl?sd:0)+1,fw=W2-sd-1;for(let j=0,r=top+3;r<yW-3;r+=ph,j++){const fl=hs(id*31+j,17),run=pl===1?fl<lit:0;for(let i=0,c=fx;c+1<fx+fw;c+=pw,i++){const on=pl===1?run&&hs(id+i*7,j)>.14:hs(id*17+i*3,j*5)<lit;if(!on){if(far<.4)for(let q=0;q<(pw>3?pw-2:pw-1);q++)put(c+q,r,[20,24,48],.8,.6);continue}
+      const P=(cool?COOL:WARM)[(hs(i*3+id,j*11)*3)|0],v=(.5+.5*hs(i*5,j*13+id))*(1-far*.42);for(let q=0;q<(pw>3?pw-2:pw-1);q++)for(let z=0;z<(pl===2?3:pl===1?1:ph>3?2:1);z++)if(c+q<fx+fw-1)put(c+q,r+z,P,.25,v)}}
+    return[x0,x1,top,sl?x0+sd:x0,sl?x1:x1-sd]};
+   const roof=(B,id)=>{const[x0,x1,top]=B,m=(x0+x1)/2;if(hs(id,41)<.55)for(let r=1;r<4;r++)for(let c=0;c<5;c++)put(x0+3+c,top-r,[24,24,46],.8);if(hs(id,43)<.5){const H=6+hs(id,44)*9;for(let r=1;r<H;r++)put(m+2,top-r,[40,34,66],.5);put(m+2,top-H,[40,34,66],.625);AV.push([R0(m+2)|0,R0(top-H),id])}};
+   const AV=[];
+   // far towers in the haze, then the middle ones, then the ones with the signs
+   for(let x=-4,i=0;x<w;i++){const W2=(two?6:9)+hs(i,1)*(two?6:10),H=yW*(.18+.42*hs(i,2)*(.6+.4*Math.sin(x/w*9+1)));block(x,x+W2,yW-H,.78,300+i,(hs(i,4)*4)|0,.2);x+=W2+hs(i,5)*(two?3:7);if(i%4===0)yield}
+   for(let x=-6,i=0;x<w;i++){const W2=(two?9:13)+hs(i,11)*(two?6:12),H=yW*(.14+.24*hs(i,12)),B=block(x,x+W2,yW-H,.36,500+i,(hs(i,14)*4)|0);roof(B,500+i);x+=W2+hs(i,15)*(two?2:5)-1;if(i%4===0)yield}
+   const ord=SG.map((_,i)=>i).sort((a,b)=>SG[a].y-SG[b].y);// the tall ones stand further back
+   for(const i of ord){const q=SG[i],W2=s*(two?1.06:1.1+.14*hs(i,21)),B=block(q.x-W2/2,q.x+W2/2,q.y,two&&q.y<yW*.55?.16:0,20+i,[1,0,2,3,0,1,2][i],.2);
+    // the steel the sign stands on
+    for(let r=1;r<=fh+1;r++)for(let c=R0(q.x-s*.36);c<=R0(q.x+s*.36);c++){const u=c-R0(q.x-s*.36),z=(u+r)%(fh*2)===0||(u-r+fh*8)%(fh*2)===0;if(u%(fh*2)===0||z||r===1)put(c,q.y-r,[38,36,60],1.25)}yield}
+   // the waterfront: low sheds, a row of palms and lamps, the quay
+   for(let x=-3,i=0;x<w;i++){const W2=9+hs(i,31)*13,H=5+hs(i,32)*7;block(x,x+W2,yW-H,.06,700+i,hs(i,34)<.5?1:0,.14);x+=W2+hs(i,35)*6}
+   for(let c=0;c<w;c++){put(c,yW-1,[66,50,62],1);put(c,yW-2,[40,32,50],1)}
+   const LP=[],ls=two?13:17;for(let x=R0(ls*.4);x<w;x+=ls){LP.push(x);for(let r=3;r<7;r++)put(x,yW-r,[34,28,46],.6);put(x,yW-7,[255,226,170],0);put(x+1,yW-7,[255,206,140],0);
+    for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const d=Math.hypot(a,b),c=x+a,r=yW-7+b;if(d<.9||c<0||c>=w||r<0||r>=yW)continue;const o=(r*w+c)*3,g=.34*Math.exp(-d*.62);BA[o]+=255*g;BA[o+1]+=170*g;BA[o+2]+=90*g}
+    const px=x+R0(ls*.5),H=7+R0(hs(x,61)*3);for(let r=3;r<3+H;r++)put(px+(r>6?1:0),yW-r,[22,16,34],.7);for(const[a,b]of[[-3,1],[-2,0],[-1,-1],[0,-1],[1,-1],[2,-1],[3,0],[4,1],[-3,2],[4,2],[-1,1],[2,1],[1,0],[0,0]])put(px+1+a,yW-3-H+b,[20,20,40],.9)}
+   // ---------- the signs: each logo drawn from its symbol into cells, then the light it throws ----------
+   const PT=id=>[...document.querySelectorAll(id==='tiktok'?'#ttk':'#i-'+id+' path')].map(e=>new Path2D(e.getAttribute('d'))),BOX='M12 .3A11.7 11.7 0 1 0 12 23.7 11.7 11.7 0 1 0 12 .3z',P2=d=>new Path2D(d);
+   const WH=[255,252,246],LG=[
+    [[P2(BOX),[24,216,96]],[P2('M17.5 17.3c-.24.36-.66.48-1 .24-2.8-1.74-6.4-2.1-10.6-1.14M18.9 14c-.3.42-.84.6-1.26.3-3.2-1.98-8.2-2.58-11.9-1.38M19.2 10.5C15.2 8.3 8.8 8.1 5.2 9.2'),[4,40,22],2.3]],
+    [[P2(BOX),[36,160,248]],[PT('telegram')[0],WH]],
+    [[P2('M20.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z'),[246,238,255]],[PT('twitch')[0],[146,74,255]]],
+    [[PT('tiktok')[0],[36,244,238],0,-1.5,-.9],[PT('tiktok')[0],[254,44,92],0,1.5,.9],[PT('tiktok')[0],WH]],
+    [[PT('x')[0],[240,244,255]]],
+    [[P2('M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8 0 12 0 12s0 4 .5 5.8A3 3 0 0 0 2.6 20c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.9.5-5.9s0-4-.5-5.8z'),[255,30,38]],[P2('M9.3 16.3V7.7L16.6 12z'),WH]],
+    [[P2(BOX),[255,84,14]],[PT('reddit')[0],WH,'evenodd']]];
+   const Q=6,GZ=s+6,cv=document.createElement('canvas');cv.width=cv.height=GZ*Q;const cx=cv.getContext('2d',{willReadFrequently:true});
+   SG.forEach((q,i)=>{cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,GZ*Q,GZ*Q);const wd=i===5?1.16:i===4?.9:i===3||i===2?.98:1,z=s*Q/24*wd;cx.setTransform(z,0,0,z,(GZ*Q-24*z)/2,(GZ*Q-24*z)/2);
+    for(const[p,C,st,dx=0,dy=0]of LG[i]){cx.save();cx.translate(dx,dy);cx.fillStyle=cx.strokeStyle=`rgb(${C})`;if(typeof st==='number'&&st){cx.lineWidth=st;cx.lineCap='round';cx.stroke(p)}else cx.fill(p,st||'nonzero');cx.restore()}
+    const d=cx.getImageData(0,0,GZ*Q,GZ*Q).data,A=new Float32Array(GZ*GZ),E=new Float32Array(GZ*GZ*3);let lo=0;
+    for(let r=0;r<GZ;r++)for(let c=0;c<GZ;c++){let a=0,R=0,G=0,B=0;for(let y=0;y<Q;y++)for(let x=0;x<Q;x++){const o=((r*Q+y)*GZ*Q+c*Q+x)*4,v=d[o+3]/255;a+=v;R+=d[o]*v;G+=d[o+1]*v;B+=d[o+2]*v}const j=r*GZ+c,f=Q*Q,v=sm(.22,.72,a/f);A[j]=v;if(v>.4)lo=r;if(a>0){const gl=.17*sm(GZ*.56,GZ*.5,r)*(1-.5*r/GZ);E[j*3]=mix(R/a,255,gl)*v;E[j*3+1]=mix(G/a,255,gl)*v;E[j*3+2]=mix(B/a,255,gl)*v}}
+    q.gx=q.x-(GZ>>1);q.gy=q.y-fh-1-lo;q.A=A;q.E=E;q.cy=q.gy+GZ/2;
+    // a tube runs round its edge, a little paler than the face
+    for(let r=1;r<GZ-1;r++)for(let c=1;c<GZ-1;c++){const j=r*GZ+c;if(A[j]<.6)continue;if(Math.min(A[j-1],A[j+1],A[j-GZ],A[j+GZ])<.4)for(let m=0;m<3;m++)E[j*3+m]=mix(E[j*3+m],255,.34)}
+    // the board behind it, and the glass when it is off
+    for(let r=0;r<GZ;r++)for(let c=0;c<GZ;c++){let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const R=r+a,C=c+b;if(R>=0&&C>=0&&R<GZ&&C<GZ)n=Math.max(n,A[R*GZ+C])}if(n>.5){const j=r*GZ+c;put(q.gx+c,q.gy+r,[14+E[j*3]*.1,12+E[j*3+1]*.1,30+E[j*3+2]*.1],.34)}}
+    // its light: the logo blurred twice, close and wide, over a box round it
+    const M=R0(s*2.1),X0=Math.max(0,q.gx-M),X1=Math.min(w,q.gx+GZ+M),Y0=Math.max(0,q.gy-M),Y1=Math.min(yW,q.gy+GZ+R0(M*1.35)),bw=X1-X0,bh=Y1-Y0,L=new Float32Array(bw*bh*3);
+    const blur=(rad,g)=>{let a=new Float32Array(bw*bh*3),b=new Float32Array(bw*bh*3);for(let r=0;r<GZ;r++)for(let c=0;c<GZ;c++){const X=q.gx+c-X0,Y=q.gy+r-Y0;if(X<0||Y<0||X>=bw||Y>=bh)continue;for(let m=0;m<3;m++)a[(Y*bw+X)*3+m]=E[(r*GZ+c)*3+m]}
+     const n=2*rad+1;for(let p=0;p<3;p++){for(let m=0;m<3;m++){for(let r=0;r<bh;r++){let v=0;for(let c=-rad;c<bw;c++){if(c+rad<bw)v+=a[(r*bw+c+rad)*3+m];if(c-rad-1>=0)v-=a[(r*bw+c-rad-1)*3+m];if(c>=0)b[(r*bw+c)*3+m]=v/n}}
+       for(let c=0;c<bw;c++){let v=0;for(let r=-rad;r<bh;r++){if(r+rad<bh)v+=b[((r+rad)*bw+c)*3+m];if(r-rad-1>=0)v-=b[((r-rad-1)*bw+c)*3+m];if(r>=0)a[(r*bw+c)*3+m]=v/n}}}}
+     for(let j=0;j<L.length;j++)L[j]+=a[j]*g};
+    blur(Math.max(1,R0(s*.07)),.62);blur(Math.max(2,R0(s*.17)),.85);blur(Math.max(3,R0(s*.42)),1.25);q.L=L;q.box=[X0,Y0,bw,bh]});
+   yield;return{two,yW,s,SG,BA,AL,AV:AV.filter(([c,r])=>c>=0&&c<w&&r>=0&&AL[r*w+c]===.625),GZ,I:new Float32Array(7),U:new Float32Array(w*yW*3),V:new Float32Array(w*(h-yW)*3),last:null,im:null,ly:Array.from({length:h-yW},(_,r)=>r)}},
+  bg(x,w,h,k,g){x.fillStyle='#0a0b20';x.fillRect(0,0,w,h)},
+  fr(x,w,h,t,k,g){const{yW,SG,BA,AL,GZ,I,U,V}=g,hw=h-yW,still=rm.matches;
+   // how bright each sign is: they come on one after another the first time they are seen, then follow the pointer
+   if(g.t0==null){g.t0=NEON.lit?-99:t;g.lt=t}const dt=Math.min(.2,Math.max(0,t-g.lt));g.lt=t;let ch=!g.last;
+   SG.forEach((q,i)=>{const a=t-g.t0-.5-.26*[3,1,5,0,4,2,6][i];let v=NEON.at<0?1:NEON.at===i?1.3:.2;if(still)I[i]=v;else if(a<0)I[i]=0;else if(a<.62)I[i]=[.9,0,.55,.1,1,.35,1][Math.min(6,(a/.09)|0)];
+    else{NEON.lit=1;const e=I[i]+(v-I[i])*(1-Math.exp(-dt*9));I[i]=Math.abs(e-v)<.01?v:e}if(!g.last||Math.abs(I[i]-g.last[i])>.004)ch=true});
+   if(ch){g.last=I.slice();U.set(BA.subarray(0,U.length));SG.forEach((q,i)=>{const v=I[i];if(v<=0)return;const[X0,Y0,bw,bh]=q.box,L=q.L;for(let r=0;r<bh;r++)for(let c=0;c<bw;c++){const o=((r+Y0)*w+c+X0),a=AL[o]*v,j=(r*bw+c)*3;U[o*3]+=L[j]*a;U[o*3+1]+=L[j+1]*a;U[o*3+2]+=L[j+2]*a}});
+    // the faces themselves go on last, whatever glow fell on them
+    SG.forEach((q,i)=>{const v=Math.min(1,I[i]);if(v<=0)return;for(let r=0;r<GZ;r++)for(let c=0;c<GZ;c++){const j=r*GZ+c,a=q.A[j]*v,C=q.gx+c,R=q.gy+r;if(a<=0||C<0||C>=w||R<0||R>=yW)continue;const o=(R*w+C)*3;for(let m=0;m<3;m++)U[o+m]=mix(U[o+m],q.E[j*3+m]/Math.max(.01,q.A[j]),a)}});
+    // what the water sees: every column of the town drawn out toward us, further the nearer it comes, the signs more than the rest
+    const P=new Float32Array((yW+1)*3);for(let c=0;c<w;c++){for(let r=0;r<yW;r++){const o=(r*w+c)*3;for(let m=0;m<3;m++)P[(r+1)*3+m]=P[r*3+m]+U[o+m]}
+     for(let r=0;r<hw;r++){const d=r/hw,y=yW-1-r*(yW*.93/hw),a=Math.max(0,Math.floor(y-2-yW*.1*d)),b=Math.min(yW,Math.ceil(y+2+yW*.13*d)),n=Math.max(1,b-a),o=(r*w+c)*3;for(let m=0;m<3;m++)V[o+m]=(P[b*3+m]-P[a*3+m])/n}}
+    SG.forEach((q,i)=>{const v=I[i];if(v<=0)return;const y0=(yW-q.cy)*hw/(yW*.93),sp=hw*.3;for(let c=-2;c<GZ+2;c++){const C=q.gx+c;if(C<0||C>=w)continue;const e=[0,0,0];let n=0;for(let r=0;r<GZ;r++)for(let z=-1;z<=1;z++){const c2=Math.max(0,Math.min(GZ-1,c+z)),j=r*GZ+c2;n+=q.A[j];for(let m=0;m<3;m++)e[m]+=q.E[j*3+m]}if(n<1)continue;const f=v*Math.min(1,n/(GZ*1.1))/n;
+      for(let r=0;r<hw;r++){const z=r-y0,a=f*(z<0?Math.exp(-((z/(sp*.62))**2)):Math.exp(-((z/(sp*1.5))**2)))*.8,o=(r*w+C)*3;for(let m=0;m<3;m++)V[o+m]+=e[m]*a}}})}
+   const im=g.im||(g.im=x.createImageData(w,h)),D=im.data;for(let i=0,n=w*yW;i<n;i++){const p=i*4,o=i*3;D[p]=U[o];D[p+1]=U[o+1];D[p+2]=U[o+2];D[p+3]=255}
+   // red lights on the masts, now and then
+   for(const[c,r,id]of g.AV){if(c<0||c>=w||r<0)continue;const b=still?1:sm(.55,.95,Math.sin(t*1.7+id*2.1)*.5+.5),p=(r*w+c)*4;D[p]=mix(D[p],255,b);D[p+1]=mix(D[p+1],60,b);D[p+2]=mix(D[p+2],64,b)}
+   // the water: long low ripples that slide each row of the picture sideways and break it into strokes, finer far off and broader near us
+   for(let r=0;r<hw;r++){const d=(r+.5)/hw,A=.5+6.2*d*d+1.6*d,fq=.34/(.22+d),rw=Math.sin(r*1.9-t*1.25)*.55+Math.sin(r*.83+t*.8+1.3)*.45;
+    for(let c=0;c<w;c++){const n=vn(c*.085*fq*2.1+r*5.3+t*.32,r*.77-t*.5),n2=vn(c*.05*fq+r*1.7-t*.21,r*.31+t*.17+9),sx=(rw*.55+(n-.5)*1.9)*A,sy=(n2-.5)*(1.5+7*d);let c2=(c+sx+.5)|0,r2=(r+sy+.5)|0;c2=c2<0?0:c2>=w?w-1:c2;r2=r2<0?0:r2>=hw?hw-1:r2;
+     const o=(r2*w+c2)*3,f=.5+.62*sm(.3,.72,n)+.1*(1-d),b=.1+.16*(1-n2),p=((r+yW)*w+c)*4;D[p]=V[o]*f+14*b;D[p+1]=V[o+1]*f+22*b;D[p+2]=V[o+2]*f+70*b;D[p+3]=255}}
+   // a ferry on its way across, and its lights under it
+   {const u=((t/95+.62)%1+1)%1,L=g.two?30:46,X=R0(-L-6+(w+2*L+12)*u),Y=yW+R0(hw*.3),z=g.two?.66:1,bb=R0(Math.sin(t*.9)*.45),F=(c,r,C,m=1)=>{const a=X+c,y=Y+bb-r;if(a<0||a>=w||y<0||y>=h)return;const p=(y*w+a)*4;D[p]=mix(D[p],C[0],m);D[p+1]=mix(D[p+1],C[1],m);D[p+2]=mix(D[p+2],C[2],m)},
+     pix=(c,r)=>{const e=Math.abs(c-L/2)/(L/2),H1=R0(4*z),H2=R0(8*z),H3=R0(12*z);if(r<0)return null;if(r<H1){if(e>1-.05*(H1-r))return null;return r===H1-1?[236,232,220]:[20,74,62]}if(r<H2){if(e>.93)return null;return r===H2-1?[226,222,212]:(c%3===0?[40,60,58]:[255,214,140])}if(r<H3){if(e>.8)return null;return r===H3-1?[232,228,216]:(c%3===0?[52,62,62]:[255,200,118])}if(r<H3+R0(4*z)){if(Math.abs(c-L*.5)<=1.5)return[24,26,34];if(r<H3+R0(2.4*z)&&(Math.abs(c-L*.24)<2.2||Math.abs(c-L*.76)<2.2))return[214,210,200]}if(r===H3+R0(6*z)&&c===R0(L*.24))return[255,240,210];return null};
+    for(let r=0;r<R0(19*z);r++)for(let c=0;c<L;c++){const C=pix(c,r);if(C)F(c,r,C)}
+    for(let r=1;r<R0(15*z);r++){const q=Math.sin(r*1.9-t*2)*(.4+r*.16);for(let c=-3;c<L+3;c++){const C=pix(R0(c+q),R0(r*.95)-1);if(C&&vn(c*.3+r*3,r*.7-t*.9)>.34)F(c,-r,C,.5*(1-r/(17*z)))}}
+    for(let c=0;c<R0(L*.8);c++){const C=c-R0(L*.8);if(vn(c*.4,t*1.3)>.42)F(C,-1,[150,150,190],.34*(c/(L*.8)));if(vn(c*.3+4,t)>.55)F(C,-3,[120,120,170],.24*(c/(L*.8)))}}
+   x.putImageData(im,0,0)}},
  // ===== Instagram row: golden hour on a palm beach, a camera on its tripod shooting the sunset, the shot on its screen =====
  phone:{// the sunset, the sea that mirrors it, sand, silhouettes and black metal: fitted to the colours the scene really produces
   pal:'1c1119230c28311b28341334401c344b2128401a4c4a2a394c2044602a355b24485d334659235e702d4a70374066285a4b30836a2b6b742d6187374b7c424b773a5c8232637932708a49518f376398415389436587397398356e683a9a9755559d4065a64a55a6347077478d9641769d5067ae4762ad406d8d5381a55e5fb6535ba54a79c04d61b73b7eb96552bb496f9042a5b15970b16665c75b60a06188d84e64cc4c74c94382c55873fc4351b55a86bd6e6bb86778ce7558d66462d65e73b54aabc96b7adf4d83ec586ce86564cb776fb1748ee57261ca658bc37e86e7815fdd6e7df76d67f55782d15aa8fa7c62cb7a96fe657ae77e83fb8e60e56e9cfe7b77cb8d9dfea267fc927df4869dd99fa6ffb76afd9ba8e4afb0feb293ffd173feb3baf0c2c0ffdbaafdccc0fff8affee5d9fffde2ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:50,
@@ -4571,6 +4706,13 @@ const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)ret
  if(st&&st.rv<1&&st.rs==null){st.rs=performance.now();vis.add(el);kick()}revIO.unobserve(el)}),{threshold:.3});
 document.querySelectorAll('.art').forEach(el=>{artRO.observe(el);nearIO.observe(el);if(SC[el.dataset.scene]&&SC[el.dataset.scene].fr)artIO.observe(el);if(el.hasAttribute('data-reveal'))revIO.observe(el)});
 document.querySelectorAll('.prow .pt,.capx .capl').forEach(el=>revIO.observe(el));
+// the platforms to come: a logo under the picture and its sign in it light up together, by mouse or by a tap on either
+{const ul=document.querySelector('.pm-l'),art=document.querySelector('[data-scene=signs]');
+ if(ul&&art){const L=[...ul.children],on=i=>{if(NEON.at===i)return;NEON.at=i;L.forEach((l,j)=>l.classList.toggle('on',j===i))},
+   sign=e=>{const g=ST.get(art)?.g;if(!g)return-1;const b=art.getBoundingClientRect(),c=(e.clientX-b.left)/3,r=(e.clientY-b.top)/3;return g.SG.findIndex(q=>Math.abs(c-q.x)<g.s*.62&&Math.abs(r-q.cy)<g.s*.66)},
+   tap=f=>e=>{if(e.pointerType==='mouse')return;const i=f(e);on(i===NEON.at?-1:i)};
+  L.forEach((l,i)=>{l.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on(i)});l.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(-1)});l.addEventListener('click',tap(()=>i))});
+  art.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')on(sign(e))});art.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(-1)});art.addEventListener('click',tap(sign))}}
 document.addEventListener('visibilitychange',kick);
 rm.addEventListener?.('change',()=>{ST.forEach(st=>render(st,tNow()));kick()});
 
@@ -4822,7 +4964,7 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
  a.addEventListener('pointerenter',on);a.addEventListener('pointerleave',off);a.addEventListener('focus',on);a.addEventListener('blur',off);
  t.addEventListener('pointerenter',()=>a.classList.add('on'));t.addEventListener('pointerleave',()=>a.classList.remove('on'))});
 // ---- platform banners: cards settle in on view; each opens its detail dialog (a bottom sheet on phones) ----
-{const bans=[...document.querySelectorAll('.pban')],dls=[...document.querySelectorAll('dialog.pdlg')];
+{const bans=[...document.querySelectorAll('.pban:not(.pmore)')],dls=[...document.querySelectorAll('dialog.pdlg')];
  if(rm.matches)bans.forEach(b=>b.classList.add('on'));
  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.35});bans.forEach(b=>io.observe(b))}
  const btnFor=d=>document.querySelector(`.pexp[aria-controls="${d.id}"]`);
