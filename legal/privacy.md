@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-about: What bots.sc collects, why, and what you can do about it.
+about: What alts.sc collects, why, and what you can do about it.
 updated: 2026-12-28
 draft: yes
 art: vault

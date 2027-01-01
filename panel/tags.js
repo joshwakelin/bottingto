@@ -1,7 +1,7 @@
 // Tags, for the dashboard: a customer's own words for their accounts. The page (index.html) gives its class everything in
 // TagWork, and calls tagVals from renderVals. What they ask the API for is in API.md, "Tags".
 const TAG_COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'brown'];
-// Deep red is kept for bots.sc's own tag, Moderated. It is never offered, and the API refuses it.
+// Deep red is kept for alts.sc's own tag, Moderated. It is never offered, and the API refuses it.
 const TAG_LONGEST = 24, NOTAGS = { ids: [], all: false, none: false }, SHUT = { on: '', id: '', q: '', view: 'list', ed: null, col: '', first: [], err: '', busy: false };
 // the order new tags take their colors in, so that the first few are easy to tell apart
 const TAG_NEXT = ['blue', 'green', 'purple', 'orange', 'pink', 'teal', 'yellow', 'red', 'brown', 'gray'];

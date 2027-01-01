@@ -13,7 +13,7 @@ export const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.leng
 // One key from the environment becomes a separate key for each job, so a hash made for one job means nothing in another.
 export function keyring(tokenKey, secretsKey) {
   const made = new Map();
-  const key = (root, job) => { const id = (root === tokenKey ? 't:' : 's:') + job; if (!made.has(id)) made.set(id, Buffer.from(hkdfSync('sha256', root, Buffer.alloc(0), 'bots.sc ' + job, 32))); return made.get(id); };
+  const key = (root, job) => { const id = (root === tokenKey ? 't:' : 's:') + job; if (!made.has(id)) made.set(id, Buffer.from(hkdfSync('sha256', root, Buffer.alloc(0), 'alts.sc ' + job, 32))); return made.get(id); };
   // What is kept in the database in place of a token or a code. Each part is measured first, so no two sets of parts
   // can run together into the same bytes.
   const hash = (job, ...parts) => { const h = createHmac('sha256', key(tokenKey, job)); for (const p of parts) { const b = Buffer.from(String(p), 'utf8'); h.update(String(b.length) + ':'); h.update(b); } return h.digest(); };

@@ -158,7 +158,7 @@ test('someone suspended or on their way out is not sold anything, and there is n
 test('emails can be turned off, and a low balance is told once', async () => {
   await stock(200, LA); const b = await someone(1010), n = () => t.inbox(b.email).length, was = n();
   must(await b.patch('/me/settings', { emails: { orders: false } }), 200); must(await buy(b, 10, LA), 201); assert.equal(n(), was); must(await buy(b, 10, LA), 201);
-  assert.equal(n(), was + 1); assert.equal(t.letter(b.email).subject, 'Your bots.sc balance is low'); assert.match(t.letter(b.email).text, /\$9\.98, which is below the \$10\.00/); must(await buy(b, 10, LA), 201); assert.equal(n(), was + 1);
+  assert.equal(n(), was + 1); assert.equal(t.letter(b.email).subject, 'Your alts.sc balance is low'); assert.match(t.letter(b.email).text, /\$9\.98, which is below the \$10\.00/); must(await buy(b, 10, LA), 201); assert.equal(n(), was + 1);
   await credit(b, 100); must(await b.patch('/me/settings', { emails: { low_balance: false } }), 200); must(await buy(b, 160, LA), 201); assert.equal(n(), was + 1);
 });
 

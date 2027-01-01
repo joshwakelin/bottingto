@@ -26,7 +26,7 @@ class Component extends DCLogic {
     const why = new URLSearchParams(location.search).get('error');
     if (why) {
       history.replaceState(history.state, '', location.pathname + location.hash);
-      this.toast({ access_denied: 'That was cancelled. Nothing changed.', already_linked: 'That login already belongs to another bots.sc account.' }[why] || "That didn't connect. Try again.");
+      this.toast({ access_denied: 'That was cancelled. Nothing changed.', already_linked: 'That login already belongs to another alts.sc account.' }[why] || "That didn't connect. Try again.");
     }
   }
   boot() { this.setState({ err: '' }); this.loadMe(); this.loadSet(); this.loadSes(); }
@@ -254,7 +254,7 @@ class Component extends DCLogic {
     const own = ((me && me.platforms) || []).filter((p) => p.accounts); d.exs = own.map((p) => ({ u: NET.file('/' + p.id + '/accounts/export?format=csv'), n: p.id + '-accounts.csv', t: own.length > 1 ? 'Download your ' + p.name + ' accounts' : 'Download your accounts first' }));
     d.ls = k !== 'del' ? [] : [['Balance', money(I.balance_cents)], ['Accounts', f(I.accounts)], ['Orders in progress', f(I.active_orders)]].map(([a, b]) => ({ k: a, v: b }));
     d.rcD = k === 'codes' ? 'grid' : 'none'; d.rc = D.codes || []; d.cpR = () => this.copyText('codes', d.rc.join('\n')); d.cpRL = s.cp === 'codes' ? 'Copied' : 'Copy all';
-    d.dlR = () => { const u = URL.createObjectURL(new Blob(['bots.sc recovery codes for ' + (me ? me.username : '') + '\nEach one works once.\n\n' + d.rc.join('\n') + '\n'], { type: 'text/plain' })); this.download(u, 'bots-sc-recovery-codes.txt'); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+    d.dlR = () => { const u = URL.createObjectURL(new Blob(['alts.sc recovery codes for ' + (me ? me.username : '') + '\nEach one works once.\n\n' + d.rc.join('\n') + '\n'], { type: 'text/plain' })); this.download(u, 'alts-sc-recovery-codes.txt'); setTimeout(() => URL.revokeObjectURL(u), 4000); };
     d.noD = k === 'codes' ? 'none' : 'inline-flex'; d.x = () => this.shut(); d.out = () => { if (k !== 'codes') this.shut(); };
     const sure = k !== 'del' || D.v.del.trim().toLowerCase() === String(me && me.username).toLowerCase();
     d.dis = String(wait || !sure); d.b = wait ? 'One moment\u2026' : { conf: 'Continue', mail: 'Send code', mailc: 'Confirm email', pw: 'Save password', two: 'Turn on', codes: "I've saved them", del: 'Delete account' }[k];
@@ -264,7 +264,7 @@ class Component extends DCLogic {
 
 // Start
 const app = mount(Component, document.getElementById('app'), document.getElementById('main'));
-const title = () => { document.title = TITLES[TABS.indexOf(app.state.st)] + ' · bots.sc'; };
+const title = () => { document.title = TITLES[TABS.indexOf(app.state.st)] + ' · alts.sc'; };
 let seen = null;
 title();
 // the header shows a new name as soon as the page does

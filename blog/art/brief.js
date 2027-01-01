@@ -58,7 +58,7 @@ ${ALLOWED.map((k) => `${k}: ${THINGS[k]}`).join('\n')}
 
 Before you answer, hold the scene against the research above once and change what falls short of it.`;
 const list = (a) => a.slice(0, 14).join(', ') || 'none yet';
-export const brief = ({ title, description = '', details = '', avoid = [] }) => `You choose the cover picture for one post on the blog of bots.sc, which sells accounts and captcha solving through an API. Our own renderer draws it as pixel art, in the style of the scenes on our homepage: a dark place full of hundreds of small crisp things, under one hard light, with a few bright colours and tiny lamps.
+export const brief = ({ title, description = '', details = '', avoid = [] }) => `You choose the cover picture for one post on the blog of alts.sc, which sells accounts and captcha solving through an API. Our own renderer draws it as pixel art, in the style of the scenes on our homepage: a dark place full of hundreds of small crisp things, under one hard light, with a few bright colours and tiny lamps.
 
 Post title: ${JSON.stringify(String(title).slice(0, 200))}
 What it is about: ${JSON.stringify(String(description).slice(0, 400))}

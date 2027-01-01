@@ -256,13 +256,13 @@ export function meRoutes(app) {
     const log = await db.q('SELECT at, event, host(ip) AS ip, detail FROM audit_log WHERE user_id = $1 ORDER BY id', [u.id]);
     await audit(db.q, c, 'export', { user: u.id, session: c.session.id });
     const files = [
-      { name: 'README.txt', data: `A copy of the bots.sc account ${u.username} (${u.id}), made ${iso(c.now)}.\n\naccount.json    your profile and settings\nlogins.json     the ways you can log in, where you are logged in, and every login\nlogs.json       the security record of your account\norders.json     your orders\nbalance.json    every time your balance changed\npayments.json   your payments\naccounts.json   the accounts you bought\n\nPasswords, two-step secrets and recovery codes are never in a copy.\n` },
+      { name: 'README.txt', data: `A copy of the alts.sc account ${u.username} (${u.id}), made ${iso(c.now)}.\n\naccount.json    your profile and settings\nlogins.json     the ways you can log in, where you are logged in, and every login\nlogs.json       the security record of your account\norders.json     your orders\nbalance.json    every time your balance changed\npayments.json   your payments\naccounts.json   the accounts you bought\n\nPasswords, two-step secrets and recovery codes are never in a copy.\n` },
       { name: 'account.json', data: json(mine) },
       { name: 'logins.json', data: json({ methods: [...(u.password_hash ? [{ id: 'password', since: iso(u.password_changed_at) }] : []), ...logins.map((l) => ({ id: l.provider, name: l.name, since: iso(l.created_at) }))], sessions: sessions.map((s) => ({ ...s, created_at: iso(s.created_at), last_active_at: iso(s.last_active_at) })), history: log.filter((l) => l.event === 'login' || l.event === 'signup').map((l) => ({ at: iso(l.at), ip: l.ip, via: l.detail.via })) }) },
       { name: 'logs.json', data: json(log.map((l) => ({ at: iso(l.at), event: l.event, ip: l.ip, ...l.detail }))) },
       { name: 'orders.json', data: json(await app.ordersAll(u.id)) }, { name: 'balance.json', data: json(await app.balanceAll(u.id)) }, { name: 'payments.json', data: json(await app.paymentsAll(u.id)) }, { name: 'accounts.json', data: json(await app.ownedAll(u.id)) },
     ];
-    return c.file(zip(files, c.now), 'application/zip', `bots-sc-${u.username}.zip`);
+    return c.file(zip(files, c.now), 'application/zip', `alts-sc-${u.username}.zip`);
   });
 
   // ---- deleting the account

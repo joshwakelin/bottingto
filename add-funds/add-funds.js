@@ -232,7 +232,7 @@ class Component extends DCLogic {
 // Start
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
 const app = mount(Component, document.getElementById('app'), document.getElementById('main'));
-const title = () => { document.title = (app.state.pid ? 'Payment' : 'Add funds') + ' · bots.sc'; };
+const title = () => { document.title = (app.state.pid ? 'Payment' : 'Add funds') + ' · alts.sc'; };
 let shown = hashOf(app.state), seen = null, popping = false;
 title();
 app._after = () => {

@@ -34,7 +34,7 @@ export function passwords({ pepper, oldPeppers = [], leaked = async () => false,
     const p = norm(password), n = [...p].length, low = p.toLowerCase();
     if (n < MIN) return `Use at least ${MIN} characters.`;
     if (n > MAX) return `Use ${MAX} characters or fewer.`;
-    const own = [about.username, about.email, about.email && about.email.split('@')[0], 'bots.sc', 'botssc'].filter(Boolean).map((s) => String(s).toLowerCase());
+    const own = [about.username, about.email, about.email && about.email.split('@')[0], 'alts.sc', 'botssc'].filter(Boolean).map((s) => String(s).toLowerCase());
     if (own.some((s) => low === s || low === s + s || low.replace(/[^a-z0-9]/g, '') === s.replace(/[^a-z0-9]/g, ''))) return "That password is too close to your username or email. Choose something else.";
     if (new Set(low).size < 4 || isRun(low)) return 'That password is too easy to guess. Choose something else.';
     if (await leaked(p)) return 'That password has shown up in a data leak, so it is not safe to use anywhere. Choose another.';
@@ -61,7 +61,7 @@ export function hibp({ fetch = globalThis.fetch, wait = 2500, log = console.warn
   return async function leaked(password) {
     const h = createHash('sha1').update(password, 'utf8').digest('hex').toUpperCase(), tail = h.slice(5);
     try {
-      const r = await fetch('https://api.pwnedpasswords.com/range/' + h.slice(0, 5), { headers: { 'add-padding': 'true', 'user-agent': 'bots.sc' }, signal: AbortSignal.timeout(wait), redirect: 'error' });
+      const r = await fetch('https://api.pwnedpasswords.com/range/' + h.slice(0, 5), { headers: { 'add-padding': 'true', 'user-agent': 'alts.sc' }, signal: AbortSignal.timeout(wait), redirect: 'error' });
       if (!r.ok) throw new Error('status ' + r.status);
       for (const line of (await r.text()).split('\n')) { const [suffix, count] = line.trim().split(':'); if (suffix === tail && +count > 0) return true; }
       return false;

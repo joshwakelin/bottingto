@@ -63,7 +63,7 @@ CREATE UNIQUE INDEX accounts_uuid ON accounts (platform, uuid) WHERE uuid IS NOT
 -- ---- the pools
 -- available  ours: for sale, or for actions (purpose)
 -- delivered  a customer's
--- held       a customer's who deleted their bots.sc account. Nobody's now, and never for sale again
+-- held       a customer's who deleted their alts.sc account. Nobody's now, and never for sale again
 ALTER TABLE accounts
   ADD CONSTRAINT accounts_status CHECK (status IN ('available', 'delivered', 'held')),
   ADD CONSTRAINT accounts_owned CHECK ((owner_id IS NOT NULL) = (status = 'delivered')),

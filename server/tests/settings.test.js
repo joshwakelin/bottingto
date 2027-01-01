@@ -424,7 +424,7 @@ test('sessions: logging one out, and logging out all the others', async () => {
 test('GET /me/export: a zip of everything, with no secrets in it', async () => {
   const b = await t.twoStep(await t.signup({ email: 'exporter@example.com', username: 'exporter' }));
   const r = must(await b.get('/me/export'), 200);
-  assert.equal(r.headers.get('content-type'), 'application/zip'); assert.equal(r.headers.get('content-disposition'), 'attachment; filename="bots-sc-exporter.zip"'); assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.headers.get('content-type'), 'application/zip'); assert.equal(r.headers.get('content-disposition'), 'attachment; filename="alts-sc-exporter.zip"'); assert.equal(r.headers.get('cache-control'), 'no-store');
   const files = Object.fromEntries(unzip(r.raw).map((f) => [f.name, f.data]));
   assert.deepEqual(Object.keys(files).sort(), ['README.txt', 'account.json', 'accounts.json', 'balance.json', 'logins.json', 'logs.json', 'orders.json', 'payments.json']);
   const account = JSON.parse(files['account.json']); assert.equal(account.id, b.id); assert.equal(account.email, 'exporter@example.com'); assert.equal(account.two_step.on, true);

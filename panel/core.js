@@ -172,7 +172,7 @@ function qr(text) {
 }
 
 // Numbers, money, dates and places, the way every page writes them.
-const OFFLINE = "Couldn't reach bots.sc. Check your connection, then try again.";
+const OFFLINE = "Couldn't reach alts.sc. Check your connection, then try again.";
 // What to say when something fails: the server's own words, or that it answered badly, or that nothing answered at all
 const why = (e) => e && e.status ? e.message || 'Something went wrong on our side. Try again in a moment.' : OFFLINE;
 const FLAGS = ['au', 'br', 'ca', 'de', 'es', 'fr', 'gb', 'in', 'jp', 'kr', 'mx', 'nl', 'pl', 'us'];

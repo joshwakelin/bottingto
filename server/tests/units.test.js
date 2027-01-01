@@ -27,10 +27,10 @@ test('config: refuses a secret that is short, not random, or used twice', () => 
   const one = key(); assert.throws(() => readConfig({ ...good(), SECRETS_KEY: one, TOKEN_KEY: one }), /three different values/);
 });
 test('config: a real site must be https, and cannot turn the leak check off', () => {
-  assert.throws(() => readConfig({ ...good(), ORIGIN: 'http://bots.sc' }), /must be https/);
-  assert.throws(() => readConfig({ ...good(), ORIGIN: 'https://bots.sc/app' }), /only a scheme and a host/);
-  assert.throws(() => readConfig({ ...good(), ORIGIN: 'https://bots.sc', LEAKED_PASSWORDS: 'off' }), /refused on a real site/);
-  assert.equal(readConfig({ ...good(), ORIGIN: 'https://bots.sc' }).secure, true);
+  assert.throws(() => readConfig({ ...good(), ORIGIN: 'http://alts.sc' }), /must be https/);
+  assert.throws(() => readConfig({ ...good(), ORIGIN: 'https://alts.sc/app' }), /only a scheme and a host/);
+  assert.throws(() => readConfig({ ...good(), ORIGIN: 'https://alts.sc', LEAKED_PASSWORDS: 'off' }), /refused on a real site/);
+  assert.equal(readConfig({ ...good(), ORIGIN: 'https://alts.sc' }).secure, true);
   assert.equal(readConfig({ ...good(), ORIGIN: 'http://127.0.0.1:9000' }).secure, false);
 });
 test('config: Discord and Google keys come in pairs, and proxies are counted', () => {
@@ -87,8 +87,8 @@ test('two-step: a code works in its own 30 seconds and the 30 after, and no othe
 test('two-step: the key and its address are what an authenticator app reads', () => {
   assert.equal(base32(Buffer.from('foobar')), 'MZXW6YTBOI'); // RFC 4648
   const secret = randomBytes(20); assert.deepEqual(unbase32(base32(secret)), secret); assert.equal(base32(secret).length, 32);
-  const u = new URL(otpauth(secret, 'nova_ray')); assert.equal(u.protocol, 'otpauth:'); assert.equal(u.host, 'totp'); assert.equal(decodeURIComponent(u.pathname), '/bots.sc:nova_ray');
-  assert.equal(u.searchParams.get('secret'), base32(secret)); assert.equal(u.searchParams.get('issuer'), 'bots.sc'); assert.equal(u.searchParams.get('digits'), '6'); assert.equal(u.searchParams.get('period'), '30');
+  const u = new URL(otpauth(secret, 'nova_ray')); assert.equal(u.protocol, 'otpauth:'); assert.equal(u.host, 'totp'); assert.equal(decodeURIComponent(u.pathname), '/alts.sc:nova_ray');
+  assert.equal(u.searchParams.get('secret'), base32(secret)); assert.equal(u.searchParams.get('issuer'), 'alts.sc'); assert.equal(u.searchParams.get('digits'), '6'); assert.equal(u.searchParams.get('period'), '30');
 });
 test('recovery codes: eight, none alike, with no 0, o, 1, l or i', () => {
   const codes = newRecoveryCodes(8); assert.equal(codes.length, 8); assert.equal(new Set(codes).size, 8);
@@ -226,7 +226,7 @@ test('http: email addresses', () => {
   assert.equal(maskEmail('nova.ray@example.com'), 'n***@example.com'); assert.equal(maskEmail(''), '***');
 });
 test('http: next only ever leads to a path on this site', () => {
-  const o = 'https://bots.sc';
+  const o = 'https://alts.sc';
   for (const ok of ['/panel/', '/settings/#security', '/panel/?a=1#order/ord_1', '/blog/a-post/']) assert.equal(safeNext(ok, o), ok);
   for (const bad of ['https://evil.example/', '//evil.example/', '/\\evil.example', '\\\\evil.example', 'javascript:alert(1)', 'panel/', '', null, undefined, 5, '/panel/\r\nSet-Cookie: a=b', '/a\\b', ' /panel/', 'https:evil.example', '/\t/evil.example', '/' + 'a'.repeat(600)]) assert.equal(safeNext(bad, o), '/panel/', String(bad));
   assert.equal(safeNext('//evil.example', o, '/settings/#security'), '/settings/#security');
@@ -253,7 +253,7 @@ test('http: what a browser says it is', () => {
   assert.deepEqual(agent(''), { kind: 'computer', browser: 'Unknown browser', os: 'an unknown device' }); assert.deepEqual(agent(undefined).kind, 'computer');
 });
 test('mail: links lead to our own pages, and every email is plain text', () => {
-  const l = letters('https://bots.sc');
+  const l = letters('https://alts.sc');
   assert.match(l.signup({ code: '123456', token: 'tok' }).text, /https:\/\/bots\.sc\/signup\/\?token=tok/);
   assert.match(l.reset({ code: '123456', token: 'tok' }).text, /https:\/\/bots\.sc\/login\/\?token=tok/);
   assert.match(l.login({ code: '123456', token: 'tok' }).text, /already have a bots\.sc account/);

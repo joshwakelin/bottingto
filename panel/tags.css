@@ -2,7 +2,7 @@
    enough to read on its own tint in both themes (4.5:1 or more). They are drawn like the ring of "Any location": a line of fine
    dots, and hardly any color inside it. A tag always has its name, so the color is never all there is. */
 .t-gray{--d:#8b8f9c;--t:light-dark(#4b4f5a,#c3c8d4)}.t-red{--d:#f4645f;--t:light-dark(#b3261e,#ff9d96)}.t-orange{--d:#f58a2e;--t:light-dark(#9a4a06,#ffb378)}.t-yellow{--d:#e2b20c;--t:light-dark(#735406,#f3d264)}.t-green{--d:#2fb463;--t:light-dark(#0f6a37,#7fe3a6)}.t-teal{--d:#14b3ae;--t:light-dark(#0b6663,#6fe0da)}.t-blue{--d:#3d8bfd;--t:light-dark(#1b57b8,#94c0ff)}.t-purple{--d:#8f63f4;--t:light-dark(#5f37c4,#c4acff)}.t-pink{--d:#ea4f9d;--t:light-dark(#a81b67,#ff9ecb)}.t-brown{--d:#a9744c;--t:light-dark(#74492a,#dcb592)}
-/* bots.sc's own, for Moderated. Nobody can pick it */
+/* alts.sc's own, for Moderated. Nobody can pick it */
 .t-deep_red{--d:light-dark(#a3141f,#d13440);--t:light-dark(#96121c,#ff8d92)}
 .tag{display:inline-flex;align-items:center;box-sizing:border-box;min-width:0;max-width:100%;height:26px;padding:0 8px;border:1.5px dotted color-mix(in srgb,var(--d) 70%,transparent);border-radius:8px;background:color-mix(in srgb,var(--d) 8%,transparent);color:var(--t);font:500 14px/1 Inter,system-ui,sans-serif;white-space:nowrap}
 .tag.t-deep_red{background:color-mix(in srgb,var(--d) 14%,transparent)}.tag>span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}

@@ -42,7 +42,7 @@ export function btcpay({ url, store, key, secret, fetch = globalThis.fetch }) {
     async start({ id, cents, coin: want, back, now }) {
       const l = await coins(now), c = l.find((x) => x.id === want) || (want === null ? l[0] : null); if (!c) throw new Refused(400, 'bad_coin', "We don't take that coin. Pick another one.");
       // nothing about the customer goes along: only our own number for the payment
-      const inv = await ask('POST', `/stores/${store}/invoices`, { amount: (cents / 100).toFixed(2), currency: 'USD', metadata: { orderId: id, itemDesc: 'Balance on bots.sc' }, checkout: { paymentMethods: [c.ref], defaultPaymentMethod: c.ref, lazyPaymentMethods: false, expirationMinutes: PAY_WITHIN, monitoringMinutes: WATCH, redirectURL: back } });
+      const inv = await ask('POST', `/stores/${store}/invoices`, { amount: (cents / 100).toFixed(2), currency: 'USD', metadata: { orderId: id, itemDesc: 'Balance on alts.sc' }, checkout: { paymentMethods: [c.ref], defaultPaymentMethod: c.ref, lazyPaymentMethods: false, expirationMinutes: PAY_WITHIN, monitoringMinutes: WATCH, redirectURL: back } });
       if (typeof inv.id !== 'string' || !/^[A-Za-z0-9_-]{6,80}$/.test(inv.id)) throw new Error('BTCPay gave no invoice');
       const m = (await invoice(inv.id, '/payment-methods')).find((x) => x.paymentMethodId === c.ref); if (!m || typeof m.destination !== 'string' || !m.destination || m.destination.length > 1500) throw new Error('BTCPay gave no address');
       const due = coin(m.due ?? m.amount); if (due <= 0n) throw new Error('BTCPay gave no amount');

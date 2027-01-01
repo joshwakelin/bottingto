@@ -256,7 +256,7 @@ test('another site\'s page cannot spend a visitor\'s allowance: its fetches are 
 });
 
 test('next: the answer is judged after the address parser has had its say', () => {
-  const o = 'https://bots.sc';
+  const o = 'https://alts.sc';
   for (const n of ['/.//evil.example/x', '/%2e//evil.example/x', '/a/..//evil.example', '/..//..//evil.example', '/x/../..//evil', '/%2e%2e//evil.example', '/.%2e//evil.example/', '/./\\evil', '//evil', '/\\evil', '/\t/evil.example', 'https://evil.example/', 'javascript:alert(1)', '', null, undefined, 7, '/' + 'a'.repeat(600)])
     assert.equal(safeNext(n, o), '/panel/', String(n));
   for (const n of ['/panel/', '/settings/?a=1#security', '/panel/#orders', '/a//b', '/a/../b']) { const to = safeNext(n, o); assert.equal(new URL(to, o).origin, o); assert.ok(!to.startsWith('//')); assert.equal(safeNext(to, o), to, 'and it is stable: cleaning it twice changes nothing'); }
