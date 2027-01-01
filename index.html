@@ -37,7 +37,7 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- hero (art unchanged) ---------- */
-#hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;color:#fff}
+#hero{position:relative;min-height:94svh;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;color:#fff}
 @media (max-width:600px){#hero{min-height:calc(100svh + 110px)}}
 #hero h1,#hero .sub{text-shadow:0 1px 2px rgba(4,22,64,.28),0 0 22px rgba(4,22,64,.3)}
 .scene{position:absolute;inset:0;overflow:hidden;z-index:-1}
@@ -252,6 +252,11 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
  dialog.pdlg[open]::backdrop{animation:pdfi .3s ease}
  dialog.pdlg.out{animation:pdout .2s ease-in forwards}
  dialog.pdlg.out::backdrop{animation:pdfo .2s ease-in forwards}}
+/* already on screen: switched to from another platform, or let go of after a drag. It doesn't arrive a second time */
+dialog.pdlg.set[open]:not(.out),dialog.pdlg.set[open]:not(.out)::backdrop{animation:none}
+/* the platform being left, fading behind the one that takes its place */
+.pd-gh{position:absolute;inset:0 0 auto;overflow:hidden;pointer-events:none}
+.pd-gh>.pd-in{position:absolute;left:0;right:0}
 @keyframes pdin{from{opacity:0;transform:translateY(16px) scale(.975)}}
 @keyframes pdout{to{opacity:0;transform:translateY(10px) scale(.985)}}
 @keyframes pdfi{from{opacity:0}}
@@ -717,13 +722,13 @@ pre .c{color:var(--ter);font-style:normal}
 <header class="site" id="site">
  <div class="in bar">
   <a class="word" href="#hero" aria-label="alts.sc home">alts<span>.sc</span></a>
-  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="status/">Status</a></nav>
+  <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="blog/">Blog</a><a href="status/">Status</a></nav>
   <div class="acts">
    <a class="signin" href="login/">Log in</a>
    <a class="btn prime sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="status/">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
+  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="blog/">Blog</a><a href="status/">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
  </div>
 </header>
 <script>BotsAccount.header()</script>
@@ -1724,7 +1729,9 @@ function seychelles(bg,toff,onBuild){
   // the horizon sits just under the hero's paragraph, so text only ever crosses sky
   // on a phone the text runs the full width, so the horizon drops below the buttons and the lens widens
   const hero=bg.parentElement,sub=hero&&hero.querySelector('.sub'),cta=hero&&hero.querySelector('.ctas'),A=W/H,narrow=A<.85;let vh=.6;
-  if(sub){const R=bg.getBoundingClientRect(),S=(narrow&&cta?cta:sub).getBoundingClientRect();ANC=S.bottom-R.top;vh=narrow?Math.max(.6,Math.min(.8,(S.bottom-R.top)/R.height+.08)):Math.max(.6,Math.min(.68,(S.bottom-R.top)/R.height+.03))}
+  if(sub){const R=bg.getBoundingClientRect(),S=(narrow&&cta?cta:sub).getBoundingClientRect();ANC=S.bottom-R.top;vh=narrow?Math.max(.6,Math.min(.8,(S.bottom-R.top)/R.height+.08)):Math.max(.6,Math.min(.68,(S.bottom-R.top)/R.height+.03));
+   // and just below the buttons, where there is room for that, so the line doesn't run behind them
+   if(!narrow&&cta){const u=(cta.getBoundingClientRect().bottom-R.top+13)/R.height;if(u<=.68)vh=Math.max(vh,u)}}
     // a shorter flagpole on phones, so the flag clears the buttons
     PHONE=narrow&&A<.7;POLE[3]=PHONE?3.0:3.5;
   hr=vh*rows;const ta=cl((A-.6)/.9);FF=narrow?rows*mix(.62,.8,cl((A-.45)/.4)):rows*mix(.85,1.05,ta);yaw=(narrow?-1:mix(13,0,ta))*D2R;cY=Math.cos(yaw);sY=Math.sin(yaw);
@@ -3196,44 +3203,59 @@ const SC={
    // the other example cities: small mint lights
    GEO.C.forEach((c,i)=>{if(V.tgt&&i===V.tgt.ci)return;const[p,q,zz]=pj(c.la,c.lo);if(zz<.12)return;const a=sm(.12,.4,zz);glowS(x,[90,240,170],p,q,2.6,.5*a);x.globalAlpha=a;x.fillStyle='#bfffe0';x.fillRect(Math.floor(p),Math.floor(q),1,1);x.globalAlpha=1});
    x.restore();
-   // the satellite holds station above the globe and beams down to the target once it has landed
-   {const Rb=g.R0*1.16,a0=-2.3+.04*Math.sin(t*.13),Rs=Rb*1.36,sx=cx+Math.cos(a0)*Rs,sy=cy+Math.sin(a0)*Rs+Math.sin(t*.7)*.5,s=Math.max(4.5,Rb*.085);
-    let bx=cx,by=cy,on=0,fp=2,pr=null;
-    if(V.tgt){const fo=GEO.focus(V.tgt.ci,V.tgt.pr),q=pj(fo.la,fo.lo);if(q[2]>.2){bx=q[0];by=q[1];on=V.moving?0:sm(.05,.45,V.lk)*sm(.2,.4,q[2]);pr=V.tgt.pr;
-     const c=GEO.C[V.tgt.ci];fp=pr==='city'?3.6:pr==='region'?Math.min(7,Math.max(4,c.rr*GEO.D*R*.7)):6}}
-    if(on<=0){bx=cx;by=cy}
-    const want=Math.atan2(-(bx-sx),by-sy),dtS=g.sT==null?1:Math.min(.2,Math.max(0,t-g.sT));g.sT=t;
-    if(g.sA==null)g.sA=want;else{let dA=want-g.sA;dA=Math.atan2(Math.sin(dA),Math.cos(dA));g.sA+=dA*(1-Math.exp(-dtS*5))}
-    const ang=g.sA,ex=sx-Math.sin(ang)*s*.46,ey=sy+Math.cos(ang)*s*.46;
-    // a faint track behind it
-    x.save();x.globalCompositeOperation='lighter';for(let i=1;i<26;i++){const aa=a0-i*.03,f=1-i/26;x.globalAlpha=.28*f*f;x.fillStyle='#9fb6ff';x.fillRect(Math.floor(cx+Math.cos(aa)*Rs),Math.floor(cy+Math.sin(aa)*Rs),1,1)}
-    if(on>0){const ux=bx-ex,uy=by-ey,ul=Math.hypot(ux,uy)||1,nx=-uy/ul,ny=ux/ul,bw=fp,p2=(Math.sin(t*2.4)+1)/2;
-     x.globalAlpha=on;
-     x.fillStyle=grad(x,ex,ey,bx,by,[[0,`rgba(140,255,200,${.42+.1*p2})`],[.7,'rgba(90,240,170,.13)'],[1,'rgba(90,240,170,.07)']]);
-     x.beginPath();x.moveTo(ex+nx*.7,ey+ny*.7);x.lineTo(bx+nx*bw,by+ny*bw*.6);x.lineTo(bx-nx*bw,by-ny*bw*.6);x.lineTo(ex-nx*.7,ey-ny*.7);x.closePath();x.fill();
-     x.fillStyle=grad(x,ex,ey,bx,by,[[0,'rgba(220,255,238,.75)'],[1,'rgba(125,255,192,.14)']]);x.beginPath();x.moveTo(ex,ey);x.lineTo(bx+nx*bw*.2,by+ny*bw*.12);x.lineTo(bx-nx*bw*.2,by-ny*bw*.12);x.closePath();x.fill();
-     for(let i=0;i<3;i++){const q=(t*.6+i/3)%1,px=ex+ux*q,py=ey+uy*q,wq=.7+bw*q;x.globalAlpha=on*.6*(1-q*.55);x.strokeStyle='#c4ffe2';x.lineWidth=1;x.beginPath();x.moveTo(px+nx*wq*.85,py+ny*wq*.5);x.lineTo(px-nx*wq*.85,py-ny*wq*.5);x.stroke()}
-     x.globalAlpha=on;glowS(x,[90,240,170],bx,by,bw*1.6+2,.3+.1*p2,.45);glowS(x,[200,255,228],ex,ey,2.4,.9)}
-    x.restore();
-    // the satellite: gold bus, two solar wings, a dish, lit from the sun's side
-    x.save();x.translate(sx,sy);x.rotate(ang);
-    x.fillStyle='#8a94a6';x.fillRect(-s*1.55,-.5,s*3.1,1);
-    for(const sg of[-1,1]){const X0=sg>0?s*.42:-s*1.72,W=s*1.3,H2=s*.66,lit=sg<0;
-     x.fillStyle=grad(x,X0,-H2/2,X0+W,H2/2,[[0,'#10265a'],[.45,lit?'#2e62b0':'#1c3e84'],[.6,lit?'#5a96d4':'#24508e'],[1,'#132c62']]);x.fillRect(X0,-H2/2,W,H2);
-     x.fillStyle='rgba(6,14,34,.9)';for(let i=1;i<5;i++)x.fillRect(X0+i*W/5,-H2/2,1,H2);x.fillRect(X0,-.5,W,1);
-     x.fillStyle='#b8c2d2';x.fillRect(X0,-H2/2-1,W,1);x.fillStyle='#6c7688';x.fillRect(X0,H2/2,W,1);x.fillRect(sg>0?X0+W:X0-1,-H2/2-1,1,H2+2)}
-    x.fillStyle=grad(x,-s*.24,0,s*.24,0,[[0,'#ffd88a'],[.45,'#d0923a'],[1,'#7a4a18']]);x.fillRect(-s*.24,-s*.36,s*.48,s*.72);
-    for(let i=0;i<14;i++){x.fillStyle=hash(i,71)>.5?'#fff0c4':'#8a5a20';x.fillRect(Math.round((hash(i,3)-.5)*s*.4),Math.round((hash(i,5)-.5)*s*.64),1,1)}
-    x.fillStyle='#5a3812';x.fillRect(-s*.24,s*.3,s*.48,1);
-    x.fillStyle='#9aa4b4';x.fillRect(-.5,-s*.56,1,s*.2);x.fillStyle=grad(x,-s*.26,0,s*.26,0,[[0,'#f2f6fc'],[1,'#8e98aa']]);x.beginPath();x.ellipse(0,-s*.6,s*.27,s*.1,0,0,TAU2);x.fill();
-    x.fillStyle='#c8d0dc';x.fillRect(-.5,-s*.74,1,s*.14);
-    x.fillStyle='#3a2410';x.fillRect(-s*.1,s*.36,s*.2,s*.1);x.fillStyle='#9dffd0';x.fillRect(-.5,s*.42,1,1);
-    x.restore();
-    // nav lights
-    x.save();x.globalCompositeOperation='lighter';const ca=Math.cos(ang),sa=Math.sin(ang);
-    if((t*1.6|0)%2){const lx=sx-ca*s*1.72,ly=sy-sa*s*1.72;x.fillStyle='#ff4664';x.fillRect(Math.floor(lx),Math.floor(ly),1,1);glowS(x,[255,70,100],lx,ly,2.5,.6)}
-    if(((t*1.6+.5)|0)%2){const lx=sx+ca*s*1.72,ly=sy+sa*s*1.72;x.fillStyle='#7dffc0';x.fillRect(Math.floor(lx),Math.floor(ly),1,1);glowS(x,[125,255,192],lx,ly,2.5,.5)}
-    x.restore()}
+   // three satellites share one orbit, a third of the way round from each other, so there is always one on this side of the globe. They never
+   // stop: each comes round from behind, crosses in front and goes behind again, and the one with the best view of the target has the beam.
+   // All of it is in view space, in globe radii: x right, y up, z towards us
+   {const Rb=g.R0*1.16,s0=Math.max(4.2,Rb*.082),A=Math.min(1.32,(cx-s0*1.1)/Rb),TL=.5,RL=-.3,st=Math.sin(TL),ct=Math.cos(TL),sr=Math.sin(RL),cr=Math.cos(RL);
+    const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],nrm=p=>{const l=Math.hypot(p[0],p[1],p[2])||1;return[p[0]/l,p[1]/l,p[2]/l]},crs=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],add=(p,q,k)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k];
+    const at=th=>{const c=Math.cos(th)*A,u=Math.sin(th)*A,y=u*st,z=u*ct;return[c*cr-y*sr,c*sr+y*cr,z]},flat=p=>{const q=5/(5-p[2]);return[cx+p[0]*Rb*q,cy-p[1]*Rb*q,q]};
+    // when the globe is turned under them they swing with it, a little less than the ground does
+    const dt=g.sT==null?0:Math.min(.2,Math.max(0,t-g.sT));g.sT=t;if(g.sL!=null){let dl=L0-g.sL;dl=Math.atan2(Math.sin(dl),Math.cos(dl));g.sP=(g.sP||0)+dl*.3}g.sL=L0;
+    const TH=j=>2.3+j*TAU2/3-t*.085+(g.sP||0),SAT=g.sat||(g.sat=[0,1,2].map(()=>({on:0,f:null})));
+    // where the target is, and how wide the beam lands
+    let T=null,on=0,fp=2;if(V.tgt){const fo=GEO.focus(V.tgt.ci,V.tgt.pr),q=pj(fo.la,fo.lo);if(q[2]>.2){T=[(q[0]-cx)/Rb,(cy-q[1])/Rb,q[2]*R/Rb,q[0],q[1]];on=V.moving?0:sm(.05,.45,V.lk)*sm(.2,.4,q[2]);const c=GEO.C[V.tgt.ci],pr=V.tgt.pr;fp=pr==='city'?3.6:pr==='region'?Math.min(7,Math.max(4,c.rr*GEO.D*R*.7)):6}}
+    // high and in front is best: low on the right, the beam would run through the label beside the pin
+    const P=SAT.map((_,j)=>at(TH(j))),sco=P.map(p=>p[2]<.12?-9:p[2]+1.2*p[1]),best=sco.indexOf(Math.max(...sco));if(g.sB==null||sco[best]>sco[g.sB]+.15||on<=0)g.sB=best;
+    const clipOut=()=>{x.beginPath();x.rect(0,0,w,h);x.arc(cx,cy,R,0,TAU2,true);x.clip()};
+    const one=j=>{const q=SAT[j],p=P[j],[sx,sy,pq]=flat(p),s=s0*pq,back=p[2]<0;q.on+=((j===g.sB&&!back?1:0)-q.on)*(dt?1-Math.exp(-dt*3.2):1);const act=on*q.on;
+     // it looks straight down, or at the target while it has the beam. The wings' axis is kept square to the sun, as real ones do, so the whole craft turns as it goes round
+     const down=nrm([-p[0],-p[1],-p[2]]),dir=nrm(T?add(down,nrm([T[0]-p[0],T[1]-p[1],T[2]-p[2]]),act*1.6):down);let ax=nrm(crs(dir,S));
+     if(q.f&&dt){const k=1-Math.exp(-dt*1.6);if(dot(ax,q.f)<-.2&&Math.abs(dot(dir,S))>.9)ax=[-ax[0],-ax[1],-ax[2]];ax=nrm(add(q.f,ax,k))}ax=nrm(add(ax,dir,-dot(ax,dir)));q.f=ax;
+     const ey=[-dir[0],-dir[1],-dir[2]],ez=crs(ax,ey);
+     // sunlight, which the globe takes away while it is in the shadow behind it
+     const al=dot(p,S),pe=Math.hypot(...add(p,S,-al)),sun=al>0?1:mix(.1,1,sm(.9,1.08,pe*Rb/R)),lum=n=>.2+.95*Math.max(0,dot(n,S))*sun;
+     const V3=(a,b2,c)=>{const o=[0,1,2].map(i=>ax[i]*a+ey[i]*b2+ez[i]*c);return[sx+o[0]*s,sy-o[1]*s,o[2]]},poly=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1]));x.closePath();x.fill()},line=(a,b2,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw||1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b2[0],b2[1]);x.stroke()};
+     const rgb=(c,l)=>`rgb(${c.map(v=>Math.min(255,v*l)|0)})`;
+     x.save();if(back)clipOut();
+     // the way it came, fading
+     for(let i=3;i<30;i++){const tp=at(TH(j)+i*.022),[tx,ty]=flat(tp);if(tp[2]<0&&Math.hypot(tx-cx,ty-cy)<R)continue;const f=1-i/30;x.globalAlpha=.3*f*f*(tp[2]<0?.5:1);x.fillStyle='#9fb6ff';x.fillRect(Math.floor(tx),Math.floor(ty),1,1)}x.globalAlpha=1;
+     if(act>.01&&T){const o=V3(0,-.86,0),ex=o[0],ey2=o[1],bx=T[3],by=T[4],ux=bx-ex,uy=by-ey2,ul=Math.hypot(ux,uy)||1,nx=-uy/ul,ny=ux/ul,bw=fp,p2=(Math.sin(t*2.4)+1)/2;
+      x.save();x.globalCompositeOperation='lighter';x.globalAlpha=act;
+      x.fillStyle=grad(x,ex,ey2,bx,by,[[0,`rgba(140,255,200,${.42+.1*p2})`],[.7,'rgba(90,240,170,.13)'],[1,'rgba(90,240,170,.07)']]);
+      x.beginPath();x.moveTo(ex+nx*.7,ey2+ny*.7);x.lineTo(bx+nx*bw,by+ny*bw*.6);x.lineTo(bx-nx*bw,by-ny*bw*.6);x.lineTo(ex-nx*.7,ey2-ny*.7);x.closePath();x.fill();
+      x.fillStyle=grad(x,ex,ey2,bx,by,[[0,'rgba(220,255,238,.75)'],[1,'rgba(125,255,192,.14)']]);x.beginPath();x.moveTo(ex,ey2);x.lineTo(bx+nx*bw*.2,by+ny*bw*.12);x.lineTo(bx-nx*bw*.2,by-ny*bw*.12);x.closePath();x.fill();
+      for(let i=0;i<3;i++){const e=(t*.6+i/3)%1,px=ex+ux*e,py=ey2+uy*e,wq=.7+bw*e;x.globalAlpha=act*.6*(1-e*.55);x.strokeStyle='#c4ffe2';x.lineWidth=1;x.beginPath();x.moveTo(px+nx*wq*.85,py+ny*wq*.5);x.lineTo(px-nx*wq*.85,py-ny*wq*.5);x.stroke()}
+      x.globalAlpha=act;glowS(x,[90,240,170],bx,by,bw*1.6+2,.3+.1*p2,.45);glowS(x,[200,255,228],ex,ey2,2.4,.9);x.restore()}
+     // the wings face the sun, rocking a few degrees, so a glint runs over them now and then
+     const wo=.16+.3*Math.sin(t*.31+j*2.1),pn=nrm(add(S,nrm(crs(ax,S)),Math.tan(wo))),pw=crs(pn,ax),face=pn[2]>0,hv2=nrm([pn[0]*0+S[0],S[1],S[2]+1]),gl=Math.pow(Math.max(0,dot(pn,hv2)),60)*sun;
+     const W3=(a,c)=>{const o=[0,1,2].map(i=>ax[i]*a+pw[i]*c);return[sx+o[0]*s,sy-o[1]*s,o[2]]};
+     const wing=sg=>{const a0=sg*.46,a1=sg*1.78,hh=.36,L=lum(pn),q4=[W3(a0,-hh),W3(a1,-hh),W3(a1,hh),W3(a0,hh)];line(V3(sg*.2,0,0),W3(a0,0),rgb([150,160,178],.35+.65*sun));
+      if(!face){poly(q4,rgb([120,126,140],.25+.3*sun))}else{const c0=rgb([22,52,116],.35+.9*L),c1=rgb([62,122,202],.35+.85*L+gl);x.fillStyle=grad(x,q4[0][0],q4[0][1],q4[2][0],q4[2][1],[[0,c0],[.5,c1],[1,c0]]);x.beginPath();q4.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1]));x.closePath();x.fill();
+       const wd=Math.hypot(q4[1][0]-q4[0][0],q4[1][1]-q4[0][1]),ht=Math.hypot(q4[3][0]-q4[0][0],q4[3][1]-q4[0][1]),nl=wd>9?4:wd>6?3:2;x.globalAlpha=.8;for(let i=1;i<nl;i++){const a=mix(a0,a1,i/nl);line(W3(a,-hh),W3(a,hh),'#0a1834')}if(ht>5)line(W3(a0,0),W3(a1,0),'#0a1834');x.globalAlpha=1}
+      const fr2=rgb([196,206,222],.25+.8*L*(face?1:.4));line(q4[0],q4[1],fr2);line(q4[2],q4[3],fr2);line(q4[1],q4[2],fr2)};
+     // the body: a box in gold foil, each side lit by where it faces
+     const body=()=>{const a=.27,b2=.36,c=.27;[[ax,1,0,0],[ax,-1,0,0],[ey,0,1,0],[ey,0,-1,0],[ez,0,0,1],[ez,0,0,-1]].forEach(([e,i,jj,k2],fi)=>{const sg=i+jj+k2,n=[e[0]*sg,e[1]*sg,e[2]*sg];if(n[2]<=.02)return;const L=lum(n)+.14*Math.max(0,dot(n,down));
+       const cs=i?[[i*a,-b2,-c],[i*a,b2,-c],[i*a,b2,c],[i*a,-b2,c]]:jj?[[-a,jj*b2,-c],[a,jj*b2,-c],[a,jj*b2,c],[-a,jj*b2,c]]:[[-a,-b2,k2*c],[a,-b2,k2*c],[a,b2,k2*c],[-a,b2,k2*c]],pt=cs.map(v=>V3(...v));poly(pt,rgb([232,166,72],.22+.95*L));
+       for(let m=0;m<3;m++){const u=.2+.6*hash(fi*7+m,3),v=.2+.6*hash(fi*5+m,9),X=mix(mix(pt[0][0],pt[1][0],u),mix(pt[3][0],pt[2][0],u),v),Y=mix(mix(pt[0][1],pt[1][1],u),mix(pt[3][1],pt[2][1],u),v);x.fillStyle=rgb(m?[255,226,160]:[120,76,30],.3+.9*L);x.fillRect(Math.floor(X),Math.floor(Y),1,1)}})};
+     // the dish under it, and the mast on top
+     const dish=()=>{const rim=[];for(let i=0;i<14;i++){const a=i/14*TAU2;rim.push(V3(Math.cos(a)*.34,-.62,Math.sin(a)*.34))}const c=V3(0,-.4,0),inn=dir[2]>0,L=.35+.75*Math.max(dot(dir,S),.25)*sun;line(V3(0,-.34,0),c,rgb([150,160,178],.3+.7*sun),1);
+      if(!inn)rim.forEach((v,i)=>poly([c,v,rim[(i+1)%14]],rgb([188,198,214],.3+.6*lum(ez)*(.7+.3*Math.sin(i/14*TAU2)))));poly(rim,rgb(inn?[226,234,246]:[120,130,148],L));if(inn)poly(rim.map(v=>[mix(v[0],c[0],.45),mix(v[1],c[1],.45)]),rgb([150,162,184],L));
+      const e=V3(0,-.86,0);line(c,e,rgb([170,180,198],.3+.7*sun));x.fillStyle=act>.2?'#9dffd0':rgb([255,255,255],.4+.6*sun);x.fillRect(Math.floor(e[0]),Math.floor(e[1]),1,1)};
+     const mast=()=>{line(V3(0,.36,0),V3(0,.74,0),rgb([190,200,216],.3+.7*sun));line(V3(-.12,.66,0),V3(.12,.66,0),rgb([190,200,216],.3+.7*sun))};
+     [[ax[2],()=>wing(1)],[-ax[2],()=>wing(-1)],[0,body],[dir[2]*.6,dish],[-dir[2]*.5,mast]].sort((m,n)=>m[0]-n[0]).forEach(v=>v[1]());
+     if(face&&gl>.55){const o=W3(1.1,0);x.globalCompositeOperation='lighter';glowS(x,[190,220,255],o[0],o[1],3+4*gl,(gl-.55)*1.4)}
+     x.restore()};
+    [0,1,2].sort((m,n)=>P[m][2]-P[n][2]).forEach(one)}
    let tag=null;
    if(V.tgt){const fo=GEO.focus(V.tgt.ci,V.tgt.pr),pt=pj(fo.la,fo.lo),city=V.tgt.pr==='city';
     const lk=V.moving?0:V.lk,lock=sm(0,.45,lk),[px,py,pz]=pt,X=Math.floor(px),Y=Math.floor(py);
@@ -4807,9 +4829,23 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
  if(rm.matches)bans.forEach(b=>b.classList.add('on'));
  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.35});bans.forEach(b=>io.observe(b))}
  const btnFor=d=>document.querySelector(`.pexp[aria-controls="${d.id}"]`);
- const open=(d,from)=>{if(!d||d.open)return;d._back=from||btnFor(d);d.classList.remove('out','drag');d.style.transform='';d.showModal();d.scrollTop=0;d.classList.remove('scr');
+ const open=(d,from)=>{if(!d||d.open)return;d._back=from||btnFor(d);d.classList.remove('out','drag','set');d.style.transform='';d.showModal();d.scrollTop=0;d.classList.remove('scr');
   // start on the heading, so the title is read first and the sheet doesn't open scrolled to a control
   const h=d.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})};
+ // one platform to another: the window stays where it is. The logo on the card that was pressed goes up to the heading, what was there
+ // fades, the window takes its new height, and the rest follows in the order it is read
+ const swap=(d,n,card)=>{if(!n||n.open)return;const E='cubic-bezier(.22,1,.36,1)',lg=card.querySelector('.holder'),a=lg.getBoundingClientRect(),H=d.offsetHeight,top=d.scrollTop;
+  let gh=null;if(!rm.matches){const c=d.querySelector(':scope>.pd-in').cloneNode(true);c.style.top=-top+'px';const at=[...d.querySelectorAll('.pd-mc')].indexOf(card);c.querySelectorAll('.pd-mc')[at].querySelector('.holder').style.visibility='hidden';
+   c.querySelectorAll('[id]').forEach(q=>q.removeAttribute('id'));gh=document.createElement('div');gh.className='pd-gh';gh.inert=true;gh.setAttribute('aria-hidden','true');gh.append(c)}
+  d._tidy&&d._tidy();open(n,btnFor(n));if(gh)n.classList.add('set');d._back=null;d.classList.remove('out');d.close();if(!gh)return;
+  const h=n.offsetHeight,an=[],go=(e,k,o)=>{if(e)an.push(e.animate(k,{easing:E,fill:'backwards',...o}))};
+  gh.style.height=Math.min(H,h)+'px';n.append(gh);go(gh,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px)'}],{duration:170,easing:'ease-out',fill:'both'});
+  if(Math.abs(H-h)>1)go(n,[{height:H+'px'},{height:h+'px'}],{duration:440});
+  const hd=n.querySelector('.pd-l .holder'),b=hd.getBoundingClientRect(),k=a.width/b.width,dy0=(h-H)/2*(matchMedia('(max-width:640px)').matches?0:1);
+  hd.style.cssText='position:relative;z-index:3;transform-origin:0 0';go(hd,[{transform:`translate(${a.left-b.left}px,${a.top-b.top-dy0}px) scale(${k})`},{transform:'none'}],{duration:520});
+  const rise=(e,i)=>go(e,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:400,delay:170+i*30});
+  [...[...n.querySelector('.pd-l').children].filter(e=>e!==hd),...n.querySelectorAll('.pd-ck>li')].filter(e=>e.offsetParent).forEach(rise);rise(n.querySelector('.pcv.pcl'),5);rise(n.querySelector('.pd-more'),7);
+  const tidy=n._tidy=()=>{n._tidy=null;an.forEach(q=>q.cancel());gh.remove();hd.style.cssText=''};Promise.allSettled(an.map(q=>q.finished)).then(()=>n._tidy===tidy&&tidy())};
  const shut=(d,then)=>{if(!d.open||d.classList.contains('out'))return;let t;
   const f=e=>{if(e.target===d)done()},done=()=>{clearTimeout(t);d.removeEventListener('animationend',f);d.classList.remove('out','drag');d.style.transform='';d.close();then&&then()};
   if(rm.matches){done();return}
@@ -4817,7 +4853,7 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
  bans.forEach(b=>{const x=b.querySelector('.pexp');x.addEventListener('click',()=>open(document.getElementById(x.getAttribute('aria-controls')),x))});
  dls.forEach(d=>{
   // focus goes back to the banner that opened it (or, after a switch, to the banner of the platform now shown)
-  d.addEventListener('close',()=>{const b=d._back;d._back=null;if(b&&b.isConnected&&!document.querySelector('dialog.pdlg[open]'))b.focus({preventScroll:true})});
+  d.addEventListener('close',()=>{d._tidy&&d._tidy();const b=d._back;d._back=null;if(b&&b.isConnected&&!document.querySelector('dialog.pdlg[open]'))b.focus({preventScroll:true})});
   d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
   d.addEventListener('scroll',()=>d.classList.toggle('scr',d.scrollTop>8),{passive:true});
   // a press on the backdrop lands on the dialog itself
@@ -4827,10 +4863,10 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
    e.preventDefault();d._back=null;d.classList.remove('out');d.close();
    const t=document.querySelector(href);history.pushState(null,'',href);if(t)requestAnimationFrame(()=>t.scrollIntoView({behavior:rm.matches?'auto':'smooth'}))}));
   // another platform: swap dialogs, and bring focus back to that platform's banner when it closes
-  d.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>{const n=document.getElementById(x.dataset.open);d.classList.remove('out');d._back=null;d.close();open(n,btnFor(n))}));
+  d.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>swap(d,document.getElementById(x.dataset.open),x)));
   // drag the sheet down by its top edge to dismiss it
   const bar=d.querySelector('.pd-bar');let y0=null,dy=0,t0=0;
-  bar.addEventListener('pointerdown',e=>{if(e.target.closest('.pd-x')||!matchMedia('(max-width:640px)').matches)return;y0=e.clientY;dy=0;t0=performance.now();d.classList.add('drag');bar.setPointerCapture(e.pointerId)});
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('.pd-x')||!matchMedia('(max-width:640px)').matches)return;y0=e.clientY;dy=0;t0=performance.now();d.classList.add('drag','set');bar.setPointerCapture(e.pointerId)});
   bar.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);d.style.transform=`translateY(${dy}px)`});
   const end=()=>{if(y0===null)return;y0=null;const v=dy/Math.max(1,performance.now()-t0);d.classList.remove('drag');
    if(dy>110||v>.6){d.style.transition='transform .22s ease-in';d.style.transform='translateY(100%)';setTimeout(()=>{d.style.transition='';d.classList.remove('out');d.style.transform='';d.close()},220)}

@@ -5,6 +5,10 @@ const setUp = (o = {}) => { const site = fs.mkdtempSync(path.join(os.tmpdir(), '
 const post = (o = {}) => ({ id: 'abcdef12', rev: 0, title: 'Hello there', description: 'A first post', category: 'Product', date: '2026-12-01', markdown: '## One\n\nWords.\n\n## Two\n\nMore.', slug: '', cover: { ready: 'beach', by: 'hand' }, ...o });
 
 test('nobody edits unless the site says so', async () => { const { call, end } = setUp({ isEditor: undefined }); for (const [m, p, b] of [['GET', '/status'], ['GET', '/posts'], ['PUT', '/posts/abcdef12', post()], ['POST', '/cover', { title: 'x' }]]) assert.equal((await call(m, p, b)).s, 401); end(); });
+test('every page with the site\'s bar has the same one', () => {
+  const pages = ['index.html', 'blog/index.html', 'blog/mail/index.html', 'terms/index.html', 'privacy/index.html', 'settings/index.html', 'add-funds/index.html'].map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]); pages.push(['a blog page made now', homePage([], { covers: COVERS })]);
+  for (const [f, html] of pages) for (const at of ['class="nav"', 'id="links"']) { const nav = html.match(new RegExp(`<nav ${at}[^>]*>(.*?)(?:<hr>|</nav>)`, 's')); assert.ok(nav, f); assert.deepEqual([...nav[1].matchAll(/<a href="(?:[^"]*?)((?:#|docs|blog|status)[^"]*)"[^>]*>([^<]*)</g)].map((m) => m[2] + ' ' + m[1]), ['Platforms #platforms', 'Captcha #captcha', 'Docs docs/', 'Blog blog/', 'Status status/'], f); }
+});
 test('a page on another site is refused', async () => { const { call, end } = setUp(); assert.equal((await call('PUT', '/posts/abcdef12', post(), { origin: 'http://evil.test' })).s, 403); assert.equal((await call('PUT', '/posts/abcdef12', post(), { 'content-type': 'text/plain' })).s, 415); end(); });
 test('write, publish, change, take down, delete', async () => {
   const { site, call, end } = setUp(), at = (f) => path.join(site, 'blog', f), here = (f) => fs.existsSync(at(f));

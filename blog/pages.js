@@ -37,7 +37,7 @@ ${body}
 </body>
 </html>
 `;
-export const header = (o, over, here = 'Blog') => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['Docs', '/docs/'], ['Blog', '/blog/']].map(([t, p]) => `<a href="${o.link(p)}"${t === here ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
+export const header = (o, over, here = 'Blog') => { const nav = [['Platforms', '/index.html#platforms'], ['Captcha', '/index.html#captcha'], ['Docs', '/docs/'], ['Blog', '/blog/'], ['Status', '/status/']].map(([t, p]) => `<a href="${o.link(p)}"${t === here ? ' aria-current="page"' : ''}>${t}</a>`).join(''); return `<a class="skip" href="#main">Skip to the content</a>
 <header class="site${over ? '' : ' page solid'}" id="site"${over ? ' data-over' : ''}>
  <div class="in bar">
   <a class="word" href="${o.link('/index.html')}" aria-label="alts.sc home">alts<span>.sc</span></a>

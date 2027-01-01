@@ -1,7 +1,7 @@
 {
  "beach": {
   "shade": 0.08,
-  "top": 0.01,
+  "top": 0.15,
   "small": 0
  },
  "bricks": {
@@ -26,8 +26,8 @@
  },
  "globe": {
   "shade": 0,
-  "top": 0.01,
-  "small": 0
+  "top": 0.29,
+  "small": 0.14
  },
  "port": {
   "shade": 0.45,

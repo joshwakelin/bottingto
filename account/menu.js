@@ -30,19 +30,29 @@
 
   // light or dark: one choice, and every page has it. Until somebody makes one, every page is light, whatever their device prefers.
   // 'auto' follows the device.
-  const sys = matchMedia('(prefers-color-scheme:dark)'); let kept = ''; // kept: the choice, in a browser that won't store one
+  const sys = matchMedia('(prefers-color-scheme:dark)'); let kept = '', now = null; // kept: the choice, in a browser that won't store one. now: the latest change under way
   const theme = () => { const t = read(THEME) || kept; return t === 'light' || t === 'dark' || t === 'auto' ? t : ''; };
   const dark = () => (HTML.dataset.theme || (sys.matches ? 'dark' : 'light')) === 'dark';
   const paint = () => {
     const t = theme() || 'light', set = t !== 'auto'; if (set) HTML.dataset.theme = t; else delete HTML.dataset.theme;
     // the browser's own bar, on the pages that colour it for each theme
     document.querySelectorAll('meta[name=theme-color][media]').forEach((m) => { if (!m.dataset.own) m.dataset.own = m.media; m.media = !set ? m.dataset.own : m.dataset.own.includes(t) ? 'all' : 'not all'; });
-    document.querySelectorAll('theme-switch').forEach(show); dispatchEvent(new Event('bots:theme'));
+    document.querySelectorAll('theme-switch').forEach(show);
+    const wait = []; dispatchEvent(new CustomEvent('bots:theme', { detail: { wait } })); return wait; // wait: what a page still has to load for it
   };
-  // everything changes at once: without this, each piece would fade at its own speed
-  const choose = (t) => {
-    const still = document.createElement('style'); still.textContent = '*,*::before,*::after{transition:none!important}'; document.head.append(still);
-    kept = t; write(THEME, t); paint(); getComputedStyle(document.body).color; requestAnimationFrame(() => requestAnimationFrame(() => still.remove()));
+  // The whole page blends from one to the other as a single picture, while the switch that was pressed slides over. The pieces' own fades are off
+  // meanwhile, or each would go at its own speed. It changes at once in a browser that can't blend, and for people who asked for less motion.
+  const FLIP = '*,*::before,*::after{transition:none!important}::view-transition{pointer-events:none}'
+    + '::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.4,0,.2,1)}'
+    + '::view-transition-group(theme-switch){animation:none}::view-transition-old(theme-switch){display:none}::view-transition-new(theme-switch){animation:none}';
+  const choose = (t, by) => {
+    const was = dark(), css = document.createElement('style'); css.textContent = FLIP; document.head.append(css); kept = t; write(THEME, t);
+    const flip = () => { const wait = paint(); getComputedStyle(document.body).color; return wait; }, done = () => { css.remove(); if (by && now === css) by.style.viewTransitionName = ''; };
+    now = css;
+    if (!document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches || was === (t === 'auto' ? sys.matches : t === 'dark')) { flip(); requestAnimationFrame(() => requestAnimationFrame(done)); return; }
+    if (by) by.style.viewTransitionName = 'theme-switch';
+    const v = document.startViewTransition(() => Promise.race([Promise.allSettled(flip()), new Promise((ok) => setTimeout(ok, 400))]));
+    v.ready.catch(() => {}); v.updateCallbackDone.catch(() => {}); v.finished.then(done, done);
   };
 
   // <theme-switch></theme-switch>: the switch between light and dark, wherever a page puts one. One press, anywhere on it, turns it over.
@@ -50,7 +60,7 @@
   // "Match my device" is in the settings.
   const SWITCH = `<style>
 :host{display:inline-flex;flex:none;vertical-align:middle}:host([hidden]){display:none}
-button{position:relative;display:grid;grid-template-columns:28px 28px;place-items:center;box-sizing:border-box;width:62px;height:34px;margin:0;padding:3px;border:0;border-radius:17px;background:light-dark(#e6e6ea,#1a1d26);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:light-dark(#141416,#eef0f4);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{position:relative;display:grid;grid-template-columns:28px 28px;place-items:center;box-sizing:border-box;width:62px;height:34px;margin:0;padding:3px;border:0;border-radius:17px;background:light-dark(#e6e6ea,#1a1d26);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:light-dark(#141416,#eef0f4);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .45s cubic-bezier(.4,0,.2,1)}
 button::after{content:"";position:absolute;inset:-5px}
 button:focus-visible{outline:2px solid var(--focus,currentColor);outline-offset:2px}
 i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,light-dark(#fff,#4a5061),light-dark(#f6f6f7,#343947));box-shadow:0 1px 2px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5)),0 0 0 .5px light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));transition:transform .28s cubic-bezier(.3,.8,.25,1)}
@@ -58,13 +68,13 @@ svg{position:relative;width:16px;height:16px;fill:currentColor;transition:transf
 [aria-checked=true] i{transform:translateX(28px)}
 [aria-checked=true] .sun{opacity:.55;transform:rotate(-90deg) scale(.88)}[aria-checked=false] .moon{opacity:.55;transform:rotate(35deg) scale(.88)}
 button:hover svg{opacity:1}
-@media (prefers-reduced-motion:reduce){i,svg{transition:none}}
+@media (prefers-reduced-motion:reduce){button,i,svg{transition:none}}
 @media (forced-colors:active){button{border:1px solid ButtonText;padding:2px}i{top:2px;left:2px;background:Highlight;forced-color-adjust:none}svg{fill:ButtonText}}
 </style><button type="button" role="switch" aria-label="Dark mode"><i></i><svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.85C12.29 5.85 14.15 7.71 14.15 10C14.15 12.29 12.29 14.15 10 14.15C7.71 14.15 5.85 12.29 5.85 10C5.85 7.71 7.71 5.85 10 5.85zM10 4.65C9.01 4.65 8.4 4.2 8.4 3.53C8.4 2.75 9.2 1.15 10 1.15C10.8 1.15 11.6 2.75 11.6 3.53C11.6 4.2 10.99 4.65 10 4.65zM13.78 6.22C13.08 5.52 12.97 4.77 13.44 4.29C14 3.74 15.69 3.18 16.26 3.74C16.82 4.31 16.26 6 15.71 6.56C15.23 7.03 14.48 6.92 13.78 6.22zM15.35 10C15.35 9.01 15.8 8.4 16.47 8.4C17.25 8.4 18.85 9.2 18.85 10C18.85 10.8 17.25 11.6 16.47 11.6C15.8 11.6 15.35 10.99 15.35 10zM13.78 13.78C14.48 13.08 15.23 12.97 15.71 13.44C16.26 14 16.82 15.69 16.26 16.26C15.69 16.82 14 16.26 13.44 15.71C12.97 15.23 13.08 14.48 13.78 13.78zM10 15.35C10.99 15.35 11.6 15.8 11.6 16.47C11.6 17.25 10.8 18.85 10 18.85C9.2 18.85 8.4 17.25 8.4 16.47C8.4 15.8 9.01 15.35 10 15.35zM6.22 13.78C6.92 14.48 7.03 15.23 6.56 15.71C6 16.26 4.31 16.82 3.74 16.26C3.18 15.69 3.74 14 4.29 13.44C4.77 12.97 5.52 13.08 6.22 13.78zM4.65 10C4.65 10.99 4.2 11.6 3.53 11.6C2.75 11.6 1.15 10.8 1.15 10C1.15 9.2 2.75 8.4 3.53 8.4C4.2 8.4 4.65 9.01 4.65 10zM6.22 6.22C5.52 6.92 4.77 7.03 4.29 6.56C3.74 6 3.18 4.31 3.74 3.74C4.31 3.18 6 3.74 6.56 4.29C7.03 4.77 6.92 5.52 6.22 6.22z"/></svg><svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.9 12.2A7.6 7.6 0 1 1 7.8 3.1a6.4 6.4 0 0 0 9.1 9.1z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></button>`;
   const show = (el) => { const b = el.shadowRoot && el.shadowRoot.querySelector('button'); if (b) { b.setAttribute('aria-checked', dark()); b.title = dark() ? 'Switch to light' : 'Switch to dark'; } };
   if (window.customElements && !customElements.get('theme-switch')) customElements.define('theme-switch', class extends HTMLElement {
     connectedCallback() {
-      if (!this.shadowRoot) { this.attachShadow({ mode: 'open' }).innerHTML = SWITCH; this.shadowRoot.querySelector('button').addEventListener('click', () => choose(dark() ? 'light' : 'dark')); }
+      if (!this.shadowRoot) { this.attachShadow({ mode: 'open' }).innerHTML = SWITCH; this.shadowRoot.querySelector('button').addEventListener('click', () => choose(dark() ? 'light' : 'dark', this)); }
       show(this);
     }
   });
