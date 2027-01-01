@@ -5,9 +5,9 @@
   "small": 0
  },
  "bricks": {
-  "shade": 0.52,
-  "top": 0.52,
-  "small": 0.46
+  "shade": 0.45,
+  "top": 0.55,
+  "small": 0.6
  },
  "phone": {
   "shade": 0.52,

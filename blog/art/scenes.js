@@ -2,7 +2,7 @@
 // blog's shapes, by homepage.mjs. Everything else is made up fresh for each title by compose.js or by Claude.
 export const SCENES = {
   beach: { idea: 'The island at home', alt: 'Pixel art of a Seychelles beach: pink granite boulders, leaning palms, a giant tortoise on the sand and a boat flying the flag' },
-  bricks: { idea: 'A tower of bricks by a sunny window', alt: 'Pixel art of plastic building bricks stacked on a green baseplate on an oak table, lit from behind by a sunny window' },
+  bricks: { idea: 'A tower of bricks in a sunny garden', alt: 'Pixel art of plastic building bricks stacked on a green baseplate on an oak table in a sunny garden, soft trees and blue sky behind' },
   phone: { idea: 'A camera on the beach at sunset', alt: 'Pixel art of a camera on a tripod facing a pink and gold sunset over the sea' },
   lock: { idea: 'A clear padlock and the key that turns it', alt: 'Pixel art of a clear acrylic padlock on a dark mat, a brass key lifting the pins inside it' },
   dc: { idea: 'The aisle between the racks', alt: 'Pixel art of a data centre aisle with rows of server racks and blinking lights' },

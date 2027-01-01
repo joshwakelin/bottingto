@@ -780,7 +780,7 @@ pre .c{color:var(--ter);font-style:normal}
      <p>Custom avatars and display names in the regions you choose, ready for QA, load tests and automated play.</p>
      <div class="pb-m"><p data-stock="roblox" hidden></p><p data-price="roblox.accounts" hidden></p></div>
     </div>
-    <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table: a small tower going up on a green baseplate with loose bricks around it, lit from behind by a sunny window as leaf shadows sway across the table and dust drifts in the light"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table in a sunny garden: a small tower going up on a green baseplate with loose bricks around it, trees and blue sky soft behind it, and leaf shadows swaying across the table"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
    </article>
    <article class="pban" id="discord">
@@ -2281,8 +2281,6 @@ const GEO=(()=>{
   onPlace:null};
  return api})();
 
-// the bricks scene palette, fitted to its own render
-const BRPAL=[[25,28,16],[17,50,19],[52,36,21],[26,77,29],[18,38,81],[30,94,35],[59,49,54],[131,23,16],[46,105,46],[21,54,124],[83,65,51],[121,83,12],[94,75,57],[175,34,25],[51,134,50],[59,73,104],[34,70,148],[108,86,61],[137,84,44],[59,156,61],[161,112,15],[123,95,70],[133,110,73],[70,180,66],[216,86,18],[254,40,27],[152,103,70],[53,98,179],[176,106,58],[147,122,73],[204,140,18],[144,125,96],[161,132,78],[248,73,54],[191,151,39],[184,119,78],[88,226,72],[176,143,85],[226,160,22],[211,134,82],[168,146,114],[195,149,95],[87,140,222],[255,185,19],[243,180,41],[229,148,88],[177,204,90],[218,160,102],[197,170,122],[255,218,28],[184,167,150],[147,220,138],[248,165,99],[255,253,31],[253,182,109],[205,182,164],[226,197,141],[255,238,77],[214,190,172],[250,221,162],[198,255,180],[255,255,133],[255,248,185],[255,255,241]];
 
 const HWPAL=[[18,21,30],[22,24,35],[24,26,36],[20,25,46],[45,28,31],[35,33,37],[27,32,51],[29,36,59],[47,41,41],[33,40,63],[21,33,83],[50,43,47],[35,44,70],[24,38,92],[46,46,62],[62,50,45],[40,50,79],[26,43,100],[62,55,66],[29,47,108],[77,60,51],[45,57,88],[108,40,51],[34,54,118],[54,65,95],[77,67,75],[38,61,127],[59,73,107],[42,66,136],[98,78,78],[106,83,66],[64,80,116],[46,72,143],[92,86,97],[51,79,150],[73,89,124],[117,89,86],[59,88,157],[114,102,103],[86,100,135],[67,98,166],[255,46,40],[160,87,100],[146,112,96],[255,43,59],[76,108,174],[123,115,127],[98,115,157],[227,66,86],[88,119,182],[167,127,106],[101,131,189],[127,135,166],[109,142,198],[180,150,120],[118,148,201],[127,154,202],[206,155,126],[137,165,212],[255,120,151],[233,174,124],[156,174,208],[220,175,143],[255,189,132],[207,184,204],[255,204,140],[255,200,145],[160,187,255],[255,195,161],[180,199,238],[255,214,160],[248,183,205],[255,227,154],[230,194,219],[255,228,162],[212,226,255],[226,238,255],[255,253,235],[255,254,242]];
 
@@ -2554,9 +2552,9 @@ const SC={
   }
  },
 
- // ===== Roblox row: a macro shot of plastic building bricks on an oak table, lit from behind by a sunny window =====
- // a small tower going up on a green baseplate, loose bricks in front, the window soft behind; leaf shadows sway across everything and dust turns in the light
- bricks:{pal:BRPAL,amp:12,dt:50,
+ // ===== Roblox row: a macro shot of plastic building bricks on an oak table in a garden, the sun low behind them =====
+ // a small tower going up on a green baseplate, loose bricks in front; lawn, trees and sky far out of focus behind, and the shadows of the leaves overhead sway across everything
+ bricks:{pal:'171d101235164b0e09322a1a16491d2b27370f27556c1510493a131c5c242b4f2f1f6b288c1916493d37634b101637762c67392c76398a3b18a91f1b7b5d10184193318739744c37294d8960554a4c7a3b47516c5f6b3ec22621936e11b34c16214da93b9a448f5a37dd26225d87427266593eaf45355fa19b8021fa251fd25815477a87285ec2b482146e9449a25e4e87725b77855949c94f77a549ab704c4371bb837a72ba96237e99632c6ee2fb483c83b14cdf92139c836b85a85f3a7cd6c57850cfa42357eb548fc14afa673aba886285a87c9290878eb666a1c057af9377f9863ee1b32a91b47bfdae1a4d8debc9976fb0ce556ca9bfc4ab6ca0be83a7a29bc5ba668cd884d9a174fdd02cc6d26adcb8746aa6faeba977b1cb91bdb2a09fc5b9e9d26cb7b8bdf8b880fff83dc3daa3cdc5b5b7fbada3d3f2c7dfc4bbdef2efdbc2eaefc7d1e7ecf7faefffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:12,dt:50,
   geo(w,h,k){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
    // a low, close camera like a macro lens (units: studs, 8mm; the table top is y=0, +z toward the camera)
    const C=[-8.4,4.3,16.4],LA=[-1.4,1.95,0],fw=nrm(sub(LA,C)),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),f=h*2.15,cx=w*.5,cy=h*.54;
@@ -2573,12 +2571,12 @@ const SC={
    // loose on the table in front, and a few far behind, out of focus
    add(-.4,0,5.6,.38,4,2,1.2,YEL);add(-8.4,0,4.6,-.26,2,2,1.2,BLU);add(-3.6,0,9.6,.9,2,1,1.2,RED);add(3.2,0,8.4,.15,1,1,1.2,ORG);add(4.6,0,2,1.2,3,2,.4,WHT);
    add(-11,0,-11,.6,4,2,1.2,BLU);add(5,0,-13,-.35,2,2,1.2,RED);
-   // the light: low sun from the left, behind, through a window full of leaves
+   // the light: low sun from the left, behind, through the leaves of a tree
    const L=nrm([-.7,.38,-.6]),WZ=-26,WIN=[-90,1.4,34,46],RF=nrm([.55,.5,.68]);
    return{C,fw,rt,up,f,cx,cy,P,BR,L,WZ,WIN,RF,img:null}},
   *bg(x,w,h,k,g){const{C,fw,rt,up,f,cx,cy,BR,L,WZ,WIN,RF}=g,RFC=[255,238,214],n=w*h,SH=.18,RS=.3;
    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
-   const SUN=[255,184,112].map(v=>v*2.3),sS=(WZ-C[2])/L[2],SX=C[0]+L[0]*sS,SY=C[1]+L[1]*sS,MX=-8,MY=24,SKYF=[100,120,178],ROOM=[150,124,104];
+   const SUN=[255,184,112].map(v=>v*2.3),sS=(WZ-C[2])/L[2],SX=C[0]+L[0]*sS,SY=C[1]+L[1]*sS,SKYF=[112,134,190],ROOM=[140,134,112];
    // ---- ray against one brick, in its own frame: the body, then the studs on top
    const aabb=(b,O,D,tM)=>{let tn=0,tf=tM;for(let a=0;a<3;a++){const l=b[a*2],u=b[a*2+1];if(Math.abs(D[a])<1e-9){if(O[a]<l||O[a]>u)return false;continue}let ta=(l-O[a])/D[a],tb=(u-O[a])/D[a];if(ta>tb){const q=ta;ta=tb;tb=q}if(ta>tn)tn=ta;if(tb<tf)tf=tb;if(tn>tf)return false}return true};
    const hitB=(b,O,D,tM)=>{if(!aabb(b.bb,O,D,tM))return null;const dx=O[0]-b.o[0],dy=O[1]-b.o[1],dz=O[2]-b.o[2],ox=b.c*dx-b.s*dz,oy=dy,oz=b.s*dx+b.c*dz,Dx=b.c*D[0]-b.s*D[2],Dy=D[1],Dz=b.s*D[0]+b.c*D[2];
@@ -2594,34 +2592,34 @@ const SC={
     if(res){const nl=res.nl;res.n=[b.c*nl[0]+b.s*nl[2],nl[1],-b.s*nl[0]+b.c*nl[2]];res.b=b;res.lp=[ox+Dx*res.t,oy+Dy*res.t,oz+Dz*res.t]}return res};
    const castB=(O,D,tM)=>{let r=null,t=tM;for(const b of BR){const q=hitB(b,O,D,t);if(q){r=q;t=q.t}}return r};
    const occl=(O,D)=>{for(const b of BR)if(hitB(b,O,D,60))return true;return false};
-   // ---- the room: oak table, the back wall, the window and what's outside it
+   // ---- the oak table, and the garden behind it
    const wood=(X,Z)=>{// oak planks running away from the camera, the grain following them
     const xx=X+60,pk=Math.floor(xx/5.5),px=xx/5.5-pk,tone=.86+.2*hash(pk,3+k),gr=fbm(Z*.05+pk*13.7,X*.9+pk*3,3),rg=.5+.5*Math.sin((X*2.2+gr*6+pk*5)*1.3),fine=fbm(Z*.35+pk*7,X*5,2);
     let a=[.74*tone,.52*tone,.32*tone].map(v=>v*(.82+.15*rg)*(.9+.18*fine));if(px<.012||px>.988)a=a.map(v=>v*.5);return a};
-   const outside=(X,Y)=>{// late sun through the leaves beyond the glass: a warm sky, backlit foliage glowing at its thin edges
-    const sx=X-SX,sy=Y-SY,d2=sx*sx+sy*sy,sun=Math.exp(-d2/40)*1.4+.55*Math.exp(-d2/2600),lv=fbm(X*.07+k,Y*.08,4),lv2=fbm(X*.2+3,Y*.2,2),fol=sm(.5,.6,lv+cl((Y-4)/16)*.12),u=cl((Y-2)/22);
-    const sky=[mix(255,246,u),mix(232,166,u),mix(170,146,u)],g2=lv2*lv2*lv2,lf=[mix(30,214,g2),mix(28,170,g2),mix(24,62,g2)];
-    const c=sky.map((v,i)=>mix(v,lf[i],fol*.96));return c.map((v,i)=>Math.min(255,v+[255,222,160][i]*sun))};
-   const wallAt=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X>x0&&X<x1&&Y>y0&&Y<y1){if(Math.abs(X-MX)<.7||Math.abs(Y-MY)<.6)return[46,34,32];if(X-x0<1.2||x1-X<1.2||Y-y0<1.2||y1-Y<1.2)return[62,46,42];return outside(X,Y)}
-    const e=Math.max(0,1-Math.min(Math.abs(X-x0),Math.abs(X-x1),Math.abs(Y-y1))/30);return[60+52*e,46+36*e,42+22*e]};
-   // what the glossy surfaces see: the window as a soft glow, since neither the varnish nor the plastic is a perfect mirror
-   const softWin=(X,Y)=>{const[x0,y0,x1,y1]=WIN;if(X>x0&&X<x1&&Y>y0&&Y<y1){const sx=X-SX,sy=Y-SY,d2=sx*sx+sy*sy,sun=Math.exp(-d2/40)*1.4+.55*Math.exp(-d2/2600),u=cl((Y-2)/22),f=.3+cl((Y-4)/16)*.25;
-     return[mix(255,246,u),mix(232,166,u),mix(170,146,u)].map((v,i)=>Math.min(255,mix(v,[70,56,40][i],f)+[255,222,160][i]*sun))}return wallAt(X,Y)};
-   const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t;if(Y<0)return[70,50,40];return softWin(X,Y)}const u=cl(D[1]*1.6+.1),cd=D[0]*RF[0]+D[1]*RF[1]+D[2]*RF[2],cv=sm(.84,.95,cd)*.85+sm(.5,.9,cd)*.15;return[mix(56,176,u)+RFC[0]*cv,mix(44,140,u)+RFC[1]*cv,mix(42,118,u)+RFC[2]*cv]};
+   // the garden stands on an upright sheet behind the table, painted in a few large soft shapes: what is that far out of focus has no detail left.
+   // sky and a cloud or two, a far line of trees, two nearer trees and a hedge lit from behind, the lawn
+   const garden=(X,Y)=>{const u=cl((Y-3.2)/8.5),sx=X-SX,sy=Y-SY,hz=Math.exp(-(sx*sx+sy*sy)/1500);let c=[mix(238,124,u),mix(242,184,u),mix(238,232,u)];
+    const cd=sm(.5,.66,fbm(X*.075+k*2,Y*.2+4,3))*sm(4.2,6,Y);c=c.map((v,i)=>mix(v,[255,253,246][i],cd*.9));
+    const tree=(top,dk,lt,edge)=>{const d=top-Y;if(d<=0)return;const a=sm(0,.35,d),lit=Math.exp(-d/edge)*.9+.28*fbm(X*.42+7,Y*.5,2);c=c.map((v,i)=>mix(v,mix(dk[i],lt[i],cl(lit)),a))};
+    tree(4.5+1.5*fbm(X*.16+2,1.5,2)+.5*Math.sin(X*.31),[104,142,112],[196,214,150],1.2);
+    for(const[tx,ty,r]of[[-10.5,8.2,5.6],[-4.6,6.3,3.1],[25.5,8.6,6.4],[17.6,5.9,2.9]]){const dx=(X-tx)/r,ro=Math.sqrt(Math.max(0,1-dx*dx))*(.9+.2*fbm(X*.5+tx,Y*.4,2)),e=ty+r*.86*ro;if(Math.abs(dx)<1&&Y>ty-r*.7*ro)tree(e,[46,92,50],[206,216,98],1.7);if(Math.abs(X-tx)<r*.1&&Y<=ty-r*.6&&Y>.9)c=[92,72,58]}
+    tree(2.5+.35*fbm(X*.5,3,2),[62,116,58],[190,212,96],.6);
+    if(Y<1.35){const q=sm(1.35,1.05,Y),s2=.5+.5*Math.sin(X*.5+fbm(X*.3,Y,2)*4);c=c.map((v,i)=>mix(v,mix([122,172,70][i],[176,208,96][i],s2*.8),q))}
+    const gy=(c[0]+c[1]+c[2])/3;return c.map((v,i)=>Math.max(0,Math.min(255,gy+(v-gy)*1.22+[255,226,168][i]*hz*.36)))};
+   const wallAt=garden,softWin=(X,Y)=>{const u=cl((Y-2)/20);return[mix(236,120,u),mix(238,176,u),mix(222,228,u)].map((v,i)=>v*(Y<3?.72:1)+[40,30,10][i]*Math.exp(-((X-SX)**2+(Y-SY)**2)/900)*3)};
+   const env=(O,D)=>{if(D[2]<-.05){const t=(WZ-O[2])/D[2],X=O[0]+D[0]*t,Y=O[1]+D[1]*t;if(Y<0)return[70,50,40];return softWin(X,Y)}const u=cl(D[1]*1.6+.1),cd=D[0]*RF[0]+D[1]*RF[1]+D[2]*RF[2],cv=sm(.84,.95,cd)*.85+sm(.5,.9,cd)*.15;return[mix(70,150,u)+RFC[0]*cv,mix(78,176,u)+RFC[1]*cv,mix(58,214,u)+RFC[2]*cv]};
    // ---- the leaf pattern the sun throws through the window, as a texture so it can sway every frame
    const LW=512,LH=256,TS=.3,UX=-110,UY=-4,LT=new Float32Array(LW*LH),LT2=new Float32Array(LW*LH),TM=new Float32Array(LW*LH);
    for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){if(i===0)yield;const u=UX+i*TS,v=UY+j*TS,a=fbm(u*.36+k*3,v*.36,4),b2=fbm(u*.95+9,v*.95+4,2);LT[j*LW+i]=sm(.35,.49,a+(b2-.5)*.3)}
    const box=(A,B,dx,dy,R)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){let s2=0;for(let q=-R;q<=R;q++)s2+=A[(((j+q*dy)&(LH-1))*LW)+((i+q*dx)&(LW-1))];B[j*LW+i]=s2/(2*R+1)}};
    box(LT,TM,1,0,4);yield;box(TM,LT2,0,1,4);
    const leafUV=p=>{const s=(WZ-p[2])/L[2],xw=p[0]+L[0]*s,yw=p[1]+L[1]*s;return[(xw-UX)/TS,(yw-UY)/TS,yw,xw]};
-   const inWin=(X,Y)=>X>WIN[0]+1&&X<WIN[2]-1&&Y>WIN[1]+1&&Y<WIN[3]-1&&Math.abs(X-MX)>.7&&Math.abs(Y-MY)>.6;
-   // how much sun gets through at a point on the window: the frame and the glazing bars cast soft shadows
-   const wm=(X,Y)=>sm(WIN[0]+.6,WIN[0]+2.2,X)*sm(WIN[2]-.6,WIN[2]-2.2,X)*sm(WIN[1]+.6,WIN[1]+2.2,Y)*sm(WIN[3]-.6,WIN[3]-2.2,Y)*sm(.4,1.3,Math.abs(X-MX))*sm(.35,1.2,Math.abs(Y-MY));
+      const wm=()=>1;
    // ---- trace every pixel
-   const TT=new Float32Array(n),Bv=new Float32Array(n*3),Sv=new Float32Array(n*3),DP=new Float32Array(n),LU=new Float32Array(n),LV=new Float32Array(n),WINpx=[];
+   const TT=new Float32Array(n),Bv=new Float32Array(n*3),Sv=new Float32Array(n*3),DP=new Float32Array(n),LU=new Float32Array(n),LV=new Float32Array(n);
    const SS=[[0,0],[.7,.3],[-.4,.65],[-.5,-.55],[.35,-.7]].map(([a,b])=>{const t1=nrm([L[2],0,-L[0]]),t2=[L[1]*t1[2]-L[2]*t1[1],L[2]*t1[0]-L[0]*t1[2],L[0]*t1[1]-L[1]*t1[0]],sp=.05;return nrm([L[0]+(t1[0]*a+t2[0]*b)*sp,L[1]+(t1[1]*a+t2[1]*b)*sp,L[2]+(t1[2]*a+t2[2]*b)*sp])});
    const rayD=(c,r)=>{const a=(c-cx)/f,bb=-(r-cy)/f;return nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb])};
-   const trace=D=>{let lu0=-1,lv0=0,win=0,id=1;const tT=D[1]<0?-C[1]/D[1]:1e9,tW=D[2]<0?(WZ-C[2])/D[2]:1e9,hb=castB(C,D,Math.min(tT,tW));
+   const trace=D=>{let lu0=-1,lv0=0,id=1;const tT=D[1]<0?-C[1]/D[1]:1e9,tW=D[2]<0?(WZ-C[2])/D[2]:1e9,hb=castB(C,D,Math.min(tT,tW));
     let base=[0,0,0],sun=[0,0,0],t;
     if(hb){t=hb.t;id=(hb.b.ix+1)*16+hb.part*4+(hb.part?0:(hb.nl[0]?1:hb.nl[1]?2:3));const p=[C[0]+D[0]*t,C[1]+D[1]*t,C[2]+D[2]*t],b=hb.b,lp=hb.lp;let nn=hb.n.slice(),A=b.col.slice(),ao=1;
      // rounded edges catch the light: tilt the normal near the body's edges
@@ -2654,23 +2652,23 @@ const SC={
      base=A.map((v,q)=>v*(SKYF[q]*.36+ROOM[q]*.22)*ao+ev[q]*fe*.8);
      sun=A.map((v,q)=>(v*SUN[q]*L[1]*vis*1.2+SUN[q]*sp)*(.6+.4*ao));
      const lu=leafUV(p),wk=wm(lu[3],lu[2]);sun=sun.map(v=>v*wk);lu0=lu[0];lv0=lu[1]}
-    else{t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t;base=wallAt(X,Y);id=2;if(inWin(X,Y))win=1}
-    return{base,sun,t,lu0,lv0,win,id}};
+    else{t=tW;const X=C[0]+D[0]*t,Y=C[1]+D[1]*t;base=wallAt(X,Y);id=2}
+    return{base,sun,t,lu0,lv0,id}};
    const IDp=new Int32Array(n);
    for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,D=rayD(c+.5,r+.5),q=trace(D),base=q.base,sun=q.sun;
-    DP[i]=q.t*dot(D,fw);TT[i]=q.t;LU[i]=q.lu0;LV[i]=q.lv0;IDp[i]=q.id;if(q.win)WINpx.push(i);Bv[i*3]=base[0];Bv[i*3+1]=base[1];Bv[i*3+2]=base[2];Sv[i*3]=sun[0];Sv[i*3+1]=sun[1];Sv[i*3+2]=sun[2]}
+    DP[i]=q.t*dot(D,fw);TT[i]=q.t;LU[i]=q.lu0;LV[i]=q.lv0;IDp[i]=q.id;Bv[i*3]=base[0];Bv[i*3+1]=base[1];Bv[i*3+2]=base[2];Sv[i*3]=sun[0];Sv[i*3+1]=sun[1];Sv[i*3+2]=sun[2]}
    // ---- clean edges: where a pixel borders another brick, face or the table, four more rays across it
    {const SA=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]];for(let r=0;r<h;r++)for(let c=0;c<w;c++){if(c===0)yield;const i=r*w+c,id=IDp[i];if(id<16&&(c===0||IDp[i-1]<16)&&(c===w-1||IDp[i+1]<16)&&(r===0||IDp[i-w]<16)&&(r===h-1||IDp[i+w]<16))continue;
      if((c===0||IDp[i-1]===id)&&(c===w-1||IDp[i+1]===id)&&(r===0||IDp[i-w]===id)&&(r===h-1||IDp[i+w]===id))continue;
      let b0=Bv[i*3],b1=Bv[i*3+1],b2=Bv[i*3+2],s0=Sv[i*3],s1=Sv[i*3+1],s2=Sv[i*3+2];for(const[u,v]of SA){const q=trace(rayD(c+u,r+v));b0+=q.base[0];b1+=q.base[1];b2+=q.base[2];s0+=q.sun[0];s1+=q.sun[1];s2+=q.sun[2]}
      Bv[i*3]=b0/5;Bv[i*3+1]=b1/5;Bv[i*3+2]=b2/5;Sv[i*3]=s0/5;Sv[i*3+1]=s1/5;Sv[i*3+2]=s2/5}}
-   // ---- the light shafts in the air are smooth, so sample them at half resolution: four points along each view ray, projected back to the window
+   // ---- the light shafts in the air are smooth, so sample them at half resolution: four points along each view ray, projected back to the leaves
    const w2=Math.ceil(w/2),h2=Math.ceil(h/2),n2=w2*h2,GU=new Float32Array(n2*4),GV=new Float32Array(n2*4),GM=new Float32Array(n2*4),GN=new Uint8Array(n2),GW=new Float32Array(n2);
    for(let r=0;r<h2;r++)for(let c=0;c<w2;c++){if(c===0)yield;const q2=r*w2+c,c0=Math.min(w-1,c*2),r0=Math.min(h-1,r*2),c1=Math.min(w-1,c0+1),r1=Math.min(h-1,r0+1),a=(c0+1-cx)/f,bb=-(r0+1-cy)/f,D=nrm([fw[0]+rt[0]*a+up[0]*bb,fw[1]+rt[1]*a+up[1]*bb,fw[2]+rt[2]*a+up[2]*bb]);
     const t=(TT[r0*w+c0]+TT[r0*w+c1]+TT[r1*w+c0]+TT[r1*w+c1])/4,tEnd=Math.min(t,45);let gn=0;
     for(let q=0;q<4;q++){const tq=4+(tEnd-4)*(q+.5)/4;if(tq>=tEnd)continue;const lu=leafUV([C[0]+D[0]*tq,C[1]+D[1]*tq,C[2]+D[2]*tq]),m=wm(lu[3],lu[2]);if(m<=0)continue;GU[q2*4+gn]=lu[0];GV[q2*4+gn]=lu[1];GM[q2*4+gn]=m;gn++}
-    GN[q2]=gn;GW[q2]=gn?(.14+.6*Math.pow(Math.max(0,dot(D,L)),5))*(tEnd-4)/40/4:0}
-   // ---- depth of field: the whole baseplate is sharp, the window and the far table melt away, the nearest bricks soften a little
+    GN[q2]=gn;GW[q2]=gn?.3*(.14+.6*Math.pow(Math.max(0,dot(D,L)),5))*(tEnd-4)/40/4:0}
+   // ---- depth of field: the whole baseplate is sharp, the garden and the far table melt away, the nearest bricks soften a little
    const zf=Math.hypot(C[0]+2.5,C[1]-2,C[2]),sc=h/160,coc=new Float32Array(n);for(let i=0;i<n;i++){const z=DP[i];coc[i]=Math.min(5*sc,z>23?12*sc*(z-23)/z:z<11.5?4.5*sc*(11.5-z)/z:0)}
    const B2=new Float32Array(n*3),S2=new Float32Array(n*3),RM=Math.ceil(5*sc);
    // each pixel only looks as far as the widest blur near it: the largest circle of confusion per 8x8 tile, spread to the tiles around
@@ -2684,12 +2682,9 @@ const SC={
     for(let q=0;q<L2.length;q++){const o=L2[q],d=o[2];if(d>R){if(L2===OF)break;continue}const rr=r+o[1],cc=c+o[0];if(rr<0||rr>=h||cc<0||cc>=w)continue;const j=rr*w+cc,cj=coc[j];
      if(d>cj+.5&&j!==i)continue;if(j!==i&&DP[j]>zi+1.2&&d>ci+.5)continue;const ww=1/(cj*cj+1),j3=j*3;wt+=ww;a0+=Bv[j3]*ww;a1+=Bv[j3+1]*ww;a2+=Bv[j3+2]*ww;s0+=Sv[j3]*ww;s1+=Sv[j3+1]*ww;s2+=Sv[j3+2]*ww}
     const i3=i*3;B2[i3]=a0/wt;B2[i3+1]=a1/wt;B2[i3+2]=a2/wt;S2[i3]=s0/wt;S2[i3+1]=s1/wt;S2[i3+2]=s2/wt}
-   // ---- out-of-focus highlights in the window, and dust in the beam
-   const BK=[];for(let q=0;q<26&&WINpx.length;q++){const i=WINpx[(hash(q,k+70)*WINpx.length)|0];BK.push([i%w,(i/w)|0,(2.4+hash(q,71)*4.2)*sc,hash(q,72),hash(q,73)])}
-   const MO=[];for(let q=0;q<46;q++)MO.push([-11+hash(q,80)*16,.4+hash(q,81)*9,-8+hash(q,82)*22,hash(q,83)*TAU,.6+hash(q,84)*.8]);
-   g.D={B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR:new Float32Array(n2),LT,LT2,coc,BK,MO,leafUV,wm};g.img=x.createImageData(w,h);
+   g.D={B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR:new Float32Array(n2),LT,LT2,coc};g.img=x.createImageData(w,h);
    const d=g.img.data;for(let i=0;i<n;i++){d[i*4]=B2[i*3]+S2[i*3]*.7;d[i*4+1]=B2[i*3+1]+S2[i*3+1]*.7;d[i*4+2]=B2[i*3+2]+S2[i*3+2]*.7;d[i*4+3]=255}x.putImageData(g.img,0,0)},
-  fr(x,w,h,t,k,g){const{B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR,LT,LT2,coc,BK,MO,leafUV,wm}=g.D,O=g.img.data,n=w*h,P=g.P,sc=h/160;
+  fr(x,w,h,t,k,g){const{B2,S2,DP,LU,LV,GU,GV,GM,GN,GW,w2,h2,GR,LT,LT2,coc}=g.D,O=g.img.data,n=w*h;
    // the leaves sway: a slow drift and a quicker flutter, with the shadows of bigger branches moving on their own behind
    const o1x=5*Math.sin(t*.42)+2*Math.sin(t*1.13+1),o1y=2.5*Math.sin(t*.35+2)+.8*Math.sin(t*1.7),o2x=6*Math.sin(t*.21+3),o2y=3*Math.sin(t*.17),br=.95+.05*Math.sin(t*.23);
    const bil=(T,u,v)=>{const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0,i0=x0&511,i1=(x0+1)&511,j0=(y0&255)<<9,j1=((y0+1)&255)<<9,a=T[j0+i0],b=T[j0+i1],c=T[j1+i0],d=T[j1+i1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
@@ -2699,14 +2694,6 @@ const SC={
     if(s0+s1+s2>1){const u=LU[i],cc=coc[i];let m=1;if(u>=0){const v=LV[i],wb=cl((cc-.2)/1.2);let lv=wb<1?leaf(u,v,LT):0;if(wb>0)lv=mix(lv,leaf(u,v,LT2),wb);if(cc>1.5)lv=mix(lv,.6*(.62+.38*bil(LT2,u*.6+60+o2x,v*.6+30+o2y)),cl((cc-1.5)/2.5));m=(lv*.9+.1)*br}r+=s0*m;gg+=s1*m;b+=s2*m}
     {const c=i%w,rw=(i-c)/w,fx=Math.max(0,(c-.5)/2),fy=Math.max(0,(rw-.5)/2),x0=fx|0,y0=fy|0,x1=Math.min(w2-1,x0+1),y1=Math.min(h2-1,y0+1),ax=fx-x0,ay=fy-y0,g00=GR[y0*w2+x0],g01=GR[y0*w2+x1],g10=GR[y1*w2+x0],g11=GR[y1*w2+x1],a=g00+(g01-g00)*ax+(g10-g00)*ay+(g00-g01-g10+g11)*ax*ay;r+=a*255;gg+=a*196;b+=a*130}
     O[j]=r;O[j+1]=gg;O[j+2]=b}
-   const addp=(c,r,col,v)=>{if(c<0||r<0||c>=w||r>=h||v<=0)return;const j=(r*w+c)*4;O[j]+=col[0]*v;O[j+1]+=col[1]*v;O[j+2]+=col[2]*v};
-   // bokeh: soft discs with a brighter rim, glinting as the leaves outside move
-   BK.forEach(([bx,by,R,h1,h2])=>{const tw=Math.max(0,Math.sin(t*(.5+h1)+h2*TAU)*.6+.4);if(tw<.05)return;const col=h1>.5?[255,236,190]:[255,206,150];
-    for(let r=Math.floor(by-R-1);r<=by+R+1;r++)for(let c=Math.floor(bx-R-1);c<=bx+R+1;c++){const d=Math.hypot(c+.5-bx,r+.5-by)/R;if(d>1)continue;if(c>=0&&r>=0&&c<w&&r<h)addp(c,r,col,tw*(.2+.38*sm(.62,.98,d))*(1-sm(.93,1.03,d))*sm(28,40,DP[r*w+c]))}});
-   // dust: specks drifting through the sunbeam, bright only where the leaves let the light through
-   MO.forEach(([x0,y0,z0,ph,sz])=>{const X=x0+.9*Math.sin(t*.13*sz+ph)+t*.06,Y=y0+.6*Math.sin(t*.19+ph*2),Z=z0+.7*Math.cos(t*.11+ph);const xx=((X+11)%16+16)%16-11,p=[xx,Y,Z],lu=leafUV(p),wk=wm(lu[3],lu[2]);if(wk<.05)return;
-    const[sx,sy,sz2]=P(p[0],p[1],p[2]);if(sz2<2)return;const c=Math.round(sx),r=Math.round(sy);if(c<0||r<0||c>=w||r>=h||sz2>DP[r*w+c])return;const v=wk*leaf(lu[0],lu[1],LT)*(.6+.4*Math.sin(t*2+ph*5));if(v<.15)return;
-    const near=sz2<12;addp(c,r,[255,236,200],v*(near?.5:.8));if(near)[[1,0],[0,1],[1,1]].forEach(([u,q])=>addp(c+u,r+q,[255,236,200],v*.3))});
    x.putImageData(g.img,0,0)}
  },
 

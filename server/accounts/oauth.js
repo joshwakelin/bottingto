@@ -186,7 +186,7 @@ export function oauthRoutes(app) {
 
     // From the settings: connect this provider to the account that is logged in.
     on(`POST /me/logins/${provider}/connect`, { body: { 'next?': text(512) } }, async (c) => {
-      if (!idps[provider]) throw wrong(`${TITLES[provider]} login isn't set up on this site yet.`, 'not_set_up');
+      if (!idps[provider]) throw wrong(`${TITLES[provider]} login isn't set up on this site.`, 'not_set_up');
       if (await db.q.one('SELECT 1 AS yes FROM logins WHERE user_id = $1 AND provider = $2', [c.user.id, provider])) throw new Refused(409, 'already_connected', `${TITLES[provider]} is already connected.`);
       await write(c, (q) => needConfirm(c, 'window', q));
       await take(c, 'oauthAddress', c.who);
