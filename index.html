@@ -285,15 +285,9 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}}
 :root[data-theme=dark] .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}
 
-.logo.sp{background:linear-gradient(180deg,#35e878,#0fa047)}.logo.tg{background:linear-gradient(180deg,#45bdf7,#1684cf)}.logo.tw{background:linear-gradient(180deg,#a668ff,#6a22d8)}.logo.tt,.logo.xx{background:linear-gradient(180deg,#3a3a3a,#0c0c0d)}.logo.yt{background:linear-gradient(180deg,#ff4a44,#d90b12)}.logo.rd{background:linear-gradient(180deg,#ff7a3c,#ee3c00)}
-/* the card of platforms to come: its seven tiles stand in one line where the others have one. Where they don't all fit, the line is swiped through, to the edge of the card */
-.pm-l{--pd:clamp(28px,3.4vw,44px);align-self:stretch;display:flex;gap:8px;margin:-12px calc(-1*var(--pd)) -40px;padding:12px var(--pd) 40px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-tap-highlight-color:transparent}.pm-l::-webkit-scrollbar{display:none}
-.pm-l li{flex:none;cursor:default}.pm-l .holder{transition:transform var(--t2) var(--ease)}.pm-l li.on .holder{transform:translateY(-4px)}
-.pm-l.ov{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}.pm-l.ov.end{-webkit-mask:none;mask:none}
-.pm-n{color:var(--ink);font-weight:500}
-@media(max-width:860px){.pm-l{--pd:28px}}
-@media(max-width:560px){.pm-l{--pd:20px;gap:12px}.pmore .pcv{aspect-ratio:4/3}}
-@media(prefers-reduced-motion:reduce){.pm-l .holder{transition:none}}
+/* the card of platforms to come. On a phone its street is wider than the card: it slides left and right, so the boards stay large enough to read */
+.logo.p7{background:linear-gradient(180deg,#3a3a3a,#0c0c0d)}.logo.p7 b{position:relative;z-index:1;font:500 21px/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
+@media(max-width:560px){.pmore .pcv{aspect-ratio:4/3;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}.pmore .pcv::-webkit-scrollbar{display:none}.pmore .pcv>.art{right:auto;width:139%}}
 
 /* glossy flag bubbles */
 .dup{display:contents}
@@ -818,23 +812,14 @@ pre .c{color:var(--ter);font-style:normal}
     <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a silver camera on a wooden tripod frames a big setting sun crossed by thin clouds, the shot on its screen, with a glitter path on the sea, a sailboat, wet sand that mirrors the sky, footprints and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram engagement: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
    </article>
-   <!-- the ones to come, in the same frame as the others: pointing at a logo lights its board in the picture, and the other way round -->
+   <!-- the ones to come, in the same frame as the others: pointing at a board in the picture lights it -->
    <article class="pban pmore" id="more-platforms">
     <div class="pb-t">
-     <ul class="pm-l" aria-label="Platforms on the way">
-      <li data-n="TikTok"><span class="holder"><span class="logo tt"><svg role="img" aria-label="TikTok"><use href="#i-tiktok"/></svg></span></span></li>
-      <li data-n="Telegram"><span class="holder"><span class="logo tg"><svg role="img" aria-label="Telegram"><use href="#i-telegram"/></svg></span></span></li>
-      <li data-n="Spotify"><span class="holder"><span class="logo sp"><svg role="img" aria-label="Spotify"><use href="#i-spotify"/></svg></span></span></li>
-      <li data-n="Twitch"><span class="holder"><span class="logo tw"><svg role="img" aria-label="Twitch"><use href="#i-twitch"/></svg></span></span></li>
-      <li data-n="X"><span class="holder"><span class="logo xx"><svg role="img" aria-label="X"><use href="#i-x"/></svg></span></span></li>
-      <li data-n="Reddit"><span class="holder"><span class="logo rd"><svg role="img" aria-label="Reddit"><use href="#i-reddit"/></svg></span></span></li>
-      <li data-n="YouTube"><span class="holder"><span class="logo yt"><svg role="img" aria-label="YouTube"><use href="#i-youtube"/></svg></span></span></li>
-     </ul>
-     <h3>7 more platforms</h3>
-     <p>TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube, on the same network, API and dashboard.</p>
-     <div class="pb-m has"><p>On the way</p><p class="pm-n" aria-hidden="true"></p></div>
+     <span class="holder"><span class="logo p7"><b>+7</b></span></span>
+     <h3>More platforms</h3>
+     <p>TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube are on the way, with the same API and dashboard.</p>
     </div>
-    <div class="pcv"><div class="art" data-scene="signs" data-seed="4" data-reveal role="img" aria-label="Pixel art of Times Square at dusk after rain: Spotify, Twitch and X are stacked on the slim tower under the New Year's ball, TikTok, Telegram, Reddit and YouTube have boards along the buildings at the sides, skyscrapers rise behind, and people cross in front of waiting yellow cabs"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="pcv"><div class="art" data-scene="signs" data-seed="4" data-reveal role="img" aria-label="A photograph of Times Square at night in pixels, looking down Broadway to the tower at its end, with cabs on the avenue: the big billboards on both sides show TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube"><canvas></canvas><div class="dots"></div></div></div>
    </article>
   </div>
  </div>
@@ -2748,134 +2733,51 @@ const SC={
    x.putImageData(g.img,0,0)}
  },
 
- // ===== the platforms to come: Times Square at dusk after rain, drawn from photographs of it. The slim tower with its stack of screens and the ball,
- // boards along the dark blocks at its sides, skyscrapers behind, cabs at the crossing. The seven boards are the platforms, and the only adverts there are =====
- // The logos are the page's own symbols. NEON.at is the one being pointed at beside the picture, or -1: its board burns brighter and the rest sink back
- signs:{pal:'110f161a181f36181c1d202f27232a272c32501a202129423e292d1c46332c2e3e343439562a231d39562a325244383635374937255a22346750422e53353d3f3e48313b607e212e2d5c4f36435f423b5c514447414655633d3d833a282e43776a55304e4d545e4d473c4a6f484e63564666654a555036805c5759764d4a545566cd1c263b518645587c1eaa526f5d53e81820b3482816be54595d72866c3966616a7d6554775867308b82905a59df50165a66864c6398676a7c776b6c8b6f5ea3813afc5410227fc537c56b704ab36d758ba2715e7d757fec3d48657499916b79897b77977f676375aef96429fe2c5cb16870be943a7a80967c42d82c90de1e94ecb97f67958785aa8d707685b1ac7c89878aa08442eef979453ac0bd64cf8ae4ab32a6968ef264768692b89096acd6916d45a6ed955cefbd9f858099d2cc8a99b097ac99a1baf39e7094a2ccef8a8ad2af83b7aba324f4eed4a59aa7adc793b1e39adeaffed05eb48cee4ef3ede5c199f3a0afccbdb9b0badaf7b29ffef65aa0c5f5d0b5d7bdcbe9e0d4c5c1edd4fbc7c2c9defaf9e5d0ebd6eedcf5f5fcf9f0ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:60,
-  *geo(w,h,k){const ph=w<170,N=w*h,cx=(w-1)/2,hy=R0(h*(ph?.765:.738)),F=w*.56,EY=1.7,B=12,kx=w/233,ky=hy/93,hs=(a,b)=>hash(a+k*13,b),DG=Math.PI/180,TZ=85;
-   // the boards, in the order of the logos: [cells from the middle, cells above the horizon, wide, high, metres away, how far it is turned to the street]
-   const SG=(ph?[[-43,42.5,15.5,29,12,42],[-43,16,15.5,20,12,42],[0,54,20,17,TZ-.5,0],[0,36,20,17,TZ-.5,0],[0,18,20,17,TZ-.5,0],[43,16.5,15.5,20,12,42],[43,43,15.5,29,12,42]]:[[-92,48,27,50,12,42],[-54.5,37,17.5,33,19,42],[0,70,26,20.5,TZ-.5,0],[0,47.7,26,20.5,TZ-.5,0],[0,25.4,26,20.5,TZ-.5,0],[54.5,40,17.5,33,19,42],[92,51,27,50,12,42]]).map(([a,b,sw,sh,Z,th])=>{const u=ph?1:kx,v=ph?hy/67:ky,x=cx+a*u,cy=hy-b*v,sd=Math.sign(a),c=Math.cos(th*DG),W=sw*u/F*Z/c,H=sh*v/F*Z;
-     return{x,cy,hw:sw*u*(th?.8:.5),hh:sh*v/2,s:Math.sqrt(sw*sh*u*v)/Math.sqrt(c),Z,X:(x-cx)/F*Z,Y:EY+(hy-cy)/F*Z,W,H,m:Math.sqrt(W*H)*.55,dx:c,dz:-sd*Math.sin(th*DG),th}});
-   const BA=new Float32Array(N*3),AL=new Float32Array(N*3),PX=new Float32Array(N),PY=new Float32Array(N),PZ=new Float32Array(N),KD=new Uint8Array(N);// light with the boards off, how it takes theirs, where it is, and what: 0 sky, 1 a wall along the street, 2 the road, 3 a wall that faces us
-   // ---------- the towers: [from, to, top, metres away, metres deep, what it is made of, its steps in, lit crown] in cells, left and right of the middle ----------
-   const BX=[],HZ=[104,110,148],fog=Z=>1-Math.exp(-Math.max(0,Z-40)/520),tower=(a,b,top,Z,D,st,steps,cr)=>{let y0=0;(steps||[[1,1]]).forEach(([f,g],n)=>{const m=(a+b)/2,hf=(b-a)/2*f,Zf=Z+(1-f)*(b-a)*.3*kx/F*Z,Y=EY+top*g*ky/F*Z;BX.push({X0:(m-hf)*kx/F*Z,X1:(m+hf)*kx/F*Z,Y0:n?y0:-9,Y1:Y,Z0:Zf,Z1:Zf+D*f,st,id:BX.length*17+5,cr:cr&&n?1:0,f:fog(Z)});y0=Y})};
-   tower(-150,-88,135,46,18,0);tower(-85,-59,122,66,24,1);tower(-51,-34.5,86,150,42,0);tower(-31,-20,58,270,40,2,[[1,.8],[.66,1]]);tower(-46,-36,50,420,40,2);
-   tower(98,150,135,48,16,2);tower(70,103,126,72,26,0);tower(29,58,90,175,34,2,[[1,.66],[.76,.78],[.52,.89],[.3,.97],[.14,1]],1);tower(17.5,27.5,62,255,40,0);tower(15,24,40,360,40,2);
-   for(let i=0;i<14;i++){const a=-62+i*9+hs(i,2)*4;tower(a,a+6+hs(i,3)*5,13+hs(i,4)*20,480+i*17,30,2)}
-   tower(-15,15,ph?66:82.5,TZ,20,3);
-   const C3=new Float32Array(3);// what a wall of one of them gives off
-   const fac=(b,u,v,W,sd)=>{const id=b.id,H=b.Y1,up=.5+.5*Math.min(1,v/H);let r,g,l;
-    if(b.st===3){r=13;g=13;l=20;if(v>.6&&v<6.4){const e=(u%2.1<.22?.1:.8)*(v>4.6?1:.62);r+=250*e;g+=204*e;l+=146*e}}
-    else if(b.st===0){const T=[[.84,1,1.2],[.74,.96,1.1],[.98,1.02,1.16]][id%3],f=v/3.9|0,fv=v/3.9-f,c=u/1.55|0,bu=u/1.55-c,p=(.86+.28*hs(c+id,f))*up*(fv<.2?.6:1)*(bu<.1?.74:1);r=56*T[0]*p;g=72*T[1]*p;l=110*T[2]*p;if(fv>.24&&bu>.1&&hs(id+3,f)<.5&&hs((c>>1)*3+id,f*5)<.5){const e=.2+.42*hs(c,f+id),q=hs(id,f+9)<.3;r+=(q?196:255)*e;g+=(q?214:204)*e;l+=(q?255:140)*e}}
-    else if(b.st===1){const f=v/3.6|0,fv=v/3.6-f,c=u/1.9|0,bu=u/1.9-c;if(bu<.46){r=68*up;g=60*up;l=74*up}else{r=15;g=18;l=34;if(fv>.3&&hs(c*3+id,f*7)<.24){const e=.3+.5*hs(c,f);r+=255*e;g+=186*e;l+=104*e}}}
-    else{const f=v/3.5|0,fv=v/3.5-f,c=u/2.5|0,bu=u/2.5-c,p=up*(.93+.14*hs(c+id,f+3));r=(92+12*(id%3))*p;g=(86+7*(id%3))*p;l=(102-4*(id%3))*p;if(bu>.28&&bu<.74&&fv>.28&&fv<.84){r=18;g=21;l=38;if(hs(c*5+id,f*3)<.34){const e=.34+.56*hs(c+2,f+id);r+=255*e;g+=180*e;l+=92*e}}}
-    if(b.cr){const q=(v-b.Y0)/Math.max(1,b.Y1-b.Y0),e=(.98*(1-q)**1.6+.05)*(sd?.55:1);r=r*.8+236*e;g=g*.75+128*e;l=l*.7+46*e;if(q>.9){r*=.6;g*=.55;l*=.6}}
-    const s=sd===0?1:sd>0?.7:.84,gl=.42*Math.exp(-v/20);C3[0]=mix(r*s+96*gl,HZ[0],b.f);C3[1]=mix(g*s+92*gl,HZ[1],b.f);C3[2]=mix(l*s+112*gl,HZ[2],b.f)};
-   // ---------- the dark blocks along the street that carry the boards: [from, to, height, kind] ----------
-   const ROW=[-1,1].map(sd=>{const A=[];let z=1,i=0;while(z<TZ+30){const L=10+hs(i+sd*40,1)*9;A.push({a:z,b:z+L,H:(ph?15:16)+hs(i+sd*40,2)*6-(z>40?4:0),id:i*7+(sd>0?300:0)+50,al:[[.3,.31,.36],[.38,.35,.34],[.22,.24,.3],[.42,.38,.36]][(hs(i+sd*40,3)*4)|0],shop:[[255,214,156],[255,236,206],[206,226,255],[255,196,130]][(hs(i+sd*40,4)*4)|0],rib:[[255,240,214],[255,206,130],[196,222,255]][(hs(i+sd*40,6)*3)|0],mq:hs(i+sd*40,7)<.5});z+=L;i++}return A});
-   const OUT=new Float32Array(6);
-   const wall=(si,Z,Y)=>{const R=ROW[si];let q=null;for(const b of R)if(Z<b.b){q=b;break}if(!q||Y>q.H)return false;const u=Z-q.a,L=q.b-q.a;let e0=0,e1=0,e2=0,[a0,a1,a2]=q.al;
-    if(Math.min(u,L-u)<.14){a0=a1=a2=.12}else if(Y>q.H-.5){a0*=1.5;a1*=1.5;a2*=1.5}
-    else if(Y<4.1){if(Y<.3||u<.4||u>L-.4){a0*=.5;a1*=.5;a2*=.5}else{const f=((u-.4)/1.7)%1;if(f<.06||Y>3.9||Math.abs(Y-2.9)<.06){a0=a1=a2=.07}else{const c=((u*2.2)|0)+q.id,sh=Y<2.2?.34+.5*hs(c,(Y*2.2)|0):.96;e0=q.shop[0]*sh*.86;e1=q.shop[1]*sh*.86;e2=q.shop[2]*sh*.86;a0=a1=a2=.08}}}
-    else if(Y<5.1){const v=q.mq?(Y<4.35?1:.34):.16;e0=q.rib[0]*v;e1=q.rib[1]*v;e2=q.rib[2]*v;a0=a1=a2=.16}
-    else{const f=(Y-5.1)/3.3,j=f|0,v=f-j,p=(u/1.5)%1,i=(u/1.5)|0;if(v<.09){a0*=1.4;a1*=1.4;a2*=1.4}else if(p>.12&&v>.22&&v<.88){e0=5;e1=8;e2=18;a0=.34;a1=.36;a2=.42;if(hs(i+q.id*3,j+q.id)<.2){const s=.24+.4*hs(i,j);e0=255*s;e1=196*s;e2=124*s}}}
-    OUT[0]=e0;OUT[1]=e1;OUT[2]=e2;OUT[3]=a0;OUT[4]=a1;OUT[5]=a2;return true};
-   const SKY=[[0,[196,150,140]],[.1,[152,136,158]],[.32,[84,108,162]],[.68,[44,68,126]],[1,[26,43,94]]],S4=[.125,.375,.625,.875];
-   for(const b of BX){// where on the picture it can be
-    const xs=[b.X0/b.Z0,b.X1/b.Z0,b.X0/b.Z1,b.X1/b.Z1];b.c0=cx+Math.min(...xs)*F-1;b.c1=cx+Math.max(...xs)*F+1;b.r0=hy-(b.Y1-EY)/b.Z0*F-1}
-   BX.sort((a,b)=>a.Z0-b.Z0);
-   for(let r=0;r<h;r++){yield;for(let c=0;c<w;c++){const i=r*w+c,o=i*3,L=BX.filter(b=>c>=b.c0&&c<=b.c1&&r>=b.r0);let n1=0,n3=0,E0=0,E1=0,E2=0,A0=0,A1=0,A2=0,nn=0,bz=0;
-     const dC=(c-cx)/F,dR=(hy-r)/F;{const Zw=B/Math.max(1e-5,Math.abs(dC)),Zg=dR<0?EY/-dR:1e9;if(Zg<Zw&&Zg<TZ){KD[i]=2;PX[i]=dC*Zg;PZ[i]=Zg;continue}}
-     for(const sy of S4)for(const sx of S4){const dx=(c+sx-.5-cx)/F,dy=(hy-(r+sy-.5))/F,Zw=B/Math.max(1e-5,Math.abs(dx)),Y=EY+dy*Zw;nn++;
-       if(Zw<TZ+28&&wall(dx>0?1:0,Zw,Y)){n1++;const gl=Math.exp(-Y/11),f=fog(Zw);E0+=mix(OUT[0]+OUT[3]*(66+110*gl),HZ[0],f);E1+=mix(OUT[1]+OUT[4]*(78+100*gl),HZ[1],f);E2+=mix(OUT[2]+OUT[5]*(122+108*gl),HZ[2],f);A0+=OUT[3];A1+=OUT[4];A2+=OUT[5];continue}
-       let bt=1e9,bb=null,bu=0,bs=0;for(const b of L){if(b.Z0>=bt)break;let y=EY+dy*b.Z0,x=dx*b.Z0;if(x>=b.X0&&x<=b.X1&&y<=b.Y1&&y>=b.Y0){bt=b.Z0;bb=b;bu=x-b.X0;bs=0;continue}
-        const X=dx<0?b.X1:b.X0;if(X*dx>0){const t=X/dx;if(t>b.Z0&&t<b.Z1&&t<bt){y=EY+dy*t;if(y<=b.Y1&&y>=b.Y0){bt=t;bb=b;bu=t-b.Z0;bs=dx<0?1:-1}}}}
-       if(bb){fac(bb,bu,EY+dy*bt,0,bs);E0+=C3[0];E1+=C3[1];E2+=C3[2];if(bt<130){const q=bb.st===3?.05:.2;n3++;bz+=bt;A0+=q;A1+=q;A2+=q}continue}
-       const u=cl(1-(r+sy-.5)/hy);let q=0;while(q<SKY.length-2&&u>SKY[q+1][0])q++;const[a,A]=SKY[q],[b,C]=SKY[q+1],f=cl((u-a)/(b-a)),cd=sm(.5,.72,fbm(c*.022*(233/w)+k,r*.1+2,4))*(.9-u*.6);E0+=mix(A[0],C[0],f)+40*cd;E1+=mix(A[1],C[1],f)+26*cd;E2+=mix(A[2],C[2],f)+24*cd}
-     BA[o]=E0/nn;BA[o+1]=E1/nn;BA[o+2]=E2/nn;AL[o]=A0/nn;AL[o+1]=A1/nn;AL[o+2]=A2/nn;
-     if(n1>=8){const Zw=B/Math.max(1e-5,Math.abs(dC));KD[i]=1;PX[i]=Math.sign(dC)*B;PZ[i]=Zw;PY[i]=EY+dR*Zw}else if(n3>=8){const Z=bz/n3;KD[i]=3;PX[i]=dC*Z;PZ[i]=Z;PY[i]=EY+dR*Z}}}
-   const pr=(X,Y,Z)=>[cx+X*F/Z,hy-(Y-EY)*F/Z],px=(c,r,C,a=1,al=null)=>{c=R0(c);r=R0(r);if(c<0||r<0||c>=w||r>=h)return;const i=r*w+c,o=i*3;if(KD[i]===2)return;for(let m=0;m<3;m++){BA[o+m]=mix(BA[o+m],C[m],a);if(al!=null)AL[o+m]=mix(AL[o+m],al,a)}},
-    line=(A,Bq,C,a,al)=>{const n=Math.max(2,Math.ceil(Math.max(Math.abs(A[0]-Bq[0]),Math.abs(A[1]-Bq[1]))));for(let i=0;i<=n;i++){const u=i/n;px(mix(A[0],Bq[0],u),mix(A[1],Bq[1],u),C,a,al)}},
-    glow=(x,y,R,C,a)=>{for(let r=R0(y-R);r<=y+R;r++)for(let c=R0(x-R);c<=x+R;c++){if(c<0||r<0||c>=w||r>=h)continue;const d=Math.hypot(c-x,r-y)/R,o=(r*w+c)*3;if(d<1&&KD[r*w+c]!==2)for(let m=0;m<3;m++)BA[o+m]+=C[m]*a*(1-d)**2}};
-   // a mast, the globe on the stepped tower, and the ball on its pole
-   {const s=kx;line([cx+22.5*s,hy-62*ky],[cx+22.5*s,hy-84*ky],[66,76,112],.9,.1);px(cx+22.5*s,hy-84*ky,[255,70,60],1,0);if(!ph)for(let n=0;n<2;n++)px(cx+43.5*s,hy-85*ky-n,[255,214,150],1,0);
-    if(!ph){line([cx,hy-82*ky],[cx,hy-88*ky],[96,100,124],1,.1);const y=hy-87.4*ky;glow(cx,y,7,[190,214,255],.5);for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++)if(r*r+c*c<6.2)px(cx+c,y+r,(r+c)&1?[255,246,232]:[150,196,255],1,0)}}
-   // the running strip at the foot of the tower
-   const st0=SG[4].cy+SG[4].hh,TK={y:R0(st0+(ph?1:2)),x0:R0(cx-14.4*kx),x1:R0(cx+14.4*kx)};if(!ph)for(let r=TK.y-1;r<=TK.y+5;r++)for(let c=TK.x0;c<=TK.x1;c++)px(c,r,[9,8,14],1,.04);
-   // lamp posts with their bent arms, and a signal
-   for(const sd of[-1,1]){const X=sd*(ph?6.2:6.6),Z=ph?19:23.5,a=pr(X,0,Z),b=pr(X,8.4,Z),c=pr(X-sd*2.1,9,Z);line(a,b,[40,44,58],1,.3);if(!ph)line([a[0]+sd,a[1]],[b[0]+sd,mix(a[1],b[1],.5)],[28,31,44],1,.3);line(b,[mix(b[0],c[0],.5),c[1]],[40,44,58],1,.3);line([mix(b[0],c[0],.5),c[1]],c,[40,44,58],1,.3);glow(c[0],c[1]+1,ph?5:8,[255,226,180],.55);px(c[0],c[1]+1,[255,246,220],1,0);px(c[0]-sd,c[1]+1,[255,246,220],1,0);
-    if(sd>0&&!ph){const q=pr(X-2.4,5.9,Z);line(pr(X,6.5,Z),[q[0],q[1]-2],[40,44,58],1,.3);for(let r=-2;r<=4;r++)for(let m=-1;m<=1;m++)px(q[0]+m,q[1]+r,m?[214,158,26]:r===-1?[255,62,48]:r===1||r===3?[44,38,26]:[214,158,26],1,.2);glow(q[0],q[1]-1,4,[255,70,50],.4)}}
-   // ---------- the boards: each drawn flat, then stood up in the square ----------
-   const PT=id=>[...document.querySelectorAll(id==='tiktok'?'#ttk':'#i-'+id+' path')].map(e=>new Path2D(e.getAttribute('d'))),WH=[255,252,246],NK=[20,20,27],
-    LG=[[NK,[176,222,255],[[PT('tiktok')[0],[36,244,238],0,-1.1,-.7],[PT('tiktok')[0],[254,44,92],0,1.1,.7],[PT('tiktok')[0],WH]]],[[30,148,236],[50,156,255],[[PT('telegram')[0],WH]]],[[22,190,84],[40,222,110],[[PT('spotify')[0],WH]]],[[132,66,238],[150,92,255],[[PT('twitch')[0],WH]]],
-     [NK,[214,222,255],[[PT('x')[0],WH]]],[[252,84,16],[255,104,34],[[PT('reddit')[0],WH,'evenodd']]],[[232,24,32],[255,56,54],[[PT('youtube')[0],WH]]]];
-   const cv=document.createElement('canvas'),x2=cv.getContext('2d',{willReadFrequently:true}),back=SG.map((_,i)=>i).sort((a,b)=>SG[b].Z-SG[a].Z);
-   for(const i of back){const q=SG[i],[BG,HU,PA]=LG[i],K=12,tw=Math.round(q.W*F/q.Z*K),th=Math.round(q.H*F/q.Z*K),fr=(q.Z<30?1.1:.5)*K;cv.width=tw;cv.height=th;q.hue=HU;
-    x2.fillStyle='#101018';x2.fillRect(0,0,tw,th);x2.fillStyle=grad(x2,0,fr,0,th-fr,[[0,`rgb(${BG.map(v=>mix(v,255,.24))})`],[.44,`rgb(${BG.map(v=>mix(v,255,.07))})`],[1,`rgb(${BG.map(v=>v*.84)})`]]);x2.fillRect(fr,fr,tw-2*fr,th-2*fr);
-    const tg=i===1?1.5:1,z=Math.min(tw,th)*[.74,.74,.8,.74,.68,.86,.84][i]/24*tg,ct=i===1?[11.3,12.1]:i===5?[12,11.2]:[12,12];x2.save();x2.translate(tw/2-ct[0]*z,th/2-ct[1]*z);x2.scale(z,z);for(const[p,C,st,dx=0,dy=0]of PA){x2.save();x2.translate(dx,dy);x2.fillStyle=`rgb(${C})`;x2.fill(p,st||'nonzero');x2.restore()}x2.restore();
-    const T=x2.getImageData(0,0,tw,th).data,at=(a,b,o=0)=>pr(q.X+a*q.dx,q.Y+b,q.Z+a*q.dz+o),co=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>at(a*q.W,b*q.H));
-    q.gx=Math.floor(Math.min(...co.map(p=>p[0])))-1;q.gy=Math.floor(Math.min(...co.map(p=>p[1])))-1;const gw=q.gw=Math.ceil(Math.max(...co.map(p=>p[0])))+2-q.gx,gh=q.gh=Math.ceil(Math.max(...co.map(p=>p[1])))+2-q.gy,A=q.A=new Float32Array(gw*gh),E=q.E=new Float32Array(gw*gh*3),SU=q.SU=new Float32Array(gw*gh);
-    // the steel behind it, and its thickness
-    const sd=Math.sign(q.X);if(q.th){for(const v of[-.3,.3]){const a=at(-sd*q.W*.3,v*q.H,.5),b=pr(sd*B,q.Y+v*q.H,q.Z+1.5);line(a,b,[34,36,48],1,.1)}
-     for(let n=6;n>0;n--){const o=.11*n;for(let r=-2;r<=gh;r++)for(let c=-2;c<=gw+1;c++){const X=(q.gx+c-cx)/F,Y=(hy-q.gy-r)/F,t=(q.X*q.dz-(q.Z+o)*q.dx)/(X*q.dz-q.dx),a=(X*t-q.X)*q.dx+(t-q.Z-o)*q.dz,b=EY+Y*t-q.Y;if(Math.abs(a)<q.W/2&&Math.abs(b)<q.H/2)px(q.gx+c,q.gy+r,[30-n*2,31-n*2,42-n*3],1,.2)}}}
-    for(let r=0;r<gh;r++)for(let c=0;c<gw;c++){let n=0,e0=0,e1=0,e2=0,us=0;for(const sy of S4)for(const sx of S4){const X=(q.gx+c+sx-.5-cx)/F,Y=(hy-(q.gy+r+sy-.5))/F,t=(q.X*q.dz-q.Z*q.dx)/(X*q.dz-q.dx),a=((X*t-q.X)*q.dx+(t-q.Z)*q.dz)/q.W+.5,b=.5-(EY+Y*t-q.Y)/q.H;if(a<0||b<0||a>=1||b>=1)continue;const o=((b*th|0)*tw+(a*tw|0))*4;n++;e0+=T[o];e1+=T[o+1];e2+=T[o+2];us+=a+b*.45}
-      if(!n)continue;const j=r*gw+c;A[j]=sm(.2,.8,n/16);E[j*3]=e0/n*A[j];E[j*3+1]=e1/n*A[j];E[j*3+2]=e2/n*A[j];SU[j]=us/n;px(q.gx+c,q.gy+r,[10+e0/n*.09,10+e1/n*.09,16+e2/n*.09],A[j],.05)}
-    yield}
-   // what each one throws: on the walls round it, and a little in the damp air
-   for(const q of SG){const L=q.L=new Float32Array(N*3),[H0,H1,H2]=q.hue;for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;if(KD[i]!==1&&KD[i]!==3)continue;const sd=PX[i]>0?1:-1,a=KD[i]===1?B-sd*q.X:PX[i]-q.X,b=PY[i]-q.Y,d=PZ[i]-q.Z,d2=a*a+b*b+d*d,nl=KD[i]===1?a/Math.sqrt(d2):Math.max(0,d/Math.sqrt(d2))*.7,e=2.6*q.m*q.m*Math.min(1.2,nl+.08)/(d2+1.6),o=i*3;L[o]=H0*AL[o]*e;L[o+1]=H1*AL[o+1]*e;L[o+2]=H2*AL[o+2]*e}
-    yield;const gw=q.gw,gh=q.gh,M=R0(q.s*.7),X0=q.gx-M,Y0=q.gy-M,bw=gw+2*M,bh=gh+2*M;
-    const blur=(rad,g)=>{let a=new Float32Array(bw*bh*3),b=new Float32Array(bw*bh*3);for(let r=0;r<gh;r++)for(let c=0;c<gw;c++)for(let m=0;m<3;m++)a[((r+M)*bw+c+M)*3+m]=q.E[(r*gw+c)*3+m]*.6+q.hue[m]*.3*q.A[r*gw+c];
-     const n=2*rad+1;for(let p=0;p<3;p++)for(let m=0;m<3;m++){for(let r=0;r<bh;r++){let v=0;for(let c=-rad;c<bw;c++){if(c+rad<bw)v+=a[(r*bw+c+rad)*3+m];if(c-rad-1>=0)v-=a[(r*bw+c-rad-1)*3+m];if(c>=0)b[(r*bw+c)*3+m]=v/n}}
-       for(let c=0;c<bw;c++){let v=0;for(let r=-rad;r<bh;r++){if(r+rad<bh)v+=b[((r+rad)*bw+c)*3+m];if(r-rad-1>=0)v-=b[((r-rad-1)*bw+c)*3+m];if(r>=0)a[(r*bw+c)*3+m]=v/n}}}
-     for(let r=0;r<bh;r++)for(let c=0;c<bw;c++){const R=Y0+r,C=X0+c;if(R<0||C<0||R>=h||C>=w||KD[R*w+C]===2)continue;const o=(R*w+C)*3,j=(r*bw+c)*3;for(let m=0;m<3;m++)L[o+m]+=a[j+m]*g}};
-    blur(Math.max(1,R0(q.s*.05)),.16);blur(Math.max(2,R0(q.s*.16)),.24);yield}
-   // ---------- the road: standing water, its grain, its paint, and where each cell looks when it mirrors the square ----------
-   const GI=[],GP=[];for(let r=hy;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;if(KD[i]!==2)continue;const X=PX[i],Z=PZ[i],ax=Math.abs(X),walk=ax>8,pd=walk?.2*sm(.5,.7,fbm(X*.6+4,Z*.5,3)):sm(.46,.64,fbm(X*.3+k,Z*.17+3,3)),b0=hy+EY*Math.abs(c-cx)/B,src=2*hy-r+2*EY*Math.abs(c-cx)/B,d=Math.max(0,r-b0);
-     let g=walk?((Math.abs((Z*.8)%1)<.07||Math.abs((ax*.8)%1)<.06)?.7:1.15):.86+.28*hs(c*3,r*5),w0=0,w1=0,w2=0;if(ax>7.85&&ax<8.15)g*=1.5;
-     const zb=!walk&&Z>8.9&&Z<12.3&&((X/1.3)%1+1)%1<.52,ln=!walk&&Z>13&&(Math.abs(ax-4.2)<.09||ax<.09)&&((Z*.2)%1+1)%1<.5;if(zb||ln){const t=.7+.3*hs(c,r);g*=1.35;w0=58*t;w1=60*t;w2=70*t}
-     const q=ROW[X>0?1:0].find(b=>Z<b.b);if(q){const e=Math.exp(-(B-ax)/2.2)*.3*Math.exp(-Z/70);w0+=q.shop[0]*e;w1+=q.shop[1]*e;w2+=q.shop[2]*e}
-     GI.push(i);GP.push(src,d,pd,g,w0,w1,w2,cl((r-h*.86)/(h*.2)),1/(1+Z*.1))}
-   // ---------- people on the pavements, drawn once ----------
-   const CR=[],CO=[[34,34,46],[62,40,42],[30,42,66],[78,52,42],[42,48,52],[96,80,70],[70,32,38]];{const P=[];for(const sd of[-1,1])for(let i=0;i<(ph?16:30);i++)P.push([sd*(8.5+hs(i+sd*50,61)*2.9),11+hs(i+sd*50,62)**1.4*52,hs(i+sd*50,63),i]);P.sort((a,b)=>b[1]-a[1]).forEach(([X,Z,q,id])=>{const s=F/Z,gx=cx+X*s,gy=hy+EY*s,hh=1.62+.2*q,C=CO[(q*97|0)%7],f=fog(Z);for(let r=0;r<=Math.ceil(hh*s);r++)for(let c=-Math.ceil(.34*s);c<=Math.ceil(.34*s);c++){let n=0,sk=0,rm2=0;for(const a of[.2,.5,.8])for(const b of[.2,.5,.8]){const u=(c+a-.5)/s,y=(r+b-.5)/s;if(Math.hypot(u,(y-hh+.14)*.9)<.13){n++;sk++}else if(y>.76&&y<hh-.24&&Math.abs(u)<.23+.05*(1.4-y)){n++;if(u*Math.sign(-X)>.1)rm2++}else if(y<=.78&&y>=0&&(Math.abs(u-.11)<.06||Math.abs(u+.11)<.06))n++}
-      if(!n)continue;const cc=R0(gx+c),rr=R0(gy-r);if(cc<0||rr<0||cc>=w||rr>=h)continue;CR.push((rr*w+cc)*4,mix(C[0]+sk*(id%3?17:5)+rm2*12,HZ[0],f),mix(C[1]+sk*(id%3?12:4)+rm2*12,HZ[1],f),mix(C[2]+sk*(id%3?9:4)+rm2*15,HZ[2],f),Math.min(1,n/6))}})}
-   return{ph,cx,hy,F,EY,B,SG,TK,ORD:back,CR:Float32Array.from(CR),BA,I:new Float32Array(7),U:new Float32Array(N*3),V:new Float32Array(N*3),GI:Int32Array.from(GI),GP:Float32Array.from(GP),KD,last:null,im:null}},
-  bg(x,w,h,k,g){x.fillStyle='#11182e';x.fillRect(0,0,w,h)},
-  fr(x,w,h,t,k,g){const{ph,cx,hy,F,EY,SG,TK,CR,BA,I,U,V,GI,GP,KD}=g,still=rm.matches;
+ // ===== the platforms to come: a real photograph of Times Square, looking down Broadway, in the same cells as the other scenes. Its seven largest boards are
+ // dark in the picture (scenes/times-square.webp, scenes/LICENSE.txt) and lit here, each with one of the platforms =====
+ // The logos are the page's own symbols. NEON.at is the board being pointed at, or -1: it burns brighter and the rest sink back
+ signs:{pal:'0302020807071807081211112114112d0c0d1210251a1b1b301c172424214213151816412b1c2b1f3726302b2844241b5619161d30453c332a2d224a681d19452a342013712f3940592e26453b35523e2979261a3b4c3d375d378e211c4343476e3d2e37465f5b3a475348427b2d3b32347d634f33913a23a52e264c535b5c554c7f4b346b4c51745d3ef40818626056af4822477e553d58862c9e533e6d73955d391eb856635f6bf21724934b517a5e5a6d6a5e6036a1816c4a3650b2be354826bc5adf4c1782487ac65a272f8e8faf65389675425f658e727071f852108f6a658a7b5d7c78703d7eaaa7834bf95e1f758d79cb773cb2606d258bd2fe2c5c80709a7a848f8d837d783bdba47c729a8d70b8934ef148633772f454d3773eb5af229aea8240ec6698b08ba87d97928d329ee7b49c72cfa44f8d52e9b89389b080a4c863aea4a298f48d5f4fb9df99a0b1ea7c89ee55b0cdb07be2bb5d85b9c524f4eeb8aea39fcf9c8af09259d1e2aa7ee9adb5bef2d56eeba8a652f5f4c6c0b9c3a0dfe28ce59dd5e3f2c8acbfedc9d5d7d5efb7f3b5f2f4f0cfecebe9e9f6faf5ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:80,load:'scenes/times-square.webp',
+  *geo(w,h,k){const N=w*h,IW=1024,IH=554,z=Math.max(w/IW,h/IH),ox=(w-IW*z)/2,oy=Math.min(0,(h-IH*z)*.3),mk=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
+   // the photograph, down to one value a cell in two steps, so nothing of it shimmers
+   const a=mk(w*2,h*2),ax=a.getContext('2d'),b=mk(w,h),bx=b.getContext('2d',{willReadFrequently:true});ax.imageSmoothingQuality=bx.imageSmoothingQuality='high';ax.drawImage(this.ok,ox*2,oy*2,IW*z*2,IH*z*2);bx.drawImage(a,0,0,w,h);const D=bx.getImageData(0,0,w,h).data,BA=new Float32Array(N*3);for(let i=0;i<N;i++)for(let m=0;m<3;m++)BA[i*3+m]=D[i*4+m];yield;
+   const PT=id=>[...document.querySelectorAll(id==='tiktok'?'#ttk':'#i-'+id+' path')].map(e=>new Path2D(e.getAttribute('d')))[0],WH=[255,255,252],NK=[17,17,22];
+   // the boards, left to right: [corners in the photograph from the top left round, width and height, colour, logo, its size, its middle, its parts, what its light is]
+   const BD=[['tiktok',[-14,-140,192,60,166,236,-14,160],[345,394],NK,.62,[.59,.62],[[[36,244,238],-1.1,-.7],[[254,44,92],1.1,.7],[WH,0,0]],[120,150,170]],
+     ['telegram',[204,83,343,199,305,321,180,276],[345,354],[34,154,234],.64,[.5,.5],[[WH,0,0]],[60,160,255]],
+     ['spotify',[342,210,411,266,408,365,327,330],[292,384],[24,186,82],.8,[.5,.5],[[WH,0,0]],[50,220,110]],
+     ['twitch',[647,256,724,242,728,353,650,358],[266,366],[130,64,236],.84,[.5,.5],[[WH,0,0]],[150,96,255]],
+     ['x',[726,266,818,226,823,351,728,362],[288,334],NK,.76,[.5,.48],[[WH,0,0]],[150,154,170]],
+     ['reddit',[818,226,1030,112,1030,310,823,351],[410,334],[248,82,16],.78,[.5,.51],[[WH,0,0]],[255,110,40]],
+     ['youtube',[721,133,1024,-200,1024,93,726,265],[480,334],[236,239,236],.8,[.44,.56],[[[244,8,24],0,0]],[255,236,226]]];
+   const SG=[],x=mk(8,8).getContext('2d',{willReadFrequently:true}),S4=[.125,.375,.625,.875];
+   for(const[id,q0,[tw,th],C,sz,[u0,v0],PA,HU]of BD){const q=q0.map((v,i)=>v*z+(i&1?oy:ox));x.canvas.width=tw;x.canvas.height=th;
+    x.fillStyle=grad(x,0,0,0,th,[[0,`rgb(${C.map(v=>mix(v,255,.1))})`],[.5,`rgb(${C})`],[1,`rgb(${C.map(v=>v*.86)})`]]);x.fillRect(0,0,tw,th);const g=id==='telegram'?1.5:1,s=Math.min(tw,th)*sz/24*g,ct=id==='telegram'?[11.3,12.1]:id==='reddit'?[12,11.3]:[12,12];x.translate(tw*u0-ct[0]*s,th*v0-ct[1]*s);x.scale(s,s);for(const[c,dx,dy]of PA){x.save();x.translate(dx,dy);x.fillStyle=`rgb(${c})`;x.fill(PT(id),id==='reddit'?'evenodd':'nonzero');x.restore()}x.setTransform(1,0,0,1,0,0);const T=x.getImageData(0,0,tw,th).data;
+    // from a point of the picture back to a point of the board
+    const[x0,y0,x1,y1,x2,y2,x3,y3]=q,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,d1=x1-x2,d2=x3-x2,e1=y1-y2,e2=y3-y2,dt=d1*e2-d2*e1,G=(sx*e2-d2*sy)/dt,Hh=(d1*sy-sx*e1)/dt,A=x1-x0+G*x1,B=x3-x0+Hh*x3,Dd=y1-y0+G*y1,E1=y3-y0+Hh*y3,I0=E1-y0*Hh,I1=x0*Hh-B,I2=B*y0-x0*E1,J0=y0*G-Dd,J1=A-x0*G,J2=x0*Dd-A*y0,K0=Dd*Hh-E1*G,K1=B*G-A*Hh,K2=A*E1-B*Dd;
+    const gx=Math.max(0,Math.floor(Math.min(x0,x1,x2,x3))),gy=Math.max(0,Math.floor(Math.min(y0,y1,y2,y3))),gw=Math.min(w,Math.ceil(Math.max(x0,x1,x2,x3))+1)-gx,gh=Math.min(h,Math.ceil(Math.max(y0,y1,y2,y3))+1)-gy,AL=new Float32Array(gw*gh),E=new Float32Array(gw*gh*3),SU=new Float32Array(gw*gh);
+    for(let r=0;r<gh;r++)for(let c=0;c<gw;c++){let n=0,a0=0,a1=0,a2=0,su=0;for(const sy2 of S4)for(const sx2 of S4){const X=gx+c+sx2,Y=gy+r+sy2,W=K0*X+K1*Y+K2,u=(I0*X+I1*Y+I2)/W,v=(J0*X+J1*Y+J2)/W;if(!(u>=0&&v>=0&&u<1&&v<1))continue;const o=((v*th|0)*tw+(u*tw|0))*4;n++;a0+=T[o];a1+=T[o+1];a2+=T[o+2];su+=u+v*.5}if(!n)continue;const j=r*gw+c;AL[j]=n/16;E[j*3]=a0/n;E[j*3+1]=a1/n;E[j*3+2]=a2/n;SU[j]=su/n}
+    SG.push({id,q,gx,gy,gw,gh,A:AL,E,SU,hue:HU});yield}
+   // on any board: nothing of another one's glow falls there
+   const ON=new Float32Array(N);for(const q of SG)for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const i=(r+q.gy)*w+c+q.gx;ON[i]=Math.max(ON[i],q.A[r*q.gw+c])}
+   // the glow of each in the air round it, and on whatever it finds there
+   for(const q of SG){const L=q.L=new Float32Array(N*3);for(const[rad,g]of[[Math.max(1,R0(w*.011)),.2],[Math.max(3,R0(w*.045)),.26]]){let a=new Float32Array(N),b2=new Float32Array(N);for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++)a[(r+q.gy)*w+c+q.gx]=q.A[r*q.gw+c];const n=2*rad+1;
+      for(let p=0;p<3;p++){for(let r=0;r<h;r++){let v=0;for(let c=-rad;c<w;c++){if(c+rad<w)v+=a[r*w+c+rad];if(c-rad-1>=0)v-=a[r*w+c-rad-1];if(c>=0)b2[r*w+c]=v/n}}for(let c=0;c<w;c++){let v=0;for(let r=-rad;r<h;r++){if(r+rad<h)v+=b2[(r+rad)*w+c];if(r-rad-1>=0)v-=b2[(r-rad-1)*w+c];if(r>=0)a[r*w+c]=v/n}}}
+      for(let i=0;i<N;i++){const e=a[i]*g*(1-ON[i]);if(e>.002)for(let m=0;m<3;m++)L[i*3+m]+=q.hue[m]*e*(.5+BA[i*3+m]/150)}}yield}
+   // the small screens and lamps far down the avenue, which never keep quite still
+   const TW=[];for(let r=R0(150*z+oy);r<Math.min(h,R0(470*z+oy));r++)for(let c=R0(420*z+ox);c<R0(645*z+ox);c++){const i=r*w+c;if(c>=0&&c<w&&r>=0&&Math.max(BA[i*3],BA[i*3+1],BA[i*3+2])>120)TW.push(i,hash(c>>1,r>>2))}
+   return{SG,BA,TW,I:new Float32Array(7),U:new Float32Array(N*3),last:null,im:null}},
+  bg(x,w,h,k,g){x.fillStyle='#0b0c12';x.fillRect(0,0,w,h)},
+  fr(x,w,h,t,k,g){const{SG,BA,TW,I,U}=g,still=rm.matches;
    // how bright each board is: they come on one after another the first time they are seen, then follow the pointer
    if(g.t0==null){g.t0=NEON.lit?-99:t;g.lt=t}const dt=Math.min(.2,Math.max(0,t-g.lt));g.lt=t;let ch=!g.last;
-   SG.forEach((q,i)=>{const a=t-g.t0-.5-.22*[3,1,5,0,4,2,6][i];let v=NEON.at<0?1:NEON.at===i?1.25:.2;if(still)I[i]=v;else if(a<0)I[i]=0;else if(a<.62)I[i]=[.9,0,.55,.1,1,.35,1][Math.min(6,(a/.09)|0)];
+   SG.forEach((q,i)=>{const a=t-g.t0-.5-.22*[3,1,5,0,4,2,6][i];let v=NEON.at<0?1:NEON.at===i?1.12:.22;if(still)I[i]=v;else if(a<0)I[i]=0;else if(a<.62)I[i]=[.9,0,.55,.1,1,.35,1][Math.min(6,(a/.09)|0)];
     else{NEON.lit=1;const e=I[i]+(v-I[i])*(1-Math.exp(-dt*9));I[i]=Math.abs(e-v)<.01?v:e}if(!g.last||Math.abs(I[i]-g.last[i])>.004)ch=true});
    if(ch){g.last=I.slice();U.set(BA);SG.forEach((q,i)=>{const v=I[i],L=q.L;if(v>0)for(let j=0;j<U.length;j++)U[j]+=L[j]*v});
-    g.ORD.forEach(i=>{const q=SG[i],v=Math.min(1,I[i]),gw=q.gw;if(v<=0)return;for(let r=0;r<q.gh;r++)for(let c=0;c<gw;c++){const j=r*gw+c,a=q.A[j]*v,C=q.gx+c,R=q.gy+r;if(a<=0||C<0||C>=w||R<0||R>=h)continue;const o=(R*w+C)*3;for(let m=0;m<3;m++)U[o+m]=mix(U[o+m],q.E[j*3+m]/Math.max(.01,q.A[j]),a)}});
-    // the wet road: a fairly sharp mirror where water stands, long soft streaks where it is only damp
-    const P=new Float64Array((h+1)*w*3);for(let r=0;r<h;r++)for(let c=0;c<w*3;c++){const o=r*w*3+c;P[o+w*3]=P[o]+(KD[r*w+(c/3|0)]===2?0:U[o])}
-    const col=(c,a,b,m)=>{a=a<0?0:a|0;b=b>h?h:b|0;return b>a?(P[(b*w+c)*3+m]-P[(a*w+c)*3+m])/(b-a):0};
-    for(let n=0;n<GI.length;n++){const i=GI[n],o=i*3,p=n*9,c=i%w,src=GP[p],d=GP[p+1],pd=GP[p+2],gr=GP[p+3];for(let m=0;m<3;m++){const A=col(c,src-1-d*.05,src+2+d*.05,m),Bq=col(c,src-3-d*1.1,src+3+d*.3,m);V[o+m]=A*.62*pd+Bq*(.42-.16*pd)*gr+[24,27,37][m]*gr+GP[p+4+m]*gr}}
-    SG.forEach((q,i)=>{const v=I[i];if(v<=0)return;const mr=Math.min(h*.93,hy+F*(q.Y+EY)/q.Z),W2=q.hw*.9;for(let n=0;n<GI.length;n++){const o=GI[n],c=o%w,r=(o/w)|0,u=(c-q.x)/W2;if(u<-1.5||u>1.5)continue;const a=Math.exp(-u*u*1.5)*Math.exp(-(((r-mr)/(h*(r<mr?.15:.16)))**2))*(.24+.56*GP[n*9+2])*GP[n*9+3]*v*(q.th?.8:.42);if(a<.004)continue;V[o*3]+=q.hue[0]*a;V[o*3+1]+=q.hue[1]*a;V[o*3+2]+=q.hue[2]*a}})}
+    SG.forEach((q,i)=>{const v=I[i];if(v<=0)return;const a1=Math.min(1,v),k2=Math.max(1,v);for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const j=r*q.gw+c,a=q.A[j]*a1;if(a<=0)continue;const o=((r+q.gy)*w+c+q.gx)*3;for(let m=0;m<3;m++)U[o+m]=mix(U[o+m],q.E[j*3+m]*k2,a)}})}
    const im=g.im||(g.im=x.createImageData(w,h)),D=im.data;for(let i=0,n=w*h;i<n;i++){const p=i*4,o=i*3;D[p]=U[o];D[p+1]=U[o+1];D[p+2]=U[o+2];D[p+3]=255}
-   // a band of light slides over each board now and then, as on glass
-   if(!still)SG.forEach((q,i)=>{const v=I[i],at=(t*.15+i*.37)%3-.3;if(v<.02||at>1.7)return;for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const j=r*q.gw+c,C=q.gx+c,R=q.gy+r,d=(q.SU[j]-at)/.08;if(q.A[j]<.5||d>3||d<-3||C<0||R<0||C>=w||R>=h)continue;const e=26*v*Math.exp(-d*d),p=(R*w+C)*4;D[p]+=e;D[p+1]+=e;D[p+2]+=e}});
-   // the strip on the tower: our own name going round
-   if(!ph){const G={A:[6,9,15,9,9],L:[8,8,8,8,15],T:[14,4,4,4,4],S:[7,8,6,1,14],C:[7,8,8,8,7],'.':[0,0,0,0,4],' ':[0,0,0,0,0]},TX=[...'ALTS.SC   '],cw=5,L=TX.length*cw,of=still?0:Math.floor(t*6);for(let c=TK.x0;c<=TK.x1;c++){const u=((c-TK.x0+of)%L+L)%L,C=G[TX[u/cw|0]],b=u%cw;if(b<4)for(let r=0;r<5;r++)if(C[r]>>(3-b)&1){const p=((TK.y+r)*w+c)*4;D[p]=255;D[p+1]=196;D[p+2]=110}}}
-   // standing water hardly moves: each row of it slides a little
-   for(let n=0;n<GI.length;n++){const i=GI[n],c=i%w,r=(i/w)|0,q=n*9,pd=GP[q+2],nr=GP[q+8],a=vn(c*.13*(.5+nr)+r*3.7+t*.22,r*.6-t*.35)-.5,c2=c+R0(a*(1+3.4*pd)*(1.3-nr*.9)*1.5);let j=i;if(c2>=0&&c2<w&&KD[r*w+c2]===2)j=r*w+c2;const f=(.9+.34*a)*(1-.3*GP[q+7]),p=i*4,o=j*3;D[p]=V[o]*f;D[p+1]=V[o+1]*f;D[p+2]=V[o+2]*f}
-   const P=(c,r,C,a)=>{c=R0(c);r=R0(r);if(c<0||r<0||c>=w||r>=h)return;const p=(r*w+c)*4;D[p]=mix(D[p],C[0],a);D[p+1]=mix(D[p+1],C[1],a);D[p+2]=mix(D[p+2],C[2],a)},S3=[.17,.5,.83],
-    fig=(gx,gy,s,hm,wm,at,fd,rf)=>{const hp=Math.ceil(hm*s),wp=Math.ceil(wm*s),ox=gx-R0(gx),oy=gy-R0(gy);for(let r=0;r<=hp;r++)for(let c=-wp;c<=wp;c++){let n=0,a0=0,a1=0,a2=0;for(const a of S3)for(const b of S3){const q=at((c+a-.5-ox)/s,(r+b-.5+oy)/s);if(q){n++;a0+=q[0];a1+=q[1];a2+=q[2]}}if(!n)continue;const M=[a0/n,a1/n,a2/n];P(R0(gx)+c,R0(gy)-r,M,Math.min(1,n/6)*fd);
-      const sl=Math.sin(r*1.7-t*1.1)*(.25+r*.05);if(vn(c*.4+r*2.1,r*.6-t*.5)>.28)P(gx+c+sl,gy+1+r*.9,M,rf*(1-r/(hp*1.2))*fd*n/9)}};
-   // traffic held at the crossing, lights on
-   {const car=(C,tall,cab)=>(u,y)=>{const a=Math.abs(u),T=tall?1.78:1.46,b0=tall?1:.86;if(y<0)return null;if(y<.34&&a>.6&&a<.88)return[10,10,14];if(y<.17)return null;if(y<b0){const e=.95-.1*Math.max(0,(y-.55)/(b0-.55));if(a>e)return null;if(y<.34)return[24,24,30];if(a>.52&&a<.87&&y>b0-.34&&y<b0-.14)return[255,250,232];if(a<.44&&y>.42&&y<b0-.2)return[16,16,22];if(Math.abs(u)<.2&&y<.43)return[196,188,160];const k2=(.56+.7*(y-.3)/(b0-.3))*(y>b0-.07?1.25:1);return[C[0]*k2,C[1]*k2,C[2]*k2]}
-      if(y<T){const q=(y-b0)/(T-b0),e=mix(.86,.62,q);if(a>e)return null;if(a>e-.07||y>T-.08)return[C[0]*.9,C[1]*.9,C[2]*.9];const k2=.5+.7*q-.3*Math.abs(u-.25);return[70*k2,84*k2,118*k2]}if(cab&&y<T+.2&&a<.22)return y>T+.05?[255,240,196]:[90,70,30];return null},
-     YC=[250,178,24],Q=ph?[[2.3,16,YC,0,1],[-2.5,14.6,[40,42,52],1,0],[-2.3,24,YC,0,1],[2.4,27,[150,154,166],0,0]]:[[-2.5,14.8,YC,0,1],[-6,17,[34,36,46],1,0],[2.5,16.6,[38,40,50],1,0],[6,15.6,YC,0,1],[-2.3,23.5,[150,154,166],0,0],[2.3,25,YC,0,1],[-6,28,YC,0,1],[6,26,[46,48,60],0,0],[-2.3,34,YC,0,1],[2.3,37,[40,42,54],1,0],[-2.2,48,[90,92,104],0,0],[2.2,55,YC,0,1]];
-    Q.slice().sort((a,b)=>b[1]-a[1]).forEach(([X,Z,C,tall,cab],qi)=>{const s=F/Z,gx=cx+X*s,gy=hy+EY*s,f=1-Math.exp(-Math.max(0,Z-20)/90),CC=C.map((v,m)=>mix(v,[84,90,124][m],f));if(s>2.6)fig(gx,gy,s,tall?1.9:1.7,1,car(CC,tall,cab),1,.42);
-     const hy2=tall?.76:.62;for(const e of[-.7,.7]){const lx=gx+e*s,ly=gy-hy2*s,R=Math.max(1.5,s*.62);for(let r=-Math.ceil(R);r<=R;r++)for(let c=-Math.ceil(R);c<=R;c++){const d=Math.hypot(r,c)/R;if(d>1)continue;const c2=R0(lx)+c,r2=R0(ly)+r;if(c2<0||r2<0||c2>=w||r2>=h)continue;const p=(r2*w+c2)*4,a=(1-d)**2*(s>2.6?84:150);D[p]+=a;D[p+1]+=a*.94;D[p+2]+=a*.8}
-      const L=R0(s*1.5);for(let r=2;r<L;r++){const c2=R0(lx+Math.sin(r*1.3-t*1.3)*(.3+r*.04)),r2=R0(gy+r);if(c2<0||c2>=w||r2>=h||vn(r*.7,t*.6+e*9+qi)<.34)continue;const p=(r2*w+c2)*4,a=(1-r/L)*92;D[p]+=a;D[p+1]+=a*.94;D[p+2]+=a*.78}}})}
-   // steam from a grating
-   if(!ph){const sx=cx-27*w/233,sy=hy+9;for(let n=0;n<9;n++){const u=((t*.09+n/9)%1),R=1.5+u*7,X=sx+u*9+Math.sin(u*7+n*2.1)*1.6,Y=sy-u*25,a=.2*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u);for(let r=-R|0;r<=R;r++)for(let c=-R|0;c<=R;c++){const d=Math.hypot(c,r)/R;if(d<1)P(X+c,Y+r,[176,182,206],a*(1-d*d)*(.5+.9*vn((X+c)*.3+n,(Y+r)*.3-t*.6)))}}}
-   for(let n=0;n<CR.length;n+=5){const p=CR[n],a=CR[n+4];D[p]=mix(D[p],CR[n+1],a);D[p+1]=mix(D[p+1],CR[n+2],a);D[p+2]=mix(D[p+2],CR[n+3],a)}
-   // people crossing
-   {const CT=[[58,40,38],[30,36,52],[96,34,36],[40,40,44],[120,98,74]];(ph?[[1,11.6,-.62,1],[9,10.6,.7,2]]:[[2,11.9,-.66,0],[7,11.5,.74,1],[12,10.9,-.7,3],[17,10.4,.66,2],[21,11.2,-.6,4]]).forEach(([a,Z,v,id])=>{const R=24,X=(((a+v*t)%R)+R)%R-R/2,fd=sm(11.5,10,Math.abs(X));if(fd<=0)return;const s=F/Z,st=t*4.6*Math.abs(v)/.68+id*2,bob=Math.abs(Math.sin(st))*.03,dr=Math.sign(v),C=CT[id],lt=C.map((q,m)=>q*1.5+[14,16,22][m]),dk=C.map(q=>q*.62),hh=1.72+(id%3)*.05;
-     fig(cx+X*s,hy+EY*s,s,1.9,.55,(u0,y)=>{const u=u0*dr,Y=y-bob;if(Math.hypot(u-.02,(Y-hh+.14)*.86)<.125)return u>.04?[190,146,120]:[36,28,28];if(Y>.84&&Y<hh-.26){const aw=.16*Math.sin(st)*(1.45-Y)/.6;if(Math.abs(u+aw)<.065&&Y>.9)return dk;if(Math.abs(u)<.175+.07*(1.5-Y))return u>.1?lt:u<-.12?dk:C}
-      if(Y<=.86&&Y>-.02){const q=1-Y/.86,sw=Math.sin(st)*.3*q,kn=.05*Math.sin(Math.PI*q);if(Math.abs(u-sw-kn)<.085||Math.abs(u+sw-kn)<.085)return Y<.08?[16,16,20]:[28,30,42]}return null},fd,.4)})}
+   if(!still){for(let n=0;n<TW.length;n+=2){const f=.86+.28*vn(TW[n+1]*90,t*.9),p=TW[n]*4;D[p]*=f;D[p+1]*=f;D[p+2]*=f}
+    // a band of light slides over each board now and then, as on glass
+    SG.forEach((q,i)=>{const v=I[i],at=(t*.14+i*.37)%3.2-.3;if(v<.02||at>1.8)return;for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const j=r*q.gw+c,d=(q.SU[j]-at)/.09;if(q.A[j]<.5||d>3||d<-3)continue;const e=24*v*Math.exp(-d*d),p=((r+q.gy)*w+c+q.gx)*4;D[p]+=e;D[p+1]+=e;D[p+2]+=e}})}
    x.putImageData(im,0,0)}},
  // ===== Instagram row: golden hour on a palm beach, a camera on its tripod shooting the sunset, the shot on its screen =====
  phone:{// the sunset, the sea that mirrors it, sand, silhouettes and black metal: fitted to the colours the scene really produces
@@ -4709,11 +4611,13 @@ function finish(J){const{el,sc,H,cols,rows,k,b,bx,g}=J,cv=el.querySelector('canv
 // scenes are drawn only once they come within about a screen of the viewport, one per task, nearest first,
 // so opening the page never waits on art far below it and taps stay responsive between scenes
 const sizes=new WeakMap(),pend=new Set(),near=new Set();let pt=0,qt=false,booted=false,job=null;
+// a scene made from a picture asks for it once it is near, and waits its turn until it is here
+const got=sc=>{if(!sc||!sc.load||sc.ok)return true;if(!sc.im){sc.im=new Image();sc.im.onload=()=>{sc.ok=sc.im;queue()};sc.im.src=sc.load}return false};
 const pump=()=>{qt=false;const t0=performance.now();
  // a scene resized mid-build starts again
  if(job&&pend.has(job.el))job=null;
  if(!job){const vh=innerHeight;let best=null,bd=1e9;
-  pend.forEach(el=>{if(!near.has(el))return;const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(d<bd){bd=d;best=el}});
+  pend.forEach(el=>{if(!near.has(el)||!got(SC[el.dataset.scene]))return;const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(d<bd){bd=d;best=el}});
   if(!best)return;pend.delete(best);try{job=setupJob(best)}catch(err){console.error(err);job=null}}
  if(job){try{if(job.it){const q=job.el.getBoundingClientRect(),cut=q.bottom>0&&q.top<innerHeight?30:8;while(performance.now()-t0<cut)if(job.it.next().done){job.it=null;break}}
    if(!job.it){finish(job);job=null;kick()}}catch(err){console.error(err);job=null}}
@@ -4736,20 +4640,15 @@ const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)ret
  if(st&&st.rv<1&&st.rs==null){st.rs=performance.now();vis.add(el);kick()}revIO.unobserve(el)}),{threshold:.3});
 document.querySelectorAll('.art').forEach(el=>{artRO.observe(el);nearIO.observe(el);if(SC[el.dataset.scene]&&SC[el.dataset.scene].fr)artIO.observe(el);if(el.hasAttribute('data-reveal'))revIO.observe(el)});
 document.querySelectorAll('.prow .pt,.capx .capl').forEach(el=>revIO.observe(el));
-// the platforms to come: a logo and its board in the picture light up together, by mouse, by a tap on either, or by swiping through the logos
-{const ul=document.querySelector('.pm-l'),art=document.querySelector('[data-scene=signs]'),nm=document.querySelector('.pm-n');
- if(ul&&art){const L=[...ul.children],on=i=>{if(NEON.at===i)return;NEON.at=i;L.forEach((l,j)=>l.classList.toggle('on',j===i));nm.textContent=i<0?'':L[i].dataset.n},
-   sign=e=>{const g=ST.get(art)?.g;if(!g)return-1;const b=art.getBoundingClientRect(),c=(e.clientX-b.left)/3,r=(e.clientY-b.top)/3;return g.SG.findIndex(q=>Math.abs(c-q.x)<q.hw+1&&Math.abs(r-q.cy)<q.hh+1)},
-   room=()=>ul.scrollWidth-ul.clientWidth,rest=()=>{clearTimeout(tm);tm=setTimeout(()=>on(-1),2600)},edge=()=>{ul.classList.toggle('ov',room()>2);ul.classList.toggle('end',ul.scrollLeft>=room()-2)},
-   tap=f=>e=>{if(e.pointerType==='mouse')return;const i=f(e);clearTimeout(tm);if(i<0||i===NEON.at){on(-1);return}own=Date.now()+700;on(i);if(room()>2)ul.scrollTo({left:room()*i/(L.length-1),behavior:rm.matches?'instant':'smooth'});rest()};
-  let tm=0,own=0,used=false;new ResizeObserver(()=>{edge();if(room()>2)ul.tabIndex=0;else ul.removeAttribute('tabindex')}).observe(ul);
-  for(const k of['touchmove','wheel','keydown'])ul.addEventListener(k,()=>{used=true;own=0},{passive:true});
-  // from the first logo at one end of the swipe to the last at the other
-  ul.addEventListener('scroll',()=>{edge();if(!used||Date.now()<own)return;on(Math.round(Math.max(0,Math.min(1,ul.scrollLeft/room()))*(L.length-1)));rest()},{passive:true});
-  // the first time the line is seen and doesn't fit, it glides to its end and back, so it is plain that it moves
-  if(!rm.matches){const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting||room()<=2)return;io.disconnect();const to=(x,ms)=>setTimeout(()=>{if(!used&&!own)ul.scrollTo({left:x?room():0,behavior:'smooth'})},ms);to(1,900);to(0,2500)},{threshold:1});io.observe(ul)}
-  L.forEach((l,i)=>{l.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on(i)});l.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(-1)});l.addEventListener('click',tap(()=>i))});
-  art.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')on(sign(e))});art.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(-1)});art.addEventListener('click',tap(sign))}}
+// the platforms to come: a board in the picture lights when it is pointed at, or tapped
+{const art=document.querySelector('[data-scene=signs]');
+ if(art){const on=i=>{NEON.at=i},row=art.parentNode,room=()=>row.scrollWidth-row.clientWidth,
+   at=e=>{const g=ST.get(art)?.g;if(!g)return-1;const b=art.getBoundingClientRect(),x=(e.clientX-b.left)/3,y=(e.clientY-b.top)/3;return g.SG.findIndex(({q})=>{let n=0;for(let i=0,j=6;i<8;j=i,i+=2)if((q[i+1]>y)!==(q[j+1]>y)&&x<(q[j]-q[i])*(y-q[i+1])/(q[j+1]-q[i+1])+q[i])n^=1;return n})};
+  let tm=0,used=false;art.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')on(at(e))});art.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(-1)});
+  art.addEventListener('click',e=>{if(e.pointerType==='mouse')return;used=true;const i=at(e);clearTimeout(tm);on(i===NEON.at?-1:i);tm=setTimeout(()=>on(-1),2600)});
+  // where the street is wider than the card it glides to its far end and back the first time it is seen, so it is plain that it moves
+  for(const k of['touchstart','wheel','keydown'])row.addEventListener(k,()=>{used=true},{passive:true});new ResizeObserver(()=>{if(room()>2)row.tabIndex=0;else row.removeAttribute('tabindex')}).observe(row);
+  if(!rm.matches){const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting||room()<=2)return;io.disconnect();for(const[x,ms]of[[1,2600],[0,4600]])setTimeout(()=>{if(!used)row.scrollTo({left:x?room():0,behavior:'smooth'})},ms)},{threshold:.8});io.observe(row)}}}
 document.addEventListener('visibilitychange',kick);
 rm.addEventListener?.('change',()=>{ST.forEach(st=>render(st,tNow()));kick()});
 
