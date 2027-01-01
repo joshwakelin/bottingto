@@ -1955,7 +1955,7 @@ function seychelles(bg,toff,onBuild){
    for(let k=0;k<=8;k++){const u=k/8,x=mix(A[0],E[0],u),y=mix(A[1],E[1],u)-.1*4*u*(1-u),z=mix(A[2],E[2],u),p=proj(x,y,z);if(!p){pq=null;continue}
     if(pq)line(pq[0],pq[1],pq[2]-.2,p[0],p[1],p[2]-.2,RC,1);pq=[p[0],p[1],p[2]]}}
  }
- // fairy terns: small, all white, black eye and bill; one frigatebird soaring high
+ // fairy terns: small, all white, black eye and bill
   let PHONE=false;
  const TERN=[[5.4,10.6,21,2.6,.9,1],[7.6,12.2,24,2.2,-1.1,2],[9.4,14.6,30,3,1.25,3]];
   function drawBirds(t){
@@ -1966,10 +1966,6 @@ function seychelles(bg,toff,onBuild){
    line(cx+span,cy+wy,dd,cx+span*.35,cy+wy*.3-span*.08,dd,fl>0?under:body,1);line(cx+span*.35,cy+wy*.3-span*.08,dd,cx,cy,dd,body,1);
    const bl=Math.max(1,span*.32);line(cx-hd*bl,cy,dd,cx+hd*bl*.8,cy+.3,dd,body,1);
    if(span>4){plot(Math.round(cx-hd*bl*.75),Math.round(cy-.4),dd-.01,pk(10,12,20))}}
-  {const a=t*.05,x=24+Math.cos(a)*14,z=70+Math.sin(a)*8,y=34,p=proj(x,y,z);if(p){const cx=p[0],cy=p[1],s=FF/p[2],sp=1.1*s,col=pk(24,26,38),fl=Math.sin(t*.9)*.15;
-   line(cx-sp,cy-sp*(.18+fl),p[2],cx-sp*.45,cy+sp*.12,p[2],col,1);line(cx-sp*.45,cy+sp*.12,p[2],cx,cy,p[2],col,1);
-   line(cx+sp,cy-sp*(.18+fl),p[2],cx+sp*.45,cy+sp*.12,p[2],col,1);line(cx+sp*.45,cy+sp*.12,p[2],cx,cy,p[2],col,1);
-   line(cx,cy,p[2],cx+sp*.08,cy+sp*.4,p[2],col,1)}}
  }
  
  // ---------- the tortoise, each frame: its own soft shadow on itself and on the sand, a contact shadow under the shell ----------
@@ -2980,38 +2976,32 @@ const SC={
    {const ph=(t/7)%1,adv=ph<.3,S=adv?2.9*sm(0,.3,ph):2.9*(1-sm(.3,1,ph));
     for(let j=0,n=WI.length;j<n;j++){const e=S-.55*WN[j],dd=WD[j];if(dd>e+.3)continue;const p=WI[j]*4,fl=sm(e+.06,e-.18,dd),fe=Math.exp(-(((dd-e)/.16)**2))*(adv?.5:.22)*(.45+.55*WN[j]);
      if(fl>0){d[p]=mix(d[p],WC[j*3],fl);d[p+1]=mix(d[p+1],WC[j*3+1],fl);d[p+2]=mix(d[p+2],WC[j*3+2],fl)}if(fe>.05){d[p]=mix(d[p],255,fe);d[p+1]=mix(d[p+1],216,fe);d[p+2]=mix(d[p+2],210,fe)}}}
-   // gulls: jointed at the shoulder and the wrist, they flap about twice a second for a spell, then glide on bowed wings.
-   // each is turned in space, seen from below, and painted cell by cell, only over open sky
-   {const SX=g.SP[0],SY=g.SP[1],sc=Math.max(.6,w/233);
-    for(const[sz0,per,off,y0,dir,hd,rate]of g.GU||(g.GU=[[15,54,.405,.16,1,57,1.85],[11,54,.47,.085,1,62,2.1],[9,54,.53,.14,1,58,2.2],[8,84,.3,.285,-1,66,2.35],[7.5,84,.235,.255,-1,62,2.45]])){
-     if(w<160&&dir<0)continue;const S=Math.max(4.6,sz0*sc),u=((t-3.2)/per+off+4)%1,bx=w*(-.12+1.24*u)*dir+(dir<0?w:0),ev=.5+.5*Math.sin((t+off*70)*.62),fl=sm(.4,.68,ev),ph=TAU*rate*t+off*40,
-      by=h*(y0+.035*Math.sin(u*TAU*1.7+off*9))+Math.sin(t*.7+off*20)*1.2-Math.sin(ph-.6)*fl*S*.035;
-     if(bx<-S*1.6||bx>w+S*1.6)continue;
-     const a1=mix(.46+.05*Math.sin(t*1.3+off*30),.16+.5*Math.sin(ph),fl),a2=mix(-.24+.06*Math.sin(t*1.1+off*17),a1*.45+.52*Math.sin(ph-1.05)-.12,fl),bank=.16*Math.sin(u*TAU*1.7+off*9+1.2)*(1-.5*fl),
-      cy=Math.cos(hd*g.DG),sy=Math.sin(hd*g.DG),cb=Math.cos(bank),sb=Math.sin(bank),pr=(X,Y,Z)=>{const A=X*cb-Y*sb,B=X*sb+Y*cb+Z*.2;return[bx+dir*(Z*cy+A*sy)*S,by-(B*.94-(Z*sy-A*cy)*.33)*S]};
-     const sh=[],wing=(q,W1,W2,inn,out,edge)=>{const c1=Math.cos(a1),s1=Math.sin(a1),c2=Math.cos(a2),s2=Math.sin(a2),wx=.04+.27*c1,wy=.03+.27*s1,tx=wx+.45*c2,ty=wy+.45*s2,m=.5,mx=wx+(tx-wx)*m,my=wy+(ty-wy)*m;
-       const A=pr(q*.03,.03,.1),Bw=pr(q*wx,wy,.17),M=pr(q*mx,my,.115),T=pr(q*tx,ty,-.07),a=pr(q*.03,.02,-.1),b=pr(q*wx,wy-.01,-.03),mm=pr(q*mx,my,-.045),a5=pr(q*.03,.02,-.035),b5=pr(q*wx,wy,.035),m5=pr(q*mx,my,.01);
-       // the arm itself: a tapered line along the wing's bones, so it never breaks up when it is seen edge-on
-       const arm=[],q0=pr(q*.03,.025,.05),q1=pr(q*wx,wy,.1),q3=pr(q*tx,ty,-.05);for(let i=0;i<=30;i++){const e=i/15,f=e<1?e:e-1,U=e<1?q0:q1,V=e<1?q1:q3;arm.push([mix(U[0],V[0],f),mix(U[1],V[1],f)-Math.sin(f*Math.PI)*S*(e<1?.012:.02),Math.max(e>1.75?.5:.62,S*mix(.045,.012,e/2))])}
-       sh.push([[a5,b5,b,a],edge],[[b5,m5,mm,b],edge],[[A,Bw,b5,a5],inn],[[Bw,M,m5,b5],inn],[[M,T,mm],out],[arm,out,1])};
-     // the far wing, the body from tail to bill, then the near wing, which the light behind comes through
-     wing(1,0,0,'#3a1840','#1c0a24','#6b2c50');
-     const bd=[[-.33,.045,.012],[-.27,.036,.01],[-.2,.034,.006],[-.12,.055,0],[-.03,.072,-.004],[.06,.076,-.004],[.14,.066,0],[.21,.05,.008],[.27,.052,.014],[.32,.036,.012],[.375,.014,.004]].map(([z,r,y])=>[...pr(0,y,z),Math.max(.45,r*S*.74)]);
-     sh.push([bd,'#241032',1]);wing(-1,0,0,'#4c2148','#200c28','#96465c');
-     // nine samples a cell: enough of them inside and the cell is painted, in the colour of the part on top.
-     let x0=1e9,x1=-1e9,y2=1e9,y3=-1e9;for(const[pt,,rd]of sh)for(const p of pt){const r=rd?p[2]:0;x0=Math.min(x0,p[0]-r);x1=Math.max(x1,p[0]+r);y2=Math.min(y2,p[1]-r);y3=Math.max(y3,p[1]+r)}
-     x0=Math.max(0,Math.floor(x0));x1=Math.min(w-1,Math.ceil(x1));y2=Math.max(0,Math.floor(y2));y3=Math.min(h-1,Math.ceil(y3));const bw=x1-x0+1;if(bw<=0||y3<y2)continue;const on=new Array(bw*(y3-y2+1)).fill(null),need=4;
-     // painted in order, back to front, on a grid three times as fine
-     const gw=bw*3,gh=(y3-y2+1)*3,M=new Uint8Array(gw*gh);sh.forEach(([pt,,rd],si)=>{const v=si+1;
-      if(rd){for(const[px,py,pr2]of pt){const X=(px-x0)*3-.5,Y=(py-y2)*3-.5,q=pr2*3;for(let r=Math.max(0,Math.ceil(Y-q));r<gh&&r<Y+q;r++){const e=q*q-(r-Y)*(r-Y);if(e<=0)continue;const s=Math.sqrt(e);for(let c=Math.max(0,Math.floor(X-s)+1);c<gw&&c<X+s;c++)M[r*gw+c]=v}}return}
-      let lo=1e9,hi=-1e9;for(const p of pt){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}
-      for(let r=Math.max(0,Math.floor((lo-y2)*3)-1),re=Math.min(gh-1,Math.ceil((hi-y2)*3));r<=re;r++){const Y=y2+(r+.5)/3,xs=[];for(let a=0,b=pt.length-1;a<pt.length;b=a++){const p=pt[a],q=pt[b];if((p[1]>Y)!==(q[1]>Y))xs.push((q[0]-p[0])*(Y-p[1])/(q[1]-p[1])+p[0])}
-       xs.sort((a,b)=>a-b);for(let a=0;a+1<xs.length;a+=2)for(let c=Math.max(0,Math.ceil((xs[a]-x0)*3-.5)),ce=(xs[a+1]-x0)*3-.5;c<gw&&c<ce;c++)M[r*gw+c]=v}});
-     for(let r=y2;r<=y3;r++)for(let c=x0;c<=x1;c++){if(!SKM[r*w+c])continue;let n=0,top=0;const o=(r-y2)*3*gw+(c-x0)*3;for(let e=0;e<3;e++)for(let f=0;f<3;f++){const v=M[o+e*gw+f];if(v){n++;if(v>top)top=v}}
-      if(n>=need)on[(r-y2)*bw+c-x0]=sh[top-1][1]}
-     // the low sun warms the edge that faces it on the nearer birds
-     const lx=Math.sign(SX-bx),rim=S>9;for(let r=y2;r<=y3;r++)for(let c=x0;c<=x1;c++){const q=(r-y2)*bw+c-x0,col=on[q];if(!col)continue;const below=r===y3||!on[q+bw],side=c+lx<x0||c+lx>x1||!on[q+lx];let C2=col;if(rim&&below&&side)C2=S>14?'#e07a62':'#a04c58';
-      const v=parseInt(C2.slice(1),16),p=(r*w+c)*4;d[p]=v>>16;d[p+1]=(v>>8)&255;d[p+2]=v&255}}}
+   // gulls, drawn cell by cell in three sizes: one wingbeat from top to bottom, and the glide, which is how they are mostly seen.
+   // # the bird, + its edge where the sun catches it. They only cross open sky, above the sail
+   {const GL=g.GL||(g.GL=[['#...................#/.#.................#./.###.............###./..####.........####../....#####...#####..../......#########....../........#####......../.........+++.........',
+      '##.................##/.####...........####./...######...######.../......#########....../........#####......../.........+++.........',
+      '...######...######.../.###################./.......#######......./.........+++.........',
+      '......###...###....../...###############.../.####..#######..####./##......+++++......##/#...................#',
+      '.......#######......./....#############..../..#####..###..#####../.###.....+++.....###./.#.................#./#...................#',
+      '....#####...#####..../..########.########../.##....#######....##./#.......#####.......#/.........+++.........'],['#.............#/.##.........##./..###.....###../....#######..../......###....../.......+.......',
+      '##...........##/..####...####../....#######..../......###....../.......+.......',
+      '..####...####../.#############./.....#####...../.......+.......',
+      '....##...##..../..###########../.##..#####..##./#......+......#',
+      '.....#####...../...#########.../..###.###.###../.#.....+.....#./#.............#',
+      '...###...###.../.######.######./##...#####...##/#......+......#'],['#.......#/.##...##./...###.../....#....',
+      '##.....##/..#####../....#....',
+      '.##...##./#########/....#....',
+      '..##.##../.#######./#...#...#',
+      '...###.../.#######./#...#...#',
+      '.##...##./#..###..#/....#....']].map(z=>z.map(f=>f.split('/')))),
+     SZ=w<160?[1,2,2,2]:[0,1,2,2],INK=[[36,15,50],[66,27,76],[98,42,94]],LIT=[[236,122,96],[226,108,96],[206,92,100]];
+    for(const[n,per,off,y0,dir,rate,sd]of[[0,62,.4,.2,1,1.25,0],[1,62,.495,.115,1,1.45,2.1],[2,62,.555,.165,1,1.6,4.4],[3,96,.16,.07,-1,1.6,1.2]]){
+     const z=SZ[n],u=((t-3.2)/per+off+4)%1,x0=w*(-.12+1.24*u),x=dir>0?x0:w-x0,
+      // a few beats, then a glide three times as long
+      cy=(t*.16+sd*.31)%1,beat=cy<.27,ph=(t*rate+sd)%1,lift=beat?Math.sin(ph*TAU)*.5:0,
+      F=GL[z][!beat?5:[0,1,2,3,4,3,2,1][Math.min(7,ph*8|0)]],W=F[0].length,y=h*(y0+.028*Math.sin(u*TAU*1.6+sd))+Math.sin(t*.55+sd)*.9-lift,
+      bx=R0(x-W/2),by=R0(y-F.length/2),lean=.95*Math.sin(t*.31+sd*1.7)*(beat?.5:1);// leaning into a turn, one wing a little higher
+     for(let r=0;r<F.length;r++)for(let c=0;c<W;c++){const q=F[r][c];if(q==='.')continue;const C=bx+c,R=by+r+R0(lean*(c-(W-1)/2)/W*2);if(C<0||R<0||C>=w||R>=h||!SKM[R*w+C])continue;const p=(R*w+C)*4,K=q==='+'?LIT[z]:INK[z];d[p]=K[0];d[p+1]=K[1];d[p+2]=K[2]}}}
    x.putImageData(im,0,0);
    // a sloop far out, sails to the light, its reflection broken below it
    {const az=(4.6+Math.sin(t*.05)*.8)*g.DG,p0=P([Math.sin(az)*600,0,Math.cos(az)*600]),q=Math.max(.62,w/233),bx=R0(p0[0]),by=R0(p0[1]+Math.sin(t*.9)*.3),H=R0(12*q),L=R0(4*q);

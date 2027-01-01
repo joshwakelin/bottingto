@@ -18,6 +18,8 @@ const PANEL = BotsAccount.link('panel'), BACK = { '': 'Overview', buy: 'Buy acco
 // what is picked here, kept for when paying means leaving the page
 const PICKED = ['amt', 'amtS', 'how', 'coin'];
 
+// the server has no such address yet
+const unbuilt = (e) => !!e && (e.status === 404 || e.status === 501);
 class Component extends DCLogic {
   constructor(p) {
     super(p);

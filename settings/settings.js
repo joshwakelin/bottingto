@@ -13,7 +13,7 @@ class Component extends DCLogic {
     this.seq = {};
     // st the tab, me and set the account, ses its devices, un a username being typed and unR what we know about it, em the switch
     // just saved, lb the low balance being typed, sd the open dialog, cp what was just copied
-    this.state = { st: tabNow(), me: null, set: null, ses: null, th: BotsAccount.theme() || 'auto', un: null, unR: null, em: '', lb: null, lbE: '', say: '', sd: null, busy: '', toast: '', err: '', cp: '' };
+    this.state = { st: tabNow(), me: null, set: null, ses: null, th: BotsAccount.theme() || 'light', un: null, unR: null, em: '', lb: null, lbE: '', say: '', sd: null, busy: '', toast: '', err: '', cp: '' };
   }
   componentDidMount() {
     this.boot();
@@ -269,7 +269,7 @@ let seen = null;
 title();
 // the header shows a new name as soon as the page does
 app._after = () => { if (app.state.me !== seen) { seen = app.state.me; BotsAccount.remember(seen); } };
-window.addEventListener('bots:theme', () => app.setState({ th: BotsAccount.theme() || 'auto' })); // the switch in the header
+window.addEventListener('bots:theme', () => app.setState({ th: BotsAccount.theme() || 'light' })); // the switch in the header
 window.addEventListener('hashchange', () => { app.setState({ st: tabNow(), sd: null, un: null, unR: null, lb: null, lbE: '' }); title(); if (scrollY > 120) scrollTo(0, 0); });
 window.addEventListener('pageshow', (e) => { if (e.persisted) app.boot(); });
 document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); app.top(); });

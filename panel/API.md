@@ -699,7 +699,7 @@ answer `403` and say how to do it; the page asks, then sends the same request ag
 - **Deleting:** what happens to the balance is a decision for your terms, and may be set by law where
   the person lives. The page only shows the number you send.
 - **Light or dark** is kept in the browser (`bots.theme`), not on the server, and holds on every page. Until
-  someone chooses, every page follows the device.
+  someone chooses, every page is light. "Match my device" is in the settings.
 
 ## Testing without the API
 

@@ -28,12 +28,13 @@
   const ask = (method, path) => window.BOTS_MOCK ? window.BOTS_MOCK.request(method, path) : fetch(API + path, { method, credentials: 'include', headers: { Accept: 'application/json' } })
     .then((r) => r.ok ? r.json().catch(() => null) : Promise.reject(Object.assign(new Error(''), { status: r.status })));
 
-  // light or dark: one choice, and every page has it. Until somebody makes one, every page follows their device.
+  // light or dark: one choice, and every page has it. Until somebody makes one, every page is light, whatever their device prefers.
+  // 'auto' follows the device.
   const sys = matchMedia('(prefers-color-scheme:dark)'); let kept = ''; // kept: the choice, in a browser that won't store one
   const theme = () => { const t = read(THEME) || kept; return t === 'light' || t === 'dark' || t === 'auto' ? t : ''; };
   const dark = () => (HTML.dataset.theme || (sys.matches ? 'dark' : 'light')) === 'dark';
   const paint = () => {
-    const t = theme(), set = t === 'light' || t === 'dark'; if (set) HTML.dataset.theme = t; else delete HTML.dataset.theme;
+    const t = theme() || 'light', set = t !== 'auto'; if (set) HTML.dataset.theme = t; else delete HTML.dataset.theme;
     // the browser's own bar, on the pages that colour it for each theme
     document.querySelectorAll('meta[name=theme-color][media]').forEach((m) => { if (!m.dataset.own) m.dataset.own = m.media; m.media = !set ? m.dataset.own : m.dataset.own.includes(t) ? 'all' : 'not all'; });
     document.querySelectorAll('theme-switch').forEach(show); dispatchEvent(new Event('bots:theme'));
