@@ -1,0 +1,12 @@
+[Unit]
+After=network.target postgresql.service
+
+[Service]
+User=root
+WorkingDirectory=/root/app/server
+ExecStart=/usr/bin/npm start
+Restart=always
+EnvironmentFile=/root/app/server/.env
+
+[Install]
+WantedBy=multi-user.target

@@ -20,7 +20,7 @@ function run(file, env) {
 let base, env, port, server, at;
 before(async () => {
   base = await scratch(); port = await freePort(); at = `http://localhost:${port}`;
-  env = { PORT: String(port), DATABASE_URL: base.appUrl, MIGRATE_DATABASE_URL: base.ownerUrl, PASSWORD_PEPPER: key(), SECRETS_KEY: key(), TOKEN_KEY: key() };
+  env = { PORT: String(port), DATABASE_URL: base.appUrl, MIGRATE_DATABASE_URL: base.ownerUrl, PASSWORD_PEPPER: key(), SECRETS_KEY: key(), TOKEN_KEY: key(), RESEND_API_KEY: 'key-for-tests', NODE_OPTIONS: '--import ./tests/outbox.mjs' }; // real email, caught on its way out
 });
 after(async () => { if (server) { server.child.kill(); await server.done; } await base.drop(); });
 
@@ -61,7 +61,7 @@ test('npm start: the pages, the blog and the accounts API on one address', async
   assert.equal(asOther, 403, 'it answers to localhost and to no other name');
 });
 
-test('npm start: signing up over real HTTP, with the code read from the console', async () => {
+test('npm start: signing up over real HTTP, with the code from the email it sends', async () => {
   const jar = new Map(), call = async (method, p, body) => {
     const r = await fetch(at + '/api/v1' + p, { method, redirect: 'manual', headers: { ...(method === 'GET' ? {} : { origin: at }), ...(body ? { 'content-type': 'application/json' } : {}), cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') }, body: body && JSON.stringify(body) });
     const set = r.headers.getSetCookie(); for (const line of set) { const [pair] = line.split('; '), i = pair.indexOf('='); if (pair.slice(i + 1) && !/Max-Age=0/.test(line)) jar.set(pair.slice(0, i), pair.slice(i + 1)); else jar.delete(pair.slice(0, i)); }

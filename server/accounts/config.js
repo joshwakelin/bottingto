@@ -24,7 +24,7 @@ function secret(env, name, bad) {
   return b;
 }
 // What a pepper is called in the database: a few letters worked out from it that give nothing of it away.
-const nameOf = (key) => createHash('sha256').update('bots.sc pepper name').update(key).digest('hex').slice(0, 8);
+const nameOf = (key) => createHash('sha256').update('alts.sc pepper name').update(key).digest('hex').slice(0, 8);
 
 export function readConfig(env = process.env, { port = 4321 } = {}) {
   const bad = [];

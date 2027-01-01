@@ -34,7 +34,7 @@ export function passwords({ pepper, oldPeppers = [], leaked = async () => false,
     const p = norm(password), n = [...p].length, low = p.toLowerCase();
     if (n < MIN) return `Use at least ${MIN} characters.`;
     if (n > MAX) return `Use ${MAX} characters or fewer.`;
-    const own = [about.username, about.email, about.email && about.email.split('@')[0], 'alts.sc', 'altssc'].filter(Boolean).map((s) => String(s).toLowerCase());
+    const own = [about.username, about.email, about.email && about.email.split('@')[0], 'alts.sc', 'altssc', 'botssc'].filter(Boolean).map((s) => String(s).toLowerCase());
     if (own.some((s) => low === s || low === s + s || low.replace(/[^a-z0-9]/g, '') === s.replace(/[^a-z0-9]/g, ''))) return "That password is too close to your username or email. Choose something else.";
     if (new Set(low).size < 4 || isRun(low)) return 'That password is too easy to guess. Choose something else.';
     if (await leaked(p)) return 'That password has shown up in a data leak, so it is not safe to use anywhere. Choose another.';

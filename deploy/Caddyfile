@@ -1,0 +1,6 @@
+# Caddy reverse proxy for alts.sc -> the Node app on 127.0.0.1:3000 (auto HTTPS).
+alts.sc, www.alts.sc {
+  reverse_proxy localhost:3000 {
+    header_up Host localhost:3000
+  }
+}

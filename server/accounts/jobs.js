@@ -55,16 +55,19 @@ export function jobWork(app) {
 
   // The next jobs, oldest first. One about an account is the caller's for an hour, and one that is sent over days for a day
   // after each word about it; then they are given out again. `sent` is how far such a one had got, and `platform` where it is.
-  app.jobsOut = async (now, most = 5000) => db.tx(async (q) => {
-    const nums = (await q(`WITH next AS MATERIALIZED (SELECT j.num FROM jobs j LEFT JOIN accounts a ON a.num = j.account WHERE (j.account IS NULL OR a.status = 'delivered')
+  // `platform` (optional) limits the claim to jobs of that platform, so a box only takes work it can do; null = any.
+  // `account_city` is the city the account is pinned to, so the tool can act from its matched residential exit.
+  app.jobsOut = async (now, most = 5000, platform = null) => db.tx(async (q) => {
+    const nums = (await q(`WITH next AS MATERIALIZED (SELECT j.num FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE (j.account IS NULL OR a.status = 'delivered')
+          AND ($5::text IS NULL OR coalesce(a.platform, o.platform) = $5::text)
           AND (j.state = 'waiting' OR (j.state = 'out' AND j.out_at <= CASE WHEN j.account IS NULL THEN $3::timestamptz ELSE $2::timestamptz END)) ORDER BY j.num LIMIT $4 FOR UPDATE OF j SKIP LOCKED)
-      UPDATE jobs j SET state = 'out', out_at = $1 FROM next WHERE j.num = next.num RETURNING j.num::text AS num`, [now, new Date(+now - HOUR), new Date(+now - DAY), most])).map((r) => r.num);
-    const rows = await q(`SELECT j.num::float8 AS job, coalesce(a.platform, o.platform) AS platform, j.order_id, j.account, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, j.todo, o.done AS sent FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE j.num = ANY($1::bigint[]) ORDER BY j.num`, [nums]);
+      UPDATE jobs j SET state = 'out', out_at = $1 FROM next WHERE j.num = next.num RETURNING j.num::text AS num`, [now, new Date(+now - HOUR), new Date(+now - DAY), most, platform])).map((r) => r.num);
+    const rows = await q(`SELECT j.num::float8 AS job, coalesce(a.platform, o.platform) AS platform, j.order_id, j.account, a.uuid, a.roblox_id::float8 AS roblox_id, a.username, a.city AS account_city, j.todo, o.done AS sent FROM jobs j LEFT JOIN accounts a ON a.num = j.account LEFT JOIN orders o ON o.id = j.order_id WHERE j.num = ANY($1::bigint[]) ORDER BY j.num`, [nums]);
     const orders = [...new Set(rows.map((r) => r.order_id).filter(Boolean))].sort();
     if (orders.length) await q("UPDATE orders SET status = 'sending' WHERE id = ANY($1) AND status = 'queued'", [orders]);
     // members that are somebody else's too, and show something else there (members.js)
     for (const r of rows) if (r.todo.presence) { const l = await app.clashes(q, await q.one('SELECT * FROM orders WHERE id = $1', [r.order_id])); if (l.length) r.todo.presence.clashes = l; }
-    return rows.map((r) => (r.account ? { job: r.job, platform: r.platform, uuid: r.uuid, roblox_id: r.roblox_id, username: r.username, todo: r.todo } : { job: r.job, platform: r.platform, todo: r.todo, sent: r.sent }));
+    return rows.map((r) => (r.account ? { job: r.job, platform: r.platform, uuid: r.uuid, roblox_id: r.roblox_id, username: r.username, account_city: r.account_city, todo: r.todo } : { job: r.job, platform: r.platform, todo: r.todo, sent: r.sent }));
   });
 
   // What came of them. About an account: [{ job, ok, display_name, bio, why, activity }]. `activity` is what the tool wrote

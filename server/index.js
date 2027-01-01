@@ -3,7 +3,11 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { blog } from './blog.js'; import { claude, hasKey } from './claude.js'; import { COVERS } from '../blog/pages.js';
 import { accounts, readConfig, wanted, clientIp, ConfigError } from './accounts.js';
+import { mail } from './mailer.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = path.dirname(HERE), PORT = +process.env.PORT || 4321, HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+// In production the real domain reaches us through a reverse proxy; accept the host(s) from ORIGIN and PROXY_HOSTS.
+if (process.env.ORIGIN) { try { const h = new URL(process.env.ORIGIN).host; HOSTS.add(h); HOSTS.add('www.' + h); } catch {} }
+for (const h of (process.env.PROXY_HOSTS || '').split(',').map((s) => s.trim()).filter(Boolean)) HOSTS.add(h);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml', ico: 'image/x-icon', xml: 'text/xml; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2' };
 
 // Anyone who can reach this address is you: it is bound to this computer, and other names for it are refused below.
@@ -17,7 +21,7 @@ const due = () => handle.due().catch((e) => console.error('blog:', e.code || e.m
 let api = null, hops = 0;
 if (wanted(process.env)) {
   try {
-    const config = readConfig(process.env, { port: PORT }); hops = config.trustProxy; api = await accounts({ config });
+    const config = readConfig(process.env, { port: PORT }); hops = config.trustProxy; api = await accounts({ config, mail });
     const sweep = () => api.sweep().catch((e) => console.error('sweep:', e.code || e.message)); sweep(); setInterval(sweep, 3_600_000).unref();
     setInterval(() => api.fill().catch((e) => console.error('waitlist:', e.code || e.message)), 60_000).unref();
     const draw = () => api.maps().catch((e) => console.error('city maps:', e.code || e.message)); draw(); setInterval(draw, 15_000).unref();
