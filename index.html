@@ -285,10 +285,6 @@ dialog.pdlg.scr .pd-bar::after{opacity:1}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}}
 :root[data-theme=dark] .holder{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.6)}
 
-/* the card of platforms to come. On a phone its street is wider than the card: it slides left and right, so the boards stay large enough to read */
-.logo.p7{background:linear-gradient(180deg,#3a3a3a,#0c0c0d)}.logo.p7 b{position:relative;z-index:1;font:500 21px/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
-@media(max-width:560px){.pmore .pcv{aspect-ratio:4/3;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}.pmore .pcv::-webkit-scrollbar{display:none}.pmore .pcv>.art{right:auto;width:139%}}
-
 /* glossy flag bubbles */
 .dup{display:contents}
 .bub{position:relative;display:inline-block;flex:none;width:34px;height:34px;border-radius:50%;background-size:104%;background-position:center;box-shadow:0 0 0 1px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.2),0 5px 12px rgba(0,0,0,.18),inset 0 -6px 9px rgba(0,0,0,.32),inset 0 2px 4px rgba(255,255,255,.35)}
@@ -707,13 +703,6 @@ pre .c{color:var(--ter);font-style:normal}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
  <symbol id="i-roblox" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></symbol>
- <symbol id="i-spotify" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></symbol>
- <symbol id="i-telegram" viewBox="3.2 4.2 15.6 15.6"><path fill="currentColor" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
- <symbol id="i-twitch" viewBox="-.6 -1 25.2 25.2"><path fill="currentColor" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
- <defs><path id="ttk" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></defs><symbol id="i-tiktok" viewBox="-1.6 -1 27.2 27.2"><use href="#ttk" fill="#25f4ee" x="-1.1" y="-.7"/><use href="#ttk" fill="#fe2c55" x="1.1" y=".7"/><use href="#ttk" fill="#fff"/></symbol>
- <symbol id="i-x" viewBox="-3 -3 30 30"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
- <symbol id="i-youtube" viewBox="0 0 24 24"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
- <symbol id="i-reddit" viewBox="0 .6 24 24"><path fill="currentColor" fill-rule="evenodd" d="M16.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595ZM8.303 11.575c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841ZM15.709 11.575c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797ZM12.006 15.588c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></symbol>
  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></symbol>
  <symbol id="st-on" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#23a55a"/></symbol><symbol id="st-idle" viewBox="0 0 16 16"><path d="M8.28 2.01A6 6 0 1 1 2.01 8.28 4.5 4.5 0 0 0 8.28 2.01Z" fill="#f0b232"/></symbol><symbol id="st-dnd" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2ZM5.2 6.8h5.6a1.2 1.2 0 0 1 0 2.4H5.2a1.2 1.2 0 0 1 0-2.4Z" fill="#f23f43"/></symbol><symbol id="st-inv" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a6 6 0 1 0 0 12A6 6 0 1 0 8 2Zm0 3.1a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8Z" fill="#80848e"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 14 14"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -811,15 +800,6 @@ pre .c{color:var(--ter);font-style:normal}
     </div>
     <div class="pcv"><div class="art" data-scene="phone" data-seed="3" data-reveal role="img" aria-label="Pixel art of a palm beach at golden hour: a silver camera on a wooden tripod frames a big setting sun crossed by thin clouds, the shot on its screen, with a glitter path on the sea, a sailboat, wet sand that mirrors the sky, footprints and gulls overhead"><canvas></canvas><div class="dots"></div></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-instagram" aria-label="Instagram engagement: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 4.4 9.6 6.4M4.4 11.6l2-2"></path><path d="M12.9 3.1v3.3L9.6 3.1zM3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></svg></span></button>
-   </article>
-   <!-- the ones to come, in the same frame as the others: pointing at a board in the picture lights it -->
-   <article class="pban pmore" id="more-platforms">
-    <div class="pb-t">
-     <span class="holder"><span class="logo p7"><b>+7</b></span></span>
-     <h3>More platforms</h3>
-     <p>TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube are on the way, with the same API and dashboard.</p>
-    </div>
-    <div class="pcv"><div class="art" data-scene="signs" data-seed="4" data-reveal role="img" aria-label="Pixel art of Times Square at night, looking down Broadway to the tower at its end, with yellow cabs waiting on the avenue and people going over the crossing: the big billboards on both sides show TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube"><canvas></canvas><div class="dots"></div></div></div>
    </article>
   </div>
  </div>
@@ -1165,7 +1145,7 @@ curl https://api.alts.sc/v1/captchas/solve \
   <nav aria-label="Company"><h4>Company</h4><a href="about/">About</a><a href="blog/">Blog</a><a href="contact/">Contact</a></nav>
  </div>
  <div class="in fl"><span>© 2026 alts.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
- <div class="in"><p class="disc">Discord, Roblox, Instagram, TikTok, Telegram, Spotify, Twitch, X, Reddit, YouTube, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
+ <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 <script>
 {
@@ -2317,7 +2297,6 @@ const DSPAL=[[6,7,12],[7,11,24],[14,16,27],[18,22,34],[22,29,44],[29,30,38],[35,
 
 const LKPAL=[[4,4,5],[7,7,8],[10,11,13],[14,15,17],[19,20,23],[27,23,17],[21,22,26],[23,25,28],[26,28,32],[29,31,35],[31,34,38],[34,36,41],[37,39,44],[47,42,33],[39,40,48],[40,43,48],[43,47,53],[47,50,57],[58,59,54],[52,57,64],[45,64,64],[56,58,65],[88,66,35],[59,64,71],[47,63,86],[52,88,77],[58,81,81],[67,73,83],[40,110,86],[76,78,84],[97,88,66],[61,89,106],[127,91,42],[82,88,97],[87,100,109],[75,117,107],[97,99,105],[166,115,49],[145,118,73],[103,116,134],[93,141,131],[70,170,128],[124,121,125],[138,141,117],[116,134,152],[213,143,58],[199,152,83],[117,169,164],[166,152,144],[144,160,174],[127,201,181],[164,176,190],[135,230,195],[125,255,192],[178,194,201],[189,188,209],[252,224,120],[190,209,220],[164,252,237],[196,255,226],[218,237,243],[254,251,193],[202,254,255],[251,250,252]];
 
-const NEON={at:-1,lit:0};
 const SC={
  // ===== data centre aisle (network): per-pixel traced corridor, fog, light shafts, glossy floor, LED bloom =====
  dc:{pal:[[4,6,10],[8,11,17],[12,16,24],[17,22,32],[23,29,41],[30,37,51],[38,47,63],[48,58,76],[60,72,92],[76,90,112],[96,112,136],[122,140,164],[152,170,194],[186,202,222],[218,230,244],[244,249,255],
@@ -2733,122 +2712,6 @@ const SC={
    x.putImageData(g.img,0,0)}
  },
 
- // ===== the platforms to come: a real photograph of Times Square, looking down Broadway, in the same cells as the other scenes. Its seven largest boards are
- // dark in the picture (scenes/times-square.webp, scenes/LICENSE.txt) and lit here, each with one of the platforms. The road, the cars and the people are
- // made here, as the tortoise in the hero is: solid shapes in a few tones of one colour, under the light of the square =====
- // The logos are the page's own symbols. NEON.at is the board being pointed at, or -1: it burns brighter and the rest sink back
- signs:{pal:'0a0b151414192111191e1d1f18192c351318291f2b4b1614322521252933441a271e3934271e5148282637322f5f1d1c4c361d21314f313445442b3e72221d474037623627413c432e474d24257f86251f353d5b61492d663643474754554a459b30203a5c5b3c4b6e85432e745a2d35785062574b5552616b3e67f40818b14323334e992c9c53744e599240513c648479614d67655c59567957369c866a3c625e6cb136451eb85622b958f31f289e603ed94b19cd383a777163987840557b80716b752a5fcd6a66878b7659f85210439a84ae7b3af657198c6a703d7eb0d86233ac88407f7b7da05093258bd4796c9ffe2c5c8f85727d7892c19338fb6b2b2e71f5a37b7a4bd27b7d3fde8c8790a99169229aeaf34e657996976a90ad8240ec9a9285c26a88309fe8d1a5428d7bb57eb58b54b3bcf0ab29f88748fcb816b89082bfa16f988caeaa9099989da2e34ea8aca3969b66e8efbc404cbbe595a7bea289d3eb848fae9fb64bd1e7dab970f9cc4124f4eec6a0a7c4b39cabb4baffe438db72d698e1aff9a98749f3f4b99bde90d0dec6b1cae0afb6bcc1c9f2db8aeec9aecdd4d0eca2eb9df1f5c6d6eccff1d1c6eef1e6e3def2c6f1ede0eef4f6f4ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:80,load:'scenes/times-square.webp',
-  *geo(w,h,k){const N=w*h,IW=1024,IH=554,z=Math.max(w/IW,h/IH),ox=(w-IW*z)/2,oy=Math.min(0,(h-IH*z)*.3),mk=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
-   // the photograph, down to one value a cell in two steps, so nothing of it shimmers
-   const a=mk(w*2,h*2),ax=a.getContext('2d'),b=mk(w,h),bx=b.getContext('2d',{willReadFrequently:true});ax.imageSmoothingQuality=bx.imageSmoothingQuality='high';ax.drawImage(this.ok,ox*2,oy*2,IW*z*2,IH*z*2);bx.drawImage(a,0,0,w,h);const D=bx.getImageData(0,0,w,h).data,BA=new Float32Array(N*3);for(let i=0;i<N;i++)for(let m=0;m<3;m++)BA[i*3+m]=D[i*4+m];yield;
-   const PT=id=>[...document.querySelectorAll(id==='tiktok'?'#ttk':'#i-'+id+' path')].map(e=>new Path2D(e.getAttribute('d')))[0],WH=[255,255,252],NK=[17,17,22];
-   // the boards, left to right: [corners in the photograph from the top left round, width and height, colour, logo, its size, its middle, its parts, what its light is]
-   const BD=[['tiktok',[-14,-140,192,60,166,236,-14,160],[345,394],NK,.62,[.59,.62],[[[36,244,238],-1.1,-.7],[[254,44,92],1.1,.7],[WH,0,0]],[120,150,170]],
-     ['telegram',[204,83,343,199,305,321,180,276],[345,354],[34,154,234],.64,[.5,.5],[[WH,0,0]],[60,160,255]],
-     ['spotify',[342,210,411,266,408,365,327,330],[292,384],[24,186,82],.8,[.5,.5],[[WH,0,0]],[50,220,110]],
-     ['twitch',[647,256,724,242,728,353,650,358],[266,366],[130,64,236],.84,[.5,.5],[[WH,0,0]],[150,96,255]],
-     ['x',[726,266,818,226,823,351,728,362],[288,334],NK,.76,[.5,.48],[[WH,0,0]],[150,154,170]],
-     ['reddit',[818,226,1030,112,1030,310,823,351],[410,334],[248,82,16],.78,[.5,.51],[[WH,0,0]],[255,110,40]],
-     ['youtube',[721,133,1024,-200,1024,93,726,265],[480,334],[236,239,236],.8,[.44,.56],[[[244,8,24],0,0]],[255,236,226]]];
-   const SG=[],x=mk(8,8).getContext('2d',{willReadFrequently:true}),S4=[.125,.375,.625,.875];
-   for(const[id,q0,[tw,th],C,sz,[u0,v0],PA,HU]of BD){const q=q0.map((v,i)=>v*z+(i&1?oy:ox));x.canvas.width=tw;x.canvas.height=th;
-    x.fillStyle=grad(x,0,0,0,th,[[0,`rgb(${C.map(v=>mix(v,255,.1))})`],[.5,`rgb(${C})`],[1,`rgb(${C.map(v=>v*.86)})`]]);x.fillRect(0,0,tw,th);const g=id==='telegram'?1.5:1,s=Math.min(tw,th)*sz/24*g,ct=id==='telegram'?[11.3,12.1]:id==='reddit'?[12,11.3]:[12,12];x.translate(tw*u0-ct[0]*s,th*v0-ct[1]*s);x.scale(s,s);for(const[c,dx,dy]of PA){x.save();x.translate(dx,dy);x.fillStyle=`rgb(${c})`;x.fill(PT(id),id==='reddit'?'evenodd':'nonzero');x.restore()}x.setTransform(1,0,0,1,0,0);const T=x.getImageData(0,0,tw,th).data;
-    // from a point of the picture back to a point of the board
-    const[x0,y0,x1,y1,x2,y2,x3,y3]=q,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,d1=x1-x2,d2=x3-x2,e1=y1-y2,e2=y3-y2,dt=d1*e2-d2*e1,G=(sx*e2-d2*sy)/dt,Hh=(d1*sy-sx*e1)/dt,A=x1-x0+G*x1,B=x3-x0+Hh*x3,Dd=y1-y0+G*y1,E1=y3-y0+Hh*y3,I0=E1-y0*Hh,I1=x0*Hh-B,I2=B*y0-x0*E1,J0=y0*G-Dd,J1=A-x0*G,J2=x0*Dd-A*y0,K0=Dd*Hh-E1*G,K1=B*G-A*Hh,K2=A*E1-B*Dd;
-    const gx=Math.max(0,Math.floor(Math.min(x0,x1,x2,x3))),gy=Math.max(0,Math.floor(Math.min(y0,y1,y2,y3))),gw=Math.min(w,Math.ceil(Math.max(x0,x1,x2,x3))+1)-gx,gh=Math.min(h,Math.ceil(Math.max(y0,y1,y2,y3))+1)-gy,AL=new Float32Array(gw*gh),E=new Float32Array(gw*gh*3),SU=new Float32Array(gw*gh);
-    for(let r=0;r<gh;r++)for(let c=0;c<gw;c++){let n=0,a0=0,a1=0,a2=0,su=0;for(const sy2 of S4)for(const sx2 of S4){const X=gx+c+sx2,Y=gy+r+sy2,W=K0*X+K1*Y+K2,u=(I0*X+I1*Y+I2)/W,v=(J0*X+J1*Y+J2)/W;if(!(u>=0&&v>=0&&u<1&&v<1))continue;const o=((v*th|0)*tw+(u*tw|0))*4;n++;a0+=T[o];a1+=T[o+1];a2+=T[o+2];su+=u+v*.5}if(!n)continue;const j=r*gw+c;AL[j]=n/16;E[j*3]=a0/n;E[j*3+1]=a1/n;E[j*3+2]=a2/n;SU[j]=su/n}
-    SG.push({id,q,gx,gy,gw,gh,A:AL,E,SU,hue:HU});yield}
-   // on any board: nothing of another one's glow falls there
-   const ON=new Float32Array(N);for(const q of SG)for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const i=(r+q.gy)*w+c+q.gx;ON[i]=Math.max(ON[i],q.A[r*q.gw+c])}
-   // the glow of each in the air round it, and on whatever it finds there
-   for(const q of SG){const L=q.L=new Float32Array(N*3);for(const[rad,g]of[[Math.max(1,R0(w*.011)),.2],[Math.max(3,R0(w*.045)),.26]]){let a=new Float32Array(N),b2=new Float32Array(N);for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++)a[(r+q.gy)*w+c+q.gx]=q.A[r*q.gw+c];const n=2*rad+1;
-      for(let p=0;p<3;p++){for(let r=0;r<h;r++){let v=0;for(let c=-rad;c<w;c++){if(c+rad<w)v+=a[r*w+c+rad];if(c-rad-1>=0)v-=a[r*w+c-rad-1];if(c>=0)b2[r*w+c]=v/n}}for(let c=0;c<w;c++){let v=0;for(let r=-rad;r<h;r++){if(r+rad<h)v+=b2[(r+rad)*w+c];if(r-rad-1>=0)v-=b2[(r-rad-1)*w+c];if(r>=0)a[r*w+c]=v/n}}}
-      for(let i=0;i<N;i++){const e=a[i]*g*(1-ON[i]);if(e>.002)for(let m=0;m<3;m++)L[i*3+m]+=q.hue[m]*e*(.5+BA[i*3+m]/150)}}yield}
-   // ---------- the ground: metres across from the camera and away from it, which stands 1.6 m up and looks down the avenue ----------
-   const EY=1.6,F=683*z,vx=575*z+ox,hy=415*z+oy,CL=1.7,GL=-21.9,GR=14.5,ZC=[8.1,10.3],gd=new Uint8Array(N),BL2=(c,r)=>{const Z=EY*F/(r-hy);return[(c-vx)/F*Z,Z]};
-   for(let r=Math.ceil(hy);r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,o=i*3;let a0=0,a1=0,a2=0,n=0;for(const sy of S4)for(const sx of S4){const[X,Z]=BL2(c+sx-.5+.5,r+sy);if(!(Z>0)||X<GL||X>GR||Z>260)continue;n++;let g0=52,g1=54,g2=66;const far=Math.exp(-Z/70);
-      if(X>CL){g0=92;g1=90;g2=98;const j=.05+Z*.004;if(Math.abs((X*.62)%1)<j||Math.abs((Z*.5)%1)<j*.8){g0*=.8;g1*=.8;g2*=.82}}else if(X>CL-.28){g0=132;g1=130;g2=136}
-      else if(X<-15.4){g0=86;g1=83;g2=90}else if(X<-15.1){g0=122;g1=120;g2=126}
-      else if(Z>ZC[0]&&Z<ZC[1]&&((X+40)/1.25)%1<.54){g0=206;g1=204;g2=208}
-      else if(Z>ZC[1]+1&&(Math.abs(X+3.4)<.085||Math.abs(X+6.8)<.085||Math.abs(X+10.2)<.085)&&(Math.abs(X+3.4)<.085||(Z*.16)%1<.5)){g0=170;g1=168;g2=170}
-      // the far end sinks into the lights of the avenue
-      a0+=mix(34,g0,far);a1+=mix(30,g1,far);a2+=mix(44,g2,far)}
-     if(!n)continue;gd[i]=1;const t=.95+.1*fbm(c*.11,r*.22+k,2),m=n/16;BA[o]=mix(BA[o],a0/n*t,m);BA[o+1]=mix(BA[o+1],a1/n*t,m);BA[o+2]=mix(BA[o+2],a2/n*t,m)}
-   yield;
-   // light from the boards lies on the ground below them, long and soft
-   for(const q of SG){let mx=0;for(let i=0;i<8;i+=2)mx+=Math.max(0,Math.min(w,q.q[i]))/4;const wd=q.gw*.62;for(let r=Math.ceil(hy);r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;if(!gd[i])continue;const d=(r-hy)/(h-hy),u=(c-mix(mx,vx+(mx-vx)*1.5,d))/(wd*(1+d)),e=.34*Math.exp(-u*u*1.6)*Math.exp(-(((d-.42)/.42)**2));if(e<.004)continue;for(let m=0;m<3;m++)q.L[i*3+m]+=q.hue[m]*e*(.25+BA[i*3+m]/120)}}
-   yield;
-   // ---------- solids, traced as the tortoise is: a distance to the nearest surface, and what it is made of ----------
-   let MT=0;const HY=Math.hypot,rb=(x,y,z2,a,b,c,q)=>{const X=Math.abs(x)-a+q,Y=Math.abs(y)-b+q,Z=Math.abs(z2)-c+q;return HY(Math.max(X,0),Math.max(Y,0),Math.max(Z,0))+Math.min(Math.max(X,Y,Z),0)-q},
-    cap=(x,y,z2,a,b,ra,rc)=>{const ax=x-a[0],ay=y-a[1],az=z2-a[2],bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],e=cl((ax*bx+ay*by+az*bz)/(bx*bx+by*by+bz*bz));return HY(ax-bx*e,ay-by*e,az-bz*e)-mix(ra,rc,e)},smin=(a,b,q)=>{const e=cl(.5+.5*(b-a)/q);return b+(a-b)*e-q*e*(1-e)};
-   // a car, nose away from us: 1 paint, 2 glass, 3 tyre, 4 hub, 5 tail light, 6 plate, 7 roof sign, 8 trim
-   const CAR=(tall)=>{const b0=tall?1.06:.94,T=tall?1.74:1.44,L=tall?2.36:2.28,zr=tall?-2.05:-1.72,zf=tall?1:1.02;return(x,y,z2,sign)=>{const ax=Math.abs(x);let d=rb(x,y-(b0+.3)/2,z2,.93-.05*cl((y-.5)/.5),(b0-.3)/2,L-.12*cl((y-.62)*2),.17),m=1;
-      const t=cl((y-b0+.06)/(T-b0)),za=zr+(tall?.2:.62)*t,zb=zf-.72*t,g=rb(x,y-(b0+T)/2+.05,z2-(za+zb)/2,.83-.2*t,(T-b0)/2+.06,(zb-za)/2,.13);if(g<d){d=g;m=y>T-.11||ax>.0&&(Math.abs(z2-(za+zb)/2)<.05)?1:2;if(m===2&&ax>.66-.17*t&&(z2<za+.16||z2>zb-.14))m=1}else d=smin(d,g,.03);
-      for(const wz of[-1.42,1.42]){const q=HY(y-.34,z2-wz),c=Math.max(q-.335,Math.abs(ax-.84)-.11),ar=Math.max(q-.4,ax>.72?-1:.72-ax);d=Math.max(d,-ar);if(c<d){d=c;m=q<.2?4:3}}
-      if(sign){const c=rb(x,y-T-.07,z2+.3,.3,.08,.11,.04);if(c<d){d=c;m=7}}
-      if(m===1&&z2<-L+.2){if(ax>.56&&ax<.87&&y>b0-.34&&y<b0-.12)m=5;else if(ax<.25&&y>.56&&y<.7)m=6;else if(y<.44)m=8}else if(m===1&&y<.4)m=8;else if(m===1&&ax>.8&&Math.abs(z2+.1)<.014&&y>.42&&y<b0)m=8;MT=m;return d*.86}};
-   // somebody walking, facing +z: 1 coat, 2 trousers, 3 shoe, 4 skin, 5 hair or hat, 6 scarf or bag
-   const MAN=(sw,o)=>{const a=Math.sin(sw)*.44,K=s2=>{const e=s2*a,kb=Math.max(0,-Math.sin(sw+(s2>0?.9:.9+Math.PI)))*.55,hp=[s2*.085,.88,0],kn=[s2*.09,.88-.43*Math.cos(e),.43*Math.sin(e)],f=e-kb;return[hp,kn,[s2*.09,kn[1]-.41*Math.cos(f),kn[2]+.41*Math.sin(f)]]},L1=K(1),L2=K(-1),A=s2=>{const e=-s2*a*.95;return[[s2*.2,1.36,0],[s2*.255,1.36-.27*Math.cos(e),.27*Math.sin(e)],[s2*.24,1.36-.27*Math.cos(e)-.25*Math.cos(e+.35),.27*Math.sin(e)+.25*Math.sin(e+.35)]]},R1=A(1),R2=A(-1),low=o.long?.6:.84;
-     return(x,y,z2)=>{let d=1e9,m=1;const t=cl((y-low)/(1.44-low)),tr=rb(x,y-(low+1.44)/2,z2*1.25,.2-.03*Math.abs(t-.5)+(o.long?.05*(1-t):0),(1.44-low)/2,.17,.13);d=tr;
-      for(const R of[R1,R2]){const e=Math.min(cap(x,y,z2,R[0],R[1],.075,.066),cap(x,y,z2,R[1],R[2],.066,.056));d=smin(d,e,.03);const hd=HY(x-R[2][0],y-R[2][1]+.03,z2-R[2][2])-.055;if(hd<d){d=hd;m=4}}
-      for(const l of[L1,L2]){const e=Math.min(cap(x,y,z2,l[0],l[1],.1,.078),cap(x,y,z2,l[1],l[2],.078,.062));if(e<d){d=e;m=2}const f=HY((x-l[2][0])/.062,(y-l[2][1]+.01)/.055,(z2-l[2][2]-.055)/.135);const sh=(f-1)*.055;if(sh<d){d=sh;m=3}}
-      const hx=x,hy2=y-1.65,hz=z2-.015,he=HY(hx/.132,hy2/.156,hz/.142);let q=(he-1)*.132;if(q<d){d=q;m=4}
-      const hr=o.hat?(HY(hx/.15,(hy2-.05)/.136,(hz+.008)/.158)-1)*.136:(HY(hx/.147,(hy2-.034)/.154,(hz+.034)/.15)-1)*.147;if((o.hat?hy2>-.005:hy2>.0||hz<-.02)&&hr<d){d=hr;m=5}
-      if(o.scarf){const e=HY(HY(x,z2)-.085,(y-1.465)*.9)-.05;if(e<d){d=e;m=6}}if(o.bag){const e=rb(x,y-1.2,z2+.2,.14,.2,.085,.06);if(e<d){d=e;m=6}}MT=m;return d*.9}};
-   // the light: the boards high on both sides, the glow of the shops, a dark blue sky
-   const nz=a=>{const l=HY(...a);return a.map(v=>v/l)},LS=[[nz([.62,.6,-.5]),[1,.95,.9],.78],[nz([-.72,.42,-.32]),[.62,.8,1],.42],[nz([.5,.25,.83]),[1,.62,.36],.34]],VW=[0,0,1];
-   const sprite=function*(f,X,Z,yw,mats,bx,AA){const cy=Math.cos(yw),sy=Math.sin(yw),[x0,x1,y1,z0,z1]=bx;let c0=1e9,c1=-1e9,r0=1e9,r1=-1e9;for(const a of[x0,x1])for(const b of[0,y1])for(const c of[z0,z1]){const wx=X+a*cy+c*sy,wz=Math.max(1,Z-a*sy+c*cy),C=vx+F*wx/wz,R=hy+F*(EY-b)/wz;c0=Math.min(c0,C);c1=Math.max(c1,C);r0=Math.min(r0,R);r1=Math.max(r1,R)}
-     c0=Math.floor(c0)-1;c1=Math.ceil(c1)+1;r0=Math.floor(r0)-1;r1=Math.ceil(r1)+1;const W=c1-c0+1,H=r1-r0+1,D=new Float32Array(W*H*4),oxx=-X*cy+Z*sy,ozz=-X*sy-Z*cy,RM=HY(Math.max(-x0,x1),Math.max(-z0,z1)),d0=HY(X,Z);
-     let bz=0;for(let r=0;r<H;r++)for(let c=0;c<W;c++){let n=0,q0=0,q1=0,q2=0;if(r+r0>=h+1||c+c0<-1||c+c0>w)continue;if(++bz>60){bz=0;yield}
-      let T0=0;{const vx2=(c0+c+.5-vx)/F,vy=(hy-(r0+r+.5))/F,l=1/HY(vx2,vy,1),dx=(vx2*cy-sy)*l,dz=(vx2*sy+cy)*l,dy=vy*l;
-       // where it goes through the box round the whole thing
-       let t0=.5,t1=1e9;for(const[o,d,a,b]of[[oxx,dx,x0,x1],[EY,dy,-.05,y1],[ozz,dz,z0,z1]]){const i=1/(d||1e-9),p=(a-.08-o)*i,q=(b+.08-o)*i;t0=Math.max(t0,Math.min(p,q));t1=Math.min(t1,Math.max(p,q))}
-       if(t0>t1+.25)continue;let t=Math.max(.5,t0-.1),near=0;const w2=.95/F;for(let i=0;i<40&&t<t1+.3;i++){const e=f(oxx+dx*t,EY+dy*t,ozz+dz*t);if(e<w2*t){near=1;break}t+=Math.max(e*.9,w2*t*.5)}if(!near)continue;T0=Math.max(.5,t-.12)}
-      for(let a=0;a<AA;a++)for(let b=0;b<AA;b++){const vx2=(c0+c+(a+.5)/AA-vx)/F,vy=(hy-(r0+r+(b+.5)/AA))/F,l=1/HY(vx2,vy,1),dx=(vx2*cy-sy)*l,dz=(vx2*sy+cy)*l,dy=vy*l;let t=T0,e=0,i=0;for(;i<26;i++){e=f(oxx+dx*t,EY+dy*t,ozz+dz*t);if(e<.006||t>d0+RM+1)break;t+=e}if(e>=.012)continue;
-        const x=oxx+dx*t,y=EY+dy*t,zz=ozz+dz*t;f(x,y,zz);const m=MT,M=mats[m]||mats[1],E=.012;let nx=f(x+E,y,zz)-f(x-E,y,zz),ny=f(x,y+E,zz)-f(x,y-E,zz),nn=f(x,y,zz+E)-f(x,y,zz-E);const ln=1/(HY(nx,ny,nn)||1);nx*=ln;ny*=ln;nn*=ln;
-        // turned back to the square
-        const gx=nx*cy+nn*sy,gz=-nx*sy+nn*cy;let R2=.3+.14*ny,G2=.31+.14*ny,B2=.4+.16*ny;for(const[L,C,p]of LS){const u=Math.max(0,gx*L[0]+ny*L[1]+gz*L[2])*p;R2+=C[0]*u;G2+=C[1]*u;B2+=C[2]*u}const ao=.55+.45*cl(y/.55);R2*=ao;G2*=ao;B2*=ao;
-        let o0=M[0]*R2,o1=M[1]*G2,o2=M[2]*B2;if(M[3]){// polish: a clean streak where the lights would show in it
-         const wx=dx*cy+dz*sy,wz=-dx*sy+dz*cy,k2=2*(wx*gx+dy*ny+wz*gz),rx=wx-k2*gx,ry=dy-k2*ny,rz=wz-k2*gz,s1=sm(.16,.24,ry)*sm(.62,.5,ry),fr=.22+.78*(1-Math.abs(wx*gx+dy*ny+wz*gz))**4,v=s1*M[3]*fr*(rx>0?235:170);o0+=v;o1+=v*(rx>0?.97:1.04);o2+=v*(rx>0?.92:1.25)}
-        if(M[4]){o0=M[0];o1=M[1];o2=M[2]}n++;q0+=o0;q1+=o1;q2+=o2}
-       if(n){const j=(r*W+c)*4,f2=1-Math.exp(-Math.max(0,Z-16)/90);D[j]=mix(q0/n,40,f2);D[j+1]=mix(q1/n,34,f2);D[j+2]=mix(q2/n,50,f2);D[j+3]=n/(AA*AA)}}
-     return{D,W,H,c0,r0,X,Z}};
-   // the shadow under something, soft, and longer toward us and to the left, away from the brightest board
-   const shade=(X,Z,a,b,p,yw=0)=>{const cy=Math.cos(yw),sy=Math.sin(yw);for(let r=Math.ceil(hy)+1;r<h;r++){const Z2=EY*F/(r+.5-hy);if(Math.abs(Z2-Z)>a+b+1.5)continue;for(let c=0;c<w;c++){const i=r*w+c;if(!gd[i])continue;const X2=(c+.5-vx)/F*Z2,u=X2-X,v=Z2-Z,x3=u*cy-v*sy,z3=u*sy+v*cy,d=HY(Math.max(0,Math.abs(x3)-a),Math.max(0,Math.abs(z3)-b)),e=p*Math.exp(-d*d*9)+p*.45*Math.exp(-((Math.max(0,Math.abs(x3+a*.9)-a))**2+Math.max(0,Math.abs(z3+.35)-b)**2)*3.2),m=1-Math.min(.8,e);BA[i*3]*=m;BA[i*3+1]*=m;BA[i*3+2]*=m+.02}}};
-   // traffic going away from us, held at the lights: [across, away, tall, paint, a cab]
-   const YL=[252,184,22],GL2=[30,36,58],KARS=[[-5.1,13.2,0,YL,1],[-8.7,15.4,1,[46,50,68],0],[-1.75,16.2,0,YL,1],[-12.3,17.6,0,[206,210,218],0],[-5.1,21.6,0,[188,46,44],0],[-8.6,23.5,0,YL,1],[-1.75,25,1,[206,210,218],0],[-5.1,30.5,0,YL,1],[-12.2,27.5,0,YL,1],[-1.75,34.5,0,YL,1],[-8.6,33,0,[60,84,120],0],[-5.1,41,1,[46,50,68],0],[-1.75,46,0,[206,210,218],0],[-8.6,44,0,YL,1],[-5.1,54,0,YL,1],[-1.75,60,0,YL,1]],SPR=[];
-   for(const[X,Z,tall,C,cab]of KARS){shade(X,Z+.1,.86,2.2,.62);const M={1:[...C,.5],2:[...GL2,.85],3:[22,22,28,0],4:[150,154,166,.3],5:[255,54,44,0,1],6:cab?[250,214,120,0]:[226,228,232,0],7:[255,240,196,0,1],8:cab?[188,132,16,0]:C.map(v=>v*.45)},f=CAR(tall);SPR.push(yield*sprite((x,y,q)=>f(x,y,q,cab),X,Z,0,M,[-1,1,tall?1.8:1.62,-2.5,2.5],Z<19?4:3))}
-   // people: [across, away, which way they face, coat, trousers, hair or hat, skin, more]. Those on the pavement stand or stroll, three go over the crossing
-   const PE=[[4.3,13.4,.3,[196,52,48],[44,50,74],[52,36,30],[226,176,146],{scarf:[240,226,196]}],[5.3,13.9,.1,[44,92,116],[58,54,60],[150,52,60],[150,104,78],{hat:1,bag:[126,86,58]}],[8.6,15.6,2.6,[226,202,164],[50,54,76],[40,32,32],[206,154,122],{long:1}],[9.7,15.9,-2.4,[58,62,92],[40,42,54],[116,72,44],[236,190,160],{scarf:[208,62,60]}],[6.5,20,.05,[226,160,46],[46,50,70],[44,36,36],[120,82,62],{long:1}],[3.4,21.5,3,[66,120,92],[50,48,58],[70,84,120],[224,176,148],{hat:1}],[11.6,20.5,-.4,[176,64,84],[44,46,62],[60,42,34],[226,178,150],{long:1}]],
-    mt=p=>({1:[...p[3],0],2:[...p[4],0],3:[30,28,34,0],4:[...p[6],0],5:[...p[5],0],6:[...(p[7].scarf||p[7].bag||p[3]),0]}),BX=[-.42,.42,1.9,-.55,.6];
-   for(const p of PE){const[X,Z,yw]=p;shade(X,Z,.17,.2,.6);SPR.push(yield*sprite(MAN(1.1+X,p[7]),X,Z,yw,mt(p),BX,3))}
-   const WK=[],later=[];for(const[x0,Z,dir,v,...p]of[[-9,9.05,1,.58,[204,58,52],[46,52,78],[58,40,32],[232,184,154],{long:1,scarf:[244,232,206]}],[2.2,8.75,-1,.52,[48,108,128],[62,56,60],[44,34,34],[146,100,74],{bag:[134,88,58]}],[9.5,9.35,-1,.64,[232,210,172],[48,52,74],[46,36,36],[214,162,130],{long:1}]]){const q=[0,Z,0,...p],FR=[];const one=i=>sprite(MAN(i/12*TAU,p[4]),0,Z,dir*Math.PI/2,mt(q),BX,3);FR[0]=yield*one(0);[6,3,9,1,4,7,10,2,5,8,11].forEach((i,n)=>later.push([FR,i,one,n]));WK.push({x0,Z,dir,v,FR})}
-   SPR.sort((a,b)=>b.Z-a.Z);
-   // the small screens and lamps far down the avenue, which never keep quite still
-   const TW=[];for(let r=R0(150*z+oy);r<Math.min(h,R0(470*z+oy));r++)for(let c=R0(420*z+ox);c<R0(645*z+ox);c++){const i=r*w+c;if(c>=0&&c<w&&r>=0&&!gd[i]&&Math.max(BA[i*3],BA[i*3+1],BA[i*3+2])>120)TW.push(i,hash(c>>1,r>>2))}
-   // the rest of each step is drawn while the scene is already up, a little with every frame
-   const more=rm.matches?null:(function*(){for(const[F2,i,one]of later.sort((a,b)=>a[3]-b[3]))F2[i]=yield*one(i)})();return{more,SG,BA,TW,SPR,WK,vx,hy,F,EY,gd,I:new Float32Array(7),U:new Float32Array(N*3),last:null,im:null}},
-  bg(x,w,h,k,g){x.fillStyle='#0b0c12';x.fillRect(0,0,w,h)},
-  fr(x,w,h,t,k,g){const{SG,BA,TW,I,U,SPR,WK,vx,hy,F,EY,gd}=g,still=rm.matches;
-   // how bright each board is: they come on one after another the first time they are seen, then follow the pointer
-   if(g.t0==null){g.t0=NEON.lit?-99:t;g.lt=t}const dt=Math.min(.2,Math.max(0,t-g.lt));g.lt=t;let ch=!g.last;
-   SG.forEach((q,i)=>{const a=t-g.t0-.5-.22*[3,1,5,0,4,2,6][i];let v=NEON.at<0?1:NEON.at===i?1.12:.22;if(still)I[i]=v;else if(a<0)I[i]=0;else if(a<.62)I[i]=[.9,0,.55,.1,1,.35,1][Math.min(6,(a/.09)|0)];
-    else{NEON.lit=1;const e=I[i]+(v-I[i])*(1-Math.exp(-dt*9));I[i]=Math.abs(e-v)<.01?v:e}if(!g.last||Math.abs(I[i]-g.last[i])>.004)ch=true});
-   if(ch){g.last=I.slice();U.set(BA);SG.forEach((q,i)=>{const v=I[i],L=q.L;if(v>0)for(let j=0;j<U.length;j++)U[j]+=L[j]*v});
-    SG.forEach((q,i)=>{const v=I[i];if(v<=0)return;const a1=Math.min(1,v),k2=Math.max(1,v);for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const j=r*q.gw+c,a=q.A[j]*a1;if(a<=0)continue;const o=((r+q.gy)*w+c+q.gx)*3;for(let m=0;m<3;m++)U[o+m]=mix(U[o+m],q.E[j*3+m]*k2,a)}})}
-   const im=g.im||(g.im=x.createImageData(w,h)),D=im.data;for(let i=0,n=w*h;i<n;i++){const p=i*4,o=i*3;D[p]=U[o];D[p+1]=U[o+1];D[p+2]=U[o+2];D[p+3]=255}
-   if(!still){for(let n=0;n<TW.length;n+=2){const f=.86+.28*vn(TW[n+1]*90,t*.9),p=TW[n]*4;D[p]*=f;D[p+1]*=f;D[p+2]*=f}
-    // a band of light slides over each board now and then, as on glass
-    SG.forEach((q,i)=>{const v=I[i],at=(t*.14+i*.37)%3.2-.3;if(v<.02||at>1.8)return;for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const j=r*q.gw+c,d=(q.SU[j]-at)/.09;if(q.A[j]<.5||d>3||d<-3)continue;const e=24*v*Math.exp(-d*d),p=((r+q.gy)*w+c+q.gx)*4;D[p]+=e;D[p+1]+=e;D[p+2]+=e}})}
-   // everyone and everything on the street, furthest first. Whoever goes over the crossing starts again on the other side once out of sight
-   const put=(q,dc,dr)=>{const{D:S,W,H}=q;for(let r=0;r<H;r++){const R=r+q.r0+dr;if(R<0||R>=h)continue;for(let c=0;c<W;c++){const a=S[(r*W+c)*4+3];if(!a)continue;const C=c+q.c0+dc;if(C<0||C>=w)continue;const p=(R*w+C)*4,j=(r*W+c)*4;D[p]=mix(D[p],S[j],a);D[p+1]=mix(D[p+1],S[j+1],a);D[p+2]=mix(D[p+2],S[j+2],a)}}};
-   if(g.more){const e=performance.now()+12;while(performance.now()<e)if(g.more.next().done){g.more=null;break}}
-   for(const q of SPR)put(q,0,0);
-   for(const q of WK.slice().sort((a,b)=>b.Z-a.Z)){const lo=(0-vx)/F*q.Z-1.2,hi=(w-vx)/F*q.Z+1.2,R=hi-lo,s=q.v*t,X=lo+((((q.x0-lo+q.dir*s)%R)+R)%R),fi=((s/1.36*12)%12+12)%12|0,f=q.FR[fi]||q.FR[fi-fi%3]||q.FR[0],dc=R0(F*X/q.Z);
-    // its shadow goes along under it
-    const fy=hy+EY*F/q.Z,sc=F/q.Z;for(let r=R0(fy-sc*.12);r<=fy+sc*.16;r++)for(let c=-R0(sc*.75);c<=sc*.4;c++){const C=R0(vx+dc)+c,u=(c+sc*.14)/(sc*.5),v=(r-fy-sc*.02)/(sc*.12),e=u*u+v*v;if(e<1&&C>=0&&C<w&&r>=0&&r<h&&gd[r*w+C]){const p=(r*w+C)*4,m=1-.55*(1-e);D[p]*=m;D[p+1]*=m;D[p+2]*=m+.03}}
-    put(f,dc,0)}
-   x.putImageData(im,0,0)}},
  // ===== Instagram row: golden hour on a palm beach, a camera on its tripod shooting the sunset, the shot on its screen =====
  phone:{// the sunset, the sea that mirrors it, sand, silhouettes and black metal: fitted to the colours the scene really produces
   pal:'1c1119230c28311b28341334401c344b2128401a4c4a2a394c2044602a355b24485d334659235e702d4a70374066285a4b30836a2b6b742d6187374b7c424b773a5c8232637932708a49518f376398415389436587397398356e683a9a9755559d4065a64a55a6347077478d9641769d5067ae4762ad406d8d5381a55e5fb6535ba54a79c04d61b73b7eb96552bb496f9042a5b15970b16665c75b60a06188d84e64cc4c74c94382c55873fc4351b55a86bd6e6bb86778ce7558d66462d65e73b54aabc96b7adf4d83ec586ce86564cb776fb1748ee57261ca658bc37e86e7815fdd6e7df76d67f55782d15aa8fa7c62cb7a96fe657ae77e83fb8e60e56e9cfe7b77cb8d9dfea267fc927df4869dd99fa6ffb76afd9ba8e4afb0feb293ffd173feb3baf0c2c0ffdbaafdccc0fff8affee5d9fffde2ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:50,
@@ -4681,13 +4544,11 @@ function finish(J){const{el,sc,H,cols,rows,k,b,bx,g}=J,cv=el.querySelector('canv
 // scenes are drawn only once they come within about a screen of the viewport, one per task, nearest first,
 // so opening the page never waits on art far below it and taps stay responsive between scenes
 const sizes=new WeakMap(),pend=new Set(),near=new Set();let pt=0,qt=false,booted=false,job=null;
-// a scene made from a picture asks for it once it is near, and waits its turn until it is here
-const got=sc=>{if(!sc||!sc.load||sc.ok)return true;if(!sc.im){sc.im=new Image();sc.im.onload=()=>{sc.ok=sc.im;queue()};sc.im.src=sc.load}return false};
 const pump=()=>{qt=false;const t0=performance.now();
  // a scene resized mid-build starts again
  if(job&&pend.has(job.el))job=null;
  if(!job){const vh=innerHeight;let best=null,bd=1e9;
-  pend.forEach(el=>{if(!near.has(el)||!got(SC[el.dataset.scene]))return;const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(d<bd){bd=d;best=el}});
+  pend.forEach(el=>{if(!near.has(el))return;const r=el.getBoundingClientRect(),d=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(d<bd){bd=d;best=el}});
   if(!best)return;pend.delete(best);try{job=setupJob(best)}catch(err){console.error(err);job=null}}
  if(job){try{if(job.it){const q=job.el.getBoundingClientRect(),cut=q.bottom>0&&q.top<innerHeight?30:8;while(performance.now()-t0<cut)if(job.it.next().done){job.it=null;break}}
    if(!job.it){finish(job);job=null;kick()}}catch(err){console.error(err);job=null}}
@@ -4710,15 +4571,6 @@ const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)ret
  if(st&&st.rv<1&&st.rs==null){st.rs=performance.now();vis.add(el);kick()}revIO.unobserve(el)}),{threshold:.3});
 document.querySelectorAll('.art').forEach(el=>{artRO.observe(el);nearIO.observe(el);if(SC[el.dataset.scene]&&SC[el.dataset.scene].fr)artIO.observe(el);if(el.hasAttribute('data-reveal'))revIO.observe(el)});
 document.querySelectorAll('.prow .pt,.capx .capl').forEach(el=>revIO.observe(el));
-// the platforms to come: a board in the picture lights when it is pointed at, or tapped
-{const art=document.querySelector('[data-scene=signs]');
- if(art){const on=i=>{NEON.at=i},row=art.parentNode,room=()=>row.scrollWidth-row.clientWidth,
-   at=e=>{const g=ST.get(art)?.g;if(!g)return-1;const b=art.getBoundingClientRect(),x=(e.clientX-b.left)/3,y=(e.clientY-b.top)/3;return g.SG.findIndex(({q})=>{let n=0;for(let i=0,j=6;i<8;j=i,i+=2)if((q[i+1]>y)!==(q[j+1]>y)&&x<(q[j]-q[i])*(y-q[i+1])/(q[j+1]-q[i+1])+q[i])n^=1;return n})};
-  let tm=0,used=false;art.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')on(at(e))});art.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')on(-1)});
-  art.addEventListener('click',e=>{if(e.pointerType==='mouse')return;used=true;const i=at(e);clearTimeout(tm);on(i===NEON.at?-1:i);tm=setTimeout(()=>on(-1),2600)});
-  // where the street is wider than the card it glides to its far end and back the first time it is seen, so it is plain that it moves
-  for(const k of['touchstart','wheel','keydown'])row.addEventListener(k,()=>{used=true},{passive:true});new ResizeObserver(()=>{if(room()>2)row.tabIndex=0;else row.removeAttribute('tabindex')}).observe(row);
-  if(!rm.matches){const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting||room()<=2)return;io.disconnect();for(const[x,ms]of[[1,2600],[0,4600]])setTimeout(()=>{if(!used)row.scrollTo({left:x?room():0,behavior:'smooth'})},ms)},{threshold:.8});io.observe(row)}}}
 document.addEventListener('visibilitychange',kick);
 rm.addEventListener?.('change',()=>{ST.forEach(st=>render(st,tNow()));kick()});
 
@@ -4970,7 +4822,7 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
  a.addEventListener('pointerenter',on);a.addEventListener('pointerleave',off);a.addEventListener('focus',on);a.addEventListener('blur',off);
  t.addEventListener('pointerenter',()=>a.classList.add('on'));t.addEventListener('pointerleave',()=>a.classList.remove('on'))});
 // ---- platform banners: cards settle in on view; each opens its detail dialog (a bottom sheet on phones) ----
-{const bans=[...document.querySelectorAll('.pban:not(.pmore)')],dls=[...document.querySelectorAll('dialog.pdlg')];
+{const bans=[...document.querySelectorAll('.pban')],dls=[...document.querySelectorAll('dialog.pdlg')];
  if(rm.matches)bans.forEach(b=>b.classList.add('on'));
  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.35});bans.forEach(b=>io.observe(b))}
  const btnFor=d=>document.querySelector(`.pexp[aria-controls="${d.id}"]`);

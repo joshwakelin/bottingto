@@ -6,8 +6,6 @@ The blog and its editor still use Hugeicons, free set (Stroke Rounded), from the
 Brand logos and payment marks are not from either set. The coins' logos (design/coins.mjs) belong to their projects and keep
 their own shapes and colours: Litecoin's and Monero's outlines are from Simple Icons (CC0), checked against litecoin.com and getmonero.org, and Bitcoin's is from
 cryptocurrency-icons (CC0). Only the light on them is ours.
-The logos of the platforms to come (Spotify, Telegram, Twitch, TikTok, X, YouTube and Reddit, on the homepage) are trademarks of their owners; their outlines are from
-Simple Icons (CC0).
 
 MIT License
 
