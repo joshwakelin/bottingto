@@ -2,5 +2,6 @@ times-square.webp
 "Street view from Broadway of Times Square in the distance in the Manhattan borough of New York, New York", 2018.
 Photograph by Carol M. Highsmith, in the Carol M. Highsmith Archive, Library of Congress, Prints and Photographs Division.
 https://www.loc.gov/item/2018700462/    Rights: "No known restrictions on publication."
-Changed by us: cropped, made brighter, the shop lettering softened, and the seven largest billboards darkened. The homepage lights those
-with the logos of the platforms to come, and shows all of it in cells of three pixels.
+Changed by us: cropped, made brighter and calmer, the shop lettering softened, the seven largest billboards darkened, and everybody and every
+car taken out. The homepage lights the billboards with the logos of the platforms to come, draws its own road, cars and people, and shows
+all of it in cells of three pixels.

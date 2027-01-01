@@ -819,7 +819,7 @@ pre .c{color:var(--ter);font-style:normal}
      <h3>More platforms</h3>
      <p>TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube are on the way, with the same API and dashboard.</p>
     </div>
-    <div class="pcv"><div class="art" data-scene="signs" data-seed="4" data-reveal role="img" aria-label="A photograph of Times Square at night in pixels, looking down Broadway to the tower at its end, with cabs on the avenue: the big billboards on both sides show TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="pcv"><div class="art" data-scene="signs" data-seed="4" data-reveal role="img" aria-label="Pixel art of Times Square at night, looking down Broadway to the tower at its end, with yellow cabs waiting on the avenue and people going over the crossing: the big billboards on both sides show TikTok, Telegram, Spotify, Twitch, X, Reddit and YouTube"><canvas></canvas><div class="dots"></div></div></div>
    </article>
   </div>
  </div>
@@ -2734,9 +2734,10 @@ const SC={
  },
 
  // ===== the platforms to come: a real photograph of Times Square, looking down Broadway, in the same cells as the other scenes. Its seven largest boards are
- // dark in the picture (scenes/times-square.webp, scenes/LICENSE.txt) and lit here, each with one of the platforms =====
+ // dark in the picture (scenes/times-square.webp, scenes/LICENSE.txt) and lit here, each with one of the platforms. The road, the cars and the people are
+ // made here, as the tortoise in the hero is: solid shapes in a few tones of one colour, under the light of the square =====
  // The logos are the page's own symbols. NEON.at is the board being pointed at, or -1: it burns brighter and the rest sink back
- signs:{pal:'0302020807071807081211112114112d0c0d1210251a1b1b301c172424214213151816412b1c2b1f3726302b2844241b5619161d30453c332a2d224a681d19452a342013712f3940592e26453b35523e2979261a3b4c3d375d378e211c4343476e3d2e37465f5b3a475348427b2d3b32347d634f33913a23a52e264c535b5c554c7f4b346b4c51745d3ef40818626056af4822477e553d58862c9e533e6d73955d391eb856635f6bf21724934b517a5e5a6d6a5e6036a1816c4a3650b2be354826bc5adf4c1782487ac65a272f8e8faf65389675425f658e727071f852108f6a658a7b5d7c78703d7eaaa7834bf95e1f758d79cb773cb2606d258bd2fe2c5c80709a7a848f8d837d783bdba47c729a8d70b8934ef148633772f454d3773eb5af229aea8240ec6698b08ba87d97928d329ee7b49c72cfa44f8d52e9b89389b080a4c863aea4a298f48d5f4fb9df99a0b1ea7c89ee55b0cdb07be2bb5d85b9c524f4eeb8aea39fcf9c8af09259d1e2aa7ee9adb5bef2d56eeba8a652f5f4c6c0b9c3a0dfe28ce59dd5e3f2c8acbfedc9d5d7d5efb7f3b5f2f4f0cfecebe9e9f6faf5ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:80,load:'scenes/times-square.webp',
+ signs:{pal:'0a0b151414192111191e1d1f18192c351318291f2b4b1614322521252933441a271e3934271e5148282637322f5f1d1c4c361d21314f313445442b3e72221d474037623627413c432e474d24257f86251f353d5b61492d663643474754554a459b30203a5c5b3c4b6e85432e745a2d35785062574b5552616b3e67f40818b14323334e992c9c53744e599240513c648479614d67655c59567957369c866a3c625e6cb136451eb85622b958f31f289e603ed94b19cd383a777163987840557b80716b752a5fcd6a66878b7659f85210439a84ae7b3af657198c6a703d7eb0d86233ac88407f7b7da05093258bd4796c9ffe2c5c8f85727d7892c19338fb6b2b2e71f5a37b7a4bd27b7d3fde8c8790a99169229aeaf34e657996976a90ad8240ec9a9285c26a88309fe8d1a5428d7bb57eb58b54b3bcf0ab29f88748fcb816b89082bfa16f988caeaa9099989da2e34ea8aca3969b66e8efbc404cbbe595a7bea289d3eb848fae9fb64bd1e7dab970f9cc4124f4eec6a0a7c4b39cabb4baffe438db72d698e1aff9a98749f3f4b99bde90d0dec6b1cae0afb6bcc1c9f2db8aeec9aecdd4d0eca2eb9df1f5c6d6eccff1d1c6eef1e6e3def2c6f1ede0eef4f6f4ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:8,dt:80,load:'scenes/times-square.webp',
   *geo(w,h,k){const N=w*h,IW=1024,IH=554,z=Math.max(w/IW,h/IH),ox=(w-IW*z)/2,oy=Math.min(0,(h-IH*z)*.3),mk=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
    // the photograph, down to one value a cell in two steps, so nothing of it shimmers
    const a=mk(w*2,h*2),ax=a.getContext('2d'),b=mk(w,h),bx=b.getContext('2d',{willReadFrequently:true});ax.imageSmoothingQuality=bx.imageSmoothingQuality='high';ax.drawImage(this.ok,ox*2,oy*2,IW*z*2,IH*z*2);bx.drawImage(a,0,0,w,h);const D=bx.getImageData(0,0,w,h).data,BA=new Float32Array(N*3);for(let i=0;i<N;i++)for(let m=0;m<3;m++)BA[i*3+m]=D[i*4+m];yield;
@@ -2763,11 +2764,72 @@ const SC={
    for(const q of SG){const L=q.L=new Float32Array(N*3);for(const[rad,g]of[[Math.max(1,R0(w*.011)),.2],[Math.max(3,R0(w*.045)),.26]]){let a=new Float32Array(N),b2=new Float32Array(N);for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++)a[(r+q.gy)*w+c+q.gx]=q.A[r*q.gw+c];const n=2*rad+1;
       for(let p=0;p<3;p++){for(let r=0;r<h;r++){let v=0;for(let c=-rad;c<w;c++){if(c+rad<w)v+=a[r*w+c+rad];if(c-rad-1>=0)v-=a[r*w+c-rad-1];if(c>=0)b2[r*w+c]=v/n}}for(let c=0;c<w;c++){let v=0;for(let r=-rad;r<h;r++){if(r+rad<h)v+=b2[(r+rad)*w+c];if(r-rad-1>=0)v-=b2[(r-rad-1)*w+c];if(r>=0)a[r*w+c]=v/n}}}
       for(let i=0;i<N;i++){const e=a[i]*g*(1-ON[i]);if(e>.002)for(let m=0;m<3;m++)L[i*3+m]+=q.hue[m]*e*(.5+BA[i*3+m]/150)}}yield}
+   // ---------- the ground: metres across from the camera and away from it, which stands 1.6 m up and looks down the avenue ----------
+   const EY=1.6,F=683*z,vx=575*z+ox,hy=415*z+oy,CL=1.7,GL=-21.9,GR=14.5,ZC=[8.1,10.3],gd=new Uint8Array(N),BL2=(c,r)=>{const Z=EY*F/(r-hy);return[(c-vx)/F*Z,Z]};
+   for(let r=Math.ceil(hy);r<h;r++)for(let c=0;c<w;c++){const i=r*w+c,o=i*3;let a0=0,a1=0,a2=0,n=0;for(const sy of S4)for(const sx of S4){const[X,Z]=BL2(c+sx-.5+.5,r+sy);if(!(Z>0)||X<GL||X>GR||Z>260)continue;n++;let g0=52,g1=54,g2=66;const far=Math.exp(-Z/70);
+      if(X>CL){g0=92;g1=90;g2=98;const j=.05+Z*.004;if(Math.abs((X*.62)%1)<j||Math.abs((Z*.5)%1)<j*.8){g0*=.8;g1*=.8;g2*=.82}}else if(X>CL-.28){g0=132;g1=130;g2=136}
+      else if(X<-15.4){g0=86;g1=83;g2=90}else if(X<-15.1){g0=122;g1=120;g2=126}
+      else if(Z>ZC[0]&&Z<ZC[1]&&((X+40)/1.25)%1<.54){g0=206;g1=204;g2=208}
+      else if(Z>ZC[1]+1&&(Math.abs(X+3.4)<.085||Math.abs(X+6.8)<.085||Math.abs(X+10.2)<.085)&&(Math.abs(X+3.4)<.085||(Z*.16)%1<.5)){g0=170;g1=168;g2=170}
+      // the far end sinks into the lights of the avenue
+      a0+=mix(34,g0,far);a1+=mix(30,g1,far);a2+=mix(44,g2,far)}
+     if(!n)continue;gd[i]=1;const t=.95+.1*fbm(c*.11,r*.22+k,2),m=n/16;BA[o]=mix(BA[o],a0/n*t,m);BA[o+1]=mix(BA[o+1],a1/n*t,m);BA[o+2]=mix(BA[o+2],a2/n*t,m)}
+   yield;
+   // light from the boards lies on the ground below them, long and soft
+   for(const q of SG){let mx=0;for(let i=0;i<8;i+=2)mx+=Math.max(0,Math.min(w,q.q[i]))/4;const wd=q.gw*.62;for(let r=Math.ceil(hy);r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;if(!gd[i])continue;const d=(r-hy)/(h-hy),u=(c-mix(mx,vx+(mx-vx)*1.5,d))/(wd*(1+d)),e=.34*Math.exp(-u*u*1.6)*Math.exp(-(((d-.42)/.42)**2));if(e<.004)continue;for(let m=0;m<3;m++)q.L[i*3+m]+=q.hue[m]*e*(.25+BA[i*3+m]/120)}}
+   yield;
+   // ---------- solids, traced as the tortoise is: a distance to the nearest surface, and what it is made of ----------
+   let MT=0;const HY=Math.hypot,rb=(x,y,z2,a,b,c,q)=>{const X=Math.abs(x)-a+q,Y=Math.abs(y)-b+q,Z=Math.abs(z2)-c+q;return HY(Math.max(X,0),Math.max(Y,0),Math.max(Z,0))+Math.min(Math.max(X,Y,Z),0)-q},
+    cap=(x,y,z2,a,b,ra,rc)=>{const ax=x-a[0],ay=y-a[1],az=z2-a[2],bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],e=cl((ax*bx+ay*by+az*bz)/(bx*bx+by*by+bz*bz));return HY(ax-bx*e,ay-by*e,az-bz*e)-mix(ra,rc,e)},smin=(a,b,q)=>{const e=cl(.5+.5*(b-a)/q);return b+(a-b)*e-q*e*(1-e)};
+   // a car, nose away from us: 1 paint, 2 glass, 3 tyre, 4 hub, 5 tail light, 6 plate, 7 roof sign, 8 trim
+   const CAR=(tall)=>{const b0=tall?1.06:.94,T=tall?1.74:1.44,L=tall?2.36:2.28,zr=tall?-2.05:-1.72,zf=tall?1:1.02;return(x,y,z2,sign)=>{const ax=Math.abs(x);let d=rb(x,y-(b0+.3)/2,z2,.93-.05*cl((y-.5)/.5),(b0-.3)/2,L-.12*cl((y-.62)*2),.17),m=1;
+      const t=cl((y-b0+.06)/(T-b0)),za=zr+(tall?.2:.62)*t,zb=zf-.72*t,g=rb(x,y-(b0+T)/2+.05,z2-(za+zb)/2,.83-.2*t,(T-b0)/2+.06,(zb-za)/2,.13);if(g<d){d=g;m=y>T-.11||ax>.0&&(Math.abs(z2-(za+zb)/2)<.05)?1:2;if(m===2&&ax>.66-.17*t&&(z2<za+.16||z2>zb-.14))m=1}else d=smin(d,g,.03);
+      for(const wz of[-1.42,1.42]){const q=HY(y-.34,z2-wz),c=Math.max(q-.335,Math.abs(ax-.84)-.11),ar=Math.max(q-.4,ax>.72?-1:.72-ax);d=Math.max(d,-ar);if(c<d){d=c;m=q<.2?4:3}}
+      if(sign){const c=rb(x,y-T-.07,z2+.3,.3,.08,.11,.04);if(c<d){d=c;m=7}}
+      if(m===1&&z2<-L+.2){if(ax>.56&&ax<.87&&y>b0-.34&&y<b0-.12)m=5;else if(ax<.25&&y>.56&&y<.7)m=6;else if(y<.44)m=8}else if(m===1&&y<.4)m=8;else if(m===1&&ax>.8&&Math.abs(z2+.1)<.014&&y>.42&&y<b0)m=8;MT=m;return d*.86}};
+   // somebody walking, facing +z: 1 coat, 2 trousers, 3 shoe, 4 skin, 5 hair or hat, 6 scarf or bag
+   const MAN=(sw,o)=>{const a=Math.sin(sw)*.44,K=s2=>{const e=s2*a,kb=Math.max(0,-Math.sin(sw+(s2>0?.9:.9+Math.PI)))*.55,hp=[s2*.085,.88,0],kn=[s2*.09,.88-.43*Math.cos(e),.43*Math.sin(e)],f=e-kb;return[hp,kn,[s2*.09,kn[1]-.41*Math.cos(f),kn[2]+.41*Math.sin(f)]]},L1=K(1),L2=K(-1),A=s2=>{const e=-s2*a*.95;return[[s2*.2,1.36,0],[s2*.255,1.36-.27*Math.cos(e),.27*Math.sin(e)],[s2*.24,1.36-.27*Math.cos(e)-.25*Math.cos(e+.35),.27*Math.sin(e)+.25*Math.sin(e+.35)]]},R1=A(1),R2=A(-1),low=o.long?.6:.84;
+     return(x,y,z2)=>{let d=1e9,m=1;const t=cl((y-low)/(1.44-low)),tr=rb(x,y-(low+1.44)/2,z2*1.25,.2-.03*Math.abs(t-.5)+(o.long?.05*(1-t):0),(1.44-low)/2,.17,.13);d=tr;
+      for(const R of[R1,R2]){const e=Math.min(cap(x,y,z2,R[0],R[1],.075,.066),cap(x,y,z2,R[1],R[2],.066,.056));d=smin(d,e,.03);const hd=HY(x-R[2][0],y-R[2][1]+.03,z2-R[2][2])-.055;if(hd<d){d=hd;m=4}}
+      for(const l of[L1,L2]){const e=Math.min(cap(x,y,z2,l[0],l[1],.1,.078),cap(x,y,z2,l[1],l[2],.078,.062));if(e<d){d=e;m=2}const f=HY((x-l[2][0])/.062,(y-l[2][1]+.01)/.055,(z2-l[2][2]-.055)/.135);const sh=(f-1)*.055;if(sh<d){d=sh;m=3}}
+      const hx=x,hy2=y-1.65,hz=z2-.015,he=HY(hx/.132,hy2/.156,hz/.142);let q=(he-1)*.132;if(q<d){d=q;m=4}
+      const hr=o.hat?(HY(hx/.15,(hy2-.05)/.136,(hz+.008)/.158)-1)*.136:(HY(hx/.147,(hy2-.034)/.154,(hz+.034)/.15)-1)*.147;if((o.hat?hy2>-.005:hy2>.0||hz<-.02)&&hr<d){d=hr;m=5}
+      if(o.scarf){const e=HY(HY(x,z2)-.085,(y-1.465)*.9)-.05;if(e<d){d=e;m=6}}if(o.bag){const e=rb(x,y-1.2,z2+.2,.14,.2,.085,.06);if(e<d){d=e;m=6}}MT=m;return d*.9}};
+   // the light: the boards high on both sides, the glow of the shops, a dark blue sky
+   const nz=a=>{const l=HY(...a);return a.map(v=>v/l)},LS=[[nz([.62,.6,-.5]),[1,.95,.9],.78],[nz([-.72,.42,-.32]),[.62,.8,1],.42],[nz([.5,.25,.83]),[1,.62,.36],.34]],VW=[0,0,1];
+   const sprite=function*(f,X,Z,yw,mats,bx,AA){const cy=Math.cos(yw),sy=Math.sin(yw),[x0,x1,y1,z0,z1]=bx;let c0=1e9,c1=-1e9,r0=1e9,r1=-1e9;for(const a of[x0,x1])for(const b of[0,y1])for(const c of[z0,z1]){const wx=X+a*cy+c*sy,wz=Math.max(1,Z-a*sy+c*cy),C=vx+F*wx/wz,R=hy+F*(EY-b)/wz;c0=Math.min(c0,C);c1=Math.max(c1,C);r0=Math.min(r0,R);r1=Math.max(r1,R)}
+     c0=Math.floor(c0)-1;c1=Math.ceil(c1)+1;r0=Math.floor(r0)-1;r1=Math.ceil(r1)+1;const W=c1-c0+1,H=r1-r0+1,D=new Float32Array(W*H*4),oxx=-X*cy+Z*sy,ozz=-X*sy-Z*cy,RM=HY(Math.max(-x0,x1),Math.max(-z0,z1)),d0=HY(X,Z);
+     let bz=0;for(let r=0;r<H;r++)for(let c=0;c<W;c++){let n=0,q0=0,q1=0,q2=0;if(r+r0>=h+1||c+c0<-1||c+c0>w)continue;if(++bz>60){bz=0;yield}
+      let T0=0;{const vx2=(c0+c+.5-vx)/F,vy=(hy-(r0+r+.5))/F,l=1/HY(vx2,vy,1),dx=(vx2*cy-sy)*l,dz=(vx2*sy+cy)*l,dy=vy*l;
+       // where it goes through the box round the whole thing
+       let t0=.5,t1=1e9;for(const[o,d,a,b]of[[oxx,dx,x0,x1],[EY,dy,-.05,y1],[ozz,dz,z0,z1]]){const i=1/(d||1e-9),p=(a-.08-o)*i,q=(b+.08-o)*i;t0=Math.max(t0,Math.min(p,q));t1=Math.min(t1,Math.max(p,q))}
+       if(t0>t1+.25)continue;let t=Math.max(.5,t0-.1),near=0;const w2=.95/F;for(let i=0;i<40&&t<t1+.3;i++){const e=f(oxx+dx*t,EY+dy*t,ozz+dz*t);if(e<w2*t){near=1;break}t+=Math.max(e*.9,w2*t*.5)}if(!near)continue;T0=Math.max(.5,t-.12)}
+      for(let a=0;a<AA;a++)for(let b=0;b<AA;b++){const vx2=(c0+c+(a+.5)/AA-vx)/F,vy=(hy-(r0+r+(b+.5)/AA))/F,l=1/HY(vx2,vy,1),dx=(vx2*cy-sy)*l,dz=(vx2*sy+cy)*l,dy=vy*l;let t=T0,e=0,i=0;for(;i<26;i++){e=f(oxx+dx*t,EY+dy*t,ozz+dz*t);if(e<.006||t>d0+RM+1)break;t+=e}if(e>=.012)continue;
+        const x=oxx+dx*t,y=EY+dy*t,zz=ozz+dz*t;f(x,y,zz);const m=MT,M=mats[m]||mats[1],E=.012;let nx=f(x+E,y,zz)-f(x-E,y,zz),ny=f(x,y+E,zz)-f(x,y-E,zz),nn=f(x,y,zz+E)-f(x,y,zz-E);const ln=1/(HY(nx,ny,nn)||1);nx*=ln;ny*=ln;nn*=ln;
+        // turned back to the square
+        const gx=nx*cy+nn*sy,gz=-nx*sy+nn*cy;let R2=.3+.14*ny,G2=.31+.14*ny,B2=.4+.16*ny;for(const[L,C,p]of LS){const u=Math.max(0,gx*L[0]+ny*L[1]+gz*L[2])*p;R2+=C[0]*u;G2+=C[1]*u;B2+=C[2]*u}const ao=.55+.45*cl(y/.55);R2*=ao;G2*=ao;B2*=ao;
+        let o0=M[0]*R2,o1=M[1]*G2,o2=M[2]*B2;if(M[3]){// polish: a clean streak where the lights would show in it
+         const wx=dx*cy+dz*sy,wz=-dx*sy+dz*cy,k2=2*(wx*gx+dy*ny+wz*gz),rx=wx-k2*gx,ry=dy-k2*ny,rz=wz-k2*gz,s1=sm(.16,.24,ry)*sm(.62,.5,ry),fr=.22+.78*(1-Math.abs(wx*gx+dy*ny+wz*gz))**4,v=s1*M[3]*fr*(rx>0?235:170);o0+=v;o1+=v*(rx>0?.97:1.04);o2+=v*(rx>0?.92:1.25)}
+        if(M[4]){o0=M[0];o1=M[1];o2=M[2]}n++;q0+=o0;q1+=o1;q2+=o2}
+       if(n){const j=(r*W+c)*4,f2=1-Math.exp(-Math.max(0,Z-16)/90);D[j]=mix(q0/n,40,f2);D[j+1]=mix(q1/n,34,f2);D[j+2]=mix(q2/n,50,f2);D[j+3]=n/(AA*AA)}}
+     return{D,W,H,c0,r0,X,Z}};
+   // the shadow under something, soft, and longer toward us and to the left, away from the brightest board
+   const shade=(X,Z,a,b,p,yw=0)=>{const cy=Math.cos(yw),sy=Math.sin(yw);for(let r=Math.ceil(hy)+1;r<h;r++){const Z2=EY*F/(r+.5-hy);if(Math.abs(Z2-Z)>a+b+1.5)continue;for(let c=0;c<w;c++){const i=r*w+c;if(!gd[i])continue;const X2=(c+.5-vx)/F*Z2,u=X2-X,v=Z2-Z,x3=u*cy-v*sy,z3=u*sy+v*cy,d=HY(Math.max(0,Math.abs(x3)-a),Math.max(0,Math.abs(z3)-b)),e=p*Math.exp(-d*d*9)+p*.45*Math.exp(-((Math.max(0,Math.abs(x3+a*.9)-a))**2+Math.max(0,Math.abs(z3+.35)-b)**2)*3.2),m=1-Math.min(.8,e);BA[i*3]*=m;BA[i*3+1]*=m;BA[i*3+2]*=m+.02}}};
+   // traffic going away from us, held at the lights: [across, away, tall, paint, a cab]
+   const YL=[252,184,22],GL2=[30,36,58],KARS=[[-5.1,13.2,0,YL,1],[-8.7,15.4,1,[46,50,68],0],[-1.75,16.2,0,YL,1],[-12.3,17.6,0,[206,210,218],0],[-5.1,21.6,0,[188,46,44],0],[-8.6,23.5,0,YL,1],[-1.75,25,1,[206,210,218],0],[-5.1,30.5,0,YL,1],[-12.2,27.5,0,YL,1],[-1.75,34.5,0,YL,1],[-8.6,33,0,[60,84,120],0],[-5.1,41,1,[46,50,68],0],[-1.75,46,0,[206,210,218],0],[-8.6,44,0,YL,1],[-5.1,54,0,YL,1],[-1.75,60,0,YL,1]],SPR=[];
+   for(const[X,Z,tall,C,cab]of KARS){shade(X,Z+.1,.86,2.2,.62);const M={1:[...C,.5],2:[...GL2,.85],3:[22,22,28,0],4:[150,154,166,.3],5:[255,54,44,0,1],6:cab?[250,214,120,0]:[226,228,232,0],7:[255,240,196,0,1],8:cab?[188,132,16,0]:C.map(v=>v*.45)},f=CAR(tall);SPR.push(yield*sprite((x,y,q)=>f(x,y,q,cab),X,Z,0,M,[-1,1,tall?1.8:1.62,-2.5,2.5],Z<19?4:3))}
+   // people: [across, away, which way they face, coat, trousers, hair or hat, skin, more]. Those on the pavement stand or stroll, three go over the crossing
+   const PE=[[4.3,13.4,.3,[196,52,48],[44,50,74],[52,36,30],[226,176,146],{scarf:[240,226,196]}],[5.3,13.9,.1,[44,92,116],[58,54,60],[150,52,60],[150,104,78],{hat:1,bag:[126,86,58]}],[8.6,15.6,2.6,[226,202,164],[50,54,76],[40,32,32],[206,154,122],{long:1}],[9.7,15.9,-2.4,[58,62,92],[40,42,54],[116,72,44],[236,190,160],{scarf:[208,62,60]}],[6.5,20,.05,[226,160,46],[46,50,70],[44,36,36],[120,82,62],{long:1}],[3.4,21.5,3,[66,120,92],[50,48,58],[70,84,120],[224,176,148],{hat:1}],[11.6,20.5,-.4,[176,64,84],[44,46,62],[60,42,34],[226,178,150],{long:1}]],
+    mt=p=>({1:[...p[3],0],2:[...p[4],0],3:[30,28,34,0],4:[...p[6],0],5:[...p[5],0],6:[...(p[7].scarf||p[7].bag||p[3]),0]}),BX=[-.42,.42,1.9,-.55,.6];
+   for(const p of PE){const[X,Z,yw]=p;shade(X,Z,.17,.2,.6);SPR.push(yield*sprite(MAN(1.1+X,p[7]),X,Z,yw,mt(p),BX,3))}
+   const WK=[],later=[];for(const[x0,Z,dir,v,...p]of[[-9,9.05,1,.58,[204,58,52],[46,52,78],[58,40,32],[232,184,154],{long:1,scarf:[244,232,206]}],[2.2,8.75,-1,.52,[48,108,128],[62,56,60],[44,34,34],[146,100,74],{bag:[134,88,58]}],[9.5,9.35,-1,.64,[232,210,172],[48,52,74],[46,36,36],[214,162,130],{long:1}]]){const q=[0,Z,0,...p],FR=[];const one=i=>sprite(MAN(i/12*TAU,p[4]),0,Z,dir*Math.PI/2,mt(q),BX,3);FR[0]=yield*one(0);[6,3,9,1,4,7,10,2,5,8,11].forEach((i,n)=>later.push([FR,i,one,n]));WK.push({x0,Z,dir,v,FR})}
+   SPR.sort((a,b)=>b.Z-a.Z);
    // the small screens and lamps far down the avenue, which never keep quite still
-   const TW=[];for(let r=R0(150*z+oy);r<Math.min(h,R0(470*z+oy));r++)for(let c=R0(420*z+ox);c<R0(645*z+ox);c++){const i=r*w+c;if(c>=0&&c<w&&r>=0&&Math.max(BA[i*3],BA[i*3+1],BA[i*3+2])>120)TW.push(i,hash(c>>1,r>>2))}
-   return{SG,BA,TW,I:new Float32Array(7),U:new Float32Array(N*3),last:null,im:null}},
+   const TW=[];for(let r=R0(150*z+oy);r<Math.min(h,R0(470*z+oy));r++)for(let c=R0(420*z+ox);c<R0(645*z+ox);c++){const i=r*w+c;if(c>=0&&c<w&&r>=0&&!gd[i]&&Math.max(BA[i*3],BA[i*3+1],BA[i*3+2])>120)TW.push(i,hash(c>>1,r>>2))}
+   // the rest of each step is drawn while the scene is already up, a little with every frame
+   const more=rm.matches?null:(function*(){for(const[F2,i,one]of later.sort((a,b)=>a[3]-b[3]))F2[i]=yield*one(i)})();return{more,SG,BA,TW,SPR,WK,vx,hy,F,EY,gd,I:new Float32Array(7),U:new Float32Array(N*3),last:null,im:null}},
   bg(x,w,h,k,g){x.fillStyle='#0b0c12';x.fillRect(0,0,w,h)},
-  fr(x,w,h,t,k,g){const{SG,BA,TW,I,U}=g,still=rm.matches;
+  fr(x,w,h,t,k,g){const{SG,BA,TW,I,U,SPR,WK,vx,hy,F,EY,gd}=g,still=rm.matches;
    // how bright each board is: they come on one after another the first time they are seen, then follow the pointer
    if(g.t0==null){g.t0=NEON.lit?-99:t;g.lt=t}const dt=Math.min(.2,Math.max(0,t-g.lt));g.lt=t;let ch=!g.last;
    SG.forEach((q,i)=>{const a=t-g.t0-.5-.22*[3,1,5,0,4,2,6][i];let v=NEON.at<0?1:NEON.at===i?1.12:.22;if(still)I[i]=v;else if(a<0)I[i]=0;else if(a<.62)I[i]=[.9,0,.55,.1,1,.35,1][Math.min(6,(a/.09)|0)];
@@ -2778,6 +2840,14 @@ const SC={
    if(!still){for(let n=0;n<TW.length;n+=2){const f=.86+.28*vn(TW[n+1]*90,t*.9),p=TW[n]*4;D[p]*=f;D[p+1]*=f;D[p+2]*=f}
     // a band of light slides over each board now and then, as on glass
     SG.forEach((q,i)=>{const v=I[i],at=(t*.14+i*.37)%3.2-.3;if(v<.02||at>1.8)return;for(let r=0;r<q.gh;r++)for(let c=0;c<q.gw;c++){const j=r*q.gw+c,d=(q.SU[j]-at)/.09;if(q.A[j]<.5||d>3||d<-3)continue;const e=24*v*Math.exp(-d*d),p=((r+q.gy)*w+c+q.gx)*4;D[p]+=e;D[p+1]+=e;D[p+2]+=e}})}
+   // everyone and everything on the street, furthest first. Whoever goes over the crossing starts again on the other side once out of sight
+   const put=(q,dc,dr)=>{const{D:S,W,H}=q;for(let r=0;r<H;r++){const R=r+q.r0+dr;if(R<0||R>=h)continue;for(let c=0;c<W;c++){const a=S[(r*W+c)*4+3];if(!a)continue;const C=c+q.c0+dc;if(C<0||C>=w)continue;const p=(R*w+C)*4,j=(r*W+c)*4;D[p]=mix(D[p],S[j],a);D[p+1]=mix(D[p+1],S[j+1],a);D[p+2]=mix(D[p+2],S[j+2],a)}}};
+   if(g.more){const e=performance.now()+12;while(performance.now()<e)if(g.more.next().done){g.more=null;break}}
+   for(const q of SPR)put(q,0,0);
+   for(const q of WK.slice().sort((a,b)=>b.Z-a.Z)){const lo=(0-vx)/F*q.Z-1.2,hi=(w-vx)/F*q.Z+1.2,R=hi-lo,s=q.v*t,X=lo+((((q.x0-lo+q.dir*s)%R)+R)%R),fi=((s/1.36*12)%12+12)%12|0,f=q.FR[fi]||q.FR[fi-fi%3]||q.FR[0],dc=R0(F*X/q.Z);
+    // its shadow goes along under it
+    const fy=hy+EY*F/q.Z,sc=F/q.Z;for(let r=R0(fy-sc*.12);r<=fy+sc*.16;r++)for(let c=-R0(sc*.75);c<=sc*.4;c++){const C=R0(vx+dc)+c,u=(c+sc*.14)/(sc*.5),v=(r-fy-sc*.02)/(sc*.12),e=u*u+v*v;if(e<1&&C>=0&&C<w&&r>=0&&r<h&&gd[r*w+C]){const p=(r*w+C)*4,m=1-.55*(1-e);D[p]*=m;D[p+1]*=m;D[p+2]*=m+.03}}
+    put(f,dc,0)}
    x.putImageData(im,0,0)}},
  // ===== Instagram row: golden hour on a palm beach, a camera on its tripod shooting the sunset, the shot on its screen =====
  phone:{// the sunset, the sea that mirrors it, sand, silhouettes and black metal: fitted to the colours the scene really produces
