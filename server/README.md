@@ -202,6 +202,10 @@ setInterval(() => api.letters(), 60 * 1000);       // sends new blog posts to th
   A proxy in front that buffers request bodies is still a good idea.
 - **HTTPS, with these headers on the pages** (the API sets its own): `Strict-Transport-Security`,
   `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`.
+- **The files in `admin/` go to admins only.** Ask `GET /api/v1/admin/me` with the visitor's cookies before handing any of
+  them out, and answer `404` unless it says `200`. `index.js` does it (`mayAdmin`); in nginx it is `auth_request`, in Caddy
+  `forward_auth`. A plain file host can't ask, so put `admin/` on something that can. The page also checks for itself and
+  draws nothing for anyone else, but without this its files can still be read by whoever asks for them.
 - **`TRUST_PROXY`** must be the real number of proxies, and the outermost one must overwrite `X-Forwarded-For`.
 - **Run `api.sweep()`** every hour, and **`api.fill()`**, **`api.collect()`** and **`api.letters()`** every minute, on timers in one process. All
   are safe to run more often, or in several.

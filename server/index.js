@@ -35,10 +35,19 @@ async function send(res, r) {
   res.writeHead(r.status, h); res.end(Buffer.from(await r.arrayBuffer()));
 }
 
-function file(url, res) {
+// The admin panel's own files go to admins only. Logged out, its page leads to the login; for everybody else there is nothing there.
+async function mayAdmin(q) {
+  if (!api) return 404;
+  const r = await api(new Request(`http://${q.headers.host}/api/v1/admin/me`, { headers: { cookie: q.headers.cookie || '', 'user-agent': q.headers['user-agent'] || '' } }), { ip: clientIp(q.headers, q.socket.remoteAddress, hops) });
+  return r ? r.status : 404;
+}
+
+async function file(url, res, q) {
   const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean); if ((parts[0] || '').toLowerCase() === 'server' || parts.some((p) => p.startsWith('.') || p.includes('\\') || p.includes('\0'))) return none(res);
+  const admins = (parts[0] || '').toLowerCase() === 'admin';
+  if (admins) { const a = await mayAdmin(q); if (a === 401 && (parts.length === 1 || parts.length === 2 && parts[1].toLowerCase() === 'index.html')) { res.writeHead(302, { location: '/login/?next=' + encodeURIComponent('/admin/'), 'cache-control': 'no-store' }); return res.end(); } if (a !== 200) return none(res); }
   let f = path.join(SITE, ...parts), s = fs.statSync(f, { throwIfNoEntry: false }); if (s && s.isDirectory()) { if (!url.pathname.endsWith('/')) { res.writeHead(302, { location: '/' + parts.map(encodeURIComponent).join('/') + '/' + url.search }); return res.end(); } f = path.join(f, 'index.html'); s = fs.statSync(f, { throwIfNoEntry: false }); }
-  if (!s || !s.isFile()) return none(res); res.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', 'content-length': s.size, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }); fs.createReadStream(f).pipe(res);
+  if (!s || !s.isFile()) return none(res); res.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] || 'application/octet-stream', 'content-length': s.size, 'cache-control': admins ? 'no-store' : 'no-cache', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' }); fs.createReadStream(f).pipe(res);
 }
 const none = (res) => { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('There is nothing here.'); };
 http.createServer(async (q, res) => {
@@ -51,6 +60,6 @@ http.createServer(async (q, res) => {
       const r = (await handle(request)) || (api && (await api(request, { ip: clientIp(request.headers, q.socket.remoteAddress, hops) })));
       return r ? send(res, r) : none(res);
     }
-    if (q.method !== 'GET' && q.method !== 'HEAD') return none(res); file(url, res);
+    if (q.method !== 'GET' && q.method !== 'HEAD') return none(res); await file(url, res, q);
   } catch (e) { if (e instanceof URIError || e.code === 'ERR_INVALID_URL') return none(res); console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }
 }).listen(PORT, '127.0.0.1', () => console.log(`The site    http://localhost:${PORT}/\nThe blog    http://localhost:${PORT}/blog/\nThe editor  http://localhost:${PORT}/blog/editor/\nCovers      ${!COVERS ? 'plain for now (COVERS in blog/pages.js)' : hasKey() ? 'Claude chooses the scene' : 'made from the title here (add ANTHROPIC_API_KEY to server/.env for Claude to choose)'}\nAccounts    ${api ? `on: sign up at http://localhost:${PORT}/signup/ (emails are printed here)` : 'off (set up the database and server/.env to turn them on: see server/README.md)'}`));

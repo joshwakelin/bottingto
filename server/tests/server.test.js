@@ -82,6 +82,24 @@ test('npm start: signing up over real HTTP, with the code read from the console'
   assert.ok(!server.text().includes(PASSWORD), 'the password is never printed');
 });
 
+test('npm start: the admin panel and its files go to admins only', async () => {
+  const jar = new Map(), ask = (p) => fetch(at + p, { redirect: 'manual', headers: { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') } });
+  const FILES = ['/admin/', '/admin/index.html', '/admin/admin.js', '/admin/data.js', '/admin/home.js', '/admin/admin.css', '/admin/FRONTEND.md', '/Admin/admin.js', '/%61dmin/admin.js', '/admin//admin.js', '/panel/../admin/admin.js'];
+  // logged out: the page leads to the login, and there is nothing else
+  for (const p of FILES) { const r = await ask(p), page = /\/(index\.html)?$/.test(p); assert.equal(r.status, page ? 302 : 404, p); if (page) assert.equal(r.headers.get('location'), '/login/?next=%2Fadmin%2F'); assert.doesNotMatch(await r.text(), /Upload|Vast|AdminData/, p); }
+  jar.set('bots_session', 'made-up'); assert.equal((await ask('/admin/admin.js')).status, 404); jar.clear();
+  // logged in, but not an admin
+  const post = async (p, body) => { const r = await fetch(at + '/api/v1' + p, { method: 'POST', headers: { origin: at, 'content-type': 'application/json', cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') }, body: JSON.stringify(body) }); for (const l of r.headers.getSetCookie()) { const [k, v] = l.split('; ')[0].split('='); if (v) jar.set(k, v); else jar.delete(k); } return r.status; };
+  assert.equal(await post('/auth/code', { email: 'panel-keeper@example.com', intent: 'signup' }), 200);
+  const [, code] = await server.until(/--- email to panel-keeper@example\.com\n\s+(\d{6}) is your/);
+  assert.equal(await post('/auth/verify', { email: 'panel-keeper@example.com', code, intent: 'signup' }), 200); assert.equal(await post('/auth/signup', { username: 'panel_keeper', password: PASSWORD }), 200);
+  for (const p of FILES) { const r = await ask(p); assert.equal(r.status, 404, p); assert.equal(await r.text(), 'There is nothing here.'); }
+  // an admin, until they aren't one
+  const set = async (...more) => { const s = spawn(process.execPath, ['make-admin.js', 'panel_keeper', ...more], { cwd: HERE, env: clean(env) }); return new Promise((ok) => s.on('exit', ok)); };
+  assert.equal(await set(), 0); for (const p of ['/admin/', '/admin/admin.js']) { const r = await ask(p); assert.equal(r.status, 200, p); assert.equal(r.headers.get('cache-control'), 'no-store'); }
+  assert.equal(await set('--off'), 0); assert.equal((await ask('/admin/')).status, 404);
+});
+
 test('npm start with nothing set up for accounts still serves the pages and the blog', async () => {
   const p = await freePort(), s = run('index.js', { PORT: String(p) });
   try {
@@ -89,5 +107,6 @@ test('npm start with nothing set up for accounts still serves the pages and the 
     assert.equal((await fetch(`http://localhost:${p}/login/`)).status, 200);
     assert.equal((await fetch(`http://localhost:${p}/api/v1/blog/status`)).status, 200);
     assert.equal((await fetch(`http://localhost:${p}/api/v1/me`)).status, 404);
+    for (const f of ['/admin/', '/admin/admin.js']) assert.equal((await fetch(`http://localhost:${p}${f}`, { redirect: 'manual' })).status, 404, f);
   } finally { s.child.kill(); await s.done; }
 });

@@ -3,8 +3,8 @@
 // is, the stock, the upload, the prices, the list of admins, and the customer management — every user, one in full, their orders
 // and balance changes, and crediting, suspending and restoring them.
 //
-// On trouble a call rejects with { status, code, message }. A 401 sends the page to sign in; a 403 from me() shows
-// "This page is for admins". The message is written for a person and shown as it is.
+// On trouble a call rejects with { status, code, message }. A 401 sends the page to sign in. Nothing is drawn until
+// me() answers with an admin, and a 403 takes the page down again. The message is written for a person and shown as it is.
 //
 // A platform is 'roblox', 'discord' or 'instagram'. Money is in whole cents, times are ISO.
 const AdminData = (() => {

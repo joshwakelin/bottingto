@@ -8,9 +8,19 @@ const TITLES = { 5: 'Overview', 1: 'Users', 0: 'Upload', 3: 'Accounts', 4: 'Pric
 const OVER = matchMedia('(max-width:1339px)'); // no room for an account beside the list: it opens over it
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), signed = (c) => (c < 0 ? '\u2212' : '+') + money(Math.abs(c));
 
+// Nothing of the panel is drawn until the server has said that an admin is looking (at the end of this file), and it is taken down the
+// moment the server says otherwise. Anyone else gets a plain page that doesn't say what is here.
+let app = null, ADMIN = null;
+function closed(off) {
+  app = null; document.title = 'alts.sc'; const box = document.createElement('div'), h = document.createElement('h1'), p = document.createElement('p'), a = document.createElement('a');
+  box.className = 'nope'; h.textContent = off ? 'This page didn\u2019t load' : 'Page not found'; p.textContent = off ? 'We couldn\u2019t reach the server.' : 'There is nothing at this address.';
+  a.className = 'btn prime sm'; a.href = off ? location.href : '../'; a.textContent = off ? 'Try again' : 'Go to the homepage'; if (off) a.addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
+  // a fresh root, so nothing still on its way can draw the panel again
+  box.append(h, p, a); const root = document.createElement('div'); root.id = 'root'; root.append(box); document.getElementById('root').replaceWith(root);
+}
 // Any answer can be that the login has run out: sign in, then come back here. An upload says so in its box instead, so the file isn't lost.
 // Being let go as an admin, or suspended, closes the panel.
-for (const k of Object.keys(AdminData)) if (k !== 'part') { const ask = AdminData[k]; AdminData[k] = (...a) => ask(...a).catch((e) => { const n = e && e.status; if (n === 401 && k !== 'upload') { location.href = CONFIG.signIn + '?next=' + encodeURIComponent(location.pathname + location.hash); return new Promise(() => {}); } if (n === 403 && (e.code === 'not_admin' || e.code === 'suspended')) app.setState({ no: e.code }); throw e; }); }
+for (const k of Object.keys(AdminData)) if (k !== 'part') { const ask = AdminData[k]; AdminData[k] = (...a) => ask(...a).catch((e) => { const n = e && e.status; if (n === 401 && k !== 'upload') { location.href = CONFIG.signIn + '?next=' + encodeURIComponent(location.pathname + location.hash); return new Promise(() => {}); } if (n === 403 && (e.code === 'not_admin' || e.code === 'suspended')) { closed(); return new Promise(() => {}); } throw e; }); }
 
 // What each platform's accounts log in with, and how to tell it apart from the others. field is its name in a JSON file.
 const PF = {
@@ -79,7 +89,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = Object.assign({
-      me: null, no: '', over: false, dg: null, to: '', un: null, say: '',   // no: why they can't be here; over: a file is held over the page; dg the dialog; to the line at the bottom, un what its Undo does
+      me: ADMIN, over: false, dg: null, to: '', un: null, say: '',   // over: a file is held over the page; dg the dialog; to the line at the bottom, un what its Undo does
       up: { roblox: { k: 'idle' }, discord: { k: 'idle' }, instagram: { k: 'idle' } }, aim: {}, // aim: what the next upload is for, on each platform
       stk: null, stE: null, few: false, order: [], open: {}, was: null, rise: false,   // was: a platform's stock before the last upload, for the +120 beside each region
       at: null, dl: null, dlO: {}, dlA: false, // the account open beside the list, and what happened to it
@@ -92,7 +102,6 @@ class Component extends DCLogic {
     }, route());
   }
   componentDidMount() {
-    AdminData.me().then((me) => this.setState({ me }), (e) => { if (e && e.status === 403) this.setState({ no: e.code || 'not_admin' }); });
     this.loadStk(); this.show();
     document.addEventListener('keydown', (e) => {
       if (this.state.mn) return this.menuKey(e);
@@ -316,8 +325,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, on = (v) => v ? 'block' : 'none', fx = (v) => v ? 'flex' : 'none', btn = (v) => v ? 'inline-flex' : 'none', pf = s.pf, P = PF[pf], U = s.up[pf], k = U.k, S = s.stk && s.stk[pf];
     const pic = (a) => ({ p: a ? BotsAccount.picture(a.picture) : 'none', i: a && BotsAccount.picture(a.picture) === 'none' ? a.username.charAt(0).toUpperCase() : '' }), cur = (v) => v ? 'page' : 'false', seen = (t) => t ? ago(t).replace(/^on /, '') : 'never';
-    const o = { noD: on(s.no), yesD: s.no ? 'none' : '', upD: on(!s.tab), hmD: on(s.tab === 5), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { hm: cur(s.tab === 5), pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : FIRST(pf)),
-      noH: s.no === 'suspended' ? 'This account is suspended' : 'This page is for admins', noP: s.no === 'suspended' ? 'Email support if you think this is a mistake.' : "You're logged in, but this account isn't one.", unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
+    const o = { upD: on(!s.tab), hmD: on(s.tab === 5), usD: on(s.tab === 1 && !s.uid), uvD: on(s.tab === 1 && s.uid), acD: on(s.tab === 3), prD: on(s.tab === 4), prH: '#prices' + (pf === 'roblox' ? '' : '/' + pf), cu: { hm: cur(s.tab === 5), pr: cur(s.tab === 4), up: cur(!s.tab), us: cur(s.tab === 1), ac: cur(s.tab === 3) }, acH: toList(pf, s.tab === 3 ? s.kd : FIRST(pf)),
+      unD: btn(s.un), un: () => s.un && s.un(), upH: '#upload' + (pf === 'roblox' ? '' : '/' + pf), pfN: P.name, say: s.say, to: s.to, toD: fx(s.to), toX: () => this.setState({ to: '', un: null }) };
     o.me = Object.assign({ n: s.me ? s.me.username : '' }, pic(s.me));
 
     homeVals(this, o);
@@ -468,7 +477,13 @@ class Component extends DCLogic {
 }
 
 Object.assign(Component.prototype, HomeWork);
-const app = mount(Component, document.getElementById('app'), document.getElementById('root'));
-app.name();
-addEventListener('hashchange', () => { if (location.hash !== '#content') app.go(); });
-document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('content').focus(); });
+// Who is looking is asked first, and the panel is only made for an admin. An answer that isn't an account (a host with no API behind it
+// may send a page instead) is a no like any other.
+AdminData.me().then((me) => {
+  if (!me || !me.id) return closed(); ADMIN = me;
+  app = mount(Component, document.getElementById('app'), document.getElementById('root')); app.name();
+  addEventListener('hashchange', () => { if (app && location.hash !== '#content') app.go(); });
+  document.querySelector('.skip').addEventListener('click', (e) => { const c = document.getElementById('content'); if (c) { e.preventDefault(); c.focus(); } });
+}, (e) => closed(!e || !e.status || e.status >= 500 && e.status !== 501));
+// coming back with the browser's Back button, maybe after logging out, asks again
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
