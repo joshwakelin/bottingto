@@ -1386,18 +1386,23 @@ function seychelles(bg,toff,onBuild){
  const NK=new Float64Array(12);
  // legs: [side, front/back, gait phase]; diagonal pairs step together, as tortoises do
  const LEGS=[[1,1,0],[-1,-1,.08],[-1,1,.5],[1,-1,.58]];
- const STR=.2/TSC,DUTY=.7;
+ const DUTY=.7;
  const tsm=(a,b,k)=>{const h=cl(.5+.5*(b-a)/k);return b+(a-b)*h-k*h*(1-h)};
- const tortPose=(ph,t)=>{
+ const tortPose=(ph,t,sl,lead)=>{
   TG.bob=.014*(.5-.5*Math.cos(ph*TAU*2));const ro=.028*Math.sin(ph*TAU);TG.cr=Math.cos(ro);TG.sr=Math.sin(ro);
     const lk=TLK[0],hd0=.5+.35*(.5+.5*Math.sin(ph*TAU*2+1.2));TG.head=hd0+(1.15-hd0)*lk;
-  const hy=(.22*Math.sin(t*TAU/14)+.06*Math.sin(t*TAU/3.7))*(1-lk)+TLK[1]*lk;TG.ch=Math.cos(hy);TG.shh=Math.sin(hy);
-  for(let k=0;k<4;k++){const [sx,fb,off]=LEGS[k];let q=(ph+off)%1;if(q<0)q+=1;let dz,lift;
-   if(q<DUTY){dz=STR*(.5-q/DUTY);lift=0}else{const e=(q-DUTY)/(1-DUTY),f=e*e*(3-2*e);dz=STR*(f-.5);lift=.085*Math.sin(Math.PI*e)}
+  // walking, the head swings a little and turns into a bend well before the shell follows
+  const hy=(.1*Math.sin(t*TAU/14)+.045*Math.sin(t*TAU/3.7)+lead)*(1-lk)+TLK[1]*lk;TG.ch=Math.cos(hy);TG.shh=Math.sin(hy);
+  for(let k=0;k<4;k++){const [sx,fb,off]=LEGS[k];const g=sl/TSTEP+off,n=Math.floor(g),q=g-n;
+   // a foot comes down where the shell will be halfway through the step, and stays on that spot of sand until it is lifted again:
+   // in a bend the outer legs so take longer steps, and the inner ones shorter, by themselves
+   const at=m=>{tortPath((m-off+DUTY*.5)*TSTEP);const ax=sx*(fb>0?.4:.35)*TSC,az=(fb>0?.53:-.48)*TSC,c=Math.cos(TP[2]),s=Math.sin(TP[2]);FTW[0]=TP[0]+ax*c+az*s;FTW[1]=TP[1]-ax*s+az*c};
+   at(n);let wx=FTW[0],wz=FTW[1],lift=0;if(q>DUTY){const e=(q-DUTY)/(1-DUTY),f=e*e*(3-2*e);at(n+1);wx+=(FTW[0]-wx)*f;wz+=(FTW[1]-wz)*f;lift=.085*Math.sin(Math.PI*e)}
+   const fl=tLoc(wx,wz);
    const hx=sx*.27,hz=fb*.36;
    // the hip rides with the shell
    const Hx=hx*TG.cr,Hy=hx*TG.sr+.3+TG.bob,Hz=hz;
-   const Fx=sx*(fb>0?.4:.35),Fy=.07+lift,Fz=fb*.43+(fb>0?.1:-.05)+dz;
+   const Fx=fl[0]/TSC,Fy=.07+lift,Fz=fl[1]/TSC;
    // elbows bow out to the side; the hind legs stand straighter, like an elephant's
    const Kx=(Hx+Fx)*.5+sx*(fb>0?.085:.05),Ky=(Hy+Fy)*.5+.03,Kz=(Hz+Fz)*.5+(fb>0?.035:-.02);
    const o=k*9;LG[o]=Hx;LG[o+1]=Hy;LG[o+2]=Hz;LG[o+3]=Kx;LG[o+4]=Ky;LG[o+5]=Kz;LG[o+6]=Fx;LG[o+7]=Fy;LG[o+8]=Fz}
@@ -1434,29 +1439,38 @@ function seychelles(bg,toff,onBuild){
   if(dn<d){d=dn;part=3}
   tParts[0]=part;return d};
   let TDC=0;const tortW=(x,y,z)=>{TDC++;const l=tLoc(x,z);return tortD(l[0]/TSC,y/TSC,l[1]/TSC)*TSC};
- // the walk: two straight legs joined by turns, the tortoise easing between steps
- const TD=[-.929,-.37],TN=[-.37,.929],TPA=[4.3,9.2],TLS=2.15,TR=.55,TLA=Math.PI*.55,TLOOP=2*(TLS+TLA),TV=.075;
- const TPB=[TPA[0]+TLS*TD[0],TPA[1]+TLS*TD[1]];
+ // the walk: one long loop that never runs quite straight and never turns on the spot. How sharply it bends rises and falls smoothly
+ // (TBN: 0 would be a circle, 1 has straight sides), and he slows down where it bends most
+ const TD=[-.929,-.37],TN=[-.37,.929],TCX=3.1,TCZ=9.53,TLOOP=8.6,TBN=.86,TV=.082,TQ=860,TPX=new Float64Array((TQ+1)*4);
+ {// heading, then place, then the time it takes to get there
+  const h=TLOOP/TQ,K=TAU/TLOOP,kp=s=>K*(1-TBN*Math.cos(2*TAU*s/TLOOP)),th=s=>K*s-TBN*.5*Math.sin(2*TAU*s/TLOOP);let a=0,b=0,c=0;const P=[];
+  for(let i=0;i<=TQ;i++){P.push([a,b,th(i*h),c]);const m=(i+.5)*h;a+=h*Math.cos(th(m));b+=h*Math.sin(th(m));c+=h/(TV*(1-.3*sm(K,K*(1+TBN),kp(m))))}
+  let A0=1e9,A1=-1e9,B0=1e9,B1=-1e9;for(const q of P){A0=Math.min(A0,q[0]);A1=Math.max(A1,q[0]);B0=Math.min(B0,q[1]);B1=Math.max(B1,q[1])}
+  P.forEach(([a,b,g,c],i)=>{const u=a-(A0+A1)/2,v=b-(B0+B1)/2,o=i*4;TPX[o]=TCX+u*TD[0]+v*TN[0];TPX[o+1]=TCZ+u*TD[1]+v*TN[1];TPX[o+2]=Math.atan2(TD[0],TD[1])+(TD[1]*TN[0]-TD[0]*TN[1]>0?1:-1)*g;TPX[o+3]=c})}
  let TNAR=false;
  // how much further up the beach the whole loop sits, so his feet stay clear of the dissolving edge (worked out from the screen in buildG)
- let TUP=0;
-  // a whole number of strides to the loop, so every lap stops on the same planted footing
- const TSTEP=TLOOP/Math.round(TLOOP/(STR*TSC)),TSTOP=(Math.floor(TLS/TSTEP)+.52)*TSTEP,TRA=1.6,THOLD=3.4,TA=TSTOP/TV-TRA/2,TPER=TLOOP/TV+TRA+THOLD;
+ let TUP=0;const TP=[0,0,0],FTW=[0,0];
+ // where he is, and which way he faces, after walking s
+ const tortPath=s=>{let u=s/TLOOP,n=Math.floor(u);u=(u-n)*TQ;const i=Math.min(TQ-1,u|0),f=u-i,o=i*4,x=mix(TPX[o],TPX[o+4],f)+(TNAR?-.7:0),z=mix(TPX[o+1],TPX[o+5],f);
+  TP[0]=x*(z+TUP)/z;TP[1]=z+TUP;TP[2]=mix(TPX[o+2],TPX[o+6],f)+n*(TPX[TQ*4+2]-TPX[2])};
+ const tortWhen=s=>{const u=s/TLOOP*TQ,i=Math.min(TQ-1,u|0);return mix(TPX[i*4+3],TPX[i*4+7],u-i)},tortFar=c=>{let a=0,b=TQ;while(b-a>1){const m=(a+b)>>1;if(TPX[m*4+3]<=c)a=m;else b=m}return(a+(c-TPX[a*4+3])/(TPX[b*4+3]-TPX[a*4+3]))*TLOOP/TQ};
+  // a whole number of strides to the loop, and he stops with all four feet down
+ const TSTEP=TLOOP/Math.round(TLOOP/.31),TSTOP=(Math.round(.6/TSTEP)+.56)*TSTEP,TRA=1.6,THOLD=3.4,TA=tortWhen(TSTOP)-TRA/2,TPER=TPX[TQ*4+3]+TRA+THOLD;
  const ssI=x=>x*x*x-x*x*x*x/2;
- const tortAt=t=>{const tt=t+(TNAR?10:0),ox=TNAR?-.7:0;
+ const tortAt=t=>{const tt=t+(TNAR?10:0);
   // walking time: it slows over a second and a half, stands, then sets off again
-  let u=(tt+.75/TV)%TPER;if(u<0)u+=TPER;let w=u;const b=TA+TRA+THOLD;
+  let u=(tt-.4/TV)%TPER;if(u<0)u+=TPER;let w=u;const b=TA+TRA+THOLD;
   if(u>TA){if(u<TA+TRA)w=u-TRA*ssI((u-TA)/TRA);else if(u<b)w=TA+TRA*.5;else if(u<b+TRA){const x=(u-b)/TRA;w=u-TRA*.5-THOLD-TRA*(x-ssI(x))}else w=u-TRA-THOLD}
-  const sl=Math.min(TV*w,TLOOP-1e-9);
+  const sl=tortFar(Math.min(w,TPX[TQ*4+3]-1e-6)),ph=sl/TSTEP-Math.floor(sl/TSTEP);
   // standing, it lifts its head and turns it slowly out toward the lagoon and the horizon, then lowers it to go
   TLK[0]=sm(TA+TRA*.5,TA+TRA+1,u)*(1-sm(b-.8,b+TRA*.45,u));TLK[1]=.62+.1*Math.sin((u-TA-TRA)*TAU/3.4)*sm(TA+TRA+.6,TA+TRA+1.6,u);
-  let px,pz,hx,hz;
-  if(sl<TLS){px=TPA[0]+sl*TD[0];pz=TPA[1]+sl*TD[1];hx=TD[0];hz=TD[1]}
-  else if(sl<TLS+TLA){const a=(sl-TLS)/TR,ca=Math.cos(a),sa=Math.sin(a),cx=TPB[0]+TR*TN[0],cz=TPB[1]+TR*TN[1];px=cx+TR*(-TN[0]*ca+TD[0]*sa);pz=cz+TR*(-TN[1]*ca+TD[1]*sa);hx=TD[0]*ca+TN[0]*sa;hz=TD[1]*ca+TN[1]*sa}
-  else if(sl<2*TLS+TLA){const q=sl-TLS-TLA;px=TPB[0]+2*TR*TN[0]-q*TD[0];pz=TPB[1]+2*TR*TN[1]-q*TD[1];hx=-TD[0];hz=-TD[1]}
-  else{const a=(sl-2*TLS-TLA)/TR,ca=Math.cos(a),sa=Math.sin(a),cx=TPA[0]+TR*TN[0],cz=TPA[1]+TR*TN[1];px=cx+TR*(TN[0]*ca-TD[0]*sa);pz=cz+TR*(TN[1]*ca-TD[1]*sa);hx=-TD[0]*ca-TN[0]*sa;hz=-TD[1]*ca-TN[1]*sa}
-    TT.x=(px+ox)*(pz+TUP)/pz;TT.z=pz+TUP;TT.yw=Math.atan2(hx,hz);TT.c=Math.cos(TT.yw);TT.s=Math.sin(TT.yw);
-    const ph=sl/TSTEP;tortPose(ph-Math.floor(ph),tt)};
+  // the way ahead, which the head already looks along
+  tortPath(sl+.95);const ah=TP[2];
+  // each pair of legs pushes the shell on, a little to the other side and round
+  const su=.007*Math.sin(ph*TAU*2+.6);tortPath(sl+su);const sw=.011*Math.sin(ph*TAU+.3),yw=TP[2]+.018*Math.sin(ph*TAU+1.1);
+  const lead=Math.max(-.62,Math.min(.62,(ah-TP[2])*.72));
+  TT.yw=yw;TT.c=Math.cos(yw);TT.s=Math.sin(yw);TT.x=TP[0]+sw*TT.c;TT.z=TP[1]-sw*TT.s;
+  tortPose(ph,tt,sl,lead)};
  tortAt(0);
 
  // ---------- tracing ----------
@@ -1975,7 +1989,7 @@ function seychelles(bg,toff,onBuild){
   if(elT(ox,oy,oz,dx,dy,dz,H[9],H[10],H[11]+.03,.085,.078,.13)&&HH[1]>.03)return 0;
   return 1};
  // a tight box round the tortoise in its own frame, for the camera rays
- const tortBound=(ox,oy,oz,dx,dy,dz)=>{const p=tLocal(ox,oy,oz),ldx=dx*TT.c-dz*TT.s,ldz=dx*TT.s+dz*TT.c;if(!elT(p[0],p[1],p[2],ldx,dy,ldz,0,.42,.12,.7,.62,1.18))return false;HH[0]*=TSC;HH[1]*=TSC;return true};
+ const tortBound=(ox,oy,oz,dx,dy,dz)=>{const p=tLocal(ox,oy,oz),ldx=dx*TT.c-dz*TT.s,ldz=dx*TT.s+dz*TT.c;if(!elT(p[0],p[1],p[2],ldx,dy,ldz,0,.42,.12,.8,.66,1.2))return false;HH[0]*=TSC;HH[1]*=TSC;return true};
       // it is traced on alternate frames; the frame between replays what it wrote
  let TKI=new Int32Array(0),TKC=new Float32Array(0),TKN=0,TKF=1,TKK=-1;
  const tkPut=(i,a,b,c)=>{if(TKN>=TKI.length){const n=Math.max(2048,TKI.length*2),I=new Int32Array(n),C=new Float32Array(n*3);I.set(TKI);C.set(TKC);TKI=I;TKC=C}TKI[TKN]=i;TKC[TKN*3]=a;TKC[TKN*3+1]=b;TKC[TKN*3+2]=c;TKN++};
