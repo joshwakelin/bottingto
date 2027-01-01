@@ -55,12 +55,17 @@ apt -y install nodejs postgresql
 
 ## D. Database — two roles (owner runs migrations, app role runs the site)
 
+The app role (`bots_api`) must stay least-privilege — `migrate` grants it exactly the rows it needs.
+Do NOT `GRANT ALL` to it; the API refuses to start if it can change tables or the audit log.
+
 ```
 DBPASS=$(openssl rand -hex 16); APIPASS=$(openssl rand -hex 16)
 echo "SAVE THESE -> OWNER=$DBPASS  APP=$APIPASS"
 sudo -u postgres psql -c "CREATE ROLE bots LOGIN PASSWORD '$DBPASS';"
-sudo -u postgres psql -c "CREATE DATABASE botsdb OWNER bots;"
 sudo -u postgres psql -c "CREATE ROLE bots_api LOGIN PASSWORD '$APIPASS';"
+sudo -u postgres psql -c "CREATE DATABASE botsdb OWNER bots;"
+sudo -u postgres psql -c "REVOKE ALL ON DATABASE botsdb FROM PUBLIC;"
+sudo -u postgres psql -c "GRANT CONNECT ON DATABASE botsdb TO bots_api;"
 ```
 
 ## E. server/.env  (put your Resend key in RESEND_API_KEY — see step H)
@@ -86,8 +91,7 @@ ENV
 ```
 npm install
 npm run migrate
-# if it says permission denied for bots_api:
-sudo -u postgres psql -d botsdb -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO bots_api; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO bots_api; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO bots_api;"
+# migrate (run as the owner) grants bots_api exactly what it needs. Do not add any GRANT yourself.
 ```
 
 ## G. HTTPS (Caddy) + run on boot (systemd)
