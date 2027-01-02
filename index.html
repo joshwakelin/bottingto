@@ -143,29 +143,17 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .spec dd{margin:0 0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
 .pb{display:flex;flex-wrap:wrap;gap:10px;padding:18px 20px 20px;margin-top:auto}
 
-/* ---------- platforms: wide banners that open a detail dialog ---------- */
-.pbans{display:grid;gap:16px}
-.pban{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:380px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;transition:border-color var(--t2),box-shadow var(--t2)}
-@media(hover:hover){.pban:hover{border-color:var(--line2);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px -20px light-dark(rgba(0,0,0,.2),rgba(0,0,0,.7))}}
-.pb-t{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(28px,3.4vw,44px)}
-:is(.pb-t,.pd-l) .holder,:is(.pb-t,.pd-l) .holder .logo{border-radius:14px}
-:is(.pb-t,.pd-l) .holder .logo{width:52px;height:52px;box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 -6px 10px rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.35),inset 0 3px 6px rgba(255,255,255,.25)}
-:is(.pb-t,.pd-l) .holder .logo svg{width:32px;height:32px}
-:is(.pb-t,.pd-l) .holder .logo::after{border-radius:11px 11px 50% 50%/11px 11px 15px 15px}
+/* ---------- platforms ---------- */
+.pd-l .holder,.pd-l .holder .logo{border-radius:14px}
+.pd-l .holder .logo{width:52px;height:52px;box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 -6px 10px rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.35),inset 0 3px 6px rgba(255,255,255,.25)}
+.pd-l .holder .logo svg{width:32px;height:32px}
+.pd-l .holder .logo::after{border-radius:11px 11px 50% 50%/11px 11px 15px 15px}
 .holder.sm,.holder.sm .logo{border-radius:11px}.holder.sm .logo{width:40px;height:40px;box-shadow:0 0 0 1px rgba(0,0,0,.2),inset 0 -5px 8px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.32)}.holder.sm .logo svg{width:24px;height:24px}.holder.sm .logo::after{border-radius:9px 9px 50% 50%/9px 9px 12px 12px}.holder.sm{box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 14px rgba(0,0,0,.16)}
-.pb-t h3{margin:28px 0 0;font:400 clamp(26px,2.4vw,32px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.024em}
-.pb-t>p{margin:12px 0 0;max-width:36ch;color:var(--sub);font-size:17px;line-height:1.55}
-.pb-t .pb-m{margin-top:auto;padding-top:28px;font-size:16px;line-height:1.55;color:var(--sub)}
-.pb-m p{margin:0}
-.pb-m b,.pd-st b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 /* how many accounts are ready, once the count has arrived: on the left of the price here, above the buttons in the dialog */
-.pb-m.has{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;width:100%;padding-top:0}
-.pb-m.has::before{content:"";flex:0 0 100%;height:1px;margin:28px 0 14px;background:var(--line)}
 .pd-l .pd-st{margin-top:22px;color:var(--sub)}.pd-l .pd-st b{font-size:22px;letter-spacing:-.02em}
 /* the art slot: the platform's pixel scene fills it */
 .pcv{position:relative;overflow:hidden;container-type:inline-size;background:#0b0c12;border-left:1px solid var(--line)}
-.pcv>.art{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
-/* the whole banner is the button; its glossy tile sits in the corner */
+/* the whole card is the button; its glossy tile sits in the corner */
 .pexp{position:absolute;inset:0;z-index:3;padding:0;border:0;border-radius:inherit;background:none;color:light-dark(#111,#fff);cursor:pointer}
 .pexp:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .pexp-i{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,light-dark(#fff,#444) 0%,light-dark(#fafafa,#1c1c1c) 48%,light-dark(#ececec,#050505) 100%);border:1.5px solid light-dark(#d9d9d9,#000);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.3)),inset 0 -1px 0 rgba(0,0,0,.05),0 0 0 1px light-dark(transparent,rgba(255,255,255,.1)),0 1px 2px rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.08);transition:transform .36s var(--ease),box-shadow .36s var(--ease),border-color .2s;overflow:hidden}
@@ -179,22 +167,25 @@ code,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 .pexp:active .pexp-i{transform:scale(.94);transition-duration:.1s}
 /* out through its own corner, then in again from the middle */
 @keyframes pexo{0%{transform:none}38%{transform:translate(var(--x),calc(-1*var(--x)));opacity:1}39%{transform:translate(calc(-.5*var(--x)),calc(.5*var(--x)));opacity:0}100%{transform:none;opacity:1}}
-@media(max-width:860px){.pban{grid-template-columns:minmax(0,1fr);min-height:0}.pcv{aspect-ratio:16/9;border-left:0;border-top:1px solid var(--line)}.pb-t{padding:28px 28px 26px}.pb-t>p{max-width:52ch}.pb-t .pb-m{padding-top:18px}.pb-t .pb-m.has{padding-top:0}.pb-m.has::before{margin:22px 0 14px}}
-@media(max-width:560px){.pb-t{padding:20px 20px 20px}.pb-t h3{margin-top:16px;font-size:26px}.pb-t>p{margin-top:8px;font-size:16px}.pb-t .pb-m{padding-top:12px}.pb-m.has::before{margin:16px 0 12px}.pcv{aspect-ratio:16/9}.pexp-i{top:16px;right:16px}}
 /* side by side, the pictures go left, right, left down the page, each with its button in its outer corner. Stacked, every card is the same way up */
-@media(min-width:861px){.pban:nth-child(odd){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.pban:nth-child(odd)>.pcv{order:-1;border-left:0;border-right:1px solid var(--line)}.pban:nth-child(odd) .pexp-i{left:18px;right:auto}}
-/* ---------- the cards under the platforms: three in a row, then one across ---------- */
-.bt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
-.bt-c{position:relative;isolation:isolate;min-height:400px;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);transition:border-color var(--t2),box-shadow var(--t2)}
-.bt-c h3{position:relative;z-index:2;margin:0;padding:clamp(22px,2.3vw,30px);max-width:17ch;font:400 clamp(24px,2.2vw,28px)/1.14 Inter,system-ui,sans-serif;letter-spacing:-.022em}
-/* nothing in it yet: a quiet ground that comes up from the foot of the card */
-.bt-c:not(.bt-w)::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 12%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;-webkit-mask-image:linear-gradient(transparent 22%,#000 78%);mask-image:linear-gradient(transparent 22%,#000 78%)}
-.bt-w{grid-column:1/-1;min-height:clamp(420px,37.5vw,470px);border-color:transparent;background:#5f8fe0}
-.bt-w>.art{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
-.logo.bx{background:#c48a52}
-.bt-w h3{max-width:calc(25ch + 110px);padding-right:80px;text-wrap:balance;color:#fff;text-shadow:0 1px 2px rgba(20,44,120,.25),0 0 20px rgba(20,44,120,.25)}
+/* ---------- the platforms: cards two to a line, one long and one square, then the other way round. Words on top, the picture under them, dissolving into the card ---------- */
+.bt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bt-c{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:470px;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);transition:border-color var(--t2),box-shadow var(--t2)}
+.bt-l{grid-column:span 2}
 @media(hover:hover){.bt-c:hover{border-color:var(--line2);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px -20px light-dark(rgba(0,0,0,.2),rgba(0,0,0,.7))}}
-@media(max-width:760px){.bt{grid-template-columns:minmax(0,1fr)}.bt-c{min-height:200px}.bt-w{min-height:400px}}
+.bt-t{padding:26px 28px 6px}
+.bt-t h3{display:flex;align-items:center;gap:13px;min-height:40px;margin:0;padding-right:52px;font:400 clamp(24px,2.1vw,27px)/1.14 Inter,system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance}
+.bt-t>p{margin:12px 0 0;max-width:58ch;color:var(--sub);font-size:16px;line-height:1.5;text-wrap:pretty}
+.bt-m{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px;color:var(--sub);font-size:15px;line-height:1.5}.bt-m p{margin:0}.bt-m:not(:has(>:not([hidden]))){display:none}
+.bt-m b,.pd-st b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.bt-c>.art{flex:1;width:100%;min-height:0;aspect-ratio:auto;border-radius:0}
+.bt-c .fade{z-index:2;background:var(--panel)}
+/* nothing in it yet: a quiet ground that comes up from the foot of the card */
+.bt-0::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--elev) radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--ink) 12%,transparent) 1px,transparent 1.3px) 0 0/12px 12px;-webkit-mask-image:linear-gradient(transparent 22%,#000 78%);mask-image:linear-gradient(transparent 22%,#000 78%)}
+.logo.bx{background:#c48a52}
+@media(min-width:861px) and (max-width:1100px){.bt-t{padding-inline:22px}.bt-t h3{gap:10px;padding-right:44px;font-size:21px}.bt-t .holder.sm .logo{width:34px;height:34px}}
+@media(max-width:860px){.bt{grid-template-columns:minmax(0,1fr)}.bt-l{grid-column:auto}.bt-c{min-height:440px}.bt-0{min-height:200px}}
+@media(max-width:560px){.bt-t{padding:20px 20px 4px}.bt-c{min-height:410px}.bt-0{min-height:170px}}
 /* ---------- platform detail dialog (a bottom sheet on phones) ---------- */
 :root:has(dialog.pdlg[open]){overflow:hidden;background:var(--bg)}
 dialog.pdlg{width:min(1040px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 40px 100px -30px rgba(0,0,0,.5)}
@@ -765,37 +756,32 @@ pre .c{color:var(--ter);font-style:normal}
   <div class="sh tt">
    <h2>Our most popular platforms. <span>Bot accounts on one network, one API and one ordering flow.</span></h2>
   </div>
-  <!-- each banner opens a detail dialog; the art slots are left blank for now -->
-  <div class="pbans">
-   <article class="pban" id="roblox">
-    <div class="pb-t">
-     <span class="holder"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span>
-     <h3>Roblox accounts</h3>
+  <!-- two to a line, one long and one square. Each that has a button opens its details -->
+  <div class="bt">
+   <article class="bt-c bt-l" id="roblox">
+    <div class="bt-t">
+     <h3><span class="holder sm"><span class="logo rbx"><svg aria-hidden="true"><use href="#i-roblox"/></svg></span></span>Roblox accounts</h3>
      <p>Custom avatars and display names in the regions you choose, ready for QA, load tests and automated play.</p>
-     <div class="pb-m"><p data-stock="roblox" hidden></p><p data-price="roblox.accounts" hidden></p></div>
+     <div class="bt-m"><p data-stock="roblox" hidden></p><p data-price="roblox.accounts" hidden></p></div>
     </div>
-    <div class="pcv"><div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table in a sunny garden: a small tower going up on a green baseplate with loose bricks around it, trees and blue sky soft behind it, and leaf shadows swaying across the table"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="art" data-scene="bricks" data-seed="2" data-reveal role="img" aria-label="Pixel art close-up of plastic building bricks on an oak table in a sunny garden: a small tower going up on a green baseplate with loose bricks around it, trees and blue sky soft behind it, and leaf shadows swaying across the table"><canvas></canvas><div class="dots"></div><div class="fade top"></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-roblox" aria-label="Roblox accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M11.6 4.4 9.6 6.4"></path><path d="M12.9 3.1v3.3L9.6 3.1z" fill="currentColor" stroke-width="2.4"></path></g><g><path d="M4.4 11.6l2-2"></path><path d="M3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></g></svg></span></button>
    </article>
-   <article class="pban" id="discord">
-    <div class="pb-t">
-     <span class="holder"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span>
-     <h3>Discord accounts</h3>
+   <article class="bt-c" id="discord">
+    <div class="bt-t">
+     <h3><span class="holder sm"><span class="logo dsc"><svg aria-hidden="true"><use href="#i-discord"/></svg></span></span>Discord accounts</h3>
      <p>Region-matched accounts with your own usernames, avatars and bios, delivered in batches to your stack.</p>
-     <div class="pb-m"><p data-stock="discord" hidden></p><p data-price="discord.accounts" hidden></p></div>
+     <div class="bt-m"><p data-stock="discord" hidden></p><p data-price="discord.accounts" hidden></p></div>
     </div>
-    <div class="pcv"><div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div></div></div>
+    <div class="art" data-scene="chat" data-seed="1" data-reveal role="img" aria-label="Pixel art of a desk at night: a glaring monitor with a podcast mic on a boom arm in front of it, a headset with a rainbow light ring resting on its stand, a steaming mug of coffee, a mouse and an RGB keyboard lighting up as someone types"><canvas></canvas><div class="dots"></div><div class="fade top"></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-discord" aria-label="Discord accounts: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M11.6 4.4 9.6 6.4"></path><path d="M12.9 3.1v3.3L9.6 3.1z" fill="currentColor" stroke-width="2.4"></path></g><g><path d="M4.4 11.6l2-2"></path><path d="M3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></g></svg></span></button>
    </article>
-  </div>
-  <!-- three cards to fill in later, and one picture as wide as all of them -->
-  <div class="bt">
-   <article class="bt-c"><h3>Placeholder</h3></article>
-   <article class="bt-c"><h3>Placeholder</h3></article>
-   <article class="bt-c"><h3>Placeholder</h3></article>
-   <article class="bt-c bt-w" id="batches">
-    <div class="art" data-scene="belt" data-seed="1" data-reveal role="img" aria-label="Pixel art of two conveyor belts high above a sea of morning clouds, carrying boxes in the colours of TikTok, Discord, YouTube, X, Spotify, Roblox, Twitch, Reddit and Telegram with their logos on the front: they ride in on the upper belt, tip off its end, land on the lower one and get a green tick in a scanner"><canvas></canvas><div class="dots"></div></div>
-    <h3>One account or ten thousand, delivered together</h3>
+   <article class="bt-c bt-0"><div class="bt-t"><h3>Placeholder</h3></div></article>
+   <article class="bt-c bt-l" id="batches">
+    <div class="bt-t">
+     <h3>One account or ten thousand, delivered together</h3>
+    </div>
+    <div class="art" data-scene="belt" data-seed="1" data-reveal role="img" aria-label="Pixel art of two conveyor belts high above a sea of morning clouds, carrying boxes in the colours of TikTok, Discord, YouTube, X, Spotify, Roblox, Twitch, Reddit and Telegram with their logos on the front: they ride in on the upper belt, tip off its end, land on the lower one and get a green tick in a scanner"><canvas></canvas><div class="dots"></div><div class="fade top"></div></div>
     <button class="pexp" type="button" aria-haspopup="dialog" aria-controls="pd-batches" aria-label="Batch orders: see details"><span class="pexp-i"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M11.6 4.4 9.6 6.4"></path><path d="M12.9 3.1v3.3L9.6 3.1z" fill="currentColor" stroke-width="2.4"></path></g><g><path d="M4.4 11.6l2-2"></path><path d="M3.1 12.9V9.6l3.3 3.3z" fill="currentColor" stroke-width="2.4"></path></g></svg></span></button>
    </article>
   </div>
@@ -2325,21 +2311,22 @@ const SC={
 
  // ===== batches: two conveyor belts high above the clouds. Every box is a platform, its logo on the front. They come in on the
  // upper belt, tip off its end, land on the lower one going the other way, and get a tick in the scanner =====
- belt:{LG:[['tiktok',[30,31,40],[-3,-2,30,28],'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z'],
-    ['discord',[88,101,242],[0,0,24,24],'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'],
-    ['youtube',[240,22,28],[0,0,24,24],'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
-    ['x',[240,242,247],[-3,-3,30,30],'M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z'],
-    ['spotify',[30,205,92],[0,0,24,24],'M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z'],
-    ['roblox',[30,31,40],[0,0,24,24],'M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z'],
-    ['twitch',[145,70,255],[-.6,-1,25.2,25.2],'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z'],
-    ['reddit',[255,76,14],[0,.6,24,24],'M16.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595ZM8.303 11.575c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841ZM15.709 11.575c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797ZM12.006 15.588c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z'],
-    ['telegram',[38,164,232],[3.2,4.2,15.6,15.6],'M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z']],
-  pal:'161722161e3c2125301e2a4c6d1315492233283e47155d3f28365b79331412704530436ba9261b3e4f5e302b9b164f96853347208d58cd1a2142547b2a7374e21d24462eb21db1585a627bfc1b24e24712206eb226c56529b4763b8a8e616b95f7541a7d7787426acf4b55dce04757af5979228cd54972d32dec786e7baa793ae551c785507dd847a9b751b6a15660f3b37b7d7fa1922e9dea8d8d9f5986de8944f9ed7d5ddd6d7e8e7bbf838ebb5cd0a26973f46490e2925bf93db5f79b9db9729ce68087f0a752ff6ce3b28ab5c69e70fa89d1af949ed7e98a9ab4a8b851d7ed81aaebf49f885cf8d1a5aad9b183f89fa1f292b9efc0bacaaad8c7b6b6dec098f5e5b0bbb2c1e994dbf3cdc2dec0bbf7ceabf9a7fbd8cecde6e5cdd9c8e0e4fad5c6d6caf9f6dad7dedbf0fdece2eae8fbfcf8f5ffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:12,dt:40,
+ belt:{LG:[['tiktok',[38,39,48],[255,255,255],[-1.6,-1,27.6,26],.7,'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z'],
+    ['discord',[88,101,242],[255,255,255],[0,2.9,24,18.3],.74,'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'],
+    ['youtube',[238,28,36],[255,255,255],[0,3.5,24,17],.76,'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
+    ['x',[38,39,48],[255,255,255],[0,0,24,24],.58,'M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z'],
+    ['spotify',[30,200,92],[255,255,255],[0,0,24,24],.7,'M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z'],
+    ['roblox',[38,39,48],[255,255,255],[0,0,24,24],.62,'M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z'],
+    ['twitch',[145,70,255],[255,255,255],[1.7,0,20.6,24],.66,'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z'],
+    ['reddit',[255,80,20],[255,255,255],[1.2,3.2,21.6,18],.78,'M16.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595ZM8.303 11.575c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841ZM15.709 11.575c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797ZM12.006 15.588c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z'],
+    ['telegram',[38,164,232],[255,255,255],[5.4,7,11.6,10],.68,'M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z']],
+  pal:'18191f191a2e171b332627302728311f294b3b37468114281f4959146e452c3b65167047892f208f20358c34262759694b4d5d3b4c73333a93195b8e343b932a6a71285f89502a9a522c9c12a6685d5e665e5f6620a1664e5b81ee1c24eb202a3c79871ec85c24c960666980606c94ff5014ff5217565dba4e9491777587fe2c55436dd19c687ed96643537db384868cf4475b8a848e4e7ad87683aaf2575dbd6b836f73c95865f226a4e85b67f258d68659d687bf827c9293985b88df6cb5a499959dfd7e52ff7e518f47f98992b7a37eb49146ff4edab1599ce6ba8c9cd78f84f6768498a0be8389f0a164f95dbaed838df525f4ee939cd95ebceeafaab5abadbbf68e9283a9eb92dcac5df9c98ee4aeae76fff99893ae79fea7abd94ff3ebffa88aa8aaef91cae7c5bdc19eb9edfdaf99b8badfc59cf3acb2f892d2f4c8a2ffc8c2e1b4d9efd8c8ddbaf0d6e8ced8fcd5c2dad6e4f4d5d3fbe1d8ece2e7e7e7fefeefe4f0f2f8eff3f9fefbf7fcfcfeffffff'.match(/.{6}/g).map(v=>[0,2,4].map(i=>parseInt(v.substr(i,2),16))),amp:12,dt:40,
   geo(w,h,k){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+   // the top 21 cells are sky, where the picture dissolves into its card.
    // metres: x along the belts, y up, z towards us. The camera stands a little to the left and above, M cells to a metre where the boxes drop
-   const nar=w/h<=1.7,M=Math.min(h/3.42,w/4.6),TH=.25,PS=-.36,D0=13,T=[-.6,.95,0],C=[T[0]+D0*Math.sin(PS)*Math.cos(TH),T[1]+D0*Math.sin(TH),T[2]+D0*Math.cos(PS)*Math.cos(TH)],fw=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),f=D0*M,sx=w*(nar?.35:.47),sy=h-(nar?1.36:1.27)*Math.cos(TH)*M;
+   const M=Math.min((h-21)/2.5,w/4.3),vis=w/M,TH=.24,PS=-.2,D0=13,T=[-.6,.82,0],C=[T[0]+D0*Math.sin(PS)*Math.cos(TH),T[1]+D0*Math.sin(TH),T[2]+D0*Math.cos(PS)*Math.cos(TH)],fw=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),rt=nrm(crs(fw,[0,1,0])),up=crs(rt,fw),f=D0*M,sx=w*.42,sy=h-1.12*Math.cos(TH)*M;
    const P=(X,Y,Z)=>{const d=[X-C[0],Y-C[1],Z-C[2]],z=dot(d,fw);return[sx+f*dot(d,rt)/z,sy-f*dot(d,up)/z,z/f]};
-   const V=.86,GAP=1.5,YU=1.72,XU=-.55,XL=-2.3,XS=nar?1.3:2.3,L=nrm([.42,.74,.52]),TY=[[.34,.34,.29],[.31,.31,.28],[.35,.35,.3],[.3,.3,.27]];
+   const V=.86,GAP=1.62,YU=1.4,XU=-.55,XL=-2.3,XS=Math.max(1.1,Math.min(2.2,vis*.56-2.1)),L=nrm([.42,.74,.52]),TY=[[.4,.4,.34]];
    // a box's way, by the seconds since its middle went over the end of the upper belt: along, tipping, falling, rocking flat, along again
    const T1=.3,F1=.1,W0=2*F1/T1,GR=7.4,tip=(t,[hw,hh])=>{const a=F1*(t/T1)**2,d=V*t,c=Math.cos(a),s=Math.sin(a);return[XU-d*c-hh*s,YU-d*s+hh*c,a]};
    const fall=(t,b)=>{const p=tip(T1,b),q=tip(T1-.01,b),u=t-T1;return[p[0]+(p[0]-q[0])/.01*u,p[1]+(p[1]-q[1])/.01*u-.5*GR*u*u,F1+W0*u]};
@@ -2354,7 +2341,7 @@ const SC={
    const RB=.1,RR=.125,ZB=.46,ZR=.53,SB=[];const bx=(x0,x1,y0,y1,z0,z1,m)=>SB.push([x0,x1,y0,y1,z0,z1,m]);
    for(const X of[1.05,4.5,7.95,11.4]){bx(X-.05,X+.05,-9,YU-.24,-.78,-.68,3);bx(X-.045,X+.045,YU-.3,YU-.23,-.78,.44,3)}
    for(const X of[-1.55,1.5,4.9,8.3]){bx(X-.045,X+.045,-9,-.22,.3,.39,3);bx(X-.045,X+.045,-9,-.22,-.39,-.3,3);bx(X-.04,X+.04,-.3,-.22,-.44,.44,3)}
-   bx(XS-.09,XS+.09,-.26,1.06,.58,.7,4);bx(XS-.09,XS+.09,-.26,1.06,-.7,-.58,4);bx(XS-.09,XS+.09,1.06,1.22,-.7,.7,4);
+   bx(XS-.08,XS+.08,-.26,.92,.58,.68,4);bx(XS-.08,XS+.08,-.26,.92,-.68,-.58,4);bx(XS-.08,XS+.08,.92,1.05,-.68,.68,4);
    // a loop lying along x: round at its left end, without end to the right
    const loop=(O,D,xe,yc,R,z0,z1,tM)=>{let best=tM,nn=null;const t0=(z0-O[2])/D[2],t1=(z1-O[2])/D[2],ins=(t)=>{const X=O[0]+D[0]*t,Y=O[1]+D[1]*t-yc;return X>=xe?Math.abs(Y)<=R:(X-xe)**2+Y*Y<=R*R};
     for(const[t,s]of[[t0,-1],[t1,1]])if(t>0&&t<best&&D[2]*s<0&&ins(t)){best=t;nn=[0,0,s]}
@@ -2398,8 +2385,11 @@ const SC={
      for(let a=0;a<3;a++)px[o+a]=mix(mix(RMP[j][a],RMP[j+1][a],q),[250,214,206][a],haze);px[o+3]=255}}return{W,H,px}};
    const U=M/45,heaps=(W,nh,y,r0,r1,s)=>Array.from({length:nh},(_,i)=>[(i+.5*hash(i,s))*W/nh,y+(hash(i,s+1)-.4)*r0*.5,mix(r0,r1,hash(i,s+2))]);
    // far towers that stay to the right, away from the words; two seas of cloud; and one close by, in front of everything
-   g.lg=SC.belt.LG.map(([n,bg,[vx,vy,vw,vh],d])=>{const N=Math.max(20,Math.round(M*.9)),c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true}),p=new Path2D(d),z=N*.66/Math.max(vw,vh);c.width=c.height=N;q.fillStyle=`rgb(${bg})`;q.fillRect(0,0,N,N);
-    const ink=(f,a,b)=>{q.setTransform(z,0,0,z,N/2-(vx+vw/2-a)*z,N/2-(vy+vh/2-b)*z);q.fillStyle=f;q.fill(p,'evenodd')};if(n==='tiktok'){ink('#25f4ee',-1.7,-1);ink('#fe2c55',1.7,1)}ink(n==='x'?'#14151a':'#fff',0,0);return{N,bg,d:q.getImageData(0,0,N,N).data}});
+   g.lg=SC.belt.LG.map(([n,bg,ink,[vx,vy,vw,vh],size,d])=>{const N=160,c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true}),p=new Path2D(d),z=N*size/Math.max(vw,vh);c.width=c.height=N;
+    const print=(a,b)=>{q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,N,N);q.setTransform(z,0,0,z,N/2-(vx+vw/2-a)*z,N/2-(vy+vh/2-b)*z);q.fill(p,'evenodd');const D=q.getImageData(0,0,N,N).data,o=new Uint8Array(N*N);for(let i=0;i<o.length;i++)o[i]=D[i*4+3];return o};
+    const mixc=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+    // three flat colours: the front as the platform has it, the top lighter, the sides darker and bluer
+    return{N,bg,top:mixc(bg,[255,255,255],.26),side:mixc(bg,[10,12,44],.48),L:n==='tiktok'?[[print(-1.5,-.9),[37,244,238]],[print(1.5,.9),[254,44,85]],[print(0,0),ink]]:[[print(0,0),ink]]}});
    const sheet=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d',{willReadFrequently:true});return c},hb=Math.ceil(h-hz),T1=[];for(const[a,b,r]of[[.6,.72,17],[.69,.25,26],[.78,-.3,33],[.87,-.02,28],[.96,.4,24],[1.06,.3,26],[.5,1.1,12],[.07,1.02,16],[.18,1.2,11],[-.02,.9,14]])T1.push([w*a+20,62*U+b*22*U,r*U]);
    g.ly=[];const put=function*(W,H,hp,base,haze,s,y,v,sw){const q=yield* layer(Math.max(8,Math.round(W)),Math.max(4,Math.round(H)),hp,base,haze,s),d=new ImageData(q.px,q.W,q.H),c=sheet(q.W,q.H);c.getContext('2d').putImageData(d,0,0);g.ly.push({W:q.W,H:q.H,c,y:Math.round(y),v,sw})};
    yield* put(w+40,hb+62*U,T1,62*U+20,.34,3,hz-62*U+2,0,7);
@@ -2408,15 +2398,16 @@ const SC={
    {const W=Math.round(w*1.7),y=h-15*U;yield* put(W,15*U+1,heaps(W,Math.ceil(W/(40*U)),17*U,9*U,15*U,51),15*U,0,43,y,5.2,0);g.ly.at(-1).front=1}
    const flat=fn=>{const c=sheet(w,h),q=c.getContext('2d'),d=q.createImageData(w,h);for(let i=0;i<n;i++)fn(i,i*4,d.data);q.putImageData(d,0,0);return c};
    g.cs=flat((i,j,d)=>{for(let e=0;e<3;e++)d[j+e]=sky[i*3+e];d[j+3]=255});g.cf=flat((i,j,d)=>{for(let e=0;e<3;e++)d[j+e]=CL[i*3+e];d[j+3]=CV[i]*255});
-   g.cd=sheet(w,h);g.id=x.createImageData(w,h);g.zb=new Float32Array(n)},
+   g.nd=new Uint8Array(n);g.cd=sheet(w,h);g.id=x.createImageData(w,h);g.zb=new Float32Array(n)},
   fr(x,w,h,t,k,g){const{C,fw,rt,up,f,sx,sy,P,V,GAP,YU,XU,XL,XS,L,TY,LD,at,lit,Z0,zb,M}=g,O=g.id.data,o3=[0,0,0];
    const cloud=q=>{const s=q.sw?20+Math.sin(t*.09)*q.sw:(t*q.v)%q.W;for(let X=-s;X<w;X+=q.W)x.drawImage(q.c,X,q.y)};
-   x.drawImage(g.cs,0,0);for(const q of g.ly)if(!q.front)cloud(q);x.drawImage(g.cf,0,0);O.fill(0);
+   x.drawImage(g.cs,0,0);for(const q of g.ly)if(!q.front)cloud(q);x.drawImage(g.cf,0,0);O.fill(0);g.nd.fill(0);
    // ---- the boxes now on their way, far ones first
    const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],JL=g.JL||(g.JL=[[0,0],[.05,.03],[-.04,.05],[.02,-.05]].map(([a,b])=>[L[0]+a,L[1],L[2]+b]));
-   const BX=[];for(let j=Math.floor(t/GAP)-9;j<=Math.floor(t/GAP)+7;j++){const u=t-j*GAP,i=Math.floor(hash(j,77)*TY.length)%TY.length,lg=g.lg[((j%9)+9)%9],[X,Y,a]=at(u,i);if(X>11)continue;const[hw,hh,hd]=TY[i],yw=(hash(j,5)-.5)*.14,ca=Math.cos(a),sa=Math.sin(a),cy=Math.cos(yw),sY=Math.sin(yw);
+   const up0=g.up0||(g.up0=[[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]].map(N=>{lit([1,1,1],...N,1,o3);return[...o3]}));
+   const BX=[];for(let j=Math.floor(t/GAP)-9;j<=Math.floor(t/GAP)+7;j++){const u=t-j*GAP,i=Math.floor(hash(j,77)*TY.length)%TY.length,lg=g.lg[((j%9)+9)%9],[X,Y,a]=at(u,i);if(X>11)continue;const[hw,hh,hd]=TY[i],yw=0,ca=Math.cos(a),sa=Math.sin(a),cy=Math.cos(yw),sY=Math.sin(yw);
     // its own axes: turned a little on the belt, then tipped
-    const ax=[[ca*cy,sa*cy,-sY],[-sa,ca,0],[ca*sY,sa*sY,cy]],c=[X,Y,(hash(j,9)-.5)*.1];const B={j,u,i,c,ax,hw,hh,hd,e:[hw,hh,hd],ld:LD[i],lg,fc:[],sr:JL.map(q=>ax.map(p=>dt(q,p))),bt:u<.25?1:2};for(let q=0;q<6;q++){const N=ax[q>>1],z=q&1?1:-1;lit([1,1,1],N[0]*z,N[1]*z,N[2]*z,1,o3);B.fc.push([...o3])}BX.push(B)}
+    const ax=[[ca*cy,sa*cy,-sY],[-sa,ca,0],[ca*sY,sa*sY,cy]],c=[X,Y,.02];const B={j,u,i,c,ax,hw,hh,hd,e:[hw,hh,hd],ld:LD[i],lg,fc:[],sr:JL.map(q=>ax.map(p=>dt(q,p))),bt:u<.25?1:2};for(let q=0;q<6;q++){const N=ax[q>>1],z=q&1?1:-1;lit([1,1,1],N[0]*z,N[1]*z,N[2]*z,1,o3);B.fc.push([...o3])}B.fc=B.fc.map((v,q)=>v.map((a,e)=>a/up0[q][e]));BX.push(B)}
    BX.sort((p,q)=>q.c[0]-p.c[0]);
    // ---- the belts' rubber: ribs running with them, and the boxes' shadows
    zb.set(Z0);const A=g.top;
@@ -2426,37 +2417,33 @@ const SC={
        for(let y=0;y<4;y++){const R=B.sr[y];let tn=0,tf=9,p=(-B.hw-l0)/R[0],r=(B.hw-l0)/R[0];if(p>r){const z2=p;p=r;r=z2}if(p>tn)tn=p;if(r<tf)tf=r;p=(-B.hh-l1)/R[1];r=(B.hh-l1)/R[1];if(p>r){const z2=p;p=r;r=z2}if(p>tn)tn=p;if(r<tf)tf=r;if(tn>tf)continue;p=(-B.hd-l2)/R[2];r=(B.hd-l2)/R[2];if(p>r){const z2=p;p=r;r=z2}if(p>tn)tn=p;if(r<tf)tf=r;if(tn<=tf)c++}}
      if(c)sh=1-.225*Math.min(4,c)}
     const j=A.i[q]*4,e=q*3;O[j]=b*(A.a[e]+A.l[e]*sh);O[j+1]=b*(A.a[e+1]+A.l[e+1]*sh);O[j+2]=b*(A.a[e+2]+A.l[e+2]*sh);O[j+3]=255}
-   // ---- each box: two rays a cell, and two more where they don't agree, so its edges are clean while it turns
-   const SS=[[.25,.25],[.75,.75],[.75,.25],[.25,.75]];let scan=0;
-   for(const B of BX){const{c,ax,e,hw,hh,hd,lg}=B,{N:LN,d:LT,bg:[b0,b1,b2]}=lg;if(c[0]>9)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let q=0;q<8;q++){const s=[q&1?1:-1,q&2?1:-1,q&4?1:-1],p=[0,1,2].map(i=>c[i]+ax[0][i]*e[0]*s[0]+ax[1][i]*e[1]*s[1]+ax[2][i]*e[2]*s[2]),[a,b]=P(...p);x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}
+   // ---- each box: four rays a cell. Flat faces, a lighter line along the front's top and left, and the logo with its edges drawn in
+   const SS=[[.25,.25],[.75,.75],[.75,.25],[.25,.75]],nd=g.nd,cv0=[0,0,0];let scan=0;
+   for(const B of BX){const{c,ax,e,hw,hh,hd,lg}=B;if(c[0]>9)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let q=0;q<8;q++){const s=[q&1?1:-1,q&2?1:-1,q&4?1:-1],p=[0,1,2].map(i=>c[i]+ax[0][i]*e[0]*s[0]+ax[1][i]*e[1]*s[1]+ax[2][i]*e[2]*s[2]),[a,b]=P(...p);x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}
     x0=Math.max(0,Math.floor(x0));x1=Math.min(w,Math.ceil(x1));y0=Math.max(0,Math.floor(y0));y1=Math.min(h,Math.ceil(y1));if(x1<=x0||y1<=y0)continue;
-    const d=[C[0]-c[0],C[1]-c[1],C[2]-c[2]],lo=ax.map(a=>dt(d,a)),F=ax.map(a=>dt(fw,a)*f),RT=ax.map(a=>dt(rt,a)),UP=ax.map(a=>dt(up,a)),near=B.u>B.ld.t&&Math.abs(c[0]-XS)<hw+.02;if(near)scan=Math.max(scan,1-Math.abs(c[0]-XS)/(hw+.02)*.4);
-    const[F0,F1,F2]=F,[R0,R1,R2]=RT,[U0,U1,U2]=UP,[l0,l1,l2]=lo,done=B.u>B.ld.t;
-    for(let r=y0;r<y1;r++)for(let q=x0;q<x1;q++){let m=0,R=0,Gn=0,Bl=0,zz=1e9,sn=0,f0=-2,f1=-2;const i=r*w+q;
-     for(let y=0;y<4;y++){if(y===2&&f0===f1)break;sn++;const cu=q+SS[y][0]-sx,cv=r+SS[y][1]-sy,D0=F0+R0*cu-U0*cv,D1=F1+R1*cu-U1*cv,D2=F2+R2*cu-U2*cv;let fa=-1,tn=0,tf=1e9,p=(-hw-l0)/D0,e1=(hw-l0)/D0,z=0;
+    const d=[C[0]-c[0],C[1]-c[1],C[2]-c[2]],lo=ax.map(a=>dt(d,a)),F=ax.map(a=>dt(fw,a)*f),RT=ax.map(a=>dt(rt,a)),UP=ax.map(a=>dt(up,a)),done=B.u>B.ld.t,near=done&&Math.abs(c[0]-XS)<hw+.02;if(near)scan=1;
+    const[F0,F1,F2]=F,[R0,R1,R2]=RT,[U0,U1,U2]=UP,[l0,l1,l2]=lo,LN=lg.N,LL=lg.L,px=1.05/M,FC=[lg.side,lg.side,lg.side,lg.top,lg.bg,lg.bg].map((a,q)=>a.map((v,k)=>Math.min(255,v*B.fc[q][k]))),fr=FC[5],li=lg.top.map((v,k)=>Math.min(255,v*fr[k]/lg.bg[k]));
+    for(let r=y0;r<y1;r++)for(let q=x0;q<x1;q++){let m=0,mf=0,R=0,Gn=0,Bl=0,zz=1e9,sn=0,f0=-2,f1=-2,ln=0,sc=0;cv0[0]=cv0[1]=cv0[2]=0;const i=r*w+q;
+     for(let y=0;y<4;y++){if(y===2&&f0===f1&&f0!==5)break;sn++;const cu=q+SS[y][0]-sx,cv=r+SS[y][1]-sy,D0=F0+R0*cu-U0*cv,D1=F1+R1*cu-U1*cv,D2=F2+R2*cu-U2*cv;let fa=-1,tn=0,tf=1e9,p=(-hw-l0)/D0,e1=(hw-l0)/D0,z=0;
       if(p>e1){const v=p;p=e1;e1=v;z=1}tn=p;tf=e1;fa=z;p=(-hh-l1)/D1;e1=(hh-l1)/D1;z=2;if(p>e1){const v=p;p=e1;e1=v;z=3}if(p>tn){tn=p;fa=z}if(e1<tf)tf=e1;p=(-hd-l2)/D2;e1=(hd-l2)/D2;z=4;if(p>e1){const v=p;p=e1;e1=v;z=5}if(p>tn){tn=p;fa=z}if(e1<tf)tf=e1;
       if(tn>tf||tn<=0||tn>zb[i])fa=-1;if(y===0)f0=fa;else if(y===1)f1=fa;if(fa<0)continue;
-      const lx=l0+D0*tn,ly=l1+D1*tn,lz=l2+D2*tn,ux=Math.abs(lx);let K0=b0,K1=b1,K2=b2,v=1;
-      // its platform's colour, a strip of tape over the top, the logo on the front; a little darker towards its foot, a bright line where the top turns over
-      const wx=c[0]+ax[0][0]*lx+ax[1][0]*ly+ax[2][0]*lz;
-      if(fa>>1===1){if(ux<.06){K0=K0*.55+112;K1=K1*.55+112;K2=K2*.55+112}}
-      else{v=.86+.16*(ly+hh)/(2*hh);if(fa===5){
-        const a=cl((lx+hw)/(2*hw))*(LN-1),b=cl((hh-ly)/(2*hh))*(LN-1),a0=a|0,b0_=b|0,fx=a-a0,fy=b-b0_,a1=Math.min(LN-1,a0+1),y1_=Math.min(LN-1,b0_+1),p0=(b0_*LN+a0)*4,p1=(b0_*LN+a1)*4,p2=(y1_*LN+a0)*4,p3=(y1_*LN+a1)*4,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
-        K0=LT[p0]*w0+LT[p1]*w1+LT[p2]*w2+LT[p3]*w3;K1=LT[p0+1]*w0+LT[p1+1]*w1+LT[p2+1]*w2+LT[p3+1]*w3;K2=LT[p0+2]*w0+LT[p1+2]*w1+LT[p2+2]*w2+LT[p3+2]*w3;
-        if(ux<.06&&ly>hh-.075){K0=b0*.55+112;K1=b1*.55+112;K2=b2*.55+112}
-        // the tick it is given in the scanner: a green badge in the corner, printed as it goes through
-        const dx=lx-hw+.135,dy=ly-hh+.135,rr=dx*dx+dy*dy;if(done&&rr<.0144&&wx>XS){v=1.08;const a2=dx/.024,b2=dy/.024;if(rr>.0098||Math.abs(a2+1.1+(b2+.4))<.95&&a2<-.3&&a2>-3||Math.abs(a2+.3-(b2+1.3)*.85)<.85&&b2>-2.1&&b2<2.1){K0=K1=K2=255}else{K0=16;K1=168;K2=106}}}
-       if(ly>hh-.026)v*=1.14}
-      const L3=B.fc[fa];let c0=K0*v*L3[0],c1=K1*v*L3[1],c2=K2*v*L3[2];
-      if(near){const s=Math.abs(wx-XS);if(s<.03){c0=c0*.35+70;c1=c1*.35+175;c2=c2*.35+125}else if(s<.2){const e=(1-s/.2)*.32;c0+=30*e;c1+=190*e;c2+=110*e}}
-      m++;R+=c0>255?255:c0;Gn+=c1>255?255:c1;Bl+=c2>255?255:c2;if(tn<zz)zz=tn}
+      const lx=l0+D0*tn,ly=l1+D1*tn;m++;if(tn<zz)zz=tn;
+      if(near&&Math.abs(c[0]+ax[0][0]*lx+ax[1][0]*ly+ax[2][0]*(l2+D2*tn)-XS)<.55/M)sc++;
+      if(fa===5){mf++;const a=Math.min(LN-1,Math.max(0,(lx+hw)/(2*hw)*LN|0)),b=Math.min(LN-1,Math.max(0,(hh-ly)/(2*hh)*LN|0)),k=b*LN+a;for(let v=0;v<LL.length;v++)cv0[v]+=LL[v][0][k];if(hh-ly<px||lx+hw<px)ln++}
+      else{const K=FC[fa];R+=K[0];Gn+=K[1];Bl+=K[2]}}
+     if(!m)continue;
+     if(mf){let a=fr[0],b=fr[1],e2=fr[2];if(ln*2>=mf){a=li[0];b=li[1];e2=li[2]}for(let v=0;v<LL.length;v++){const t2=sm(.22,.78,cv0[v]/mf/255),K=LL[v][1];if(t2>0){a=mix(a,K[0],t2);b=mix(b,K[1],t2);e2=mix(e2,K[2],t2)}}R+=a*mf;Gn+=b*mf;Bl+=e2*mf}
+     R/=m;Gn/=m;Bl/=m;if(sc*2>=m){R=R*.25+98;Gn=Gn*.25+188;Bl=Bl*.25+148}
      // over what is already in this cell, seen through by as much as it misses
-     if(m){const j=i*4,v=m/sn,A=O[j+3]/255*(1-v),T=A+v;O[j]=(O[j]*A+R/m*v)/T;O[j+1]=(O[j+1]*A+Gn/m*v)/T;O[j+2]=(O[j+2]*A+Bl/m*v)/T;O[j+3]=T*255;if(v>.3)zb[i]=zz}}
+     const j=i*4,v=m/sn,A=O[j+3]/255*(1-v),T=A+v;O[j]=(O[j]*A+R*v)/T;O[j+1]=(O[j+1]*A+Gn*v)/T;O[j+2]=(O[j+2]*A+Bl*v)/T;O[j+3]=T*255;if(v>.3)zb[i]=zz;if(v===1)nd[i]=1}
+    // its tick: a round badge on the corner, like the ones on an app, from the moment that corner is through
+    {const q=[0,1,2].map(k=>c[k]+ax[0][k]*hw+ax[1][k]*hh+ax[2][k]*hd);if(done&&q[0]>XS+.1){const[a,b,z]=P(...q),big=M>36,rr=big?27:12,ri=big?17:12,X0=Math.round(a)-(big?2:1),Y0=Math.round(b)+(big?2:1),TK=big?[[-2,0],[-1,1],[0,0],[1,-1],[2,-2],[-2,1],[-1,2],[0,1],[1,0],[2,-1]]:[[-2,0],[-1,1],[0,0],[1,-1]];
+      for(let y=-5;y<=5;y++)for(let u=-5;u<=5;u++){const s2=y*y+u*u,X=X0+u,Y=Y0+y;if(s2>rr||X<0||Y<0||X>=w||Y>=h)continue;const i=Y*w+X;if(Z0[i]<z*.995)continue;const j=i*4,wt=s2>ri||TK.some(k=>k[0]===u&&k[1]===y);O[j]=wt?255:18;O[j+1]=wt?255:166;O[j+2]=wt?255:104;O[j+3]=255;nd[i]=1;zb[i]=Math.min(zb[i],z)}}}
     // dust where it lands
     const u=B.u-B.ld.t;if(u>0&&u<.6)for(let q=0;q<14;q++){const s=q<8?-1:1,a=u/.6,X=B.ld.x+(s<0?-.02:hw*1.9)+s*(.05+.34*hash(B.j,q))*Math.sqrt(a),Y=.02+(.06+.2*hash(q,B.j))*Math.sin(a*2.4),[a1,b1,z1]=P(X,Y,.1+.4*hash(q+3,B.j)),i=Math.round(b1)*w+Math.round(a1);if(a1<0||a1>=w-1||b1<0||b1>=h||z1>zb[i])continue;const v=.75*(1-a);for(const p of q%3?[i]:[i,i+1]){const j=p*4,A=O[j+3]/255*(1-v),T=A+v;O[j]=(O[j]*A+255*v)/T;O[j+1]=(O[j+1]*A+244*v)/T;O[j+2]=(O[j+2]*A+230*v)/T;O[j+3]=T*255}}}
+   x.save();x.globalCompositeOperation='lighter';{const[a,b]=P(XS,.45,.69);glowS(x,[90,240,170],a,b,M*.45,.12+.2*scan,1.5)}x.restore();
    g.cd.getContext('2d').putImageData(g.id,0,0);x.drawImage(g.cd,0,0);for(const q of g.ly)if(q.front)cloud(q);
-   // the scanner's light, stronger while a box is in it
-   x.save();x.globalCompositeOperation='lighter';const[a0,b0]=P(XS,.45,.71),s=.16+.3*scan;glowS(x,[90,240,170],a0,b0,M*.5,s*.8,1.5);x.restore()}
+  }
  },
 
  // ===== Discord row: a desk at night, a glaring monitor, a boom mic and a headset on its stand, an RGB keyboard that lights up with the typing =====
@@ -4608,7 +4595,7 @@ const SC={
 
 // ---------- painter: static background once, moving parts per frame, quantised every time ----------
 const ST=new Map(),vis=new Set();
-function quant(st,src){const d=src.data,o=st.out,pk=st.sc.pick,th=st.th,rv=st.rv,rk=st.rk;for(let i=0,n=o.length;i<n;i++){if(rv<1&&rk[i]>=rv){o[i]=0;continue}const j=i*4,v=th[i];o[i]=pk(d[j]+v,d[j+1]+v,d[j+2]+v)}st.c2.putImageData(st.img,0,0)}
+function quant(st,src){const d=src.data,o=st.out,pk=st.sc.pick,th=st.th,rv=st.rv,rk=st.rk,nd=st.g&&st.g.nd;for(let i=0,n=o.length;i<n;i++){if(rv<1&&rk[i]>=rv){o[i]=0;continue}const j=i*4,v=nd&&nd[i]?0:th[i];o[i]=pk(d[j]+v,d[j+1]+v,d[j+2]+v)}st.c2.putImageData(st.img,0,0)}
 // again: only the reveal has moved on, so the last picture is quantised once more instead of drawn afresh
 function render(st,t,again){if(again&&st.src){quant(st,st.src);return}
  if(!st.sc.fr){st.src=st.bx.getImageData(0,0,st.cols,st.rows);quant(st,st.src);return}
@@ -4723,7 +4710,7 @@ document.querySelectorAll('.hn b[data-to]').forEach(n=>{if(!rm.matches){const to
 {const C=window.BOTS_CONFIG||{},say={roblox:n=>`<b>${n}</b> accounts ready`,discord:n=>`<b>${n}</b> accounts ready`};
  (window.BOTS_MOCK?window.BOTS_MOCK.request('GET','/stock'):fetch((C.api||'/api/v1')+'/stock',{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null)).then(s=>{
   if(s)document.querySelectorAll('[data-stock]').forEach(e=>{const k=e.dataset.stock,n=s[k];if(!Number.isInteger(n)||n<1)return;
-   e.innerHTML=say[k](n.toLocaleString('en-US'));e.hidden=false;if(e.parentNode.matches('.pb-m'))e.parentNode.classList.add('has')})}).catch(()=>{})}
+   e.innerHTML=say[k](n.toLocaleString('en-US'));e.hidden=false;})}).catch(()=>{})}
 // ---------- what things cost (GET /prices): only what is for sale has a price, and with no answer the lines stay hidden ----------
 {const C=window.BOTS_CONFIG||{};
  (window.BOTS_MOCK?window.BOTS_MOCK.request('GET','/prices'):fetch((C.api||'/api/v1')+'/prices',{credentials:'omit',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null)).then(p=>{
@@ -4921,10 +4908,8 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
  const on=()=>t.classList.add('hl'),off=()=>t.classList.remove('hl');
  a.addEventListener('pointerenter',on);a.addEventListener('pointerleave',off);a.addEventListener('focus',on);a.addEventListener('blur',off);
  t.addEventListener('pointerenter',()=>a.classList.add('on'));t.addEventListener('pointerleave',()=>a.classList.remove('on'))});
-// ---- platform banners: cards settle in on view; each opens its detail dialog (a bottom sheet on phones) ----
-{const bans=[...document.querySelectorAll('.pban,.bt-w')],dls=[...document.querySelectorAll('dialog.pdlg')];
- if(rm.matches)bans.forEach(b=>b.classList.add('on'));
- else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.35});bans.forEach(b=>io.observe(b))}
+// ---- platform cards: each opens its detail dialog (a bottom sheet on phones) ----
+{const bans=[...document.querySelectorAll('.bt-c:has(.pexp)')],dls=[...document.querySelectorAll('dialog.pdlg')];
  const btnFor=d=>document.querySelector(`.pexp[aria-controls="${d.id}"]`);
  const open=(d,from)=>{if(!d||d.open)return;d._back=from||btnFor(d);d.classList.remove('out','drag','set');d.style.transform='';d.showModal();d.scrollTop=0;d.classList.remove('scr');
   // start on the heading, so the title is read first and the sheet doesn't open scrolled to a control
@@ -4949,7 +4934,7 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
   d.classList.add('out');t=setTimeout(done,400);d.addEventListener('animationend',f)};
  bans.forEach(b=>{const x=b.querySelector('.pexp');x.addEventListener('click',()=>open(document.getElementById(x.getAttribute('aria-controls')),x))});
  dls.forEach(d=>{
-  // focus goes back to the banner that opened it (or, after a switch, to the banner of the platform now shown)
+  // focus goes back to the card that opened it (or, after a switch, to the card of the platform now shown)
   d.addEventListener('close',()=>{d._tidy&&d._tidy();const b=d._back;d._back=null;if(b&&b.isConnected&&!document.querySelector('dialog.pdlg[open]'))b.focus({preventScroll:true})});
   d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
   d.addEventListener('scroll',()=>d.classList.toggle('scr',d.scrollTop>8),{passive:true});
@@ -4959,7 +4944,7 @@ document.querySelectorAll('.bsig a[data-t]').forEach(a=>{const t=document.getEle
    if(!href){shut(d);return}
    e.preventDefault();d._back=null;d.classList.remove('out');d.close();
    const t=document.querySelector(href);history.pushState(null,'',href);if(t)requestAnimationFrame(()=>t.scrollIntoView({behavior:rm.matches?'auto':'smooth'}))}));
-  // another platform: swap dialogs, and bring focus back to that platform's banner when it closes
+  // another platform: swap dialogs, and bring focus back to that platform's card when it closes
   d.querySelectorAll('[data-open]').forEach(x=>x.addEventListener('click',()=>swap(d,document.getElementById(x.dataset.open),x)));
   // drag the sheet down by its top edge to dismiss it
   const bar=d.querySelector('.pd-bar');let y0=null,dy=0,t0=0;
