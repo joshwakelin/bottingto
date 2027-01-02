@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="account/buttons.css"><link rel="stylesheet" href="account/menu.css"><script src="account/menu.js"></script>
+<link rel="stylesheet" href="account/buttons.css"><link rel="stylesheet" href="account/bar.css"><link rel="stylesheet" href="account/menu.css"><script src="account/menu.js"></script>
 <style>
 /* ---------- tokens ---------- */
 :root{color-scheme:light dark;
@@ -17,15 +17,15 @@
  --ink:light-dark(#141416,#eef0f4);--sub:light-dark(#52525b,#a8aebb);--ter:light-dark(#6b6b73,#868c9b);
  --mint:light-dark(#06754a,#7dffc0);--mintbg:light-dark(#e3f6ec,#0d2a20);--pink:light-dark(#b02a6e,#ff8ac4);
  --focus:light-dark(#141416,#9dffd0);
- --gut:clamp(20px,4vw,40px);--max:1200px;--hh:72px;
+ --gut:clamp(20px,4vw,40px);--max:1200px;
  /* the one gap between sections. Where a dark part dissolves into the page, half of its 72px edge counts towards it */
  --gap:clamp(72px,9.4vw,136px);--half:36px;
  --r1:6px;--r2:10px;--r3:16px;
  --t1:100ms;--t2:200ms;--t3:280ms;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-#hero,.night,.chap,.site{color-scheme:dark}
+#hero,.night,.chap{color-scheme:dark}
 .gpanel{color-scheme:light dark}:root[data-theme=light] .gpanel{color-scheme:light}:root[data-theme=dark] .gpanel{color-scheme:dark}
-.fade,.site.page{color-scheme:light dark}:root[data-theme=light] :is(.fade,.site.page){color-scheme:light}:root[data-theme=dark] :is(.fade,.site.page){color-scheme:dark}
+.fade{color-scheme:light dark}:root[data-theme=light] .fade{color-scheme:light}:root[data-theme=dark] .fade{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:#0e0a16;scroll-padding-top:calc(var(--hh) + 20px)}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -63,34 +63,7 @@ body{margin:0;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;colo
 .btn:focus-visible,.tab:focus-visible{outline:3px solid #9dffd0;outline-offset:3px}
 .btn:not(.sm){--up:0 1px 2px rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.22)}
 .btn.sm{min-height:44px;padding:0 16px;gap:8px;border-radius:9px;font-size:15px}
-.signup{min-width:140px}
 .btn:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-
-/* ---------- header: visible nav, solid once scrolled, hides on the way down ---------- */
-.site{position:fixed;top:0;left:0;right:0;z-index:50;color:#fff;transition:transform var(--t3) var(--ease),background-color var(--t2),box-shadow var(--t2)}
-.site .bar{display:flex;align-items:center;gap:8px;height:var(--hh)}
-.site:not(.solid) .bar>*{text-shadow:0 1px 12px rgba(0,0,0,.45)}
-.site.solid{background:#0e0a16;box-shadow:0 1px 0 rgba(255,255,255,.08)}
-.site.page{background:var(--bg);color:var(--ink);box-shadow:0 1px 0 var(--line)}
-.site.away{transform:translateY(-100%)}
-.nav{display:flex;align-items:center;gap:2px;margin-left:28px}
-.nav a,.signin{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none;font-size:15px;font-weight:500;opacity:.84;transition:opacity var(--t1),background-color var(--t1)}
-.nav a:hover,.signin:hover,.nav a[aria-current]{opacity:1}
-.nav a:hover,.signin:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
-.nav a[aria-current]{background:color-mix(in srgb,currentColor 8%,transparent)}
-.acts{display:flex;align-items:center;gap:8px;margin-left:auto}
-.signup.sm{min-width:0}
-#menu{display:none;width:44px;padding:0;flex-direction:column;gap:4px}
-#menu span{display:block;width:20px;height:3.5px;border-radius:2px;background:currentColor;transition:transform var(--t2),opacity var(--t2)}
-#menu[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
-#menu[aria-expanded=true] span:nth-child(2){opacity:0}
-#menu[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
-#links{position:absolute;right:0;top:calc(var(--hh) - 4px);z-index:5;display:none;flex-direction:column;min-width:240px;padding:8px;border-radius:12px;background:light-dark(#fff,#111319);border:1px solid light-dark(#e4e4e7,#262a34);box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 44px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.55))}
-#links.open{display:flex}
-#links a{color:light-dark(#141416,#eef0f4);text-shadow:none;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:500;font-size:16px}
-#links a:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
-#links hr{width:100%;height:1px;margin:6px 0;border:0;background:light-dark(#e4e4e7,#262a34)}
-@media(max-width:900px){.nav,.signin{display:none}#menu{display:inline-flex}}
 
 /* ---------- hero copy ---------- */
 /* the room under the buttons is beach: enough for the tortoise to walk clear of the dissolving edge, on short screens too */
@@ -719,7 +692,7 @@ pre .c{color:var(--ter);font-style:normal}
  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.9 8.7l3.4 3.4 6.8-7.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
-<header class="site" id="site">
+<header class="site" id="site" style="--over:9 34 104">
  <div class="in bar">
   <a class="word" href="#hero" aria-label="alts.sc home">alts<span>.sc</span></a>
   <nav class="nav" aria-label="Main"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="blog/">Blog</a><a href="status/">Status</a></nav>
@@ -728,7 +701,7 @@ pre .c{color:var(--ter);font-style:normal}
    <a class="btn prime sm signup" href="signup/">Sign up <svg width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a>
    <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="blog/">Blog</a><a href="status/">Status</a><hr><a href="login/">Log in</a><a href="signup/">Sign up</a></nav>
+  <nav id="links" aria-label="Menu"><a href="#platforms">Platforms</a><a href="#captcha">Captcha</a><a href="docs/">Docs</a><a href="blog/">Blog</a><a href="status/">Status</a><div class="lk-in"><a class="btn plain sm" href="login/">Log in</a><a class="btn prime sm" href="signup/">Sign up</a></div></nav>
  </div>
 </header>
 <script>BotsAccount.header()</script>
@@ -1151,28 +1124,11 @@ curl https://api.alts.sc/v1/captchas/solve \
   <nav aria-label="Developers"><h4>Developers</h4><a href="docs/">Docs</a><a href="#api">API</a><a href="status/">Status</a></nav>
   <nav aria-label="Company"><h4>Company</h4><a href="about/">About</a><a href="blog/">Blog</a><a href="contact/">Contact</a></nav>
  </div>
- <div class="in fl"><span>© 2026 alts.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
+ <div class="in fl"><span>© 2027 alts.sc</span><span><a href="privacy/">Privacy</a><a href="terms/">Terms</a></span></div>
  <div class="in"><p class="disc">Discord, Roblox, Instagram, reCAPTCHA, hCaptcha, Turnstile and FunCaptcha are trademarks of their respective owners. alts.sc is not affiliated with, endorsed by or sponsored by Discord Inc., Roblox Corporation, Meta Platforms, Inc., Google LLC, Intuition Machines, Inc., Cloudflare, Inc. or Arkose Labs.</p></div>
 </footer>
 <script>
 {
-// ---------- header: visible nav; solid once scrolled; hides on the way down, back on the way up ----------
-const site=document.getElementById('site'),menu=document.getElementById('menu'),links=document.getElementById('links'),heroEl=document.getElementById('hero');
-const isOpen=()=>menu.getAttribute('aria-expanded')==='true';
-const setM=o=>{menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu');links.classList.toggle('open',o);if(o)site.classList.remove('away')};
-menu.addEventListener('click',()=>setM(!isOpen()));
-links.addEventListener('click',e=>{if(e.target.closest('a'))setM(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){setM(false);menu.focus()}});
-document.addEventListener('pointerdown',e=>{if(isOpen()&&!site.contains(e.target))setM(false)});
-{let lastY=scrollY,queued=false;
- const upd=()=>{queued=false;const y=Math.max(0,scrollY),hb=heroEl.offsetHeight-site.offsetHeight,d=y-lastY;
-  site.classList.toggle('solid',y>8);site.classList.toggle('page',y>hb);
-  if(Math.abs(d)>6){if(d>0&&y>hb*.6&&!isOpen()&&!site.contains(document.activeElement))site.classList.add('away');else if(d<0)site.classList.remove('away');lastY=y}
-  if(y<=hb*.6)site.classList.remove('away')};
- addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(upd)}},{passive:true});
- addEventListener('resize',upd);
- site.addEventListener('focusin',()=>site.classList.remove('away'));
- upd()}
 // current section in the nav
 {const map=new Map([...document.querySelectorAll('.nav a[href^="#"]')].map(a=>[a.getAttribute('href').slice(1),a]));
  const io=new IntersectionObserver(es=>es.forEach(e=>{const a=map.get(e.target.id);if(!a)return;if(e.isIntersecting){map.forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','true')}else a.removeAttribute('aria-current')}),{rootMargin:'-45% 0px -50% 0px'});

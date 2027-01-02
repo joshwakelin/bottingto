@@ -1,15 +1,7 @@
-// What a reader's page does: the header, code tabs and copy buttons, the list of parts, search and the line chart's reading.
+// What a reader's page does (the bar at the top is account/menu.js's): code tabs and copy buttons, the list of parts, search and the line chart's reading.
 // Everything can be read without it. enhance(root) returns a function that undoes the page-wide listeners.
 export function enhance(root) {
   const $ = (q, e = root) => e.querySelector(q), $$ = (q, e = root) => [...e.querySelectorAll(q)], off = [], on = (t, e, f, o) => { t.addEventListener(e, f, o); off.push(() => t.removeEventListener(e, f, o)); };
-  const site = $('#site'), menu = $('#menu'), links = $('#links');
-  if (site) {
-    // over the art it is clear, then solid, then the page's own colour; it leaves on the way down and is back on the way up
-    const over = site.hasAttribute('data-over') && $('.ph'), open = () => menu.getAttribute('aria-expanded') === 'true', set = (o) => { menu.setAttribute('aria-expanded', o); menu.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); links.classList.toggle('open', o); if (o) site.classList.remove('away'); };
-    on(menu, 'click', () => set(!open())); on(links, 'click', (e) => { if (e.target.closest('a')) set(false); }); on(document, 'keydown', (e) => { if (e.key === 'Escape' && open()) { set(false); menu.focus(); } }); on(document, 'pointerdown', (e) => { if (open() && !site.contains(e.target)) set(false); });
-    let last = scrollY, wait = false; const upd = () => { wait = false; const y = Math.max(0, scrollY), h = over ? over.offsetHeight - site.offsetHeight : 0, d = y - last; if (over) { site.classList.toggle('solid', y > 8); site.classList.toggle('page', y > h - 60); } if (Math.abs(d) > 6) { if (d > 0 && y > Math.max(120, h * 0.6) && !open() && !site.contains(document.activeElement)) site.classList.add('away'); else if (d < 0) site.classList.remove('away'); last = y; } if (y < 60) site.classList.remove('away'); };
-    on(window, 'scroll', () => { if (!wait) { wait = true; requestAnimationFrame(upd); } }, { passive: true }); on(window, 'resize', upd); on(site, 'focusin', () => site.classList.remove('away')); upd();
-  }
   const say = (b, t) => { const s = $('span', b) || b, was = b.dataset.was || (b.dataset.was = s.textContent); s.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => { s.textContent = was; }, 1600); }, copy = (b, t) => navigator.clipboard.writeText(t).then(() => say(b, 'Copied'), () => say(b, 'Press Ctrl C'));
   on(root, 'click', (e) => {
     const c = e.target.closest('[data-copy]'), l = e.target.closest('[data-link]'), t = e.target.closest('.code [role=tab]');

@@ -5,7 +5,7 @@
  --line:light-dark(#dadade,#2a2e3a);--line2:light-dark(#c4c4ca,#3d4251);
  --ink:light-dark(#141416,#eef0f4);--sub:light-dark(#52525b,#a8aebb);--ter:light-dark(#6b6b73,#868c9b);
  --ctl:light-dark(#8b8b94,#6f7585);--mint:light-dark(#06754a,#7dffc0);--bad:light-dark(#c2410c,#ff8a5c);--focus:light-dark(#141416,#9dffd0);
- --gut:clamp(20px,4vw,40px);--max:1200px;--hh:72px;--t1:100ms;--t2:200ms}
+ --gut:clamp(20px,4vw,40px);--max:1200px;--t1:100ms;--t2:200ms;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100svh;background:var(--bg);font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -19,18 +19,8 @@ a{color:var(--ink)}
 .word{font:600 26px/1 Geist,Inter,system-ui,sans-serif;color:inherit;text-decoration:none;letter-spacing:-.045em}
 .word span{padding-right:.06em;margin-right:-.06em;background:conic-gradient(from 0deg at .215em 1.015em,#003F87 0 33.7deg,#FCD856 0 53.1deg,#D62828 0 71.6deg,#fff 0 80.5deg,#007A3D 0 180deg,#003F87 0 360deg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.5px light-dark(rgba(20,20,22,.3),rgba(255,255,255,.42))}
 @media (forced-colors:active){.word span{background:none;-webkit-text-fill-color:currentColor}}
-.site{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 var(--line)}
-.site .bar{display:flex;align-items:center;gap:8px;height:var(--hh)}
-.nav{display:flex;align-items:center;gap:2px;margin-left:28px}
-.nav a{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none;font-size:15px;font-weight:500;opacity:.84;transition:opacity var(--t1),background-color var(--t1)}
-.nav a:hover{opacity:1;background:color-mix(in srgb,currentColor 9%,transparent)}
-.acts{display:flex;align-items:center;gap:8px;margin-left:auto}
-#menu{display:none;width:44px;padding:0;flex-direction:column;gap:4px}
-#menu span{display:block;width:20px;height:3.5px;border-radius:2px;background:currentColor;transition:transform var(--t2),opacity var(--t2)}
-#menu[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}#menu[aria-expanded=true] span:nth-child(2){opacity:0}#menu[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
-#links{position:absolute;right:0;top:calc(var(--hh) - 4px);z-index:5;display:none;flex-direction:column;min-width:240px;padding:8px;border-radius:12px;background:light-dark(#fff,#111319);border:1px solid light-dark(#e4e4e7,#262a34);box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 44px light-dark(rgba(0,0,0,.16),rgba(0,0,0,.55))}
-#links.open{display:flex}#links a{color:light-dark(#141416,#eef0f4);text-shadow:none;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:500;font-size:16px}#links a:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
-@media (max-width:900px){.nav{display:none}#menu{display:inline-flex}}
+/* the rest of the bar is in bar.css. Here it stays put: these pages are short, and what is beside it lines up under it */
+.site{position:sticky;z-index:20}
 
 /* buttons: their size. Their two colours are in account/buttons.css */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 24px;border-radius:10px;font:500 18px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}

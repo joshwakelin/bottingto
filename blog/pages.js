@@ -29,7 +29,7 @@ export const shell = (o, h, body) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${o.root}account/buttons.css"><link rel="stylesheet" href="${o.root}blog/blog.css"><link rel="stylesheet" href="${o.root}blog/flags.css">
-<link rel="stylesheet" href="${o.root}account/menu.css"><script src="${o.root}account/menu.js"></script>${h.extra || ''}
+<link rel="stylesheet" href="${o.root}account/bar.css"><link rel="stylesheet" href="${o.root}account/menu.css"><script src="${o.root}account/menu.js"></script>${h.extra || ''}
 </head>
 <body>
 ${body}
@@ -47,7 +47,7 @@ export const header = (o, over, here = 'Blog') => { const nav = [['Platforms', '
    <a class="btn prime sm signup" href="${o.link('/signup/')}">Sign up ${ARROW}</a>
    <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu">${nav}<hr><a href="${o.link('/login/')}">Log in</a><a href="${o.link('/signup/')}">Sign up</a></nav>
+  <nav id="links" aria-label="Menu">${nav}<div class="lk-in"><a class="btn plain sm" href="${o.link('/login/')}">Log in</a><a class="btn prime sm" href="${o.link('/signup/')}">Sign up</a></div></nav>
  </div>
 </header>
 <script>BotsAccount.header()</script>`; };

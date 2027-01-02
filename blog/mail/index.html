@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Geist:wght@600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../account/buttons.css"><link rel="stylesheet" href="../../blog/blog.css"><link rel="stylesheet" href="../../blog/flags.css">
-<link rel="stylesheet" href="../../account/menu.css"><script src="../../account/menu.js"></script>
+<link rel="stylesheet" href="../../account/bar.css"><link rel="stylesheet" href="../../account/menu.css"><script src="../../account/menu.js"></script>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <script type="module" src="mail.js"></script>
 </head>
@@ -27,7 +27,7 @@
    <a class="btn prime sm signup" href="../../signup/">Sign up <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
    <button class="btn plain sm" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
   </div>
-  <nav id="links" aria-label="Menu"><a href="../../index.html#platforms">Platforms</a><a href="../../index.html#captcha">Captcha</a><a href="../../docs/">Docs</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../status/">Status</a><hr><a href="../../login/">Log in</a><a href="../../signup/">Sign up</a></nav>
+  <nav id="links" aria-label="Menu"><a href="../../index.html#platforms">Platforms</a><a href="../../index.html#captcha">Captcha</a><a href="../../docs/">Docs</a><a href="../../blog/" aria-current="page">Blog</a><a href="../../status/">Status</a><div class="lk-in"><a class="btn plain sm" href="../../login/">Log in</a><a class="btn prime sm" href="../../signup/">Sign up</a></div></nav>
  </div>
 </header>
 <script>BotsAccount.header()</script>

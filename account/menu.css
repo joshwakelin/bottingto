@@ -1,8 +1,8 @@
 /* The account menu in the site's header (menu.js). It takes light or dark from the header it sits in. */
 .am{position:relative;flex:none}
 .am[hidden],.am-d[hidden],.am-m[hidden]{display:none}
-.me .acts .signin,.me .acts .signup,.me #links a[href*="login"],.me #links a[href*="signup"],.me #links hr{display:none}
-.am-b{display:block;width:44px;height:44px;padding:4px;border:0;border-radius:50%;background:none;cursor:pointer}
+.me .acts .signin,.me .acts .signup,.me .lk-in{display:none}
+.am-b{display:block;width:40px;height:40px;padding:2px;border:0;border-radius:50%;background:none;cursor:pointer}
 .am-b:hover,.am-b[aria-expanded=true]{background:color-mix(in srgb,currentColor 16%,transparent)}
 .am-b:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* a person is a circle, platforms are squares. Everybody has the same picture for now, account/photos/default.svg. No ring round it:
@@ -19,9 +19,7 @@
 .am-m>:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .am-m svg{flex:none;width:20px;height:20px;fill:currentColor;opacity:.75}
 .am-m hr{height:1px;margin:8px;border:0;background:light-dark(#e4e4e7,#262a34)}
-/* light and dark: in the header, and on a phone the last row of the site's menu */
-.acts theme-switch{margin-right:4px}.thr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;font-weight:500;font-size:16px;color:light-dark(#141416,#fff);text-shadow:none}
-@media (max-width:900px){.acts:has(#menu) theme-switch{display:none}}
+@media (max-width:900px){.am-b{width:44px;height:44px;padding:4px}}
 @media (max-width:900px){.am-m>a,.am-m>button{height:46px}}
 @media (max-width:600px){.acts .btn.am-d{display:none}.am-m{width:min(288px,100vw - 40px)}.acts:has(#menu) .am-m{right:-52px}}
 @media (prefers-reduced-motion:reduce){.am-m{animation:none}.am-m>a,.am-m>button{transition:none}}

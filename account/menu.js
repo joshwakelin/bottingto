@@ -1,7 +1,7 @@
 // The account, on every page: who is logged in, light or dark, and the menu under their picture.
 //
 // To give a page the menu, put these in its <head>:
-//   <link rel="stylesheet" href="/account/menu.css"><script src="/account/menu.js"></script>
+//   <link rel="stylesheet" href="/account/bar.css"><link rel="stylesheet" href="/account/menu.css"><script src="/account/menu.js"></script>
 // and this right after its header (the one with id="site"):
 //   <script>BotsAccount.header()</script>
 // The switch between light and dark comes with the header. A page without that header puts <theme-switch></theme-switch> where it wants it.
@@ -60,12 +60,12 @@
   // "Match my device" is in the settings.
   const SWITCH = `<style>
 :host{display:inline-flex;flex:none;vertical-align:middle}:host([hidden]){display:none}
-button{position:relative;display:grid;grid-template-columns:28px 28px;place-items:center;box-sizing:border-box;width:62px;height:34px;margin:0;padding:3px;border:0;border-radius:17px;background:light-dark(#e6e6ea,#1a1d26);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:light-dark(#141416,#eef0f4);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .45s cubic-bezier(.4,0,.2,1)}
+button{position:relative;display:grid;grid-template-columns:var(--k,28px) var(--k,28px);place-items:center;box-sizing:border-box;width:calc(2*var(--k,28px) + 6px);height:calc(var(--k,28px) + 6px);margin:0;padding:3px;border:0;border-radius:99px;background:light-dark(#e6e6ea,#1a1d26);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:light-dark(#141416,#eef0f4);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .45s cubic-bezier(.4,0,.2,1)}
 button::after{content:"";position:absolute;inset:-5px}
 button:focus-visible{outline:2px solid var(--focus,currentColor);outline-offset:2px}
-i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,light-dark(#fff,#4a5061),light-dark(#f6f6f7,#343947));box-shadow:0 1px 2px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5)),0 0 0 .5px light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));transition:transform .28s cubic-bezier(.3,.8,.25,1)}
+i{position:absolute;top:3px;left:3px;width:var(--k,28px);height:var(--k,28px);border-radius:50%;background:linear-gradient(180deg,light-dark(#fff,#4a5061),light-dark(#f6f6f7,#343947));box-shadow:0 1px 2px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5)),0 0 0 .5px light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));transition:transform .28s cubic-bezier(.3,.8,.25,1)}
 svg{position:relative;width:16px;height:16px;fill:currentColor;transition:transform .4s cubic-bezier(.3,.8,.25,1),opacity .2s}
-[aria-checked=true] i{transform:translateX(28px)}
+[aria-checked=true] i{transform:translateX(var(--k,28px))}
 [aria-checked=true] .sun{opacity:.55;transform:rotate(-90deg) scale(.88)}[aria-checked=false] .moon{opacity:.55;transform:rotate(35deg) scale(.88)}
 button:hover svg{opacity:1}
 @media (prefers-reduced-motion:reduce){button,i,svg{transition:none}}
@@ -114,13 +114,54 @@ button:hover svg{opacity:1}
     if (on) { const m = ui.site.querySelector('#menu[aria-expanded=true]'); if (m) m.click(); ui.site.classList.remove('away'); } else if (back) ui.b.focus();
   }
 
+  // The bar itself. Over a picture (the homepage's, or an element .ph) it is clear, then a band of the picture's colour, then the page's own.
+  // It leaves on the way down and is back on the way up, once somebody has clearly gone that way: a thumb that wobbles doesn't move it.
+  // A press on a link to a place on the same page keeps it there for the arrival. data-stay: it never leaves.
+  function bar(site, menu, links) {
+    if (!menu || !links) return;
+    // the picture comes after the bar on the page, so it is looked up when it is needed
+    const pic = () => document.getElementById('hero') || (site.hasAttribute('data-over') && document.querySelector('.ph')), stay = site.hasAttribute('data-stay'), DOWN = 56, UP = 28;
+    const isOpen = () => site.classList.contains('open');
+    const set = (on, back) => { if (on === isOpen()) return; menu.setAttribute('aria-expanded', on); menu.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); site.classList.toggle('open', on); if (on) { site.classList.remove('away'); links.scrollTop = 0; } else if (back) menu.focus(); };
+    [...links.children].forEach((e, i) => e.style.setProperty('--i', i));
+    menu.addEventListener('click', () => set(!isOpen()));
+    links.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) set(false, true); });
+    // a press beside the sheet: on the dimmed page, which is the bar's own, or on anything that isn't the bar
+    document.addEventListener('pointerdown', (e) => { if (isOpen() && (e.target === site || !site.contains(e.target))) set(false); });
+    site.addEventListener('focusout', (e) => { if (isOpen() && e.relatedTarget && !site.contains(e.relatedTarget)) set(false); });
+    matchMedia('(min-width:901px)').addEventListener('change', (e) => { if (e.matches) set(false); });
+    // the page holds still under the open sheet; the sheet itself scrolls where it is taller than the screen
+    const still = (e) => { if (isOpen() && !(links.contains(e.target) && links.scrollHeight > links.clientHeight)) e.preventDefault(); };
+    site.addEventListener('wheel', still, { passive: false }); site.addEventListener('touchmove', still, { passive: false });
+    // turn: the furthest it has gone the other way since it last came or went
+    let turn = scrollY, wait = false, jump = 0;
+    const where = () => Math.min(Math.max(0, scrollY), Math.max(0, HTML.scrollHeight - innerHeight));
+    const upd = () => {
+      wait = false; const over = pic(), y = where(), h = over ? over.offsetHeight - site.offsetHeight : 0, away = site.classList.contains('away');
+      if (over) { site.classList.toggle('solid', y > 8); site.classList.toggle('page', y > h - 48); }
+      if (stay) return;
+      if (jump || isOpen() || y <= Math.max(120, h * .6)) { site.classList.remove('away'); turn = y; return; }
+      turn = away ? Math.max(turn, y) : Math.min(turn, y);
+      if (away ? turn - y > UP : y - turn > DOWN && !site.querySelector(':focus-visible')) { site.classList.toggle('away', !away); turn = y; }
+    };
+    const land = () => { jump = 0; turn = where(); }, go = (ms) => { clearTimeout(jump); jump = setTimeout(land, ms); };
+    addEventListener('scroll', () => { if (jump) go(180); if (!wait) { wait = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', upd); document.addEventListener('DOMContentLoaded', upd);
+    document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href*="#"]'); if (a && a.hash.length > 1 && a.pathname === location.pathname && a.host === location.host) go(700); }, true);
+    addEventListener('hashchange', () => go(400)); if (location.hash.length > 1) go(1200);
+    site.addEventListener('focusin', () => site.classList.remove('away'));
+    upd();
+  }
+
   // Puts the menu where Log in and Sign up are, and hides those two while someone is logged in. The switch between light and dark goes
   // before them; on a phone it is in the site's menu instead.
   function header() {
     const site = document.getElementById('site'), acts = site && site.querySelector('.acts');
     if (!acts || ui) return;
     const links = site.querySelector('#links'); acts.prepend(document.createElement('theme-switch'));
-    if (links) { const row = document.createElement('div'); row.className = 'thr'; row.innerHTML = '<span>Dark mode</span><theme-switch></theme-switch>'; links.append(row); }
+    if (links) { const row = document.createElement('div'); row.className = 'thr'; row.innerHTML = '<span>Dark mode</span><theme-switch></theme-switch>'; links.insertBefore(row, links.querySelector('.lk-in')); }
+    bar(site, site.querySelector('#menu'), links);
     const dash = document.createElement('a'), box = document.createElement('div'), here = location.href.split('#')[0];
     dash.className = 'btn plain sm am-d'; dash.href = to('panel');
     dash.innerHTML = 'Dashboard <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.1 2.8 9.3 7l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';

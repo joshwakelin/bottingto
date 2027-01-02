@@ -1,0 +1,53 @@
+/* The bar at the top of every page with the site's links: the homepage, the blog, Terms, Privacy, settings and Add funds (and the blog's
+   editor, which has its own buttons in it). menu.js moves it. Over a picture it is clear, then a see-through band of the picture's own
+   colour (--over); on the page it is the page's. Everything in it is 40px high on a computer and 44px, a thumb's width, on a phone. */
+:root{--hh:64px}
+@media(max-width:900px){:root{--hh:60px}}
+.site{position:fixed;top:0;left:0;right:0;z-index:50;color-scheme:dark;color:#fff;transition:transform .32s var(--ease),background-color .24s,box-shadow .24s}
+.site .bar{display:flex;align-items:center;gap:8px;height:var(--hh)}
+/* the logo looks the same size, and is as easy to hit as a button */
+.site .word{margin:-9px -8px;padding:9px 8px;border-radius:8px}
+.site:not(.solid,.page,.open) .bar>*{text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.site.solid{background:rgb(var(--over,13 15 22)/.8);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 1px 0 rgba(255,255,255,.1)}
+.site.page,.site.open{color-scheme:light dark;background:var(--bg);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 0 var(--line)}
+:root[data-theme=light] .site:is(.page,.open){color-scheme:light}:root[data-theme=dark] .site:is(.page,.open){color-scheme:dark}
+.site.away{transform:translateY(-100%)}
+.nav{display:flex;align-items:center;gap:2px;margin-left:28px}
+.nav a,.signin{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none;font-size:15px;font-weight:500;opacity:.84;transition:opacity var(--t1),background-color var(--t1)}
+.nav a:hover,.signin:hover,.nav a[aria-current]{opacity:1}
+.nav a:hover,.signin:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.nav a[aria-current=true]{background:color-mix(in srgb,currentColor 8%,transparent)}
+.acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.site .acts .btn{min-width:0;min-height:40px}
+.site .acts theme-switch{--k:34px;margin-right:4px}
+#menu{display:none;width:44px;padding:0;flex-direction:column;gap:4px}
+#menu span{display:block;width:20px;height:3.5px;border-radius:2px;background:currentColor;transition:transform .28s var(--ease),opacity .16s}
+#menu[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+#menu[aria-expanded=true] span:nth-child(2){opacity:0}
+#menu[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+#links{display:none}
+
+/* the phone's menu: a sheet that comes down from behind the bar, as wide as the screen, its rows following one after the other.
+   The page under it is dimmed and holds still */
+@media(max-width:900px){
+ .nav,.signin,.site .acts:has(#menu) theme-switch{display:none}
+ #menu{display:inline-flex}
+ #menu,#links a{-webkit-tap-highlight-color:transparent}
+ /* one surface with the sheet straight away */
+ .site.open{transition:transform .32s var(--ease),background-color .08s}
+ .site .acts .btn{min-height:44px}
+ /* the sheet has its own, so there is only ever one */
+ .site .acts .signup{transition:opacity .18s,visibility 0s,transform .28s var(--ease),filter .15s}
+ .site.open .acts .signup{opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .14s,visibility 0s .14s,transform .2s}
+ .site::after{content:"";position:absolute;z-index:-1;top:100%;left:0;right:0;height:100lvh;background:rgba(10,11,16,.5);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+ .site.open::after{opacity:1;visibility:visible;transition:opacity .3s}
+ #links{position:absolute;top:100%;left:calc(-1*var(--gut));right:calc(-1*var(--gut));display:flex;flex-direction:column;max-height:calc(100dvh - var(--hh));padding:6px var(--gut) 20px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-bottom:1px solid var(--line);clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .2s ease-in,visibility 0s .2s}
+ .site.open #links{clip-path:inset(0);visibility:visible;transition:clip-path .36s var(--ease)}
+ #links>*{opacity:0;transform:translateY(-10px);transition:opacity .12s,transform .2s}
+ .site.open #links>*{opacity:1;transform:none;transition:opacity .28s ease-out,transform .42s var(--ease);transition-delay:calc(50ms + var(--i,0)*30ms)}
+ #links>a,.thr{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:54px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500;font-size:19px;letter-spacing:-.01em;text-decoration:none;text-shadow:none}
+ #links>a:active{opacity:.6;transition:none}
+ .thr{border:0}
+ .lk-in{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none;margin-top:10px}
+ .lk-in .btn.sm{min-height:50px;font-size:16px;text-shadow:none}}
+@media(prefers-reduced-motion:reduce){.site,.site::after,.site #links,.site #links>*,#menu span,.site .acts .signup{transition:none!important}}
