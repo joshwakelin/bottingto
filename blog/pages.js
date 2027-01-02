@@ -55,7 +55,7 @@ export const footer = (o) => { const L = (t, p) => `<a href="${o.link(p)}">${t}<
 <footer class="night foot">
  <div class="in fg">
   <div class="fb"><a class="word" href="${o.link('/index.html')}">alts<span>.sc</span></a><p>The infrastructure for programmatic actions.</p></div>
-  <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Instagram engagement', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
+  <nav aria-label="Product"><h4>Product</h4>${L('Roblox accounts', '/index.html#platforms')}${L('Discord accounts', '/index.html#platforms')}${L('Captcha solving', '/index.html#captcha')}${L('Geotargeting', '/index.html#geo')}</nav>
   <nav aria-label="Developers"><h4>Developers</h4>${L('Docs', '/docs/')}${L('API', '/index.html#api')}${L('Status', '/status/')}</nav>
   <nav aria-label="Company"><h4>Company</h4>${L('About', '/about/')}${L('Blog', '/blog/')}${L('Contact', '/contact/')}</nav>
  </div>
